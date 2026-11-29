@@ -6,6 +6,12 @@ Recent merged pull requests and closed issues. Entries record forge events only;
 
 - [2026-09](work_log/WORK_LOG_2026-09.md)
 
+## Entries
+
+### 2026-11-29
+
+- **PR #838**: chore: resync installed Loom surfaces
+
 ### 2026-11-25
 
 - **PR #835**: test(t1-physical): add live control for trial-vs-baseline netlist check
