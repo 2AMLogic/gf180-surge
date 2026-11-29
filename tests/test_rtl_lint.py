@@ -85,7 +85,8 @@ def test_committed_manifest_matches_tracked_files():
     groups, cls = lint.validate_manifest(_load(MANIFEST),
                                          lint.tracked_sv(REPO))
     assert len(groups) == 11
-    assert sorted(set(cls.values())) == sorted(lint.CLASSES)
+    assert set(cls.values()) <= set(lint.CLASSES)
+    assert set(cls.values()) == {"product", "testbench", "mutant_control"}
     assert sum(1 for v in cls.values() if v == "product") == 11
 
 
@@ -154,12 +155,9 @@ def _groups():
 
 def test_committed_waivers_validate_and_are_exact_entries():
     w = lint.validate_waivers(_load(WAIVERS), _groups())
-    assert len(w) == 780
+    assert len(w) == 693
     assert all(e["verilator_version"] == "5.050" for e in w.values())
-    sev = [e for e in w.values() if e["rule"] in lint.SEVERE_RULES]
-    assert len(sev) == 85
-    assert all(e["review_decision"]["status"] in lint.REVIEW_STATUSES
-               for e in sev)
+    assert not any(e["rule"] in lint.SEVERE_RULES for e in w.values())
 
 
 @pytest.mark.parametrize("mutate,needle", [
@@ -187,14 +185,19 @@ def test_waiver_schema_refusals(mutate, needle):
 
 def test_severe_waiver_needs_review_decision():
     d = _load(WAIVERS)
-    i = next(i for i, e in enumerate(d["waivers"])
-             if e["rule"] in lint.SEVERE_RULES)
-    del d["waivers"][i]["review_decision"]
+    # Exercise the schema even when the real baseline has no severe waivers.
+    entry = d["waivers"][0].copy()
+    entry.update(rule="UNDRIVEN", message="Signal is not driven: 'q'")
+    entry["fingerprint"] = lint.fingerprint(
+        entry["rule"], entry["source"], entry["line"], entry["col"], entry["message"])
+    d["waivers"] = [entry]
     with pytest.raises(lint.Refusal) as ei:
         lint.validate_waivers(d, _groups())
     assert any("needs review_decision" in r for r in ei.value.reasons)
-    d = _load(WAIVERS)
-    d["waivers"][i]["review_decision"]["status"] = "auto_granted"
+    entry["review_decision"] = {
+        "status": "approved", "reviewer": "test", "reference": "test fixture"}
+    lint.validate_waivers(d, _groups())
+    entry["review_decision"]["status"] = "auto_granted"
     with pytest.raises(lint.Refusal):
         lint.validate_waivers(d, _groups())
 
@@ -280,6 +283,35 @@ def test_compare_new_stale_and_hash_drift():
     assert any(f.startswith("new SEVERE diagnostic") for f in fails)
     assert any(f.startswith("stale waiver") for f in fails)
     assert any(f.startswith("source hash drift") for f in fails)
+
+
+def test_latch_control_fails_without_any_latch_waiver():
+    # Baseline with no LATCH waiver (as after #480): the new-severe-latch
+    # control must still produce a new SEVERE LATCH failure, not abort.
+    og = _og("a", [("WIDTHTRUNC", 9, 1, "m", 1)])
+    og["source"] = "rtl/a.sv"
+    ws = [_w("a", "WIDTHTRUNC", 9, 1, "m", 1)[1]]
+    obs, ws2, how = lint.latch_control_case([og], ws)
+    assert "no LATCH waiver" in how
+    fails, _ = lint.compare(obs, {(w["group"], w["fingerprint"]): w
+                                  for w in ws2})
+    assert any(f.startswith("new SEVERE diagnostic") and " LATCH " in f
+               for f in fails)
+    # the unmodified baseline is clean, so the failure is the injection's
+    clean, _ = lint.compare([og], {(w["group"], w["fingerprint"]): w
+                                   for w in ws})
+    assert clean == []
+    assert len(og["diagnostics"]) == 1  # input not mutated
+
+
+def test_latch_control_drops_waiver_when_one_exists():
+    og = _og("a", [("LATCH", 5, 3, "l", 1)])
+    og["source"] = "rtl/a.sv"
+    key, w = _w("a", "LATCH", 5, 3, "l", 1)
+    obs, ws2, how = lint.latch_control_case([og], [w])
+    assert how == "waiver removed" and ws2 == []
+    fails, _ = lint.compare(obs, {})
+    assert any(f.startswith("new SEVERE diagnostic") for f in fails)
 
 
 def test_run_group_keeps_spaced_paths_as_single_argv(tmp_path):

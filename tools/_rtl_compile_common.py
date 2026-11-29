@@ -27,6 +27,14 @@ own `parse_tb`/`compare` callables, which this module receives and calls but
 never inspects, and by the per-leaf `checked`/summary shapes it is handed
 rather than normalizing.
 
+`CheckpointKeys` (issue #639) is the third shared piece, and the smallest:
+the keyed-store step every leaf `parse_tb` performs when it records a trace
+row under its checkpoint key.  It is shared for one reason -- issue #455's
+rule that a repeated key is refused, not resolved last-row-wins -- which had
+been written twice as private boilerplate and reached 2 of the 13 leaf
+parsers.  The leaf keeps its own `parse_tb` and its own trace grammar; only
+the keyed insert and the refusal are shared.
+
 ISSUE #193 (the #188 blind spot, shared): by default (`report_sim_fails`
 unset), this function still runs both subprocess steps with `check=True` --
 a failing *compile*, or a `vvp` invocation that exits non-zero, raises
@@ -297,10 +305,18 @@ def _compile_and_run_reporting(sv_file, workdir, vvp, *, extra_sources,
         # The compile's streams are inherited by default (visible live)
         # unless quiet_compile sent them to DEVNULL; either way exc.stderr is
         # None here (never captured), so say so rather than printing an
-        # empty field that reads like "no reason given".
-        detail = (_as_text(exc.stderr)[-500:]
-                  or "(compiler diagnostics went to this harness's own "
-                     "stdout/stderr; the compile step is not captured)")
+        # empty field that reads like "no reason given". The fallback text
+        # must name where the diagnostic actually went (issue #785): under
+        # quiet_compile the inherited-stream pointer would send a reader to
+        # streams that are guaranteed empty.
+        if quiet_compile:
+            fallback = ("(the compile step's stdout and stderr were sent to "
+                        "/dev/null by quiet_compile=True, so no diagnostic "
+                        "was retained)")
+        else:
+            fallback = ("(compiler diagnostics went to this harness's own "
+                        "stdout/stderr; the compile step is not captured)")
+        detail = _as_text(exc.stderr)[-500:] or fallback
         sim_fails.append("iverilog compile failed rc=%s: %s"
                          % (exc.returncode, detail))
         return SimResult(None, None, "", sim_fails, "")
@@ -397,8 +413,8 @@ def _compile_and_run_reporting(sv_file, workdir, vvp, *, extra_sources,
 def run_leaf_comparison(*, tb, tb_label, run_dir, out, parse_tb, compare,
                         compile_kwargs, default_checked,
                         extra_summary_fields=None, summary_key_order=None,
-                        validate_model=None):
-    """The report-assembly skeleton shared by five RTL-vs-model leaves.
+                        validate_model=None, model_block_shape="voices"):
+    """The report-assembly skeleton shared by seven RTL-vs-model leaves.
 
     Extracted by issue #303 from the byte-identical halves of
     `compare_rtl_model.py`, `compare_classic_rtl_model.py`,
@@ -407,7 +423,9 @@ def run_leaf_comparison(*, tb, tb_label, run_dir, out, parse_tb, compare,
     a parameter here, so each call site keeps its *exact* previous JSON
     (same keys, same key order, same values) and exit code.  Nothing is
     normalized: a leaf whose report shape differs keeps the difference by
-    passing it in.
+    passing it in.  Issue #631 moved the velocity leaf across; issue #645
+    adopted the play-mode leaf through the `model_block_shape` opt-in
+    below -- the one new parameter that adoption needed.
 
     Parameters:
       tb            testbench source to compile (the leaf's `--tb` value)
@@ -446,6 +464,15 @@ def run_leaf_comparison(*, tb, tb_label, run_dir, out, parse_tb, compare,
 
       validate_model  optional callable(model_trace) raising `LeafInputError`
                     for leaf-specific structure beyond the shared minimum.
+      model_block_shape  which per-block model-trace shape this leaf's
+                    `compare` walks: "voices" (the default, the check every
+                    leaf adopted before issue #645 carried) or "slots" (the
+                    play-mode trace's per-slot field lists).  An explicit
+                    per-leaf opt-in, NOT an either-or relaxation: under the
+                    default a trace whose blocks carry `slots` instead of
+                    `voices` is still refused (issue #361's live refusal
+                    guard on the six `voices` leaves), and a `slots` leaf
+                    refuses a `voices`-shaped trace the same way.
 
     Input failures (issue #361): an unreadable/malformed/mis-shaped
     `model_trace.json` is refused BEFORE the simulator launches; an absent
@@ -476,13 +503,13 @@ def run_leaf_comparison(*, tb, tb_label, run_dir, out, parse_tb, compare,
 
     model_path = os.path.join(run_dir, "model_trace.json")
     try:
-        model_trace = _load_model_trace(model_path)
+        model_trace = _load_model_trace(model_path,
+                                        block_shape=model_block_shape)
         if validate_model is not None:
             validate_model(model_trace)
     except LeafInputError as exc:
         return _publish_refusal(exc, tb_label, default_checked, out,
-                                publish_error, extra_summary_fields,
-                                summary_key_order)
+                                publish_error, summary_key_order)
 
     sim = compile_and_run(tb, run_dir, report_sim_fails=True, **compile_kwargs)
 
@@ -494,8 +521,7 @@ def run_leaf_comparison(*, tb, tb_label, run_dir, out, parse_tb, compare,
             rtl_trace = _parse_rtl_trace(parse_tb, sim.trace)
         except LeafInputError as exc:
             return _publish_refusal(exc, tb_label, default_checked, out,
-                                    publish_error, extra_summary_fields,
-                                    summary_key_order, model_trace, sim)
+                                    publish_error, summary_key_order, sim=sim)
         checked, cmp_fails = compare(model_trace, rtl_trace)
         fails += cmp_fails
         comparison = "FAIL" if cmp_fails else "PASS"
@@ -553,14 +579,97 @@ class LeafInputError(Exception):
         self.reason = reason
 
 
-def _load_model_trace(path):
+class CheckpointKeys:
+    """Issue #639: the one keyed-store primitive every leaf `parse_tb` uses,
+    so the issue #455 duplicate-key rule has a single definition.
+
+    #455 established that last-row-wins is wrong for an exactness harness: a
+    contradictory checkpoint row followed by a correct row for the same key
+    yields a clean comparison and a PASS, because the first row is silently
+    discarded.  The rule was then written twice as private `dups`
+    bookkeeping inside the two LFO harnesses and reached none of the other
+    eleven copies.  This class is that bookkeeping, once.
+
+    Uniqueness is scoped to **tag + key**, not to the store, because several
+    leaves merge differently-tagged rows into one record on purpose
+    (`compare_sine_rtl_model` folds `T`, `S` and `G` into one `(block, slot)`
+    record; `compare_rtl_model` folds `U` rows into the `T` record).  It is
+    also not scoped to the store because one tag may key a nested store, as
+    `U` does.
+
+    Append-style rows -- per-block sample words, control's decision and drop
+    sequences -- are **not** keyed checkpoints and must not be routed here:
+    repeating a block id is how a sequence is written.
+
+    Collect first, refuse once: `raise_if_duplicates` names up to five
+    offending keys and the total, so a trace with a systematic repeat does
+    not report one key at a time.  The refusal is a `LeafInputError`, which
+    the adopted report path turns into `comparison: NOT_RUN` plus an
+    `input_error` block -- an input refusal, never a comparison FAIL.
+    """
+
+    def __init__(self):
+        self._seen = set()
+        self._dups = []
+
+    def claim(self, tag, key):
+        """Record one occurrence of `key` under `tag`; note a repeat.
+
+        For a row that merges into an existing record instead of replacing
+        it (so there is no `store[key] = value` to wrap).
+        """
+        if (tag, key) in self._seen:
+            self._dups.append("%s %r" % (tag, key))
+        else:
+            self._seen.add((tag, key))
+
+    def put(self, store, tag, key, value):
+        """`store[key] = value`, with the key claimed under `tag` first.
+
+        The assignment still happens on a repeat: the refusal is raised by
+        `raise_if_duplicates` after the whole trace is read, and a partly
+        populated store is never graded.
+        """
+        self.claim(tag, key)
+        store[key] = value
+
+    @property
+    def duplicates(self):
+        """The repeated `tag key` strings, in the order they were read."""
+        return list(self._dups)
+
+    def raise_if_duplicates(self, path):
+        """Refuse the trace if any key was recorded more than once."""
+        if self._dups:
+            raise LeafInputError(
+                "rtl_trace", path, "duplicate checkpoint key(s), %d: %s"
+                % (len(self._dups), "; ".join(self._dups[:5])))
+
+
+def _load_model_trace(path, *, block_shape="voices"):
     """Read and minimally structure-check the frozen model trace.
 
-    Structure required by all five adopted leaves: a JSON object whose
-    `blocks` is a non-empty list of objects, each with an integer `b` and a
-    `voices` list of objects carrying `slot`.  Anything deeper stays the
-    leaf's `compare` contract; JSON syntax alone is not accepted as a model.
+    Structure required by every adopted leaf: a JSON object whose `blocks`
+    is a non-empty list of objects, each with an integer `b`, plus the
+    per-block shape its leaf declared through
+    `run_leaf_comparison(model_block_shape=...)`:
+
+      * "voices" (the default, unchanged since issue #361): a `voices` list
+        of objects carrying `slot` -- the shape the six leaves adopted
+        before #645 compare.
+      * "slots" (issue #645's opt-in): a `slots` list of lists -- the
+        play-mode trace's per-slot field lists.
+
+    The shape is a named per-leaf opt-in, never an either-or acceptance:
+    under the default a block carrying `slots` instead of `voices` is
+    refused exactly as a block with neither is, and a `slots` leaf refuses
+    a `voices`-shaped block the same way, so neither shape's refusal is
+    weakened by the other's adoption (issue #645, with the live controls in
+    `tests/test_rtl_leaf_comparison.py`).  Anything deeper stays the leaf's
+    `compare` contract; JSON syntax alone is not accepted as a model.
     """
+    if block_shape not in ("voices", "slots"):
+        raise ValueError("unknown model block shape %r" % (block_shape,))
     try:
         with open(path) as f:
             model = json.load(f)
@@ -579,12 +688,22 @@ def _load_model_trace(path):
                 or not isinstance(blk.get("b"), int):
             raise LeafInputError("model", path,
                                  "blocks[%d] lacks an integer `b`" % n)
-        voices = blk.get("voices")
-        if not isinstance(voices, list) or not all(
-                isinstance(v, dict) and "slot" in v for v in voices):
-            raise LeafInputError(
-                "model", path,
-                "blocks[%d].voices is not a list of objects with `slot`" % n)
+        if block_shape == "slots":
+            slots = blk.get("slots")
+            if not isinstance(slots, list) or not all(
+                    isinstance(rec, list) for rec in slots):
+                raise LeafInputError(
+                    "model", path,
+                    "blocks[%d].slots is not a list of per-slot field "
+                    "lists" % n)
+        else:
+            voices = blk.get("voices")
+            if not isinstance(voices, list) or not all(
+                    isinstance(v, dict) and "slot" in v for v in voices):
+                raise LeafInputError(
+                    "model", path,
+                    "blocks[%d].voices is not a list of objects with "
+                    "`slot`" % n)
     return model
 
 
@@ -606,8 +725,7 @@ def _parse_rtl_trace(parse_tb, trace):
 
 
 def _publish_refusal(exc, tb_label, default_checked, out, publish_error,
-                     extra_summary_fields, summary_key_order,
-                     model_trace=None, sim=None):
+                     summary_key_order, sim=None):
     """Current non-PASS report: comparison NOT_RUN, the leaf's zeroed
     coverage, and the offending input.  `sim_fails` stays empty -- the
     simulator did not fail, an input did."""

@@ -22,6 +22,9 @@ import os
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _rtl_compile_common import CheckpointKeys  # noqa: E402
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(REPO, "reports", "sxt-023", "artifacts")
 SINC = os.path.join(REPO, "rtl", "effects", "sinc_q29.hex")
@@ -33,8 +36,7 @@ VLR = os.environ.get("VERILATOR", "verilator")
 def run_sim(sim, tb, vvp_path, workdir, plusargs):
     """Compile+run the tb with iverilog/vvp (canonical) or Verilator."""
     if sim == "iverilog":
-        subprocess.run([IV, "-g2012", "-o", vvp_path, tb,
-                        os.path.join(REPO, "rtl", "effects", "fx_line_ext.sv")],
+        subprocess.run([IV, "-g2012", "-o", vvp_path, tb],
                        check=True)
         subprocess.run([VVP, vvp_path] + plusargs, check=True,
                        stdout=subprocess.DEVNULL)
@@ -42,7 +44,6 @@ def run_sim(sim, tb, vvp_path, workdir, plusargs):
     os.makedirs(workdir, exist_ok=True)
     subprocess.run([VLR, "--binary", "--timing", "-Wno-fatal",
                     "--top-module", "tb_fx", tb,
-                    os.path.join(REPO, "rtl", "effects", "fx_line_ext.sv"),
                     "-o", "simverilator", "--Mdir", os.path.join(workdir, "obj_dir")],
                    check=True)
     subprocess.run([os.path.join(workdir, "obj_dir", "simverilator")] + plusargs,
@@ -70,8 +71,15 @@ SKIP_FIELDS = {"lfophase", "lfoval", "lfo_dir", "name"}
 
 
 def parse_tb_trace(path):
+    """Parse the RTL trace.  Every O and T key must be unique (issues
+    #455/#666): a repeated output sample or checkpoint record --
+    identical or contradictory, in either order -- is refused with
+    LeafInputError rather than resolved last-row-wins.  The rule itself
+    is `CheckpointKeys`, shared with every other leaf parser instead of
+    re-stated here."""
     O = {}
     T = {}
+    keys = CheckpointKeys()
     with open(path) as f:
         for line in f:
             parts = line.split()
@@ -79,14 +87,15 @@ def parse_tb_trace(path):
                 continue
             if parts[0] == "O":
                 b = int(parts[1])
-                O[b] = [int(v) for v in parts[2:]]
+                keys.put(O, "O", b, [int(v) for v in parts[2:]])
             elif parts[0] == "T":
                 b = int(parts[1])
                 tag = parts[2]
                 d = {}
                 for j in range(3, len(parts), 2):
                     d[parts[j]] = int(parts[j + 1])
-                T[(b, tag)] = d
+                keys.put(T, "T", (b, tag), d)
+    keys.raise_if_duplicates(path)
     return O, T
 
 
@@ -259,15 +268,13 @@ def main():
     vvp_path = os.path.splitext(os.path.abspath(args.rtl_trace))[0] + ".vvp"
     rtl_trace_path = args.rtl_trace
     sinc_path = SINC
-    zeros_path = os.path.join(REPO, "rtl", "effects", "line_zeros.hex")
     plusargs = [f"+PCONFIG={PCONFIG[slug]}",
                 f"+NBLOCKS={n_blocks}",
                 f"+RENDER0={model_trace['settle_blocks']}",
                 f"+TRACE={rtl_trace_path}",
                 f"+INFILE={os.path.join(art, 'rtl', slug + '_in.hex')}",
                 f"+CTRLFILE={os.path.join(art, 'rtl', slug + '_ctrl.hex')}",
-                f"+SINC={sinc_path}",
-                f"+ZEROS={zeros_path}"]
+                f"+SINC={sinc_path}"]
     run_sim(args.sim, args.tb, vvp_path, "/tmp/sxt023_verilator", plusargs)
 
     rtl = parse_tb_trace(rtl_trace_path)

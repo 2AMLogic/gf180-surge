@@ -34,9 +34,9 @@
 //
 // Control-plane boundary: cfg_fx_bypass, cfg_fx_disable,
 // cfg_slot{3,4}_occupied, cfg_slot{3,4}_reload, cfg_slot{3,4}_c[5] (Q3.29
-// biquad coefficients) are configuration-bus pokes (the reverb1_core.sv
-// `cfg_*` preload convention, applied per block because the lifecycle and
-// gating controls are exercised as per-block stimulus); the per-block
+// biquad coefficients) are configuration-bus input ports (applied per block
+// because the lifecycle and gating controls are exercised as per-block
+// stimulus); the per-block
 // glob_in bit and in_l/in_r[32] (Q10.21) are block I/O. `state_reset` is the
 // panic/all-notes-off path (both instances cleared, ring memory dropped).
 //
@@ -48,7 +48,23 @@ module rf_global34_core (
     input  logic        clk,
     input  logic        state_reset,
     input  logic        start_block,
-    output logic        block_done
+    output logic        block_done,
+    // result words (promoted from internal arrays, #580): keeps the datapath
+    // observable so synthesis cannot prune it as dead logic
+    output logic signed [31:0] out_l [32],
+    output logic signed [31:0] out_r [32],
+    output logic        glob_out,
+    // control-plane config bus (per-block stimulus)
+    input  logic [1:0]  cfg_fx_bypass,
+    input  logic [15:0] cfg_fx_disable,
+    input  logic        cfg_slot3_occupied, cfg_slot4_occupied,
+    input  logic        cfg_slot3_reload,   cfg_slot4_reload,
+    input  logic signed [31:0] cfg_slot3_c [5],  // b0 b1 b2 a1 a2 (Q3.29)
+    input  logic signed [31:0] cfg_slot4_c [5],
+    // block I/O
+    input  logic signed [31:0] in_l [32],
+    input  logic signed [31:0] in_r [32],
+    input  logic               glob_in    // ring flag as the global1->global2 segment left it
 );
 
   localparam int BLOCK  = 32;
@@ -65,12 +81,6 @@ module rf_global34_core (
   localparam int FXSLOT_GLOBAL3 = 14, FXSLOT_GLOBAL4 = 15;
 
   // ------------------------------------------------- control-plane config
-  logic [1:0]  cfg_fx_bypass;
-  logic [15:0] cfg_fx_disable;
-  logic        cfg_slot3_occupied, cfg_slot4_occupied;
-  logic        cfg_slot3_reload,   cfg_slot4_reload;
-  logic signed [31:0] cfg_slot3_c [5];  // b0 b1 b2 a1 a2 (Q3.29)
-  logic signed [31:0] cfg_slot4_c [5];
 
   // --------------------------------------------------------- on-chip state
   logic signed [79:0] s3_reg0 [2];   // L, R (accumulator scale 21+29)
@@ -86,12 +96,6 @@ module rf_global34_core (
   logic prev_occ4 = 1'b0;
 
   // --------------------------------------------------------- block I/O
-  logic signed [31:0] in_l  [BLOCK];
-  logic signed [31:0] in_r  [BLOCK];
-  logic signed [31:0] out_l [BLOCK];    // reused in place as the running bus
-  logic signed [31:0] out_r [BLOCK];
-  logic                glob_in;   // ring flag as the global1->global2 segment left it
-  logic                glob_out;  // ... as threaded out of global4
 
   // ------------------------------------------------------------ FSM state
   localparam logic [2:0] S_IDLE=0, S_CTRL=1, S_GATE=2, S_S3=3, S_S4=4, S_DONE=5;
@@ -248,8 +252,10 @@ module rf_global34_core (
     nr00 = (144'(out_l[kk]) * c1) + (slot == 0 ? s3_reg1[0] : s4_reg1[0])
            - rndshift(144'(c3) * op0, C_FRAC);
     nr10 = (144'(out_l[kk]) * c2) - rndshift(144'(c4) * op0, C_FRAC);
+`ifndef SYNTHESIS
     if (nr00 >= REG_LIM || nr00 < -REG_LIM || nr10 >= REG_LIM || nr10 < -REG_LIM)
       $fatal(1, "slot biquad reg overflow (L) slot=%0d k=%0d", slot, kk);
+`endif
     if (slot == 0) begin s3_reg0[0] = sat80(nr00); s3_reg1[0] = sat80(nr10); end
     else           begin s4_reg0[0] = sat80(nr00); s4_reg1[0] = sat80(nr10); end
     out_l[kk] = rndsat32(op0, C_FRAC);
@@ -259,8 +265,10 @@ module rf_global34_core (
     nr01 = (144'(out_r[kk]) * c1) + (slot == 0 ? s3_reg1[1] : s4_reg1[1])
            - rndshift(144'(c3) * op1, C_FRAC);
     nr11 = (144'(out_r[kk]) * c2) - rndshift(144'(c4) * op1, C_FRAC);
+`ifndef SYNTHESIS
     if (nr01 >= REG_LIM || nr01 < -REG_LIM || nr11 >= REG_LIM || nr11 < -REG_LIM)
       $fatal(1, "slot biquad reg overflow (R) slot=%0d k=%0d", slot, kk);
+`endif
     if (slot == 0) begin s3_reg0[1] = sat80(nr01); s3_reg1[1] = sat80(nr11); end
     else           begin s4_reg0[1] = sat80(nr01); s4_reg1[1] = sat80(nr11); end
     out_r[kk] = rndsat32(op1, C_FRAC);

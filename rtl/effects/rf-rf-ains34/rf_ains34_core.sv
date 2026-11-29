@@ -51,6 +51,10 @@ module rf_ains34_core (
     input  logic        state_reset,
     input  logic        start_block,
     output logic        block_done,
+    // result words (promoted from internal arrays, #580): keeps the datapath
+    // observable so synthesis cannot prune it as dead logic
+    output logic signed [31:0] out_l [32],
+    output logic signed [31:0] out_r [32],
     // control-plane config (per-block stimulus; Q3.29 coefficients b0 b1 b2 a1 a2)
     input  logic [1:0]  cfg_fx_bypass,
     input  logic [15:0] cfg_fx_disable,
@@ -96,8 +100,6 @@ module rf_ains34_core (
   logic prev_occ4 = 1'b0;
 
   // --------------------------------------------------------- block I/O
-  logic signed [31:0] out_l [BLOCK];    // reused in place as the running bus
-  logic signed [31:0] out_r [BLOCK];
   logic                sc_out;          // ... as threaded out of ains4
 
   // ------------------------------------------------------------ FSM state
@@ -255,8 +257,10 @@ module rf_ains34_core (
     nr00 = (144'(out_l[kk]) * c1) + (slot == 0 ? s3_reg1[0] : s4_reg1[0])
            - rndshift(144'(c3) * op0, C_FRAC);
     nr10 = (144'(out_l[kk]) * c2) - rndshift(144'(c4) * op0, C_FRAC);
+`ifndef SYNTHESIS
     if (nr00 >= REG_LIM || nr00 < -REG_LIM || nr10 >= REG_LIM || nr10 < -REG_LIM)
       $fatal(1, "slot biquad reg overflow (L) slot=%0d k=%0d", slot, kk);
+`endif
     if (slot == 0) begin s3_reg0[0] = sat80(nr00); s3_reg1[0] = sat80(nr10); end
     else           begin s4_reg0[0] = sat80(nr00); s4_reg1[0] = sat80(nr10); end
     out_l[kk] = rndsat32(op0, C_FRAC);
@@ -266,8 +270,10 @@ module rf_ains34_core (
     nr01 = (144'(out_r[kk]) * c1) + (slot == 0 ? s3_reg1[1] : s4_reg1[1])
            - rndshift(144'(c3) * op1, C_FRAC);
     nr11 = (144'(out_r[kk]) * c2) - rndshift(144'(c4) * op1, C_FRAC);
+`ifndef SYNTHESIS
     if (nr01 >= REG_LIM || nr01 < -REG_LIM || nr11 >= REG_LIM || nr11 < -REG_LIM)
       $fatal(1, "slot biquad reg overflow (R) slot=%0d k=%0d", slot, kk);
+`endif
     if (slot == 0) begin s3_reg0[1] = sat80(nr01); s3_reg1[1] = sat80(nr11); end
     else           begin s4_reg0[1] = sat80(nr01); s4_reg1[1] = sat80(nr11); end
     out_r[kk] = rndsat32(op1, C_FRAC);

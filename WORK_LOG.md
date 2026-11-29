@@ -2,8 +2,330 @@
 
 Recent merged pull requests and closed issues. Entries record forge events only; acceptance and claim limits remain in each committed evidence record. Initial history window: 2026-09-30 onward.
 
+## Archives
+
+- [2026-09](work_log/WORK_LOG_2026-09.md)
+
+## Entries
+
+### 2026-11-29
+
+- **PR #838**: chore: resync installed Loom surfaces
+
+### 2026-11-25
+
+- **PR #835**: test(t1-physical): add live control for trial-vs-baseline netlist check
+- **Issue #834** (closed): Add a live negative control for the trial-vs-baseline netlist equality check
+- **PR #833**: test(t1-physical): bind trial LVS reference hash to the trial netlist
+- **Issue #831** (closed): Bind each archived P&R trial's committed netlist to its LVS reference hash
+- **PR #830**: Record the M5 strap-offset trial that reproduced the four baseline opens
+
+### 2026-11-24
+
+- **PR #828**: test: assert trial.py runs pin_geometry_probe.py under relative argv
+- **Issue #827** (closed): Add a source-level regression control for relative probe argv in trial.py
+- **PR #826**: fix: run trial geometry probe with cwd=trial dir and relative argv
+- **Issue #815** (closed): Trial evidence records carry absolute agent-worktree paths (signoff/t1-physical/trials/)
+- **PR #813**: Retain the bounded M4 routing trial with directly auditable OpenROAD logs
+- **Issue #819** (closed): Run the SXT-019 provenance self-test once across its ten baseline output checks
+- **PR #822**: test: share one baseline --negative-control run across ten SXT-019 consumers
+
+### 2026-11-23
+
+- **Issue #816** (closed): signoff/t1-physical README records klayout-tools#6986 as an open upstream gap; it closed COMPLETED on 2026-11-23
+- **PR #817**: docs(t1-physical): record klayout-tools#6986 close in DRC --rerun evidence
+- **PR #814**: refactor: remove never-instantiated fx_line_ext.sv, fix bench docs
+- **Issue #635** (closed): Remove never-instantiated fx_line_ext.sv: the SXT-023 'external-memory model' is dead and has drifted from the inline arrays the bench uses
+- **PR #806**: feat(signoff): check t1-physical antenna ERC under klt 0.9.2 (T1 item 11 ERC re-run)
+- **Issue #803** (closed): T1 item 11: re-run ERC for the three routed groups under klt 0.9.2, which has the gf180mcu antenna table (0.8.0 pin reports not_checked)
+- **Issue #802** (closed): T1 item 1: re-measure the six NO_VERDICT synthesis groups with the yosys-abc handshake wedge excluded (every log stops at the wedge's signature line; no in-run CPU reading exists)
+- **PR #808**: signoff(t1-item1): measure the six NO_VERDICT groups computing in-run; guard regen.py against the yosys-abc wedge
+
+### 2026-11-19
+
+- **Issue #647** (closed): Publish duplicate-checkpoint input refusals in the velocity, play-mode, sine and control harnesses
+- **PR #800**: fix(tools): publish duplicate-checkpoint input refusals in the sine and control harnesses
+- **PR #797**: ci: retry the pinned Icarus install after apt failures
+- **Issue #796** (closed): CI flake: pinned iverilog apt install fails on a mirror connection error, failing the simulator leg before any test runs
+- **PR #795**: fix: derive dry tail-gate parity verdict from executed pairs
+- **Issue #793** (closed): Derive dry parity from executed pairs in the tail-gate runner
+- **Issue #167** (closed): Re-grade the 4 STALE SXT-034 spectral_corr artifacts on the oracle host under the #110 definition
+- **Issue #645** (closed): Decide and land compare_pm_rtl_model.py on run_leaf_comparison: its model trace carries blocks[].slots, not the blocks[].voices the shared minimum requires
+- **PR #789**: refactor(sxt-043): route the play-mode exactness harness through run_leaf_comparison
+- **Issue #791** (closed): Remove unused imports left in compare_reverb2_reference.py by #786
+- **PR #792**: refactor: remove unused chorus imports from the Reverb2 comparator
+- **PR #790**: refactor: share the grading/report block between the Chorus and Reverb 2 comparators
+- **Issue #787** (closed): Share the identical grading and report block in the Chorus and Reverb 2 comparators
+- **PR #788**: fix: name the DEVNULL'd compile streams in _rtl_compile_common's quiet_compile fallback
+- **Issue #785** (closed): _rtl_compile_common's compile-failure message names a stream DEVNULL'd by quiet_compile=True (3 of 6 adopted leaves)
+- **PR #786**: fix(tools): drive the SXT-039 NC-C subtype-change refusal through the real runner
+- **Issue #784** (closed): Remove the duplicate subtype-reset guard from the SXT-039 NC-C evidence tool
+- **PR #652**: refactor(sxt-036): route the velocity exactness harness through run_leaf_comparison
+- **Issue #631** (closed): Remove the private build_and_run/main copies in compare_vel_rtl_model.py and compare_pm_rtl_model.py: last two leaf harnesses off the shared run_leaf_comparison path
+
+### 2026-11-18
+
+- **PR #689**: refactor(tools): delegate the wavetable renderer's render loop to the shared harness
+- **Issue #663** (closed): Remove the private render_bus copy in tools/render_wt_reference.py: it is the shared _render_reference_common.render_bus with a different constructor call
+- **PR #708**: fix(model): coerce AW-49 input-boundary quantizer to double, restoring numpy-version-invariant stimulus
+- **Issue #668** (closed): SXT-028a: AW-49 canonical stimulus quantization is numpy-major-version sensitive (NEP 50) — disposition needed
+- **PR #777**: docs: append merged-tree re-derivation addendum to voice mutant evidence record
+- **Issue #775** (closed): Append a dated merged-tree addendum to reports/voice-mutant-regeneration/EVIDENCE.md
+- **PR #636**: fix(rtl): regenerate the two voice negative controls as single-line mutants
+- **Issue #622** (closed): Regenerate the two drifted tb_voice.sv negative controls and re-derive the T1 item 9 attestation
+- **PR #774**: ci: run required checks on merge_group and audit the queue's trial merges
+- **Issue #772** (closed): Merge queue: add the merge_group trigger and adapt the PR-metadata gates
+
+### 2026-11-17
+
+- **PR #769**: docs(sxt-028): re-render NC-RNG-EXCLUSION gate-control transcript to post-#353 coverage counts
+- **Issue #766** (closed): SXT-028-rng gate-control transcript counts drifted from a fresh render (coverage table evolved since #122)
+- **PR #767**: docs(tools): describe the per-process scratch root in the coverage negative-controls header
+- **Issue #760** (closed): Coverage negative-controls transcript header names a scratch root the runner no longer uses
+- **PR #765**: fix(tools): per-run scratch root for rf_* negative controls
+- **Issue #762** (closed): Four rf_* negative-control tools share a fixed host-global WORKDIR with deterministic artifact names: concurrent same-tool runs can tear each other's traces
+- **PR #764**: ci: cap provenance-audit checkout step at 5 minutes (second stall, #763)
+- **Issue #763** (closed): CI: a 15-minute actions/checkout stall burned the provenance-audit job's entire 15-minute budget (PR #752); second occurrence after #728
+- **PR #752**: docs(signoff): record surgical-edit path for count-moving item 9 re-attests
+- **Issue #750** (closed): klt signoff --attest 9 cannot regenerate the item 9 envelope after a count-moving inventory edit (cold_start audits the stale envelope it is replacing)
+- **PR #698**: fix(fixtures): record the live rendering engine in reference sidecars (F-660-1)
+- **Issue #671** (closed): Reference sidecars inherit engine identity from the extractor inputs, so it does not identify the rendering engine (F-660-1)
+- **PR #761**: test(lpmoog): pin the comparator exit-2 coefficient-length boundary
+- **Issue #753** (closed): compare_lpmoog_model.py's exit-2 refusal boundary is not pinned by any test, so it can regress to 1 silently
+- **PR #759**: evidence: annotate open-pin corroboration with the measured tie-cell subset
+- **Issue #747** (closed): Annotate the open-pin probe's pnr corroboration with the measured tie-cell decomposition
+- **PR #756**: gitignore: ignore signoff re-derivation venvs
+- **Issue #754** (closed): .gitignore has no venv rule, so the envelope-re-derivation venv a worktree needs is stageable by a stray git add -A
+- **PR #755**: fix(tools): per-process scratch root for coverage negative controls
+- **Issue #751** (closed): tools/coverage_negative_controls.py rmtree's a fixed /tmp scratch root, so two concurrent runs on one host fail each other
+- **PR #748**: test(signoff): assert each committed envelope names the klayout-tools pin
+- **Issue #743** (closed): item-10 envelope provenance records a local dev klt build, not the signoff pin, and no check notices
+- **PR #703**: fix: refuse silent engine taps and honor the exit-2 refusal contract
+- **Issue #681** (closed): compare_lp12_model.py: a present-but-silent engine tap still grades the engine stability leg BOUNDED (and refusals exit 1, not the documented 2)
+- **PR #746**: evidence(t1-physical): commit the open-pin extraction probe records and re-bind them in the flow test
+- **Issue #679** (closed): Commit a reproducible probe for the four open input pins behind the ext_mem_instr LVS mismatch
+- **PR #744**: docs(sxt-024): annotate rtl-exactness digest provenance; refresh DAG evidence hash
+- **PR #741**: chore(loom): resync installed Loom to v0.19.1306
+- **PR #740**: test(ci-policy): scan *.yaml workflows, accept subpath pins, exempt reusable-call jobs
+- **PR #739**: ci: correct the rtl-lint cache-miss figures in the timeout comments
+- **PR #738**: docs(sxt-024): measure the iverilog-pin vs 13.0 exactness question; land the environment refutation record (#720)
+- **Issue #737** (closed): SXT-024 rtl-exactness.json: annotate digest values with their generation environment; record pinned-env digests (follow-up to #720)
+- **Issue #736** (closed): Correct the rtl-lint cache-miss timing figures committed in ci.yml (re-derived during PR #733 review)
+- **Issue #735** (closed): Widen workflow policy glob to *.yaml (follow-up from PR #733 review)
+- **Issue #720** (closed): SXT-024 Reverb1 txn_log_sha256 digests may be environment-dependent (reported, not re-derived)
+- **PR #734**: test(byte-frozen): remove the stored attested_inventories counts; gate one prose statement per item
+- **PR #733**: ci: bound the rtl-lint job and SHA-pin every workflow action, with a live policy test
+- **PR #658**: test(byte-frozen): derive the attested_inventories counts from the inventories
+- **Issue #730** (closed): ci.yml: the rtl-lint job has no timeout-minutes and four unpinned actions/* uses:, both contradicting the file's own header policies
+- **Issue #688** (closed): Derive attested_inventories counts at check time so inventory-touching PRs stop re-counting by hand
+- **Issue #649** (closed): docs/byte-frozen-sources.json attested_inventories counts are stale and nothing re-derives them
+
+### 2026-11-16
+
+- **PR #716**: chore(loom): resync installed Loom to v0.19.1302
+- **PR #729**: ci: cap tests/rtl-sim checkout steps at 5 minutes so a stalled clone fails as setup
+- **PR #727**: test: self-test the shared non-vacuity guard's bounds and message
+- **PR #712**: trace galactic_core's ABC loop reports to the counts/adv_idx memory mapping and remove them
+- **Issue #728** (closed): CI: a 28-minute actions/checkout stall burned the pytest job's 40-minute budget and red-flagged a passing suite (PR #726)
+- **Issue #723** (closed): tests/evidence_scan.py is load-bearing for 11 non-vacuity guards but is attested by nothing: weakening it restores every vacuous PASS with no record going STALE
+- **Issue #657** (closed): galactic_core: trace the unsortable-cells / ABC combinational-loop obstacle that survived the arithmetic narrowing (still NO_VERDICT)
+- **PR #725**: fix: neutralize machine paths in t1-physical pnr.failure.txt payload
+- **Issue #718** (closed): signoff/t1-physical/regen.py writes pnr.failure.txt raw — same path churn #714 fixed for t1-item1
+- **PR #697**: test: fold committed-evidence scan guards onto one shared non-vacuity helper
+- **Issue #683** (closed): Eight committed-evidence scans in tests/ pass vacuously when the directory goes empty: fold the hand-rolled count guards onto one shared helper
+- **Issue #715** (closed): Operator decision: strict required-status-checks policy blocks merging any PR whose branch is behind main (blocks #708)
+- **PR #693**: fix(tools): run the Reverb1 and AW49 RTL runners in the platform temp dir
+- **Issue #677** (closed): Make run_reverb_rtl.py and compare_rtl_model_aw49.py portable: drop the hardcoded per-user macOS temp directory
+- **PR #717**: fix: substitute machine-local paths in t1-item1 failure.txt payloads
+- **Issue #714** (closed): regen.py commits a machine-local worktree path in failure.txt
+- **PR #713**: signoff(t1-item1): attribute the five #580 synthesis timeouts by a pre-ABC operator census
+- **Issue #695** (closed): Five T1 item-1 cores reach 0.25M-2.0M cells and die in Yosys ABC at 1800 s: establish the cost driver
+
+### 2026-11-15
+
+- **PR #710**: tools: drop dead extra_summary_fields/model_trace params from _publish_refusal
+- **Issue #691** (closed): Remove the 2 dead parameters on _publish_refusal: the RTL refusal path accepts extra_summary_fields and model_trace and reads neither
+- **PR #709**: fix(tools): count executed negative-control cases instead of re-calling registries
+- **Issue #687** (closed): run_negative_control's exit code and summary line do not detect a dropped control registration
+- **PR #705**: docs(evidence): disclose the item 9 envelope's producer klt, correct stale counts
+- **Issue #670** (closed): Follow-on: Work identified in PR #659
+- **PR #672**: evidence: measure F-640-1 under the pinned oracle — release velocity does not reach audio in either leaf
+- **Issue #660** (closed): Measure F-640-1 under the pinned oracle: two committed references cite a release velocity of 100 but were rendered with 0
+- **PR #706**: refactor(tools): route the five effect-family parse_tb_trace parsers through CheckpointKeys, re-deriving their byte-frozen records
+- **Issue #666** (closed): Extend the #455 duplicate-key refusal to the five live-pinned effect-family parse_tb_trace parsers
+- **PR #696**: evidence(t1-item1): re-measure the five #580 groups at 1800 s and record rf_ains34_core's netlist as input-less
+- **PR #661**: refactor(rtl): carry galactic_core's arithmetic at integer-exact widths, not 128 bits
+- **Issue #641** (closed): galactic_core: narrow the 128-bit arithmetic so klt synthesize reaches a verdict (NO_VERDICT survives a 1800 s Yosys budget)
+- **PR #685**: refactor(model): fold the duplicated FX-runner helpers onto run_fx_model and give checkpoint_set an explicit settle
+- **Issue #682** (closed): Remove duplicated amp_to_linear_fixed/checkpoint_set/qhex in the FX runners: three re-declare run_fx_model's, the fourth is dead
+- **PR #701**: tools: drop 15 dead function parameters in 4 publication/selection tools
+- **PR #692**: refactor(model): drop six unreferenced fragments from the FX runners and comparators
+- **Issue #684** (closed): Remove 6 provably unreferenced fragments outside the frozen/attested set: dead SEQUENCES dict, 3 never-called methods, 2 unused numpy imports
+- **PR #690**: docs(readme): state both cited envelopes and the real met count, pinned by a live audit
+- **Issue #678** (closed): README "T1 signoff evidence" says one item is met; the verdict of record says two (items 9 and 10)
+- **PR #676**: docs: roadmap as of 2026-11-13
+- **PR #700**: refactor(tools): consolidate census_row and slot_entry into _census_blob_common
+- **Issue #686** (closed): Remove the 10 private census_row / slot_entry copies from the five RF extractors: the siblings #493 and #633 left behind
+
+### 2026-11-14
+
+- **PR #673**: test(checkpoint keys): audit the CASES parser inventory live instead of asserting it
+- **Issue #667** (closed): Add a live completeness control so test_checkpoint_key_uniqueness.py's "all thirteen" claim cannot silently go stale
+- **PR #674**: refactor(tools): split the 5,391-line provenance audit into nine layer modules behind a re-export facade
+- **Issue #669** (closed): Split tools/check_provenance.py (5,391 lines) into nine sibling modules behind a re-export facade
+- **PR #664**: fix(ablation_delta): route the summary and the sidecar walk through --out/--ablations
+- **Issue #654** (closed): ablation_delta.py --out <elsewhere> still overwrites the committed reports/sxt-014/ablation-summary.json
+- **PR #675**: fix(tools): grade the LP12 stability legs from the engine tap peak and the model monitor verdict
+- **Issue #653** (closed): Remove or finish the fake engine stability leg in compare_lp12_model.py: engine_state_peak_lsb is the model peak under another name
+- **PR #665**: refactor(tools): route the three live-pinned lowpass trace parsers through CheckpointKeys, re-deriving their byte-frozen records
+- **Issue #648** (closed): Extend the #455 duplicate-key refusal to the three live-pinned lowpass harnesses, carrying the byte-frozen re-derivation
+- **PR #659**: refactor(oracle): route seven renderers through render_fixture.dispatch
+- **Issue #640** (closed): Remove the nine private copies of the oracle event dispatcher: they silently drop event types rf.dispatch forwards, and one rendered a committed SXT-041 reference
+- **PR #637**: feat(tools): fold the last three mutant generators onto the shared table
+- **Issue #623** (closed): Fold the three remaining mutant generators onto the shared make_rtl_mutants table (two are byte-attested)
+
+### 2026-11-13
+
+- **PR #651**: refactor(tools): share one graphs_entry instead of 14 private copies
+- **Issue #633** (closed): Remove the 14 private graphs_entry copies from leaf extractors: one has already drifted from the other 13
+- **PR #650**: refactor(tools): share one unique-insert primitive across the leaf trace parsers so the #455 duplicate-key refusal reaches 10 of 13
+- **Issue #639** (closed): Fold the keyed-store step of the 13 private parse_tb trace parsers onto one unique-insert helper: the #455 duplicate-row refusal reached only 2 of them
+- **PR #646**: fix(ablation_delta): refuse an unread SXT-012 repeatability reference instead of citing it with a null
+- **Issue #628** (closed): ablation_delta: remove the blanket except in repeatability_bounds() that turns an unread reference into a cited null
+- **PR #643**: refactor(probes): drop the never-driven ext/state half of OpCounter and its two constant-zero ops keys
+- **Issue #630** (closed): Remove never-driven ext/state accounting from probes OpCounter: ops.ext_read_words is a constant 0 in all 76 SXT-016 records
+- **PR #642**: evidence(t1-item1): re-run galactic_core at a 1800 s Yosys budget; NO_VERDICT stands
+- **Issue #579** (closed): T1 item 1: galactic_core synthesis exceeds klt's 300 s Yosys limit (generic abc on ~272k cells)
+- **PR #632**: fix(signoff): list the four unlisted item 9 benches and gate inventory completeness mechanically
+- **Issue #624** (closed): signoff/t1-item9-inventory.json is missing three tests/test_*.py files it claims to list
+- **PR #629**: docs: record that the two signoff attestations pin their whole inventories
+- **Issue #627** (closed): docs/byte-frozen-sources omits the tests/ and rtl/ files the signoff attestations also pin live
+- **PR #626**: ci: install slow-controls deps from requirements-ci.txt, not floating numpy/pytest
+- **Issue #621** (closed): Remove the unpinned numpy/pytest install in slow-controls.yml: route it through requirements-ci.txt like the other CI jobs
+- **PR #625**: feat(tools): declare the 16 copy-style RTL mutants in one generator table with a --check drift gate
+- **Issue #620** (closed): Consolidate hand-copied RTL negative-control mutants onto the existing generator + --check pattern (two have drifted)
+- **Issue #277** (closed): worktree.sh's pre-creation OPEN_PR guard blocks Doctor from creating a worktree for an existing issue-linked PR
+
+### 2026-11-12
+
+- **PR #617**: Bump Repo Skills 0.25.10 -> 0.26.1
+
+### 2026-11-10
+
+- **PR #611**: fix: make SXT-023 smoke driver portable (PATH iverilog, temp workdir)
+- **Issue #607** (closed): Make tools/smoke_fx_exactness.py portable: iverilog from PATH, temp workdir
+- **PR #609**: refactor: fold 7 more private sha256 file hashers into oracle_common.sha256_file
+- **Issue #608** (closed): Fold 7 remaining private sha256 hashers into oracle_common.sha256_file
+
+### 2026-11-08
+
+- **PR #605**: refactor: fold 12 private sha256 hashers into oracle_common.sha256_file
+- **Issue #604** (closed): Consolidate 12 duplicated sha256_file helpers in tools/ onto oracle_common.sha256_file
+- **PR #603**: refactor: share one write_hex stimulus writer across model runners
+- **Issue #602** (closed): Remove duplicated write_hex helper: 10 copies across model run_model*.py scripts
+
+### 2026-11-07
+
+- **PR #598**: Bump Repo Skills 0.25.1 -> 0.25.10
+
+### 2026-11-06
+
+- **PR #594**: refactor: move SXT-019 negative-control scaffolding into its own module
+- **Issue #576** (closed): Split check_provenance.py: move ~3,950 lines of negative controls into a sibling module
+- **PR #595**: refactor: replace line_zeros.hex readmemh with zero-init loops
+- **Issue #369** (closed): Remove rtl/effects/line_zeros.hex: 2.3 MB of identical zero lines replaceable by an init loop
+- **PR #593**: refactor: share Classic/Sine fixture override-readback core
+- **Issue #495** (closed): Consolidate duplicated fixture_config override/readback code (classic, sine)
+- **PR #591**: refactor: share census_blob and git_blob_sha1 across extractor leaves
+- **Issue #493** (closed): Consolidate duplicated census_blob / git_blob_sha1 helpers (19 + 13 private copies) into a shared module
+- **PR #592**: chore: remove 31 byte-identical report artifacts, keep canonical copies
+- **PR #589**: feat: attest T1 item 9 testbenches with klt --attest and re-check in signoff.yml
+- **Issue #538** (closed): T1 item 9 (testbenches shipped): testbench inventory over tests/, the RTL benches and the evidence harnesses, attested with klt signoff --attest 9
+- **PR #586**: feat(rtl): expose result words as output ports on six T1 cores
+- **PR #585**: fix(signoff): re-hash committed netlists in item-1 freshness checks and attest reverb1_core
+- **PR #582**: docs: record galactic_core NO_VERDICT and fixed klt Yosys budget
+- **Issue #537** (closed): T1 item 1 (design sources): Yosys gate-level netlists for the 11 product-class RTL modules on gf180mcu, with an attested source inventory
+- **PR #581**: fix(rtl): guard sim-only $fatal and string ROM init under SYNTHESIS for T1 synthesis
+- **Issue #572** (closed): T1 item 1: 8 product groups unsynthesizable after sv2v (assertions, string ROM path, galactic timeout)
+- **PR #573**: feat(signoff): record sv2v-route synthesis outcomes for 8 blocked groups
+
+### 2026-11-05
+
+- **PR #571**: evidence: regrade uni2-poly and uni16-smoke on the pinned oracle under #110
+- **Issue #485** (closed): SXT-034: re-grade uni2-poly and uni16-smoke spectral_corr on the pinned oracle under the #110 definition
+
+### 2026-11-04
+
+- **PR #567**: SXT-028e-sse: republish negative controls under shared spectral_corr
+- **Issue #564** (closed): Re-grade SXT-028e-sse negative controls on a matching-digest glibc host (split from #270 item 2)
+
+### 2026-11-02
+
+- **PR #561**: docs(sxt-023): re-run delay/EQ negative controls and Verilator/EQ RTL legs on current comparator
+- **Issue #473** (closed): RTL: logical4_core has 3 non-port signals read but undriven in standalone elaboration (Verilator UNDRIVEN)
+
+### 2026-11-01
+
+- **PR #559**: docs(decision-records): ratify eight GPL-boundary records under the #25 principle (operator, 2026-10-29)
+- **Issue #25** (closed): SXT-019: Reuse substrate adoption decision
+
+### 2026-10-31
+
+- **PR #556**: Bump Repo Skills 0.24.7 -> 0.25.1
+- **PR #553**: docs: record ext_mem_instr LVS root cause and klt --check reproducibility
+- **Issue #544** (closed): T1 items 2/3/4/11: gf180mcu physical flow (P&R, DRC, LVS, ERC) — split from #24, no FPGA dependency
+
+### 2026-10-30
+
+- **PR #551**: fix: triage T1 physical-flow findings and clear DRC via power config
+- **PR #549**: feat: add T1 physical-flow evidence for 3 synthesized product groups
+
+### 2026-10-27
+
+- **PR #541**: feat: attest T1 item 10 repo hygiene with klt signoff --attest and bump klt pin
+- **Issue #539** (closed): T1 item 10 (repo hygiene): hygiene inventory over README, license and CI, attested with klt signoff --attest 10
+- **PR #540**: feat: add partial gf180mcu synthesis record for T1 item 1
+
+### 2026-10-23
+
+- **PR #515**: fix(rtl): promote rf_send34_core cfg and block inputs to ports
+- **Issue #479** (closed): RTL: rf_send34_core has 19 non-port signals read but undriven in standalone elaboration (Verilator UNDRIVEN)
+- **PR #533**: feat: fail-closed evidence writer and manifest checker for the artifact store
+- **Issue #532** (closed): Adopt the common artifact store for sim evidence (manifests in git, bytes via klt artifact)
+
+### 2026-10-22
+
+- **PR #530**: test: pin NC-B RTL mip-mutant control to the -hi-v1 fixture and correct its evidence
+- **Issue #529** (closed): wavetable RTL negative control --mutant (WAVETABLE_MUTANT_MIP) does not fail on seq-wt-base-v1 / seq-wt-pitch-extremes-v1
+- **PR #519**: fix(rtl): load wavetable_core sinc ROM through a write port
+- **Issue #471** (closed): RTL: wavetable_core has 2 non-port signals read but undriven in standalone elaboration (Verilator UNDRIVEN)
+- **PR #516**: refactor(rtl): make rf_bins12_core config and block inputs module ports
+- **Issue #476** (closed): RTL: rf_bins12_core has 11 non-port signals read but undriven in standalone elaboration (Verilator UNDRIVEN)
+- **PR #518**: refactor(rtl): expose reverb1_core coefficient plane and block inputs as ports
+- **Issue #472** (closed): RTL: reverb1_core has 17 non-port signals read but undriven in standalone elaboration (Verilator UNDRIVEN)
+- **PR #512**: fix(rtl): drive rf_global34_core config and block inputs through ports
+- **Issue #478** (closed): RTL: rf_global34_core has 11 non-port signals read but undriven in standalone elaboration (Verilator UNDRIVEN)
+
+### 2026-10-21
+
+- **PR #525**: fix: default Surge oracle paths to repo-local oracle/build/surge
+- **PR #523**: fix(rtl): remove initial drive of logical4_core block_done and its MULTIDRIVEN waiver
+- **PR #522**: fix(rtl-lint): refresh waivers and keep latch control live without a LATCH waiver
+- **PR #521**: Bump Repo Skills 0.24.3 -> 0.24.7
+- **PR #513**: fix(rtl): make rf_global2_core config and block inputs real ports
+- **PR #511**: fix(rtl): promote galactic_core coefficient and block inputs to ports
+- **Issue #524** (closed): Remove hard-coded user-home paths: build or resolve the Surge XT oracle engine in-repo
+- **Issue #520** (closed): rtl-lint: negative controls report CONTROL-BROKEN (baseline did not PASS) on main since #437
+- **Issue #477** (closed): RTL: rf_global2_core has 9 non-port signals read but undriven in standalone elaboration (Verilator UNDRIVEN)
+- **Issue #474** (closed): RTL: galactic_core has 11 non-port signals read but undriven in standalone elaboration (Verilator UNDRIVEN)
+- **Issue #470** (closed): RTL: logical4_core `block_done` driven from both an initial block and always_ff (Verilator MULTIDRIVEN, logical4_core.sv:226)
+
 ### 2026-10-20
 
+- **PR #499**: ci: gate committed klt signoff T1 verdict with byte-compare workflow
+- **Issue #498** (closed): T1: commit a klt signoff block manifest and gate its verdict in CI
+- **PR #437**: Add static Verilator RTL lint gate and RTL classification manifest (#434)
+- **Issue #434** (closed): Add static RTL lint gate (Verilator) and classify product vs sim-only/mutant RTL
 - **PR #508**: docs(sxt-023): Delay reference contract and substitute-build qualification report
 - **Issue #507** (closed): Define and qualify the canonical Delay reference contract (#16 / #12)
 
@@ -219,115 +541,6 @@ Recent merged pull requests and closed issues. Entries record forge events only;
 - **Issue #134** (closed): SXT-028b artifact no longer byte-reproducible by its own generator (sxt015_reconciliation snapshot + stale justification_text_finding)
 - **Issue #132** (closed): Tooling: extract_phaser_inputs.py modulation screen is the same silent no-op (iterates md dict keys)
 - **Issue #117** (closed): SXT-015/017 accounting: replace Conditioner no_long_buffer placeholder with SXT-028b measured state; fix 'no delay line' and 'gate/LFO' labels
-
-### 2026-09-25
-
-- **PR #131**: #116: chorus extractor FX-modulation screen walks the real md structure (was a silent no-op)
-- **PR #129**: SXT-028e/#57: Distortion effect leaf — frozen fixed model, exact RTL, per-instance state, reference leg NOT_RUN
-- **PR #118**: SXT-028b (#54): Conditioner effect leaf - frozen model, exact RTL, live negative controls
-- **PR #128**: SXT-028f/#58: Reverb 2 tank reverb — frozen fixed-point model, exact RTL, per-instance state, oracle leg named
-- **PR #124**: SXT-028g/#59: Phaser effect leaf — frozen model, exact RTL, per-instance state, oracle gap named
-- **PR #120**: SXT-028d/#56: Global FX slot 2 routing form — fixed model, exact RTL, per-instance state, oracle gap named
-- **PR #115**: SXT-024/#108: keep the bespoke reverb tail window; NO_VERDICT refusal + model_tail_present transparency; regeneration sequenced behind #112
-- **PR #113**: #100: wet-path tail gate on the stereo effect-slice comparators; rms_diff_dbfs floor; spectral_corr characterization
-- **PR #109**: SXT-017 stage 2: gate candidate bundles on SXT-016 cost closure and escalate the profile-v1 freeze
-- **PR #106**: feat: SXT-042/#76 keytrack modsource — frozen model, exact RTL
-- **PR #103**: SXT-038/#72: LP 24 dB filter leaf — frozen model, exact RTL, pinned-kernel reference
-- **PR #105**: SXT-039/#73: LP Legacy Ladder filter — frozen model, exact RTL, pinned-kernel reference (oracle-free)
-- **PR #99**: #93: gate the tail region in the shared audio comparator (verdict, not advisory)
-- **PR #98**: SXT-095: audit pre-fix shared-comparator rms_diff_dbfs polarity
-- **Issue #116** (closed): Tooling: extract_chorus_inputs.py modulation screen is a silent no-op (iterates md dict keys)
-- **Issue #57** (closed): SXT-028e: Distortion effect leaf (multiband + waveshaper drive)
-- **Issue #54** (closed): SXT-028b: Conditioner effect leaf (gate/compressor/LFO)
-- **Issue #58** (closed): SXT-028f: Reverb 2 effect leaf (sst-effects tank reverb)
-- **Issue #59** (closed): SXT-028g: Phaser effect leaf (sst-effects Phaser)
-- **Issue #56** (closed): SXT-028d: Routing-form leaf: Global FX slot 2 (second concurrent global FX instance)
-- **Issue #108** (closed): Tooling: unify compare_reverb_model.py's tail check onto the shared declared_tail_region()/tail_check() shape
-- **Issue #100** (closed): Tooling: extend the #93 wet-path tail gate to the stereo effect-slice comparators; decide the -Infinity / spectral_corr metric findings
-- **Issue #76** (closed): SXT-042: voice leaf — modulation behavior: keytrack
-- **Issue #73** (closed): SXT-039: voice leaf — filter algorithm: LP Legacy Ladder
-- **Issue #93** (closed): SXT-028c follow-up: gate tail-region check in the shared audio comparator (verdict, not advisory)
-- **Issue #95** (closed): Tooling: audit pre-fix shared-comparator outputs for inverted rms_diff_dbfs flags
-
-### 2026-09-24
-
-- **PR #92**: SXT-040/#74: Sine oscillator — fixed model, exact RTL, reference fixtures
-- **PR #91**: SXT-028c/#55: Chorus — fixed model, exact RTL, per-instance state, shared-delay-semantics dependency noted
-- **Issue #74** (closed): SXT-040: voice leaf — oscillator family: Sine
-- **Issue #55** (closed): SXT-028c: Chorus effect leaf (sst-effects Chorus, delay-line class)
-
-### 2026-09-23
-
-- **PR #88**: SXT-034/#68: unison stack — fixed model, exact RTL, declared max unison
-- **PR #90**: SXT-028a/#53: Airwindows Galactic — fixed model, exact RTL, reference fixtures
-- **PR #89**: SXT-035/#69: modwheel — control-path leaf, exact RTL, reference fixtures
-- **Issue #68** (closed): SXT-034: voice leaf — unison stack topology (>1 voice)
-- **Issue #53** (closed): SXT-028a: Airwindows algorithm leaf: Galactic (id 49)
-- **Issue #69** (closed): SXT-035: voice leaf — modulation behavior: modwheel
-
-### 2026-09-22
-
-- **PR #87**: SXT-033/#67: Classic oscillator class — parameter coverage extension
-- **PR #85**: SXT-037/#71: LP 12 dB filter — parameterized leaf, exact RTL, stability corners
-- **PR #86**: SXT-026a/#48: voice-slice generality — parameterized class, 2 presets verified
-- **PR #84**: SXT-032/#66: LFO modulation — fixed model, exact RTL, reference fixtures
-- **PR #83**: DAG: mark SXT-021/SXT-024 PASS (bookkeeping catch-up)
-- **PR #82**: DAG: final board refresh after waves 5-9
-- **PR #81**: SXT-029: coverage v1 — per-preset statuses over committed evidence, honest denominators
-- **PR #65**: SXT-028: effects leaf generator + first recovery-ordered leaves filed
-- **PR #78**: SXT-027: voice-feature leaf generator + first recovery-ordered leaves filed
-- **PR #80**: SXT-025: recompile integration image at format 1.1.0 (fixes #79)
-- **PR #52**: SXT-026: wavetable assets + playback — compiler manifest, fixed model, exact RTL, external-residency traffic
-- **PR #49**: SXT-025: one complete wet preset through the integrated model+RTL path
-- **Issue #67** (closed): SXT-033: voice leaf — oscillator family: Classic
-- **Issue #71** (closed): SXT-037: voice leaf — filter algorithm: LP 12 dB
-- **Issue #48** (closed): SXT-026a: voice-leaf scope extension — second voice slice (blocks #18's supported-status row)
-- **Issue #66** (closed): SXT-032: voice leaf — modulation behavior: lfo
-- **Issue #22** (closed): SXT-029: Run full qualification and publish coverage
-- **Issue #21** (closed): SXT-028: Expand effects by measured recovery
-- **Issue #20** (closed): SXT-027: Generate remaining voice-feature leaf issues
-- **Issue #79** (closed): SXT-020: pre-existing CI red on main — tests/test_sxt025_integration.py image-format mismatch (1.0.0 vs 1.1.0)
-- **Issue #19** (closed): SXT-026: Add Wavetable asset and playback support
-- **Issue #18** (closed): SXT-025: Pass one complete wet preset
-
-### 2026-09-21
-
-- **PR #47**: SXT-019: decision record 0003 — Reverb1 DELAY_TIME_TABLES constants
-- **PR #46**: SXT-023 follow-up: delay tb exactness, budget diagnosis for SXT-017, NC-b provenance
-- **PR #43**: SXT-024: Reverb1 — fixed model, exact RTL, measured buffers, tail + stability controls
-- **PR #44**: SXT-023: Delay + EQ — fixed models, exact RTL, per-instance state, ext-mem interface
-- **PR #42**: SXT-021: timed control + scheduling — event queues, voice alloc, worst-case accounting, RTL schedule equality
-- **Issue #17** (closed): SXT-024: Implement Reverb1
-- **Issue #14** (closed): SXT-021: Implement timed control and scheduling
-
-### 2026-09-20
-
-- **PR #41**: DAG: board refresh after waves 4-5
-- **PR #40**: SXT-022: first dry voice slice — frozen fixed model, exact RTL equality, reference error report
-- **PR #39**: SXT-020: patch-image compiler v1 — versioned IR, explicit rejections, golden suite, corpus scan
-- **PR #38**: SXT-016: kernel cost probes — cycles/RAM/bandwidth under named assumptions
-- **PR #37**: SXT-017 DRAFT: bundle comparison + per-preset predictions (freeze blocked on listening + probes)
-- **PR #36**: DAG: board refresh after waves 2-3
-- **PR #35**: SXT-014 apparatus: one-effect-at-a-time ablation renders + diagnostic deltas (labels blocked on listening)
-- **PR #34**: SXT-015: resource accounting model — per-instance FX/voice state, memory transactions, budget closure
-- **PR #33**: SXT-013 apparatus: candidate slates, listening harness, DRAFT fidelity policy (freeze blocked on human listening)
-- **PR #32**: SXT-012: versioned render fixtures — sequences, wet/dry renders, repeatability evidence
-- **PR #31**: SXT-011: normalized patch graphs — all 3,561 presets via native loader
-- **PR #30**: SXT-018: backlog DAG + evidence-derived status board
-- **PR #28**: SXT-010: pinned native oracle — manifest, drift-gated build, 3,561-preset load report, first note capture
-- **PR #27**: Infra: CI — census consistency check, python compile gate
-- **PR #26**: SXT-019: decision record 0001 — oracle automation source policy
-- **Issue #15** (closed): SXT-022: Qualify a first dry voice slice
-- **Issue #13** (closed): SXT-020: Compile patch images
-- **Issue #11** (closed): SXT-016: Run representative cost probes
-- **Issue #9** (closed): SXT-014: Measure effects' contribution
-- **Issue #10** (closed): SXT-015: Create resource accounting
-- **Issue #8** (closed): SXT-013: Freeze favorite selection and fidelity policy
-- **Issue #7** (closed): SXT-012: Create render fixtures
-- **Issue #6** (closed): SXT-011: Export normalized patch graphs
-- **Issue #29** (closed): SXT-018: Backlog DAG + evidence-derived status board (README marker block)
-- **Issue #5** (closed): SXT-010: Build the native oracle
-- **Issue #4** (closed): SXT-000: Preliminary static census (DONE)
 
 ### 2026-10-09
 

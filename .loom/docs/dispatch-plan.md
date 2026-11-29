@@ -11,8 +11,8 @@ different questions:
 
 The host-local layer is documented with the rest of the queue surface in
 [`daemon-reference.md`](daemon-reference.md) ("Dispatch plan (#9288)") and
-field-by-field in [`telemetry-schema.md`](telemetry-schema.md) under
-`queue.snapshot`. This document is about the second layer: the fleet merge.
+as the `loom.queue.*` span attributes in
+[`telemetry-schema.md`](telemetry-schema.md). This document is about the second layer: the fleet merge.
 
 ## Why a merge rule at all
 
@@ -39,7 +39,7 @@ A row with no repo or issue (a private row withheld from the public
 dashboard view) has nothing to fold on and stays one item per row.
 
 `step` is the role session that would advance the item: the step-dispatch
-design ([`docs/design/work-finder-step-dispatch.md`](https://github.com/rjwalters/loom/blob/main/docs/design/work-finder-step-dispatch.md)
+design ([`docs/design/work-finder-step-dispatch.md`](https://github.com/2AMLogic/loom/blob/main/docs/design/work-finder-step-dispatch.md)
 §12, #11894) dispatches one step of one item at a time, so the same issue can
 be a Builder row on one host and a Judge row on another. Those are two
 pieces of work and fold to two fleet items; only rows at the same step fold
@@ -145,7 +145,7 @@ it:
   the `HostPlan` / `FleetPlan` types in
   `loom-daemon/src/types/fleet_plan.rs`.
 - `2AMLogic/loom-ui:web/src/workQueue.ts` — `mergeFleetQueue`, over the per-host
-  `queue.snapshot` records the fleet backend stores.
+  per-host queue records the fleet backend stores.
 
 They are pinned to the same JSON fixture, kept as two identical copies:
 

@@ -9,10 +9,13 @@ Verilator), and compares with integer equality. Fast-iteration harness; the
 canonical evidence run remains the full-length iverilog run.
 """
 import argparse
+import contextlib
 import json
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -36,13 +39,29 @@ def main():
     ap.add_argument("--settle-blocks", type=int, default=SETTLE_BLOCKS)
     ap.add_argument("--tb", default=os.path.join(REPO, "rtl", "effects", "tb_fx.sv"))
     ap.add_argument("--sim", choices=["iverilog", "verilator"], default="iverilog")
-    ap.add_argument("--workdir", default="/tmp/sxt023_smoke")
+    ap.add_argument("--workdir", default=None,
+                    help="work directory (kept); default: a temporary directory removed on exit")
     ap.add_argument("--out")
     args = ap.parse_args()
 
+    iverilog = None
+    if args.sim == "iverilog":
+        iverilog = shutil.which("iverilog")
+        if iverilog is None:
+            sys.exit("error: iverilog not found on PATH (install it or use --sim verilator)")
+
+    with contextlib.ExitStack() as stack:
+        if args.workdir is None:
+            wd = stack.enter_context(
+                tempfile.TemporaryDirectory(prefix="sxt023_smoke_"))
+        else:
+            wd = args.workdir
+            os.makedirs(wd, exist_ok=True)
+        return _run(args, wd, iverilog)
+
+
+def _run(args, wd, iverilog):
     slug = args.slug
-    wd = args.workdir
-    os.makedirs(wd, exist_ok=True)
     n_total = args.settle_blocks + args.render_blocks
 
     cfg = json.load(open(os.path.join(REPO, "model/effects/fx_inputs", slug + ".json")))
@@ -130,19 +149,16 @@ def main():
     plusargs = [f"+PCONFIG={PCONFIG[slug]}", f"+NBLOCKS={n_total}",
                 f"+RENDER0={args.settle_blocks}", f"+TRACE={trace_txt}",
                 f"+INFILE={in_path}", f"+CTRLFILE={ctrl_path}",
-                f"+SINC={os.path.join(REPO, 'rtl/effects/sinc_q29.hex')}",
-                f"+ZEROS={os.path.join(REPO, 'rtl/effects/line_zeros.hex')}"]
+                f"+SINC={os.path.join(REPO, 'rtl/effects/sinc_q29.hex')}"]
     t0 = time.time()
     if args.sim == "iverilog":
-        subprocess.run(["/opt/homebrew/bin/iverilog", "-g2012", "-o", vvp,
-                        args.tb, os.path.join(REPO, "rtl/effects/fx_line_ext.sv")],
+        subprocess.run([iverilog, "-g2012", "-o", vvp, args.tb],
                        check=True)
         subprocess.run(["vvp", vvp] + plusargs,
                        check=True, stdout=subprocess.DEVNULL)
     else:
         subprocess.run(["verilator", "--binary", "--timing", "-Wno-fatal",
                         "--top-module", "tb_fx", args.tb,
-                        os.path.join(REPO, "rtl/effects/fx_line_ext.sv"),
                         "-o", "simverilator", "--Mdir", os.path.join(wd, "obj_dir")],
                        check=True)
         subprocess.run([os.path.join(wd, "obj_dir", "simverilator")] + plusargs,

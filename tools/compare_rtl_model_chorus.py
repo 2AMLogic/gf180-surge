@@ -44,6 +44,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
 sys.path.insert(0, os.path.join(REPO, "model", "effects", "type-chorus"))
 sys.path.insert(0, os.path.join(REPO, "model", "effects"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _rtl_compile_common import CheckpointKeys  # noqa: E402
 
 from chorus_model import (  # noqa: E402
     ChorusModel, ChorusParams, model_revision, G_FMT, BLOCK,
@@ -55,7 +57,6 @@ IV = os.environ.get("IVERILOG", "iverilog")
 VVP = os.environ.get("VVP", "vvp")
 TB = os.path.join(REPO, "rtl", "effects", "type-chorus", "tb_chorus.sv")
 SINC = os.path.join(REPO, "rtl", "effects", "sinc_q29.hex")
-ZEROS = os.path.join(REPO, "rtl", "effects", "line_zeros.hex")
 ART = os.path.join(REPO, "reports", "SXT-028c", "artifacts")
 
 SETTLE = 375   # int(0.25 s x 48 kHz) / 32 = 375 (the fixture harness settle)
@@ -239,8 +240,15 @@ def _int_or_x(v):
 
 
 def parse_tb_trace(path):
+    """Parse the RTL trace.  Every O, X and T key must be unique (issues
+    #455/#666): a repeated output, side-chain or checkpoint record --
+    identical or contradictory, in either order -- is refused with
+    LeafInputError rather than resolved last-row-wins.  The rule itself
+    is `CheckpointKeys`, shared with every other leaf parser instead of
+    re-stated here."""
     rev = None
     O, X, T = {}, {}, {}
+    keys = CheckpointKeys()
     with open(path) as f:
         for line in f:
             parts = line.split()
@@ -249,14 +257,17 @@ def parse_tb_trace(path):
             if parts[0] == "R":
                 rev = parts[1]
             elif parts[0] == "O":
-                O[(int(parts[1]), int(parts[2]))] = [_int_or_x(v) for v in parts[3:]]
+                keys.put(O, "O", (int(parts[1]), int(parts[2])),
+                         [_int_or_x(v) for v in parts[3:]])
             elif parts[0] == "X":
-                X[(int(parts[1]), int(parts[2]))] = [_int_or_x(v) for v in parts[3:]]
+                keys.put(X, "X", (int(parts[1]), int(parts[2])),
+                         [_int_or_x(v) for v in parts[3:]])
             elif parts[0] == "T":
                 d = {}
                 for j in range(3, len(parts), 2):
                     d[parts[j]] = _int_or_x(parts[j + 1])
-                T[(int(parts[1]), int(parts[2]))] = d
+                keys.put(T, "T", (int(parts[1]), int(parts[2])), d)
+    keys.raise_if_duplicates(path)
     return rev, {"O": O, "X": X, "T": T}
 
 
@@ -327,7 +338,7 @@ def simulate_case(name, workdir, n_blocks, ninst, in_hex, ctrl_hex, init_hex,
     trace = os.path.join(wd, "tb_trace.txt")
     plus = [f"+NINST={ninst}", f"+NBLOCKS={n_blocks}", f"+RENDER0={settle}",
             f"+TRACE={trace}", f"+INFILE={in_hex}", f"+CTRLFILE={ctrl_hex}",
-            f"+INITFILE={init_hex}", f"+SINC={SINC}", f"+ZEROS={ZEROS}",
+            f"+INITFILE={init_hex}", f"+SINC={SINC}",
             f"+REV={rev8}"]
     if reset_at is not None:
         plus.append(f"+RESETAT={reset_at}")
@@ -473,7 +484,7 @@ def main():
         trace = os.path.join(wd, "tb_trace.txt")
         plus = ["+NINST=2", "+NBLOCKS=128", f"+RENDER0={SETTLE}",
                 f"+TRACE={trace}", f"+INFILE={in_d}", f"+CTRLFILE={ctrl_d}",
-                f"+INITFILE={init_d}", f"+SINC={SINC}", f"+ZEROS={ZEROS}",
+                f"+INITFILE={init_d}", f"+SINC={SINC}",
                 f"+REV={rev8}"]
         try:
             run_sim(mpath, plus, wd)

@@ -1,18 +1,29 @@
-"""Shared harness for the classic/sine fixture-family reference renderers
+"""Shared harness for the fixture-family reference renderers
 (`tools/render_classic_reference.py` SXT-033, `tools/render_sine_reference.py`
-SXT-040).
+SXT-040, and `render_bus` alone for `tools/render_wt_reference.py` SXT-026).
 
 Policies inherited from the SXT-012 fixture harness (fixtures/
 render_fixture.py): fresh instance per render, controller reset, 0.25 s
 settle discarded, block-quantized event scheduling, tail = last event +
 tail_s, mono (L+R)/2 int16 PCM, no normalization / time warping / fades,
-clipped-sample counts recorded.
+clipped-sample counts recorded.  Events are dispatched by
+`render_fixture.dispatch` itself, so every event type that module forwards
+(including `cc`, `pitch_bend` and `channel_pressure`) is forwarded here.
 
-Both families call this module with an identical `fc.CARRIERS` /
-`fc.build_instance(surgepy, oc, carrier)` shape from their own family
-`fixture_config.py` (issue #245 dedup) -- the render/argument-parsing/
-blob-gate/sidecar logic is extracted here verbatim; only the family
-directory, issue id, and isolation-note text are parameterized.
+The classic and sine families call `run_reference_renderer` with an
+identical `fc.CARRIERS` / `fc.build_instance(surgepy, oc, carrier)` shape
+from their own family `fixture_config.py` (issue #245 dedup) -- the
+render/argument-parsing/blob-gate/sidecar logic is extracted here verbatim;
+only the family directory, issue id, and isolation-note text are
+parameterized.
+
+`render_bus` itself takes a zero-argument instance factory rather than a
+`(surgepy, oc, fc, carrier)` tuple (issue #663), so a family whose
+`build_instance` has a different signature can share the loop without
+sharing `run_reference_renderer`.  The wavetable renderer (SXT-026) does
+exactly that: its `main()` keeps its own `--inputs` / `--original`
+arguments, blob gate and sidecar schema, and passes
+`lambda: fc.build_instance(surgepy, oc, overrides, preset_rel)`.
 """
 
 import argparse
@@ -26,17 +37,41 @@ import numpy as np
 SR = 48000
 
 
+def shared_dispatch():
+    """`fixtures/render_fixture.py`'s `dispatch`, resolved on first use.
+
+    Imported lazily on purpose: both callers import THIS module before they
+    call `oc.reexec_under_pinned_python`, and `render_fixture` enforces the
+    pinned interpreter at its own import time.  By render time the caller is
+    already on that interpreter, so resolving it here keeps the callers'
+    import order (and their `--help` path) exactly as it was.
+    """
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for p in (os.path.join(repo, "fixtures"), repo, os.path.join(repo, "oracle")):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    import render_fixture
+
+    return render_fixture.dispatch
+
+
 def sha256_file(oc, path):
     return oc.sha256_file(path)
 
 
-def render_bus(surgepy, oc, fc, seq, carrier, repeats=1):
-    """Render `repeats` fresh-instance buses; returns (list_of_mono, info)."""
+def render_bus(seq, make_instance, repeats=1):
+    """Render `repeats` fresh-instance buses; returns (list_of_mono, info).
+
+    `make_instance` is a zero-argument factory returning a freshly loaded
+    engine instance -- one call per repeat, so the "fresh instance per
+    render" policy is the caller's `build_instance`, whatever its signature
+    (issue #663).
+    """
     monos = []
     total_blocks = 0
     total_samples = 0
     for _r in range(repeats):
-        s = fc.build_instance(surgepy, oc, carrier)
+        s = make_instance()
         try:
             s.pitchBend(0, 0)
             s.channelController(0, 64, 0)
@@ -56,18 +91,11 @@ def render_bus(surgepy, oc, fc, seq, carrier, repeats=1):
             total_blocks = -(-total_samples // bs)
             buf = s.createMultiBlock(total_blocks)
             quant = lambda t: -(-t // bs)  # noqa: E731
+            dispatch = shared_dispatch()
             i = 0
             b = 0
             while b < total_blocks:
-                while i < len(events) and quant(events[i]["t"]) <= b:
-                    e = events[i]
-                    if e["type"] == "note_on":
-                        s.playNote(e["channel"], e["note"],
-                                   e.get("velocity", 100), 0)
-                    elif e["type"] == "note_off":
-                        s.releaseNote(e["channel"], e["note"],
-                                      e.get("velocity", 0))
-                    i += 1
+                i = dispatch(s, events[i:], b, quant) + i
                 nxt = i
                 seg = total_blocks if nxt >= len(events) \
                     else max(quant(events[nxt]["t"]), b + 1)
@@ -130,7 +158,9 @@ def run_reference_renderer(oc, fc, repo, family_dir, issue_id,
     with open(inputs_rel, encoding="utf-8") as f:
         inputs = json.load(f)
 
-    monos, info = render_bus(surgepy, oc, fc, seq, args.carrier, args.repeats)
+    monos, info = render_bus(
+        seq, lambda: fc.build_instance(surgepy, oc, args.carrier),
+        args.repeats)
 
     os.makedirs(args.out_dir, exist_ok=True)
     wav_path = os.path.join(args.out_dir,

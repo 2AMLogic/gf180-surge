@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "kind": "generic",
+  "status": "pass",
+  "t1_item": 10,
+  "summary": "T1 item 10 (Repo hygiene): 9/9 attestation checks passed (klt signoff --attest)",
+  "source": "signoff/hygiene-inventory.json",
+  "attestation": {
+    "producer": "klt signoff --attest",
+    "inventory_schema_version": 1,
+    "hash_algorithm": "sha256-raw-bytes",
+    "check_count": 9,
+    "passed_count": 9,
+    "checks": [
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": ".github/workflows/ci.yml",
+        "passed": true,
+        "content_hash": "sha256:8cd28cd136b1d05f2fa874317074629b384ef0492473382b53fa5a69bc378d6f"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": ".github/workflows/signoff.yml",
+        "passed": true,
+        "content_hash": "sha256:83c222f219bb85b9d0f36ac84ead67f8af8c45516ba468af364abff4ac366519"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": ".github/workflows/slow-controls.yml",
+        "passed": true,
+        "content_hash": "sha256:20d9bc41395433dee4173756f58cdb01aede530464b351297c6eb087735684bd"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "LICENSE",
+        "passed": true,
+        "content_hash": "sha256:d47483eb3e7e0b8cdc6f5252d857935661943f6c10bcecf49ae4b8dfe8c26317"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "README.md",
+        "passed": true,
+        "content_hash": "sha256:178682c9c48f024092b038a8265d25e6505e424ccda63d95b6070d7989a52daf"
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "census-consistency",
+        "argv": [
+          "python3",
+          "tools/check_census_consistency.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "provenance",
+        "argv": [
+          "python3",
+          "tools/check_provenance.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "artifact-manifests",
+        "argv": [
+          "python3",
+          "tools/check_artifact_manifests.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "backlog-dag-check",
+        "argv": [
+          "python3",
+          "tools/compile_backlog_dag.py",
+          "--check"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      }
+    ]
+  },
+  "provenance": {
+    "klt_version": "0.8.0",
+    "klayout_version": null,
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "path": {
+        "path": "signoff/hygiene-inventory.json",
+        "scope": "repo"
+      },
+      "content_hash": "sha256:d68f0b4e1a4d5453e56ef652949394906ba6b0d460ad148000e680ce6fb64b93"
+    }
+  }
+}

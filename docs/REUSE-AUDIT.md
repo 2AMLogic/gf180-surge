@@ -75,6 +75,7 @@ Apache-2.0 repository by the license rule in `AGENTS.md`.
 | Candidate (source, license) | What it is | Recommendation |
 |---|---|---|
 | `klayout-tools` (`klt`) (K @ `d589330`, MIT) | Organization's ASIC-flow interface: structured synth/P&R requests, tool/PDK provenance | **Use as the flow interface** when ASIC work begins (SXT-016/031), per the TorchSynth convention. Pin a dependency, record provenance, report friction upstream. MIT attribution preserved. |
+| `sv2v` v0.0.13 (third-party tool, BSD-3-Clause per upstream; not vendored), pinned on workers via `WORKER_SV2V_VERSION` in `infra/aws/loom-worker/worker.env` | SystemVerilog-to-Verilog converter, driven by `klt synthesize` as `sv_frontend: "sv2v"` (operator ruling r6-q23, 2026-11-05, #537) | **Use as a pinned external preprocessor only**: nothing is copied into this repo. Any netlist routed through it is claimed as "RTL as written, converted by pinned sv2v 0.0.13"; the route is recorded per request (`sv_frontend`), the content hash stays on the original sources, and RTL is never edited to suit it. Fallback is `yosys-slang` (a worker-spec change). Does not transfer qualification: it is not a DSP oracle and says nothing about fidelity. |
 | Parasynth flow evidence: `pnr/klt/ladder_dp/*` requests/logs, `pnr/orfs/evidence/*` reports, `docs/pnr-synth-top.md` (P, Apache-2.0; ORFS-derived techmaps' original terms unresolved) | A placed-and-routed gf180mcu chip's evidence bundle and its honest limits (no LVS/signoff) | **Checklist only**: use as the format example for SXT-031 evidence contents. Reject verbatim wrapper/techmap copying; ORFS attribution must be traced before any copy. |
 
 ## Surge-specific prior art (user-owned)
@@ -204,7 +205,13 @@ Apache-2.0 repository by the license rule in `AGENTS.md`.
    in `reports/sxt-019/EVIDENCE.md` §20): the `provenance-audit` job checks out
    with `fetch-depth: 0` and runs the mode over `origin/<base ref>..<PR head
    sha>` — this branch's own commits, so a pull request is never judged on
-   history that was already on the base branch. Three consequences worth knowing
+   history that was already on the base branch. Since #772 the same gate also
+   runs for the merge queue's trial merges, over the merge_group event's own
+   `base_sha..head_sha`, failing closed on an absent or unfetchable base; the
+   event-plumbing method is adopted from sibling sky130-comparator#332 (pinned
+   at head `38b0058f66674085f1eacc02008d30d4c69cb80c`, merged as `8e33733d`,
+   Apache-2.0) and adapted from its standalone gate script to this
+   repository's inline workflow step — no sibling code is copied. Three consequences worth knowing
    before you push:
 
    * **Declaring late in the branch fails the gate**, which is the rule above

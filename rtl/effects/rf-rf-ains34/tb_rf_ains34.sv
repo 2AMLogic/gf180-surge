@@ -1,14 +1,9 @@
 // SXT-028i Scene-A insert FX bus, slots 3-4 (extended rack half, routing
 // form) iverilog harness.
 //
-// Instantiates rf_ains34_core, drives it from a per-block control-plane
-// stream (rf_ains34_core's config bus, poked hierarchically -- the
-// reverb1_core.sv `cfg_*` preload convention, applied per block here because
-// fx_bypass / fx_disable / occupancy / reload / coefficients are all
-// exercised as per-block stimulus by the acceptance cases and the negative
-// controls, not just as patch-level constants), and dumps per-block
-// checkpoints + output blocks for EXACT comparison against the frozen model
-// (tools/compare_rtl_model_rf_ains34.py).
+// Drives config and block inputs through the core ports on each block, and
+// records the stereo outputs and per-instance state checkpoints for exact
+// comparison against the frozen model (tools/compare_rtl_model_rf_ains34.py).
 //
 // This single harness carries BOTH required benches:
 //   * the dual-instance bench -- every checkpoint line dumps ains3's and
@@ -46,6 +41,8 @@ module tb_rf_ains34;
   logic state_reset = 1'b0;
   logic start_block = 1'b0;
   logic block_done;
+  wire signed [31:0] out_l [BLOCK];
+  wire signed [31:0] out_r [BLOCK];
 
   logic [1:0]  cfg_fx_bypass;
   logic [15:0] cfg_fx_disable;
@@ -60,6 +57,7 @@ module tb_rf_ains34;
   rf_ains34_core core (
     .clk(clk), .state_reset(state_reset),
     .start_block(start_block), .block_done(block_done),
+    .out_l(out_l), .out_r(out_r),
     .cfg_fx_bypass(cfg_fx_bypass), .cfg_fx_disable(cfg_fx_disable),
     .cfg_slot3_occupied(cfg_slot3_occupied), .cfg_slot4_occupied(cfg_slot4_occupied),
     .cfg_slot3_reload(cfg_slot3_reload), .cfg_slot4_reload(cfg_slot4_reload),
@@ -142,8 +140,8 @@ module tb_rf_ains34;
             core.s4_reg0[0], core.s4_reg0[1], core.s4_reg1[0], core.s4_reg1[1],
             core.sc_out);
     $fwrite(fd_t, "O %0d", blk);
-    for (i = 0; i < BLOCK; i++) $fwrite(fd_t, " %0d", core.out_l[i]);
-    for (i = 0; i < BLOCK; i++) $fwrite(fd_t, " %0d", core.out_r[i]);
+    for (i = 0; i < BLOCK; i++) $fwrite(fd_t, " %0d", out_l[i]);
+    for (i = 0; i < BLOCK; i++) $fwrite(fd_t, " %0d", out_r[i]);
     $fwrite(fd_t, "\n");
   endtask
 

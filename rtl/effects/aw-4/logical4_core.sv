@@ -72,6 +72,10 @@ module logical4_core #(
     input  logic        state_reset,
     input  logic        start_block,
     output logic        block_done,
+    // result words (promoted from internal arrays, #580): keeps the datapath
+    // observable so synthesis cannot prune it as dead logic
+    output logic signed [47:0] out_l [BLOCK],
+    output logic signed [47:0] out_r [BLOCK],
     // config planes (one per instance) and the input block, driven by the
     // caller through the port list
     input  logic signed [95:0] cfg  [2][0:PLANE_WORDS-1],
@@ -105,6 +109,8 @@ module logical4_core #(
   // ---- frozen ROM tables (shared by both instances; read-only)
   logic signed [39:0] sin_rom [0:TBL_WORDS-1];
   logic signed [39:0] omc_rom [0:TBL_WORDS-1];
+`ifndef SYNTHESIS
+  // Simulation: default hex paths, overridable with +SINROM= / +OMCROM=.
   string sin_path = "rtl/effects/aw-4/sin_q31.hex";
   string omc_path = "rtl/effects/aw-4/omc_q31.hex";
   initial begin
@@ -113,6 +119,13 @@ module logical4_core #(
     $readmemh(sin_path, sin_rom);
     $readmemh(omc_path, omc_rom);
   end
+`else
+  // Synthesis: same default files as literals (no string variables).
+  initial begin
+    $readmemh("rtl/effects/aw-4/sin_q31.hex", sin_rom);
+    $readmemh("rtl/effects/aw-4/omc_q31.hex", omc_rom);
+  end
+`endif
 
   // ------------------------------------------------- per-instance state
   logic signed [15:0] gcount   [2];
@@ -129,8 +142,6 @@ module logical4_core #(
   logic signed [95:0] sag_line [2][NSTAGE][NCH][RING];
 
   // ---- block I/O (in_l/in_r arrive on ports)
-  logic signed [47:0] out_l [BLOCK];
-  logic signed [47:0] out_r [BLOCK];
   logic               inst = 1'b0;          // active instance for this block
 
   // ---- instrumentation (compared as a checkpoint field, not a claim)
@@ -217,7 +228,7 @@ module logical4_core #(
   endtask
 
   initial begin
-    block_done = 1'b0;
+    // block_done: no initial drive; state_reset in always_ff sets it
     n_div = 0; n_clip = 0; n_tap3 = 0;
   end
 
@@ -369,7 +380,9 @@ module logical4_core #(
 
         S_DIVP: begin
           ii = int'(`L4_INST);
+`ifndef SYNTHESIS
           if (divop <= 0) $fatal(1, "target word non-positive (%0d)", divop);
+`endif
           w0 = 192'(cfg[ii][P_RECIP]);
           invq = 64'((w0 + 192'(divop >>> 1)) / 192'(divop));
           n_div = n_div + 1;
@@ -406,7 +419,9 @@ module logical4_core #(
 
         S_DIVN: begin
           ii = int'(`L4_INST);
+`ifndef SYNTHESIS
           if (divop <= 0) $fatal(1, "target word non-positive (%0d)", divop);
+`endif
           w0 = 192'(cfg[ii][P_RECIP]);
           invq = 64'((w0 + 192'(divop >>> 1)) / 192'(divop));
           n_div = n_div + 1;
