@@ -5,8 +5,9 @@ Scope: `logical4_core` and `rf_{ains34,bins12,global2,global34,send34}_core`
 (`galactic_core/RECORD.md`, #579/#641/#657) and is not covered here.
 
 Verdict: **no group in this set is datapath synthesizability evidence.**
-Five are NO_VERDICT (Yosys killed at a 1800 s budget); `rf_ains34_core` exits 0
-but its netlist has no datapath, for the reason in its own section below.
+Five are NO_VERDICT (Yosys killed at a 1800 s budget); `rf_ains34_core` exited 0
+with a netlist that had no datapath (historical, section below); after #514
+promoted its inputs to ports it is NO_VERDICT at klt's 300 s default budget.
 Item 1 therefore stays unclaimed in `signoff/block-manifest.json`, and none of
 these six groups is in `inventory.partial.json`.
 
@@ -183,7 +184,17 @@ Python launcher when spawning Yosys — post-`0.9.2`; no such tagged klt
 release exists as of 2026-11-21).
 
 
-## rf_ains34_core — exits 0, and is still not datapath evidence
+## rf_ains34_core — superseded by #514 (NO_VERDICT at 300 s)
+
+**Update (#514, 2026-11-29).** The input ports described below were promoted
+and `tb_rf_ains34.sv` connected to them. `signoff/t1-item1/regen.py
+rf_ains34_core` was re-run under `uvx --from klayout-tools==0.9.2 klt` from the
+committed request (no `yosys_timeout_s`, 300 s default): exit 1, Yosys killed
+inside the generic ABC pass (`4.22.1`), as the siblings are. The group is now
+NO_VERDICT (`failure.txt`, `timeout-progress.txt`); the exit-0 report and
+netlist below were removed with it. Not run: a 1800 s budget. RTL-vs-model
+exactness and the netlist control are unchanged by this. The analysis below
+describes the pre-#514 shell and is kept as history.
 
 `rf_ains34_core` is the one group of the six whose `klt synthesize` exits 0
 (`report.json`, 7467 instances, `area_um2` 248870.7648, critical path 9493.86 ps
