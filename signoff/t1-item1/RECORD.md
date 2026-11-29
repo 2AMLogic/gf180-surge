@@ -5,9 +5,11 @@ Scope: `logical4_core` and `rf_{ains34,bins12,global2,global34,send34}_core`
 (`galactic_core/RECORD.md`, #579/#641/#657) and is not covered here.
 
 Verdict: **no group in this set is datapath synthesizability evidence.**
-Five are NO_VERDICT (Yosys killed at a 1800 s budget); `rf_ains34_core` exited 0
-with a netlist that had no datapath (historical, section below); after #514
-promoted its inputs to ports it is NO_VERDICT at klt's 300 s default budget.
+All six are NO_VERDICT (Yosys killed at a 1800 s budget): five since
+2026-11-14; `rf_ains34_core` exited 0 on a netlist that had no datapath
+(historical, section below) until #514 promoted its inputs to ports, and is
+NO_VERDICT at 1800 s since the 2026-11-29 parity run (#694,
+`rf_ains34_core/RECORD.md`).
 Item 1 therefore stays unclaimed in `signoff/block-manifest.json`, and none of
 these six groups is in `inventory.partial.json`.
 
@@ -59,10 +61,20 @@ no netlist. Progress excerpts are each group's `timeout-progress.txt`.
 | `rf_global34_core` | 296 130 | 6 880 | 39 100 cells / 14 277 wires | ~250 150 |
 | `rf_bins12_core` | 296 122 | 6 878 | 39 100 cells / 14 271 wires | ~250 144 |
 | `rf_global2_core` | 295 465 | 6 875 | 39 100 cells / 14 258 wires | ~249 490 |
+| `rf_ains34_core` (2026-11-29, #694) | 296 122 | 6 878 | 39 100 cells / 14 271 wires | ~250 144 |
 
 The first three columns are klt-recorded log lines. The last column is a
 **derived** figure, not a klt-reported one: OPT_DFF runs between the dedup and
 the OPT_CLEAN it subtracts, so treat it as an order of magnitude.
+
+The sixth row is `rf_ains34_core`'s 1800 s parity run (#694), same klt, same
+Yosys, same step: killed at `4.22.1` with the `rf_bins12_core` figures to the
+cell, so its datapath — absent from the pre-#514 exit-0 shell — is in the
+design ABC is mapping. Its `timeout-progress.txt` is byte-identical to the
+committed 300 s record: every pre-ABC pass already finished inside 300 s, and
+the extra 1500 s went to ABC computing (paired in-run CPU readings in
+`rf_ains34_core/RECORD.md`). It has no `census.md`; the census below covers
+the five 2026-11-16 groups only.
 
 ### How this differs from galactic_core
 
@@ -184,16 +196,25 @@ Python launcher when spawning Yosys — post-`0.9.2`; no such tagged klt
 release exists as of 2026-11-21).
 
 
-## rf_ains34_core — superseded by #514 (NO_VERDICT at 300 s)
+## rf_ains34_core — NO_VERDICT at 1800 s (#514, #694)
+
+**Update (#694, 2026-11-29).** The 1800 s budget #514 had not tried is now
+measured: `yosys_timeout_s: 1800` added to the request (`regen.py`'s
+`YOSYS_TIMEOUT_S`), re-run under `uvx --from klayout-tools==0.9.2 klt` —
+exit 1, Yosys killed inside the generic ABC pass (`4.22.1`) with ~250 144
+cells reaching it, the `rf_bins12_core` figures to the cell. In-run paired
+CPU readings show `yosys-abc` computing (≈1 CPU s per wall s, Yosys flat),
+not wedged. Full record: `rf_ains34_core/RECORD.md`. The group is NO_VERDICT
+like its siblings; item 1 stays unclaimed.
 
 **Update (#514, 2026-11-29).** The input ports described below were promoted
 and `tb_rf_ains34.sv` connected to them. `signoff/t1-item1/regen.py
 rf_ains34_core` was re-run under `uvx --from klayout-tools==0.9.2 klt` from the
-committed request (no `yosys_timeout_s`, 300 s default): exit 1, Yosys killed
-inside the generic ABC pass (`4.22.1`), as the siblings are. The group is now
+then-committed request (no `yosys_timeout_s`, 300 s default): exit 1, Yosys killed
+inside the generic ABC pass (`4.22.1`), as the siblings are. The group became
 NO_VERDICT (`failure.txt`, `timeout-progress.txt`); the exit-0 report and
-netlist below were removed with it. Not run: a 1800 s budget. RTL-vs-model
-exactness and the netlist control are unchanged by this. The analysis below
+netlist below were removed with it. RTL-vs-model
+exactness is unchanged by this. The analysis below
 describes the pre-#514 shell and is kept as history.
 
 `rf_ains34_core` is the one group of the six whose `klt synthesize` exits 0
@@ -243,14 +264,16 @@ instances and keeps all of its input ports.
   synthesized netlist contains the datapath** — the two claims are independent,
   and this group is the live demonstration of the gap.
 
-Fixing this means promoting the rest of `rf_ains34_core`'s interface to real
-ports and connecting `tb_rf_ains34.sv` to them, then regenerating — at which
-point its synthesis cost is expected to land in the same range as its four
-`rf_*` siblings above, i.e. NO_VERDICT at this budget. It also means
-strengthening the netlist control so an exit-0 record that has lost its
-declared input ports fails, which obliges re-attesting the item 9 envelope
-(`tests/` is content-hashed by `signoff/t1-item9-inventory.json`) in the same
-change. Neither is done here.
+Both halves are now done. The ports were promoted and the testbench connected
+in #514; regenerating landed the group in the same range as its four `rf_*`
+siblings above, NO_VERDICT at the 1800 s budget (top of this section). And
+#694 strengthened the netlist control: `tests/test_t1_item1_synthesis.py` now
+requires an exit-0 netlist of an `OBSERVABLE_GROUPS` core to list every input
+port its RTL declares, with a literal-fixture negative control on the shell's
+port list above — the old `block_done`-only control demonstrably passes that
+shell (`out_l`/`out_r` satisfy it) where the input-side predicate fails it on
+the 11 missing names. The item 9 envelope was re-attested in the same change
+(`tests/` is content-hashed by `signoff/t1-item9-inventory.json`).
 
 ## Reproduce
 
@@ -259,7 +282,7 @@ Never with the host klt — use a throwaway pinned environment:
 ```
 KLT='uvx --from klayout-tools==0.9.2 klt' \
   python3 signoff/t1-item1/regen.py logical4_core rf_bins12_core rf_global2_core \
-                                     rf_global34_core rf_send34_core
+                                     rf_global34_core rf_send34_core rf_ains34_core
 ```
 
 Run at most two groups concurrently on a shared fleet host. For concurrent

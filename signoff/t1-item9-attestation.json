@@ -1291,7 +1291,7 @@
         "role": "testbench",
         "path": "tests/test_t1_item1_synthesis.py",
         "passed": true,
-        "content_hash": "sha256:be87a27636eb034b5a7d9c5f0de3f3eba0c6bd16e3a325359593f23dbc74d6a7"
+        "content_hash": "sha256:a0ae352f8bc16a4109b4e76a82f3950e7b021e865a8a529fed28855a1f1208a8"
       },
       {
         "check": "present",
