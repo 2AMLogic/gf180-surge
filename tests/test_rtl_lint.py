@@ -155,12 +155,9 @@ def _groups():
 
 def test_committed_waivers_validate_and_are_exact_entries():
     w = lint.validate_waivers(_load(WAIVERS), _groups())
-    assert len(w) == 703
+    assert len(w) == 693
     assert all(e["verilator_version"] == "5.050" for e in w.values())
-    sev = [e for e in w.values() if e["rule"] in lint.SEVERE_RULES]
-    assert len(sev) == 11
-    assert all(e["review_decision"]["status"] in lint.REVIEW_STATUSES
-               for e in sev)
+    assert not any(e["rule"] in lint.SEVERE_RULES for e in w.values())
 
 
 @pytest.mark.parametrize("mutate,needle", [
@@ -188,14 +185,19 @@ def test_waiver_schema_refusals(mutate, needle):
 
 def test_severe_waiver_needs_review_decision():
     d = _load(WAIVERS)
-    i = next(i for i, e in enumerate(d["waivers"])
-             if e["rule"] in lint.SEVERE_RULES)
-    del d["waivers"][i]["review_decision"]
+    # Exercise the schema even when the real baseline has no severe waivers.
+    entry = d["waivers"][0].copy()
+    entry.update(rule="UNDRIVEN", message="Signal is not driven: 'q'")
+    entry["fingerprint"] = lint.fingerprint(
+        entry["rule"], entry["source"], entry["line"], entry["col"], entry["message"])
+    d["waivers"] = [entry]
     with pytest.raises(lint.Refusal) as ei:
         lint.validate_waivers(d, _groups())
     assert any("needs review_decision" in r for r in ei.value.reasons)
-    d = _load(WAIVERS)
-    d["waivers"][i]["review_decision"]["status"] = "auto_granted"
+    entry["review_decision"] = {
+        "status": "approved", "reviewer": "test", "reference": "test fixture"}
+    lint.validate_waivers(d, _groups())
+    entry["review_decision"]["status"] = "auto_granted"
     with pytest.raises(lint.Refusal):
         lint.validate_waivers(d, _groups())
 
