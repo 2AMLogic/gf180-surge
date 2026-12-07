@@ -10,3 +10,4 @@
 # (docs/numpy-stamp-inventory.md). Bump procedure: docs/ci-dependency-pins.md.
 numpy==2.4.2
 pytest==9.1.1
+pytest-xdist==3.8.0
