@@ -84,6 +84,20 @@
 #                          `default` emit nothing; any other value is ignored
 #                          with one warning. Empty = unset. An existing
 #                          `--settings` is merged (inline JSON + jq) or wins.
+#   CLAUDE_CODE_PROMPT_CACHE_TTL  Prompt-cache TTL for headless `-p`/`--print`
+#                          sessions (defaults to `5m` instead of subscription
+#                          1h, cutting ephemeral intra-session cache-write cost
+#                          by 37.5%; issue #17085). An explicit caller value
+#                          (e.g. `1h`) is preserved. Interactive launches are
+#                          untouched.
+#   CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL  Subagent prompt-cache TTL for
+#                          headless `-p`/`--print` sessions (defaults to `5m`;
+#                          explicit caller value preserved).
+#   LOOM_CLAUDE_EXCLUDE_DYNAMIC_SYSTEM_PROMPT  Set `0`/`false`/`no`/`off` to
+#                          suppress `--exclude-dynamic-system-prompt-sections`
+#                          on headless `-p`/`--print` launches (default `1`:
+#                          appended only when `claude --help` advertises the
+#                          flag and no `--system-prompt*` flag is passed).
 #   LOOM_SWEEP_NICENESS    Scheduling niceness applied to this process (and
 #                          everything it execs/forks — claude, claude-wrapper,
 #                          cargo, rustc, test binaries) via a `nice -n N exec`
@@ -452,7 +466,7 @@ if [[ "${LOOM_SWEEP_CPU_QUOTA:-1}" != "0" ]]; then
         # retries while the daemon has already released the sweep as dead. With
         # `continue` only the offending command fails and the agent can react.
         _cpu_quota_props=(-p "CPUQuota=${_cpu_quota_pct}%" -p "OOMPolicy=continue")
-        # MemoryMax from the daemon's observed per-repo peak (issue #11094):
+        # MemoryMax sized by `loom-daemon ram-scope-limit` (issues #11094, #16271):
         # an over-budget build fails inside its own cgroup rather than the
         # kernel's global OOM killer choosing a victim. The policy and the
         # systemd probe live in `loom-daemon ram-scope-limit` (exit 0 apply,
@@ -470,6 +484,34 @@ if [[ "${LOOM_SWEEP_CPU_QUOTA:-1}" != "0" ]]; then
                 log_info "spawn-claude: scope MemoryMax=${_mem_max_mb}M (autonomous.agentMemoryMax=off or LOOM_SWEEP_MEMORY_MAX=0 disables; issue #11094)" ;;
             3:[0-9]*) log_warn "spawn-claude: MemoryMax=${_mem_max_mb}M rejected by systemd (memory controller not delegated?); scope runs without a memory limit (issue #11094)" ;;
         esac
+        # MemorySwapMax=0 (#16271): a scope that runs into its MemoryMax must
+        # be killed, not swapped out — on a host with swap an unbounded scope
+        # would otherwise push everyone else's pages into swap first. Probed on
+        # its own: both quota probes below share this props array, so an
+        # unprobed property a host rejects (cgroup v1 without swap accounting,
+        # a memory controller that is not delegated) would fail BOTH probes and
+        # cost that host its CPUQuota and OOMPolicy=continue as well.
+        if systemd-run --user --scope --quiet -p "MemorySwapMax=0" -- true >/dev/null 2>&1; then
+            _cpu_quota_props+=(-p "MemorySwapMax=0")
+        else
+            log_warn "spawn-claude: systemd rejected MemorySwapMax=0 (no swap accounting, or the memory controller is not delegated); the scope may use swap (issue #16271)"
+        fi
+        # oom_score_adj (#16271): the kernel's OOM killer adds it to a
+        # process's badness, so the higher a process's value the sooner it
+        # dies. The daemon's unit holds 100 (daemon_start::render); this puts
+        # the agent at 200 so a starved host kills the agent before the daemon
+        # that would relaunch it. An unprivileged process may only RAISE its
+        # own value, and a child inherits its parent's, so the raise belongs
+        # here: an agent spawned by a daemon at 100 would otherwise sit level
+        # with it.
+        _oom_adj="$(cat /proc/self/oom_score_adj 2>/dev/null || echo 200)"
+        if [[ "$_oom_adj" =~ ^-?[0-9]+$ ]] && (( _oom_adj < 200 )); then
+            if echo 200 >/proc/self/oom_score_adj 2>/dev/null; then
+                log_info "spawn-claude: scope oom_score_adj=200 (daemon at 100; a starved host kills the agent first; issue #16271)"
+            else
+                log_warn "spawn-claude: could not raise oom_score_adj to 200; under memory pressure the agent is not preferred over the daemon (issue #16271)"
+            fi
+        fi
         if [[ "$_cpu_wallclock" != "0" ]]; then
             _cpu_quota_props+=(-p "RuntimeMaxSec=${_cpu_wallclock}")
         fi
@@ -1252,9 +1294,15 @@ if [[ -z "${LOOM_SPAWN_NO_EXPORT:-}" && -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]]; th
     # Capture stdout (shell-evalable export lines) and stderr (errors /
     # advisories, e.g. a firing "[auto-unpin] ..." line) separately so log
     # output never contaminates what we're about to `eval`.
+    # #15418: LOOM_TOKENS_SELECT_FOR_LAUNCH marks this as THE draw of the
+    # launch's seat, so `tokens select` carries the account it resolved back
+    # to the launch's open `loom.runtime.run` span (`llm.account`). Only this
+    # call sets it: a manual `tokens select`, and claude-wrapper.sh's mid-run
+    # rotation reselect, draw a seat the launch did not start on. An older
+    # daemon ignores the variable.
     _selection_stderr_file="$(mktemp)"
     _selection_output=""
-    if ! _selection_output="$("$_daemon_bin" "${_select_args[@]}" 2>"$_selection_stderr_file")"; then
+    if ! _selection_output="$(LOOM_TOKENS_SELECT_FOR_LAUNCH=1 "$_daemon_bin" "${_select_args[@]}" 2>"$_selection_stderr_file")"; then
         log_error "Token selection failed:"
         cat "$_selection_stderr_file" >&2 || true
         rm -f "$_selection_stderr_file"
@@ -1319,10 +1367,22 @@ if [[ "$_has_seats" == true ]]; then
         case "${LOOM_SWEEP_CREDENTIAL_PROXY:-$(_containment_cfg claudeCredentialProxy)}" in
             1|true|yes) log_error "Claude seats require process-environment OAuth; refusing a credential-proxied dispatch"; exit 78 ;;
         esac
-        # requires-daemon: session-exec optional   #14371 — only an adopted seat uses `session-exec claude-seat`, and only a daemon with that verb can adopt one. It is probed with --help first; a missing verb refuses the step (exit 78) with a named error, never a silent fallback.
+        # Only an adopted seat reaches this call, but a daemon as old as 0.20.33 can
+        # adopt one (`accounts session start --provider claude`), and a missing verb
+        # refuses the step (exit 78) rather than degrading, so it is a floor (#15308).
+        # requires-daemon: session-exec >= 0.20.34   #14371 — `session-exec claude-seat` first ships in 0.20.34; v0.20.33 lacks it.
+        # The refusal quotes that marker rather than a second copy of the version, so
+        # the floor it names and the floor this gate enforces cannot drift (#15879).
+        # The read is lib/locate-daemon-bin.sh's `_loom_daemon_declared_floor` — the
+        # one marker parser carrying the gate's full whitespace grammar — and sits
+        # on the refusal path only, so a happy-path seat dispatch spawns no sed for
+        # it (#15995). An unreadable marker or ${BASH_SOURCE[0]} reads as nothing,
+        # which degrades the message to the version-less wording, never the
+        # refusal to an abort.
         _seat_bin="$(loom_resolve_self_daemon_bin)"
         if [[ -z "$_seat_bin" ]] || ! "$_seat_bin" session-exec claude-seat --help >/dev/null 2>&1; then
-            log_error "The selected Claude seat requires an updated loom-daemon with session-exec claude-seat"
+            _seat_floor="$(_loom_daemon_declared_floor "${BASH_SOURCE[0]}" session-exec)"
+            log_error "The selected Claude seat requires an updated loom-daemon${_seat_floor:+ >= $_seat_floor} with session-exec claude-seat"
             exit 78
         fi
         exec ${SLEEP_INHIBIT_WRAP[@]+"${SLEEP_INHIBIT_WRAP[@]}"} "$_seat_bin" session-exec claude-seat \
@@ -1374,6 +1434,47 @@ for _arg in ${PASSTHROUGH_ARGS[@]+"${PASSTHROUGH_ARGS[@]}"}; do
 done
 if [[ "$_loom_print_mode" == "true" ]]; then
     export LOOM_HEADLESS_SESSION=1
+
+    # --- Headless prompt-cache TTL & static system prompt (issue #17085) ---
+    # Claude subscription seats default to 1h prompt-cache writes (2.0x input
+    # price vs 1.25x for 5m). In headless Loom steps, 88-99% of cache-write
+    # tokens are ephemeral intra-session tool outputs (turns 2..N, 5-30s apart)
+    # that no future session can read, while busy same-account ticks still hit
+    # within 5m under tokens.cacheAffinity. Defaulting headless `-p` launches to
+    # `5m` cuts every cache-write token by 37.5% while preserving any explicit
+    # caller override (e.g. `CLAUDE_CODE_PROMPT_CACHE_TTL=1h`).
+    : "${CLAUDE_CODE_PROMPT_CACHE_TTL:=5m}"
+    : "${CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL:=5m}"
+    export CLAUDE_CODE_PROMPT_CACHE_TTL CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL
+
+    # Move dynamic cwd/git-branch sections out of the system prompt into the
+    # first user message so cross-repo/cross-worktree launches on the same
+    # account share the ~24-29k static system-prompt + tool-schema prefix.
+    # Probed against `claude --help` so older Claude Code binaries never fail
+    # on an unrecognized flag, and skipped whenever `--system-prompt*` or the
+    # flag itself is already in PASSTHROUGH_ARGS.
+    _loom_excl_dyn="$(printf '%s' "${LOOM_CLAUDE_EXCLUDE_DYNAMIC_SYSTEM_PROMPT:-1}" | tr '[:upper:]' '[:lower:]')"
+    case "$_loom_excl_dyn" in
+        0 | false | no | off) ;;
+        *)
+            _loom_skip_excl_dyn=false
+            for _arg in ${PASSTHROUGH_ARGS[@]+"${PASSTHROUGH_ARGS[@]}"}; do
+                case "$_arg" in
+                    --exclude-dynamic-system-prompt-sections | --system-prompt | --system-prompt=* | --system-prompt-file | --system-prompt-file=*)
+                        _loom_skip_excl_dyn=true
+                        break
+                        ;;
+                esac
+            done
+            if [[ "$_loom_skip_excl_dyn" == "false" ]] \
+                && command -v claude >/dev/null 2>&1 \
+                && claude --help 2>&1 | grep -q -- '--exclude-dynamic-system-prompt-sections'; then
+                PASSTHROUGH_ARGS+=(--exclude-dynamic-system-prompt-sections)
+            fi
+            unset _loom_skip_excl_dyn
+            ;;
+    esac
+    unset _loom_excl_dyn
 fi
 unset _loom_print_mode
 
