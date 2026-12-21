@@ -2,8 +2,9 @@
 
 Status: **PARTIAL — item 1 is NOT claimed `met`.** `klt synthesize` exits 0 for
 4 of 11 `product` groups, all datapath evidence; 7 are NO_VERDICT (Yosys
-timeout), including `rf_ains34_core` since its inputs became ports (#514; see
-"Result ports exposed (#580)" and `RECORD.md`). `signoff/block-manifest.json`
+timeout), including `rf_ains34_core` since its inputs became ports (#514;
+measured at 1800 s in #694 — see "Result ports exposed (#580)" and
+`RECORD.md`). `signoff/block-manifest.json`
 deliberately cites nothing (`tests/test_t1_item1_synthesis.py` fails if it
 cites item 1 while any group is BLOCKED).
 
@@ -31,7 +32,7 @@ runner is NOT_RUN on this host — its temp dir is a hardcoded macOS path).
 | ext_mem_instr | native | PASS | |
 | wavetable_core | native | PASS | 33 `undriven_wire` warnings in report |
 | reverb1_core | sv2v | PASS | 36290 instances; real datapath (external-memory ports) |
-| rf_ains34_core | sv2v | NO_VERDICT | Its config/block inputs are now input ports (#514), so Yosys no longer constant-folds the datapath. Re-derived from the committed request (no `yosys_timeout_s`, so klt's 300 s default; klt `0.9.2`): Yosys killed at 300 s inside the generic ABC pass (`4.22.1`), see `timeout-progress.txt`. The earlier exit-0 report/netlist (a constant-folded shell of the pre-#514 RTL) were removed. A longer budget was not tried; not a proof of non-synthesizability |
+| rf_ains34_core | sv2v | NO_VERDICT | Its config/block inputs are now input ports (#514), so Yosys no longer constant-folds the datapath. Re-derived from the committed request at klt's 300 s default (klt `0.9.2`): Yosys killed inside the generic ABC pass (`4.22.1`). **#694 (2026-11-29) re-ran it at `yosys_timeout_s: 1800`, the budget its siblings were measured at: same outcome** — killed at `4.22.1` with ~250 144 cells reaching ABC (the `rf_bins12_core` figures to the cell, against the pre-#514 shell's 7 467 instances), in-run paired CPU readings showing `yosys-abc` computing (`rf_ains34_core/RECORD.md`). Its `timeout-progress.txt` is byte-identical to the 300 s record. The earlier exit-0 report/netlist (a constant-folded shell of the pre-#514 RTL) were removed. Not a proof of non-synthesizability |
 | rf_bins12_core, rf_global2_core, rf_global34_core, rf_send34_core, logical4_core | sv2v | NO_VERDICT | Yosys killed at a **1800 s** budget (`request.yosys_timeout_s`, klt **`0.9.2`** — a tagged release), all five inside `synth`'s generic ABC pass at the blif extraction; 0.25M–2.0M cells reach it. No unsortable-cells warnings (unlike `galactic_core`). Cause established 2026-11-16 by the pre-ABC operator census (#695): the cells are the multiply/accumulator arithmetic itself — 94–100 % of each design — with every `rf_*` product already reduced by Yosys to its integer-exact width (widening refuted) and `logical4_core` additionally carrying 10 unreduced 192-wide products and a 34 %-share 192-bit divider; see `RECORD.md` (#580, #695) and each group's `census.md`. **#802 (2026-11-21) guarded re-runs measured compute, not a tool wedge**: in-run paired CPU readings show `yosys-abc` advancing at ≈1 CPU s per wall s across each group's sampled live ABC window (+21:54/+21:52 CPU over 22:01 on `rf_global2_core`/`rf_bins12_core`, +18:56/+18:57 over 19:00–19:01 on `rf_global34_core`/`rf_send34_core`, and +22:56 over 23:01 on `logical4_core` after ~6 min of Yosys pre-ABC passes; historical runs have no in-run CPU readings), excluding the klayout-tools#5780 wedge for the guarded re-runs by measurement; each group's `RECORD.md` |
 | galactic_core | sv2v | NO_VERDICT | sv2v converts; Yosys was killed at a **1800 s** budget (`request.yosys_timeout_s`, klt `0.9.2.dev890+gd9bc36811ddd` — an unreleased rev pin, not a tagged release), having reached only the generic ABC pass. Not a proof of non-synthesizability. #641 narrowed the 128-bit arithmetic to its integer-exact widths (no schedule or port change; RTL-vs-model still exact) and re-ran at the same budget: **same outcome, same pass, same warnings**, so that suspected cause is now measured and refuted as the dominant cost. #657 then traced the 20 unsortable-cell warnings / 35 ABC loop reports to the `counts`/`adv_idx` memory mapping and removed them (constant-indexed arrays; RTL-vs-model still exact, transaction logs byte-identical): the third 1800 s run carries **zero** loop reports and **still** dies at `4.22.1` — the loops are gone, the obstacle (generic ABC over ~2.8e5 cells) is not, an upstream/tool-pin question per #657's stop condition. **#802 (2026-11-21)**: guarded re-run under tagged klt `0.9.2` at the same budget with in-run paired CPU readings — `yosys-abc` advanced from 00:02:37 to 00:28:30 CPU (+25:53 over 26:00 elapsed) while `yosys` stayed flat at 00:00:27 cumulative CPU (historical runs carry no in-run CPU readings); the handshake wedge is excluded for the guarded re-run by measurement (`galactic_core/RECORD.md` § #802) |
 
@@ -81,26 +82,34 @@ git history); `failure.txt` records a timeout as NO_VERDICT, not a pass.
   recorded for `#554`). Raising the budget again is not the next step (klt
   caps it at 3600 s, 2x what failed), and #641 already refuted the obvious
   width-narrowing hypothesis for `galactic_core`.
-- `rf_ains34_core`, the one exit-0 group of the six, is **not** datapath
-  evidence after all. Its module header declares only `clk`, `state_reset`,
-  `start_block`, `block_done` and the two result arrays; its control plane and
-  block inputs (`cfg_*`, `in_l`, `in_r`, `sc_in`) and its `sc_out` bit are
-  internal `logic` poked hierarchically by `tb_rf_ains34.sv` — the same defect
-  this issue was filed about, at the input end. Yosys therefore constant-folds
-  the arithmetic away and the committed netlist is 3054 tie-lows + 2058 flops +
-  2054 AND2 with no adder or multiplier. This predates #580 (#586 only added
-  the two output arrays). `compare_rtl_model_rf_ains34.py` is nonetheless PASS,
-  live-re-run on 2026-11-14 — it is a simulation harness that drives the core
-  hierarchically, which is exactly why an exactness PASS cannot be read as
-  evidence that the synthesized netlist contains the datapath.
+- `rf_ains34_core` was, until #514, the one exit-0 group of the six, and that
+  exit-0 record was **not** datapath evidence. Its module header declared only
+  `clk`, `state_reset`, `start_block`, `block_done` and the two result arrays;
+  its control plane and block inputs (`cfg_*`, `in_l`, `in_r`, `sc_in`) and its
+  `sc_out` bit were internal `logic` poked hierarchically by `tb_rf_ains34.sv`
+  — the same defect this issue was filed about, at the input end. Yosys
+  therefore constant-folded the arithmetic away and that netlist was 3054
+  tie-lows + 2058 flops + 2054 AND2 with no adder or multiplier. This
+  predates #580 (#586 only added the two output arrays).
+  `compare_rtl_model_rf_ains34.py` was nonetheless PASS, live-re-run on
+  2026-11-14 — it is a simulation harness that drives the core hierarchically
+  (through the ports since #514), which is exactly why an exactness PASS
+  cannot be read as evidence that the synthesized netlist contains the
+  datapath. #514 promoted the inputs to ports and removed the shell record;
+  #694 measured the group at 1800 s: NO_VERDICT like its siblings, with
+  ~250 144 cells reaching ABC (`rf_ains34_core/RECORD.md`).
 
 `tests/test_t1_item1_synthesis.py` has a negative control that fails on a
-netlist whose only output is `block_done`. It does **not** catch
-`rf_ains34_core`: that control asks only for an output other than `block_done`,
-and `out_l`/`out_r` satisfy it. Strengthening it to require the declared *input*
-ports is tracked separately, because `tests/` is content-hashed by
-`signoff/t1-item9-inventory.json` and editing it obliges re-attesting that
-envelope in the same change.
+netlist whose only output is `block_done`. That control did **not** catch the
+`rf_ains34_core` shell: it asks only for an output other than `block_done`,
+and `out_l`/`out_r` satisfy it. #694 closes the gap: an exit-0 netlist of any
+`OBSERVABLE_GROUPS` core must now also list every `input` port its RTL
+declares (parsed from the ANSI port list), and a second literal-fixture
+control embeds the shell's port list verbatim — the old predicate passes it,
+the input-side predicate fails it on the 11 missing names, passes once they
+are listed, and fails again when any one of them is dropped. The item 9
+envelope (`tests/` is content-hashed by `signoff/t1-item9-inventory.json`)
+was re-attested in the same change.
 
 **galactic_core obstacle (observed #572, re-measured #579, restructured and
 re-measured #641; traced and loop-removed #657).** sv2v converts it (838 lines
@@ -162,17 +171,16 @@ Any group in `regen.py`'s `YOSYS_TIMEOUT_S` table needs a klt that accepts
 `galactic_core/RECORD.md`; the host-wide klt is never installed over.
 `inventory.partial.json` + `item1.partial.envelope.json` attest 4 of 11 groups:
 the 3 native groups plus `reverb1_core` (sv2v, real datapath). Not attested:
-the 6 groups of #580 (five have no netlist at all — NO_VERDICT at 1800 s — and
-`rf_ains34_core`'s netlist is the input-less shell described above) and
-`galactic_core` (#579). Attesting a netlist that omits the datapath would
-present constant-folded or sequencer-only output as item-1 evidence.
-`rf_ains34_core` exits 0 and is deliberately still **out** of this inventory
-for that reason; the inventory's own `description` field says so.
-`klt signoff --attest 1` passes 12/12 (re-run 2026-11-14 under a throwaway
-`uvx --from klayout-tools==0.9.2 klt`, a tagged release, after this change
-edited the inventory's `description`; the envelope's `summary` and check counts
-did not move, so `signoff/block-manifest.signoff.json` needed no re-render —
-and the manifest does not cite this envelope at all).
+the 6 groups of #580 (all six NO_VERDICT at 1800 s, no netlist — the
+`rf_ains34_core` input-less shell this inventory used to describe was removed
+in #514) and `galactic_core` (#579). Attesting a netlist that omits the
+datapath would present constant-folded or sequencer-only output as item-1
+evidence; the inventory's own `description` field says so.
+`klt signoff --attest 1` passes 12/12 (re-run 2026-11-29 under a throwaway
+`uvx --from klayout-tools==0.9.2 klt`, a tagged release, after #694 corrected
+the inventory's `description`; only the two inventory-derived content hashes
+moved, so `signoff/block-manifest.signoff.json` needed no re-render — and the
+manifest does not cite this envelope at all).
 Each freshness check is `klt synthesize --check ... --netlist <committed netlist>`:
 report `netlist_path` fields name the removed `out/` scratch directory, so without
 `--netlist` the check reports `netlist_sha256` as `drifted` (the earlier 3-group
