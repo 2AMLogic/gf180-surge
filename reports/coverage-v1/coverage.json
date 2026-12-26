@@ -1,0 +1,969 @@
+{
+ "agreement_evidence_links": [
+  {
+   "record": "reports/sxt-022/EVIDENCE.md",
+   "subject": "dry voice slice (Attacky): RTL-vs-model exact; audio vs reference mixed vs [PROPOSED]"
+  },
+  {
+   "record": "reports/sxt-023/EVIDENCE.md",
+   "subject": "EQ leaf verified; Delay leaf FAIL (RTL + reference) with per-instance-state PASS; decision routed #16->#12"
+  },
+  {
+   "record": "reports/sxt-024/EVIDENCE.md",
+   "subject": "Reverb1 leaf: RTL exact; reference within [PROPOSED] budgets (one bounded finding)"
+  },
+  {
+   "record": "reports/sxt-025/EVIDENCE.md",
+   "subject": "integrated wet path diagnostic milestone; adapted-only (F-1); never counted toward coverage"
+  },
+  {
+   "record": "reports/sxt-026/EVIDENCE.md",
+   "subject": "wavetable leaf: RTL exact; reference PARTIAL (deep-mip finding, section 4)"
+  }
+ ],
+ "agreement_separation_note": "no fidelity metric is copied into this artifact; agreement lives in the linked evidence records only",
+ "artifact": "sxt-029-coverage-v1",
+ "claim_scope": "Claim counts, not a completion percentage. Headline statuses are the conservative conjunction of committed evidence: prediction (SXT-017) is not qualification; compiled (SXT-020) is not support; a verified leaf is not a supported preset; nothing here is a fidelity, musical-quality, FPGA/gf180mcu, or hardware-playback claim. Coverage counts are reported separately from agreement (fidelity metrics live only in the linked evidence records) and from listening outcomes (none exist).",
+ "denominators": {
+  "corpus_total": 3561,
+  "favorites_slate": "256 per SXT-013 proposal slate (prospective only; no frozen favorites set exists)",
+  "per_bank": {
+   "contributor": 2920,
+   "factory": 641
+  }
+ },
+ "determinism": "same committed inputs produce byte-identical outputs (sorted keys, fixed column order, no clock)",
+ "favorites_slates": {
+  "slate-256-balanced": {
+   "favorites_target_assessment": {
+    "assessment": "NO_VERDICT",
+    "blocked_by": [
+     "#8/#9 listening labels (essentiality UNVERIFIED)",
+     "#12/SXT-017 fidelity freeze (budgets PENDING-FREEZE)",
+     "landed-leaf gaps (see leaf_ledger and per-row reasons)"
+    ],
+    "measured_supported": 0,
+    "note": "prospective proposal slates only; the frozen favorites set does not exist; NO_VERDICT is the only honest assessment and must never be read as PASS",
+    "policy": "#8 profile: >=205 of 256 supported"
+   },
+   "per_status": {
+    "adapted": 8,
+    "supported": 0,
+    "unresolved": 130,
+    "unsupported": 118
+   },
+   "prospective_only": true,
+   "size": 256
+  },
+  "slate-256-contributor-lean": {
+   "favorites_target_assessment": {
+    "assessment": "NO_VERDICT",
+    "blocked_by": [
+     "#8/#9 listening labels (essentiality UNVERIFIED)",
+     "#12/SXT-017 fidelity freeze (budgets PENDING-FREEZE)",
+     "landed-leaf gaps (see leaf_ledger and per-row reasons)"
+    ],
+    "measured_supported": 0,
+    "note": "prospective proposal slates only; the frozen favorites set does not exist; NO_VERDICT is the only honest assessment and must never be read as PASS",
+    "policy": "#8 profile: >=205 of 256 supported"
+   },
+   "per_status": {
+    "adapted": 6,
+    "supported": 0,
+    "unresolved": 134,
+    "unsupported": 116
+   },
+   "prospective_only": true,
+   "size": 256
+  },
+  "slate-256-factory-lean": {
+   "favorites_target_assessment": {
+    "assessment": "NO_VERDICT",
+    "blocked_by": [
+     "#8/#9 listening labels (essentiality UNVERIFIED)",
+     "#12/SXT-017 fidelity freeze (budgets PENDING-FREEZE)",
+     "landed-leaf gaps (see leaf_ledger and per-row reasons)"
+    ],
+    "measured_supported": 0,
+    "note": "prospective proposal slates only; the frozen favorites set does not exist; NO_VERDICT is the only honest assessment and must never be read as PASS",
+    "policy": "#8 profile: >=205 of 256 supported"
+   },
+   "per_status": {
+    "adapted": 7,
+    "supported": 0,
+    "unresolved": 169,
+    "unsupported": 80
+   },
+   "prospective_only": true,
+   "size": 256
+  }
+ },
+ "fx_rng_exclusion": {
+  "corpus_affected": 100,
+  "corpus_denominator": 3561,
+  "decision_record": "decision-records/0013-fx-modulation-rng-stream.md",
+  "gate_active": true,
+  "gate_column": "fx_rng_gate",
+  "gate_value": "BLOCKED",
+  "issue": "#122",
+  "measurement": "reports/SXT-028-rng/artifacts/coverage-impact.json",
+  "per_class": {
+   "Combulator": {
+    "affected_presets": 20,
+    "affected_slots": 22,
+    "rng_dependence": "parameter_conditional",
+    "upper_bound": false
+   },
+   "Flanger": {
+    "affected_presets": 11,
+    "affected_slots": 11,
+    "rng_dependence": "parameter_conditional",
+    "upper_bound": false
+   },
+   "Neuron": {
+    "affected_presets": 0,
+    "affected_slots": 0,
+    "rng_dependence": "parameter_conditional",
+    "upper_bound": false
+   },
+   "Phaser": {
+    "affected_presets": 2,
+    "affected_slots": 2,
+    "rng_dependence": "parameter_conditional",
+    "upper_bound": false
+   },
+   "Spring Reverb": {
+    "affected_presets": 26,
+    "affected_slots": 26,
+    "rng_dependence": "unconditional",
+    "upper_bound": true
+   },
+   "Tape": {
+    "affected_presets": 45,
+    "affected_slots": 45,
+    "rng_dependence": "unconditional",
+    "upper_bound": true
+   },
+   "Vocoder": {
+    "affected_presets": 0,
+    "affected_slots": 0,
+    "rng_dependence": "none",
+    "upper_bound": false
+   }
+  },
+  "rows_affected_in_this_run": 100,
+  "rows_that_would_be_supported_without_the_gate": "measured by tools/coverage_negative_controls.py NC-RNG-EXCLUSION against the counterfactual verified world; not derivable from this published run, in which nothing is supported for independent reasons",
+  "rule": "A preset carrying an effect whose sound depends on an RNG stream that cannot be pinned under the SXT-010 manifest can never be reported supported: its ORIGINAL wet sound cannot be reproduced or compared. This is a published coverage REDUCTION -- the denominators below are unchanged and no preset was removed from the corpus.",
+  "scopes": {
+   "all_unpinnable_rng_classes": {
+    "affected_presets": 100,
+    "what": "every surveyed FX class whose sound depends on an unpinnable RNG stream, modulation or not"
+   },
+   "fx_modulation_rng_family": {
+    "affected_presets": 13,
+    "classes": [
+     "Phaser",
+     "Neuron",
+     "Flanger"
+    ],
+    "what": "every FX modulation shape driven by an RNG, including the Flanger's shared-generator path the issue asked the survey to find"
+   },
+   "issue_122_named_scope": {
+    "affected_of_corpus": "2/3561",
+    "affected_presets": 2,
+    "classes": [
+     "Neuron",
+     "Phaser"
+    ],
+    "what": "FXModControl mod_noise (5) / mod_snh (6) -- the waveforms SXT-028g refused"
+   }
+  },
+  "slates": {
+   "slate-256-balanced": 20,
+   "slate-256-contributor-lean": 24,
+   "slate-256-factory-lean": 15
+  }
+ },
+ "gate_columns_per_bank": {
+  "contributor": {
+   "fidelity_contract_gate": {
+    "": 1785,
+    "BLOCKED": 1135
+   },
+   "fx_leaves_gate": {
+    "": 1970,
+    "FAIL": 624,
+    "NOT_RUN": 140,
+    "PASS": 186
+   },
+   "integration_gate": {
+    "": 1785,
+    "NOT_RUN": 1135
+   },
+   "routing_leaves_gate": {
+    "": 2680,
+    "NOT_RUN": 240
+   },
+   "voice_leaf_gate": {
+    "": 1785,
+    "NOT_RUN": 1134,
+    "NO_VERDICT": 1
+   },
+   "wavetable_leaf_gate": {
+    "": 2392,
+    "NOT_RUN": 528
+   }
+  },
+  "factory": {
+   "fidelity_contract_gate": {
+    "": 93,
+    "BLOCKED": 548
+   },
+   "fx_leaves_gate": {
+    "": 161,
+    "FAIL": 379,
+    "NOT_RUN": 30,
+    "PASS": 71
+   },
+   "integration_gate": {
+    "": 93,
+    "NOT_RUN": 548
+   },
+   "routing_leaves_gate": {
+    "": 632,
+    "NOT_RUN": 9
+   },
+   "voice_leaf_gate": {
+    "": 93,
+    "NOT_RUN": 547,
+    "NO_VERDICT": 1
+   },
+   "wavetable_leaf_gate": {
+    "": 472,
+    "NOT_RUN": 169
+   }
+  }
+ },
+ "headline_rule": "supported = normalized AND compiled AND every required leaf verified AND fidelity-freeze PASS AND a preset-scoped complete-wet integration record PASS (#384: original scope, matching bank/path/blob, normalized-graph and placement/order identity, frozen-policy identity, integrated RTL-vs-model AND model-vs-reference PASS, timing/gain/routing-order/per-instance-state/tails PASS); adapted = disclosed-edit classes (SXT-017 polylimit policy, SXT-025 F-1) and never counted toward supported; unsupported = structural compile rejection; unresolved = named missing step(s) in reasons",
+ "input_integrity": "refuse-on-mismatch",
+ "inputs": {
+  "corpus/normalized/graphs.jsonl": {
+   "role": "structural input (pinned)",
+   "sha256": "c90424d91f2dc9ec4222c0cd28e4d0dba470dd895419db33305c53df39204715"
+  },
+  "model/integration/preset/Hell_s_Bells__e499f78d.image.bin": {
+   "role": "pinned by integration record sxt-025-hells-bells-drybus-adapted",
+   "sha256": "68d22deacd744b9f400061a2ef7dc94da43775175f43d955f278cd73581fae8f"
+  },
+  "model/integration/preset/Hell_s_Bells__e499f78d.image.json": {
+   "role": "pinned by integration record sxt-025-hells-bells-drybus-adapted",
+   "sha256": "518773d5ef01bed545d12280c31778a61242b13052f4813db0147cf844229644"
+  },
+  "model/integration/selection-scan.json": {
+   "role": "structural input (pinned)",
+   "sha256": "7d0ab62d5d098d930e84c4bb78809d18eddac9932c536e70e086aeb88ee92d4f"
+  },
+  "model/integration/sequences/sxt025-accept-v1.json": {
+   "role": "pinned by integration record sxt-025-hells-bells-drybus-adapted",
+   "sha256": "ed08fc0712e3454a870801f03779bf8c0474e759e03cd1c6d69305acbc1fac6b"
+  },
+  "reports/SXT-028-rng/artifacts/coverage-impact.json": {
+   "role": "structural input (pinned)",
+   "sha256": "c358b4764f2d789cdd663237639216cdf25849f54ef0b75a7c7eee3c44ed26aa"
+  },
+  "reports/SXT-028c/EVIDENCE.md": {
+   "role": "evidence record for leaf fx:Chorus",
+   "sha256": "a8a4fb7c1a63ba46930897374d6c697ac7939582893e11623580fb62c5c02045"
+  },
+  "reports/SXT-028e/EVIDENCE.md": {
+   "role": "evidence record for leaf fx:Distortion",
+   "sha256": "2b9c920ada838238b86dc54adee63461eabf4f1e2daa1c6e3d5efd994f3811f4"
+  },
+  "reports/SXT-033/EVIDENCE.md": {
+   "role": "evidence record for leaf osc:Classic",
+   "sha256": "d0206b4d96ed858f23a90887c9f41c1358b2f2def98d683d77ed15e1f5a44b8c"
+  },
+  "reports/SXT-034/EVIDENCE.md": {
+   "role": "evidence record for leaf voice:unison-stack",
+   "sha256": "0b63e4e471a8a5811a1baf47808186ce7eba03a9acafe4e2a28968027c9fb214"
+  },
+  "reports/SXT-038/EVIDENCE.md": {
+   "role": "evidence record for leaf filter_type:LP 24 dB",
+   "sha256": "594d1372c10987d07b7d350ff7e5db42716b8de024e94976c425cb7a9aa9b09b"
+  },
+  "reports/SXT-039/EVIDENCE.md": {
+   "role": "evidence record for leaf filter_type:LP Legacy Ladder",
+   "sha256": "30e9b21102a3fa1d266f072acca710b992c73bf4c24be6bcd456ff6c9e02e3ef"
+  },
+  "reports/SXT-040/EVIDENCE.md": {
+   "role": "evidence record for leaf osc:Sine",
+   "sha256": "a4066cf76fda537b66a5a66eeefef732cb9b3294f8cd9d17dc85ee3a5e936b36"
+  },
+  "reports/SXT-042/EVIDENCE.md": {
+   "role": "evidence record for leaf mod:keytrack",
+   "sha256": "267a97439a83e8e4c50fec5d89ce7d2ceff0657d2d4f49ca48ec77f5741ebc8f"
+  },
+  "reports/coverage-v1/integration-ledger.json": {
+   "role": "preset-scoped complete-wet integration ledger (#384)",
+   "sha256": "a945e96c522747fe942c216761424e18f1175a5f3cfd7a0a9047c828f6e49b3a"
+  },
+  "reports/coverage-v1/leaf-verification.json": {
+   "role": "leaf/gate verification table",
+   "sha256": "8f73d9d7efb9872225562780d167b898f0093c3f40c926208b3b3edfd47ed799"
+  },
+  "reports/sxt-013/candidates/slate-256-balanced.json": {
+   "role": "structural input (pinned)",
+   "sha256": "23cb4e51b8ee8cbe0461ea168ec102a0815d5cd5e96ba5fc1b58d56d247f1f90"
+  },
+  "reports/sxt-013/candidates/slate-256-contributor-lean.json": {
+   "role": "structural input (pinned)",
+   "sha256": "0393aa5c4bd7b1ea8f257c41b45194345239cef99b4cb7d673b4556a7b51b06e"
+  },
+  "reports/sxt-013/candidates/slate-256-factory-lean.json": {
+   "role": "structural input (pinned)",
+   "sha256": "2426773096e226122fd52d008cc8d016187291dba743d6343c01fef5110e9883"
+  },
+  "reports/sxt-014/EVIDENCE.md": {
+   "role": "evidence record for gate listening_labels",
+   "sha256": "b89c72321e86a47bd8d976626f3870927b3cb176f037a776b0febdf5d4d385f2"
+  },
+  "reports/sxt-017/predictions/B4-broad.json": {
+   "role": "structural input (pinned)",
+   "sha256": "c14dff2d5101f84bf0a1a5d696cb9eadc0868ca5184ebcc8028af09310a13b34"
+  },
+  "reports/sxt-020/compile-corpus-scan.json": {
+   "role": "structural input (pinned)",
+   "sha256": "791b2c88b7360256ead4c062cfe46e1bd367b0a67e6f36d42bae102ac621fdbe"
+  },
+  "reports/sxt-022/EVIDENCE.md": {
+   "role": "evidence record for leaf voice:attacky-slice",
+   "sha256": "35da782f2257f4517e54e0c723804a354d0ce78cef6e983be1345d37d50698ff"
+  },
+  "reports/sxt-023/EVIDENCE.md": {
+   "role": "evidence record for leaf fx:Delay",
+   "sha256": "6d8fa5f3cc6f25b087f24add0655bb53cc6725da7f903188394ad32979381763"
+  },
+  "reports/sxt-024/EVIDENCE.md": {
+   "role": "evidence record for leaf fx:Reverb1",
+   "sha256": "33746240d467075b22954beb025571ec2cd08f918eec7885133338de3908ae9d"
+  },
+  "reports/sxt-025/EVIDENCE.md": {
+   "role": "pinned by integration record sxt-025-hells-bells-drybus-adapted",
+   "sha256": "f25f2bd53579782c14b8d5406297044d624112622feb3c6150271bafa53f1b03"
+  },
+  "reports/sxt-025/artifacts/compare__sxt025-accept-v1.json": {
+   "role": "pinned by integration record sxt-025-hells-bells-drybus-adapted",
+   "sha256": "ad2548cad68086b086cff83e8429d568bc549771f894feae9dea7e502db26bdb"
+  },
+  "reports/sxt-025/fixtures/hells_bells__sxt025-accept-v1-wet.f32.wav": {
+   "role": "pinned by integration record sxt-025-hells-bells-drybus-adapted",
+   "sha256": "bbb4b14850dbf95dd1a55dbffec68b6375d0fdfc90d6d5a855ec414ee7a05241"
+  },
+  "reports/sxt-025/rtl-exactness.json": {
+   "role": "pinned by integration record sxt-025-hells-bells-drybus-adapted",
+   "sha256": "4d5702e8d453c96c6e57c1f79d3aa46118b50cc7a1131dcb31d038054d1b25c2"
+  },
+  "reports/sxt-026/EVIDENCE.md": {
+   "role": "evidence record for leaf osc:Wavetable",
+   "sha256": "05ce508f615e91fa681899c539e88d463d3e74bf8610fb2c99e20cb5b86dd5ec"
+  },
+  "reports/sxt-026a/EVIDENCE.md": {
+   "role": "evidence record for leaf voice:sine-fm-lp24-v2",
+   "sha256": "0c328b659aafa3dae749aa09d2eff7f4b023d045f8c2a0a9db4be5eea95b849b"
+  },
+  "reports/sxt-026a/artifacts/compare__sxt025-accept-v1.json": {
+   "role": "pinned by integration record sxt-026a-hells-bells-original-voice",
+   "sha256": "518ed366740f7c5adab7b9a31e4528e4ef41b7c41b97cdbced1df7e81af6f6ca"
+  },
+  "reports/sxt-026a/artifacts/trace__sxt025-accept-v1.json": {
+   "role": "pinned by integration record sxt-026a-hells-bells-original-voice",
+   "sha256": "e7044ac932f715f8f7039a7fd6fa37ab4b7c086a3e8f9bb83a954f44b4f013b3"
+  },
+  "reports/sxt-027/leaf-backlog.json": {
+   "role": "structural input (pinned)",
+   "sha256": "76e526549c1cca7cb6f070640c1a1b4e5ee5364be1992adf66305df917c8ebd2"
+  },
+  "reports/sxt-027/leaves-filed.json": {
+   "role": "structural input (pinned)",
+   "sha256": "639b51de26efeb1e4d94a60a9c38dd56f58346c42a8fbf2d81b843bb4fb95c5f"
+  },
+  "reports/sxt-028/leaf-backlog.json": {
+   "role": "structural input (pinned)",
+   "sha256": "d6120066b307f5b901dae5d0102836b1d3352681b6a06a6e2baf53a075a244dc"
+  },
+  "reports/sxt-028/leaves-filed.json": {
+   "role": "structural input (pinned)",
+   "sha256": "b6ade0fe36a0ed2b4eae7637b92f1492915c1f2350b0f07fccdf0c23e15ad6d4"
+  },
+  "reports/sxt-028a/EVIDENCE.md": {
+   "role": "evidence record for leaf fx:AW-49-Galactic",
+   "sha256": "d0fe24e77570cdf94312245f7a1d20fffe326c6c2de4f3f7d179e55a31185a40"
+  },
+  "reports/sxt-032/EVIDENCE.md": {
+   "role": "evidence record for leaf mod:lfo",
+   "sha256": "cb6f52438f2ca37e765175e01a012a241f37b374c609c9f504b64a2e96e02961"
+  },
+  "reports/sxt-035/EVIDENCE.md": {
+   "role": "evidence record for leaf mod:modwheel",
+   "sha256": "86acbf1877e67473fc6483579baea122ae6c2492e895705a471c050ae4b07dea"
+  },
+  "reports/sxt-037/EVIDENCE.md": {
+   "role": "evidence record for leaf filter_type:LP 12 dB",
+   "sha256": "f172a34da0714c72bb0f2e8dd308368bcf32c2bcb9553f7a1aa5713f5517c7da"
+  }
+ },
+ "integration_gate": {
+  "frozen_policy": null,
+  "gate_column": "integration_gate",
+  "issue": "#384",
+  "ledger": "reports/coverage-v1/integration-ledger.json",
+  "record_column": "integration_record",
+  "records": [
+   {
+    "aspects": {
+     "gain": "PASS",
+     "per_instance_state": "NO_VERDICT",
+     "routing_order": "PASS",
+     "tails": "NO_VERDICT",
+     "timing": "PASS"
+    },
+    "model_vs_reference": "NO_VERDICT",
+    "path": "resources/data/patches_3rdparty/Rozzer/Bells/Hell's Bells.fxp",
+    "qualification_scope": "adapted",
+    "record_id": "sxt-025-hells-bells-drybus-adapted",
+    "rtl_vs_model": "PASS",
+    "synthetic": false
+   },
+   {
+    "aspects": {
+     "gain": "PASS",
+     "per_instance_state": "NO_VERDICT",
+     "routing_order": "PASS",
+     "tails": "NO_VERDICT",
+     "timing": "PASS"
+    },
+    "model_vs_reference": "NO_VERDICT",
+    "path": "resources/data/patches_3rdparty/Rozzer/Bells/Hell's Bells.fxp",
+    "qualification_scope": "original",
+    "record_id": "sxt-026a-hells-bells-original-voice",
+    "rtl_vs_model": "NOT_RUN",
+    "synthetic": false
+   }
+  ],
+  "required_aspects": [
+   "timing",
+   "gain",
+   "routing_order",
+   "per_instance_state",
+   "tails"
+  ],
+  "rows_pass": 0,
+  "rows_per_status": {
+   "NOT_RUN": 1683,
+   "not_reached": 1878
+  },
+  "rule": "Leaf agreement is not complete-preset qualification. A compiled preset is supported only when exactly one ORIGINAL-scope integration record matches its bank/path/blob identity, its normalized-graph sha256 and its effect placement/order identity; every pin (patch image, oracle fixture, event sequence, fidelity policy, integrated evidence) re-hashes; it carries no blocker; its fidelity policy IS the frozen policy declared by the fidelity_freeze gate; and its integrated RTL-vs-model leg, model-vs-reference leg and every required aspect are PASS. Missing record -> NOT_RUN; explicit blocker -> BLOCKED; failed leg/aspect -> FAIL; stale pin or identity -> STALE; unfrozen policy or unresolved interpretation -> NO_VERDICT. Adapted-scope records are listed but can never authorize original support. A PASS is never inferred from a leaf-family match, a closed issue, file existence or refreshed hashes.",
+  "schema_version": "sxt-029-integration-ledger/1.0.0"
+ },
+ "issue": "SXT-029 (#22)",
+ "leaf_ledger": {
+  "backlog_unfiled": {
+   "sxt-027": {
+    "count": 60,
+    "zero_basis_deferred": 29
+   },
+   "sxt-028": {
+    "count": 10
+   }
+  },
+  "filed_open_count": 24,
+  "filed_open_leaves": [
+   {
+    "issue": 66,
+    "leaf": "mod_behavior:lfo",
+    "recovery_basis_count": 122,
+    "source": "sxt-027",
+    "sxt": "032",
+    "title": "SXT-032: voice leaf \u2014 modulation behavior: lfo"
+   },
+   {
+    "issue": 67,
+    "leaf": "osc_family:Classic",
+    "recovery_basis_count": 94,
+    "source": "sxt-027",
+    "sxt": "033",
+    "title": "SXT-033: voice leaf \u2014 oscillator family: Classic"
+   },
+   {
+    "issue": 68,
+    "leaf": "voice_topology:unison_stack",
+    "recovery_basis_count": 92,
+    "source": "sxt-027",
+    "sxt": "034",
+    "title": "SXT-034: voice leaf \u2014 unison stack topology (>1 voice)"
+   },
+   {
+    "issue": 69,
+    "leaf": "mod_behavior:modwheel",
+    "recovery_basis_count": 91,
+    "source": "sxt-027",
+    "sxt": "035",
+    "title": "SXT-035: voice leaf \u2014 modulation behavior: modwheel"
+   },
+   {
+    "issue": 70,
+    "leaf": "mod_behavior:velocity",
+    "recovery_basis_count": 86,
+    "source": "sxt-027",
+    "sxt": "036",
+    "title": "SXT-036: voice leaf \u2014 modulation behavior: velocity"
+   },
+   {
+    "issue": 71,
+    "leaf": "filter_type:LP 12 dB",
+    "recovery_basis_count": 70,
+    "source": "sxt-027",
+    "sxt": "037",
+    "title": "SXT-037: voice leaf \u2014 filter algorithm: LP 12 dB"
+   },
+   {
+    "issue": 72,
+    "leaf": "filter_type:LP 24 dB",
+    "recovery_basis_count": 49,
+    "source": "sxt-027",
+    "sxt": "038",
+    "title": "SXT-038: voice leaf \u2014 filter algorithm: LP 24 dB"
+   },
+   {
+    "issue": 73,
+    "leaf": "filter_type:LP Legacy Ladder",
+    "recovery_basis_count": 45,
+    "source": "sxt-027",
+    "sxt": "039",
+    "title": "SXT-039: voice leaf \u2014 filter algorithm: LP Legacy Ladder"
+   },
+   {
+    "issue": 74,
+    "leaf": "osc_family:Sine",
+    "recovery_basis_count": 38,
+    "source": "sxt-027",
+    "sxt": "040",
+    "title": "SXT-040: voice leaf \u2014 oscillator family: Sine"
+   },
+   {
+    "issue": 75,
+    "leaf": "mod_behavior:slfo",
+    "recovery_basis_count": 36,
+    "source": "sxt-027",
+    "sxt": "041",
+    "title": "SXT-041: voice leaf \u2014 modulation behavior: slfo"
+   },
+   {
+    "issue": 76,
+    "leaf": "mod_behavior:keytrack",
+    "recovery_basis_count": 34,
+    "source": "sxt-027",
+    "sxt": "042",
+    "title": "SXT-042: voice leaf \u2014 modulation behavior: keytrack"
+   },
+   {
+    "issue": 77,
+    "leaf": "playmode:Mono (Single Trigger & Fingered Portamento)",
+    "recovery_basis_count": 29,
+    "source": "sxt-027",
+    "sxt": "043",
+    "title": "SXT-043: voice leaf \u2014 playmode submode: Mono (Single Trigger & Fingered Portamento)"
+   },
+   {
+    "issue": 53,
+    "leaf": "SXT-028a",
+    "recovery_basis_count": 81,
+    "source": "sxt-028",
+    "sxt": "028a",
+    "title": "SXT-028a: Airwindows algorithm leaf: Galactic (id 49)"
+   },
+   {
+    "issue": 54,
+    "leaf": "SXT-028b",
+    "recovery_basis_count": 365,
+    "source": "sxt-028",
+    "sxt": "028b",
+    "title": "SXT-028b: Conditioner effect leaf (gate/compressor/LFO)"
+   },
+   {
+    "issue": 55,
+    "leaf": "SXT-028c",
+    "recovery_basis_count": 331,
+    "source": "sxt-028",
+    "sxt": "028c",
+    "title": "SXT-028c: Chorus effect leaf (sst-effects Chorus, delay-line class)"
+   },
+   {
+    "issue": 56,
+    "leaf": "SXT-028d",
+    "recovery_basis_count": 445,
+    "source": "sxt-028",
+    "sxt": "028d",
+    "title": "SXT-028d: Routing-form leaf: Global FX slot 2 (second concurrent global FX instance)"
+   },
+   {
+    "issue": 57,
+    "leaf": "SXT-028e",
+    "recovery_basis_count": 304,
+    "source": "sxt-028",
+    "sxt": "028e",
+    "title": "SXT-028e: Distortion effect leaf (multiband + waveshaper drive)"
+   },
+   {
+    "issue": 58,
+    "leaf": "SXT-028f",
+    "recovery_basis_count": 232,
+    "source": "sxt-028",
+    "sxt": "028f",
+    "title": "SXT-028f: Reverb 2 effect leaf (sst-effects tank reverb)"
+   },
+   {
+    "issue": 59,
+    "leaf": "SXT-028g",
+    "recovery_basis_count": 155,
+    "source": "sxt-028",
+    "sxt": "028g",
+    "title": "SXT-028g: Phaser effect leaf (sst-effects Phaser)"
+   },
+   {
+    "issue": 60,
+    "leaf": "SXT-028h",
+    "recovery_basis_count": 131,
+    "source": "sxt-028",
+    "sxt": "028h",
+    "title": "SXT-028h: Routing-form leaf: Scene-B insert FX bus, slots 1-2 (bins1/bins2)"
+   },
+   {
+    "issue": 61,
+    "leaf": "SXT-028i",
+    "recovery_basis_count": 55,
+    "source": "sxt-028",
+    "sxt": "028i",
+    "title": "SXT-028i: Routing-form leaf: Scene-A insert FX slots 3-4 (ains3/ains4, extended rack half)"
+   },
+   {
+    "issue": 62,
+    "leaf": "SXT-028j",
+    "recovery_basis_count": 48,
+    "source": "sxt-028",
+    "sxt": "028j",
+    "title": "SXT-028j: Routing-form leaf: Global FX slots 3-4 (global3/global4, extended rack half)"
+   },
+   {
+    "issue": 63,
+    "leaf": "SXT-028k",
+    "recovery_basis_count": 30,
+    "source": "sxt-028",
+    "sxt": "028k",
+    "title": "SXT-028k: Airwindows algorithm leaf: Logical (id 4)"
+   },
+   {
+    "issue": 64,
+    "leaf": "SXT-028l",
+    "recovery_basis_count": 18,
+    "source": "sxt-028",
+    "sxt": "028l",
+    "title": "SXT-028l: Routing-form leaf: Send buses 3-4 (send3/send4, extended rack half)"
+   }
+  ],
+  "first_class_voice_scope_leaf": {
+   "issue": 48,
+   "leaf": "SXT-026a"
+  },
+  "gates": {
+   "fidelity_freeze": {
+    "evidence_state": "OK",
+    "status": "BLOCKED"
+   },
+   "listening_labels": {
+    "evidence_state": "OK",
+    "status": "BLOCKED"
+   }
+  },
+  "leaves": {
+   "filter_type:LP 12 dB": {
+    "evidence_state": "OK",
+    "landed": true,
+    "support_ready": false,
+    "verification": {
+     "model_vs_reference": "NO_VERDICT",
+     "rtl_vs_model": "PASS"
+    }
+   },
+   "filter_type:LP 24 dB": {
+    "evidence_state": "OK",
+    "landed": true,
+    "support_ready": false,
+    "verification": {
+     "model_vs_reference": "PARTIAL",
+     "rtl_vs_model": "PASS"
+    }
+   },
+   "filter_type:LP Legacy Ladder": {
+    "evidence_state": "OK",
+    "landed": true,
+    "support_ready": false,
+    "verification": {
+     "model_vs_reference": "PARTIAL",
+     "rtl_vs_model": "PASS"
+    }
+   },
+   "fx:AW-49-Galactic": {
+    "evidence_state": "OK",
+    "landed": true,
+    "support_ready": true,
+    "verification": {
+     "model_vs_reference": "PASS",
+     "rtl_vs_model": "PASS"
+    }
+   },
+   "fx:Chorus": {
+    "evidence_state": "OK",
+    "landed": true,
+    "support_ready": true,
+    "verification": {
+     "model_vs_reference": "PASS",
+     "rtl_vs_model": "PASS"
+    }
+   },
+   "fx:Conditioner": {
+    "evidence_state": "OK",
+    "landed": false,
+    "support_ready": false,
+    "verification": {}
+   },
+   "fx:Delay": {
+    "evidence_state": "OK",
+    "landed": true,
+    "support_ready": false,
+    "verification": {
+     "model_vs_reference": "FAIL",
+     "rtl_vs_model": "FAIL"
+    }
+   },
+   "fx:Distortion": {
+    "evidence_state": "OK",
+    "landed": true,
+    "support_ready": false,
+    "verification": {
+     "model_vs_reference": "NOT_RUN",
+     "rtl_vs_model": "PASS"
+    }
+   },
+   "fx:EQ": {
+    "evidence_state": "OK",
+    "landed": true,
+    "support_ready": true,
+    "verification": {
+     "model_vs_reference": "PASS",
+     "rtl_vs_model": "PASS"
+    }
+   },
+   "fx:Phaser": {
+    "evidence_state": "OK",
+    "landed": false,
+    "support_ready": false,
+    "verification": {}
+   },
+   "fx:Reverb1": {
+    "evidence_state": "OK",
+    "landed": true,
+    "support_ready": true,
+    "verification": {
+     "model_vs_reference": "PASS",
+     "rtl_vs_model": "PASS"
+    }
+   },
+   "fx:Reverb2": {
+    "evidence_state": "OK",
+    "landed": false,
+    "support_ready": false,
+    "verification": {}
+   },
+   "mod:keytrack": {
+    "evidence_state": "OK",
+    "landed": true,
+    "support_ready": false,
+    "verification": {
+     "model_vs_reference": "FAIL",
+     "rtl_vs_model": "PASS"
+    }
+   },
+   "mod:lfo": {
+    "evidence_state": "OK",
+    "landed": true,
+    "support_ready": false,
+    "verification": {
+     "model_vs_reference": "NO_VERDICT",
+     "rtl_vs_model": "PASS"
+    }
+   },
+   "mod:modwheel": {
+    "evidence_state": "OK",
+    "landed": true,
+    "support_ready": false,
+    "verification": {
+     "model_vs_reference": "NO_VERDICT",
+     "rtl_vs_model": "PASS"
+    }
+   },
+   "osc:Classic": {
+    "evidence_state": "OK",
+    "landed": true,
+    "support_ready": false,
+    "verification": {
+     "model_vs_reference": "PARTIAL",
+     "rtl_vs_model": "PASS"
+    }
+   },
+   "osc:Sine": {
+    "evidence_state": "OK",
+    "landed": true,
+    "support_ready": false,
+    "verification": {
+     "model_vs_reference": "PARTIAL",
+     "rtl_vs_model": "PASS"
+    }
+   },
+   "osc:Wavetable": {
+    "evidence_state": "OK",
+    "landed": true,
+    "support_ready": false,
+    "verification": {
+     "model_vs_reference": "PARTIAL",
+     "rtl_vs_model": "PASS"
+    }
+   },
+   "voice:attacky-slice": {
+    "evidence_state": "OK",
+    "landed": true,
+    "support_ready": false,
+    "verification": {
+     "model_vs_reference": "NO_VERDICT",
+     "rtl_vs_model": "PASS"
+    }
+   },
+   "voice:sine-fm-lp24-v2": {
+    "evidence_state": "OK",
+    "landed": true,
+    "support_ready": false,
+    "verification": {
+     "model_vs_reference": "NO_VERDICT",
+     "rtl_vs_model": "PASS"
+    }
+   },
+   "voice:unison-stack": {
+    "evidence_state": "OK",
+    "landed": true,
+    "support_ready": false,
+    "verification": {
+     "model_vs_reference": "PARTIAL",
+     "rtl_vs_model": "PASS"
+    }
+   }
+  },
+  "note": "filing a leaf issue is not progress on the claim ladder; only the leaves' own evidence records are"
+ },
+ "negative_controls": {
+  "contract": "a stale/silent leaf evidence must DOWNGRADE affected presets from supported to unresolved (never report them supported); any corpus entry without a coverage row must refuse the run fail-closed",
+  "runner": "tools/coverage_negative_controls.py",
+  "transcript": "reports/coverage-v1/negative-controls.txt"
+ },
+ "open_decisions": [
+  {
+   "blocks": "every supported promotion; all model-vs-reference verdicts are PENDING-FREEZE; no integration record can name a frozen policy identity (#384)",
+   "decision": "#12/SXT-017 freeze profile v1 (fidelity budgets)",
+   "state": "OPEN"
+  },
+  {
+   "blocks": "every preset requiring an active Delay slot (SXT-023 A1/A2 FAIL; routing of Chorus budgets too, SXT-028c)",
+   "decision": "#16->#12 delay budget/exactness decision",
+   "state": "OPEN"
+  },
+  {
+   "blocks": "favorites-target assessment (NO_VERDICT); leaf ordering; never a support gate",
+   "decision": "#8/#9 listening labels (essentiality / recovery ordering)",
+   "state": "BLOCKED-on-human"
+  },
+  {
+   "blocks": "hardware playback claims; out of scope here (non-goal)",
+   "decision": "#23 (SXT-030) FPGA + external memory qualification",
+   "state": "OPEN"
+  },
+  {
+   "blocks": "silicon claims; out of scope here (non-goal)",
+   "decision": "#24 (SXT-031) gf180 implementation qualification",
+   "state": "OPEN"
+  },
+  {
+   "blocks": "100 corpus presets carrying an effect whose sound depends on an unpinnable RNG stream; they can never be reported supported while DR-0013 stands",
+   "decision": "#122 -> #12 FX-modulation RNG exclusion (decision record 0013)",
+   "state": "RECORDED-CONTRACT-REVISION (owner ratification pending)"
+  }
+ ],
+ "per_bank": {
+  "contributor": {
+   "adapted": 144,
+   "supported": 0,
+   "unresolved": 1701,
+   "unsupported": 1075
+  },
+  "factory": {
+   "adapted": 20,
+   "supported": 0,
+   "unresolved": 564,
+   "unsupported": 57
+  }
+ },
+ "reconciliation": {
+  "b4_prediction_x_headline": {
+   "adapted-not-predicted|adapted": 164,
+   "supported|unresolved": 1683,
+   "supported|unsupported": 2,
+   "unresolved|unresolved": 582,
+   "unsupported|unsupported": 1130
+  },
+  "note": "two B4-predicted-supported presets are structurally rejected by the compile scan (send_levels_not_exported, asset_unresolved): prediction is not qualification, which is why predictions never feed the headline",
+  "polylimit_reconciliation": "164 presets are adapted by the pure polylimit-rejection class; this equals the SXT-017 B4 adapted-not-predicted count (164) and is a subset of the SXT-020 rejection codes (212 carry the code, 48 of those with additional blockers keep their harder headline)",
+  "prediction_vs_qualification_examples": [
+   {
+    "b4_prediction": "supported",
+    "compile_codes": "send_levels_not_exported",
+    "headline": "unsupported",
+    "path": "resources/data/patches_3rdparty/Exquis MPE/Strings/Rock.fxp"
+   },
+   {
+    "b4_prediction": "supported",
+    "compile_codes": "asset_unresolved",
+    "headline": "unsupported",
+    "path": "resources/data/patches_factory/FX/Aggero.fxp"
+   }
+  ]
+ },
+ "schema_version": "sxt-029-coverage/1.1.0",
+ "status_vocabulary": [
+  "PASS",
+  "FAIL",
+  "NOT_RUN",
+  "BLOCKED",
+  "NO_VERDICT",
+  "STALE"
+ ],
+ "supported_set": {
+  "composition": [],
+  "count": 0,
+  "note": "empty today: the honest result. The selected voice leaf (voice:sine-fm-lp24-v2) fixture-verifies 2 preset path(s) (original voice stage; SXT-026a #48), but its model-vs-reference verdict is NO_VERDICT against the [PROPOSED] budgets, so no compiled preset has a verified voice path; fixture verification and exact RTL agreement are not fidelity or support. The Delay leaf is FAIL, wavetable is partial at deep mips, the fidelity freeze (#12) is open, no preset-scoped complete-wet integration record is PASS (#384), and no listening record exists. The earlier SXT-025 dry-bus substitution diagnostic is historical and superseded for F-1 by the SXT-026a original-stage run. B4 'supported' predictions qualify nothing."
+ },
+ "tool_version": "sxt-029-coverage/1.1.0",
+ "totals": {
+  "adapted": 164,
+  "supported": 0,
+  "unresolved": 2265,
+  "unsupported": 1132
+ }
+}

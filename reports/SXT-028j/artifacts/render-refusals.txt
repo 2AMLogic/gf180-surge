@@ -1,0 +1,18 @@
+SXT-028j pinned-engine fixture renders (#150)
+status: RAN -- carriers REFUSED by the exact 3x gate
+
+Policy #310 / decision record 0019: a preset whose own render is not bit-identical over 3 fresh instances is REFUSED as an original carrier; the gate is not softened.
+
+REFUSED: Bassoon.fxp x seq-notes-coverage-v1: first diverging bus=dry; distinct buffers per bus=dry:3, g34off:3, orig:3
+REFUSED: Bassoon.fxp x seq-poly-8-v1: first diverging bus=dry; distinct buffers per bus=dry:3, g34off:3, orig:3
+REFUSED: Jigsaw.fxp x seq-notes-coverage-v1: first diverging bus=dry; distinct buffers per bus=dry:3, g34off:3, orig:3
+REFUSED: Jigsaw.fxp x seq-poly-8-v1: first diverging bus=dry; distinct buffers per bus=dry:3, g34off:3, orig:3
+REFUSED: Lazy.fxp x seq-notes-coverage-v1: first diverging bus=dry; distinct buffers per bus=dry:3, g34off:3, orig:3
+REFUSED: Lazy.fxp x seq-poly-8-v1: first diverging bus=dry; distinct buffers per bus=dry:3, g34off:3, orig:3
+REFUSED: Pixel.fxp x seq-notes-coverage-v1: first diverging bus=dry; distinct buffers per bus=dry:3, g34off:3, orig:3
+REFUSED: Pixel.fxp x seq-poly-8-v1: first diverging bus=dry; distinct buffers per bus=dry:3, g34off:3, orig:3
+REFUSED: String Contrabass.fxp x seq-notes-coverage-v1: first diverging bus=dry; distinct buffers per bus=dry:3, g34off:3, orig:3
+REFUSED: String Contrabass.fxp x seq-poly-8-v1: first diverging bus=dry; distinct buffers per bus=dry:3, g34off:3, orig:3
+
+Diagnostic routing probe (NOT an original carrier): resources/data/patches_factory/Basses/Sub 4.fxp with global3/global4 overrides; manifests in reports/SXT-028j/fixtures/.
+record: reports/SXT-028j/model-vs-reference.json

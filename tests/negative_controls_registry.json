@@ -1,0 +1,408 @@
+{
+ "schema": 1,
+ "doc": "Registry for tests/test_negative_controls_live.py. status LIVE = the test executes the script's main() into a scratch dir and requires exit 0 (slow ones only when NC_LIVE_SLOW=1, else NOT_RUN/skip). NOT_RUN:needs-oracle = the script cannot execute here; the test only smoke-imports it and never reports it as a pass. 'redirect' names module-level output-dir constants re-pointed at the scratch dir; '{tmp}' in argv is the scratch dir. Keys are script filenames under tools/ (discovery: tools/*_controls.py). 'verdict' selects the acceptance adapter in the test module (exit0 = rc==0 only; script-specific adapters additionally parse stdout). 'guard' lists committed files whose bytes must be identical before/after the run. 'outputs' (optional, default []) lists scratch-relative paths the script is verified to write from main() itself; the test requires each to exist after the run. A redirected constant is not by itself an output (control_negative_controls.py writes OUT only under __main__). Keys are bare tools/ filenames (alias for tools/<name>) or repo-relative paths containing '/' (e.g. model/integration/negative_controls.py); discovery = tools/*_controls.py UNION model/**/negative_controls.py and model/**/*_negative_controls.py. verdict sxt025-integration additionally requires NC-A/B/C CONTROL-OK stdout lines, 'ALL CONTROLS HEALTHY', and nc-{a,b,c}-<seq>.json in scratch with detected == true; the committed RTL mutant verdict it also reads is HISTORICAL input, not live RTL coverage (#416).",
+ "scripts": {
+  "aw49_negative_controls.py": {
+   "status": "LIVE",
+   "redirect": [
+    "OUT"
+   ],
+   "argv": [],
+   "slow": false,
+   "requires": [],
+   "reason": "",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "aw49_stimulus_invariance_controls.py": {
+   "status": "LIVE",
+   "redirect": [],
+   "argv": [],
+   "slow": false,
+   "requires": [],
+   "reason": "#668: re-measures the stimulus-quantization invariance against the committed canonical fixture; exit 0 iff quantizing the raw float32 scalar equals quantizing its exact double value for all 32768 words (was 13 differing, max 1 LSB, pre-fix under numpy 2.x). Writes nothing.",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "aw4_negative_controls.py": {
+   "status": "LIVE",
+   "redirect": [],
+   "argv": [],
+   "slow": false,
+   "requires": [
+    "iverilog"
+   ],
+   "reason": "",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "check_provenance_controls.py": {
+   "status": "LIVE",
+   "redirect": [],
+   "argv": [],
+   "slow": false,
+   "requires": [],
+   "reason": "",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "chorus_negative_controls.py": {
+   "status": "LIVE",
+   "redirect": [
+    "OUT"
+   ],
+   "argv": [],
+   "slow": true,
+   "requires": [],
+   "reason": "~110 s",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "conditioner_negative_controls.py": {
+   "status": "LIVE",
+   "redirect": [
+    "OUT"
+   ],
+   "argv": [],
+   "slow": false,
+   "requires": [],
+   "reason": "",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "control_negative_controls.py": {
+   "status": "LIVE",
+   "redirect": [
+    "OUT",
+    "REPORTS"
+   ],
+   "argv": [],
+   "slow": false,
+   "requires": [
+    "iverilog"
+   ],
+   "reason": "",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "coverage_negative_controls.py": {
+   "status": "LIVE",
+   "redirect": [],
+   "argv": [
+    "--transcript",
+    "{tmp}/coverage.txt"
+   ],
+   "slow": false,
+   "requires": [],
+   "reason": "",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "distortion_negative_controls.py": {
+   "status": "LIVE",
+   "redirect": [],
+   "argv": [
+    "--out",
+    "{tmp}/distortion"
+   ],
+   "slow": false,
+   "requires": [],
+   "reason": "",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "distortion_sse_negative_controls.py": {
+   "status": "LIVE",
+   "redirect": [],
+   "argv": [
+    "--out",
+    "{tmp}/distortion_sse"
+   ],
+   "slow": false,
+   "requires": [],
+   "reason": "",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "fx_rng_negative_controls.py": {
+   "status": "LIVE",
+   "redirect": [],
+   "argv": [
+    "--outdir",
+    "{tmp}/fx_rng"
+   ],
+   "slow": false,
+   "requires": [],
+   "reason": "",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "kt_negative_controls.py": {
+   "status": "NOT_RUN:needs-oracle",
+   "redirect": [],
+   "argv": [],
+   "slow": false,
+   "requires": [],
+   "reason": "requires --reference mono int16 dry reference rendered by the pinned Surge engine",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "lfo_negative_controls.py": {
+   "status": "NOT_RUN:needs-oracle",
+   "redirect": [],
+   "argv": [],
+   "slow": false,
+   "requires": [],
+   "reason": "requires --reference-dir of pinned-engine dry renders (reference-<seq>-lfo-fixture.wav)",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "lp12_negative_controls.py": {
+   "status": "NOT_RUN:needs-oracle",
+   "redirect": [],
+   "argv": [],
+   "slow": false,
+   "requires": [],
+   "reason": "requires reference bundles (reports/sxt-037/artifacts/bundle-*) built from pinned-engine renders; absent from the repo",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "lp24_negative_controls.py": {
+   "status": "NOT_RUN:needs-oracle",
+   "redirect": [],
+   "argv": [],
+   "slow": false,
+   "requires": [],
+   "reason": "requires reference bundles (reports/SXT-038/artifacts/bundle-*) built from pinned-engine renders; absent from the repo",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "lpmoog_negative_controls.py": {
+   "status": "LIVE",
+   "redirect": [],
+   "argv": [
+    "--artifact-dir",
+    "{tmp}/lpmoog",
+    "--run-root",
+    "{tmp}"
+   ],
+   "slow": false,
+   "requires": [
+    "iverilog"
+   ],
+   "reason": "",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "model/integration/negative_controls.py": {
+   "status": "LIVE",
+   "redirect": [
+    "NC_DIR",
+    "TRANSCRIPT"
+   ],
+   "argv": [
+    "--sequence",
+    "sxt025-smoke-v1"
+   ],
+   "slow": false,
+   "requires": [],
+   "reason": "",
+   "verdict": "sxt025-integration",
+   "guard": [
+    "reports/sxt-025/negative-controls.txt",
+    "reports/sxt-025/negative-controls/nc-a-sxt025-smoke-v1.json",
+    "reports/sxt-025/negative-controls/nc-b-sxt025-smoke-v1.json",
+    "reports/sxt-025/negative-controls/nc-c-sxt025-smoke-v1.json",
+    "reports/sxt-025/negative-controls/image-permuted-placement.json",
+    "reports/sxt-025/negative-controls/inputs-permuted-placement.json",
+    "reports/sxt-025/rtl-exactness.json"
+   ],
+   "outputs": [
+    "NC_DIR/nc-a-sxt025-smoke-v1.json",
+    "NC_DIR/nc-b-sxt025-smoke-v1.json",
+    "NC_DIR/nc-c-sxt025-smoke-v1.json",
+    "NC_DIR/image-permuted-placement.json",
+    "NC_DIR/inputs-permuted-placement.json",
+    "TRANSCRIPT"
+   ]
+  },
+  "mw_negative_controls.py": {
+   "status": "NOT_RUN:needs-oracle",
+   "redirect": [],
+   "argv": [],
+   "slow": false,
+   "requires": [],
+   "reason": "requires --reference-dir of pinned-engine dry renders (reference-<seq>-mw-fixture.wav)",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "phaser_negative_controls.py": {
+   "status": "LIVE",
+   "redirect": [
+    "OUT",
+    "ART"
+   ],
+   "argv": [],
+   "slow": false,
+   "requires": [],
+   "reason": "",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "profile_budget_controls.py": {
+   "status": "LIVE",
+   "redirect": [
+    "OUT_REL"
+   ],
+   "argv": [],
+   "slow": false,
+   "requires": [],
+   "verdict": "budget-nc-b1-b4",
+   "guard": [
+    "reports/sxt-017/negative-controls-budget.txt",
+    "reports/sxt-017/cost-closure.json"
+   ],
+   "reason": "~47 s; oracle-independent (reads committed slate/probe reports only). NC-B5 is a recorded finding, not counted.",
+   "outputs": [
+    "OUT_REL"
+   ]
+  },
+  "reverb2_negative_controls.py": {
+   "status": "LIVE",
+   "redirect": [],
+   "argv": [
+    "--out",
+    "{tmp}/reverb2/negative-controls.json"
+   ],
+   "slow": false,
+   "requires": [],
+   "reason": "",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "reverb2_reference_controls.py": {
+   "status": "LIVE",
+   "redirect": [],
+   "argv": [
+    "--out",
+    "{tmp}/reference-controls.json"
+   ],
+   "slow": false,
+   "requires": [],
+   "verdict": "reverb2-reference",
+   "guard": [
+    "reports/SXT-028f/negative-controls/reference-controls.json"
+   ],
+   "reason": "~23 s; executes 6 declared reference-backed cases x 3 controls against the committed pinned-engine bundle reports/SXT-028f/fixtures (inputs present; no engine run needed)",
+   "outputs": [
+    "reference-controls.json"
+   ]
+  },
+  "reverb_negative_controls.py": {
+   "status": "LIVE",
+   "redirect": [
+    "OUT"
+   ],
+   "argv": [],
+   "slow": true,
+   "requires": [],
+   "reason": "~107 s",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "rf_ains34_negative_controls.py": {
+   "status": "LIVE",
+   "redirect": [
+    "OUT"
+   ],
+   "argv": [],
+   "slow": false,
+   "requires": [
+    "iverilog"
+   ],
+   "reason": "",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "rf_bins12_negative_controls.py": {
+   "status": "LIVE",
+   "redirect": [
+    "OUT"
+   ],
+   "argv": [],
+   "slow": false,
+   "requires": [
+    "iverilog"
+   ],
+   "reason": "",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "rf_global2_negative_controls.py": {
+   "status": "LIVE",
+   "redirect": [
+    "OUT"
+   ],
+   "argv": [],
+   "slow": false,
+   "requires": [],
+   "reason": "",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "rf_global34_negative_controls.py": {
+   "status": "LIVE",
+   "redirect": [
+    "OUT"
+   ],
+   "argv": [],
+   "slow": false,
+   "requires": [
+    "iverilog"
+   ],
+   "reason": "",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "rf_send34_negative_controls.py": {
+   "status": "LIVE",
+   "redirect": [
+    "OUT"
+   ],
+   "argv": [],
+   "slow": false,
+   "requires": [
+    "iverilog"
+   ],
+   "reason": "",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "slfo_negative_controls.py": {
+   "status": "NOT_RUN:needs-oracle",
+   "redirect": [],
+   "argv": [],
+   "slow": false,
+   "requires": [],
+   "reason": "requires --reference-dir of pinned-engine dry renders (reference-<seq>-slfo fixture)",
+   "verdict": "exit0",
+   "guard": []
+  },
+  "vel_negative_controls.py": {
+   "status": "LIVE",
+   "redirect": [],
+   "argv": [
+    "--artifacts",
+    "{tmp}/vel"
+   ],
+   "slow": true,
+   "requires": [
+    "iverilog",
+    "vvp"
+   ],
+   "reason": "~64 s",
+   "verdict": "exit0",
+   "guard": []
+  }
+ }
+}

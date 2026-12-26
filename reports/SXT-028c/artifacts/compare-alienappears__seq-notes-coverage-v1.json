@@ -1,0 +1,201 @@
+{
+  "schema_version": 2,
+  "leaf": "SXT-028c",
+  "slug": "alienappears",
+  "sequence": "seq-notes-coverage-v1",
+  "ref": "reports/SXT-028c/fixtures/alienappears__seq-notes-coverage-v1-wet.f32.wav",
+  "model": "reports/SXT-028c/artifacts/model__alienappears__seq-notes-coverage-v1.f32.wav",
+  "path": "wet",
+  "fixture_sidecar": "reports/SXT-028c/fixtures/alienappears__seq-notes-coverage-v1.json",
+  "channels": {
+    "L": {
+      "frames": 273600,
+      "ref_peak_lsb": 117798.1953125,
+      "model_peak_lsb": 117813.0,
+      "max_abs_diff_lsb": 530.4415588378906,
+      "rms_diff_lsb": 19.560457213444884,
+      "rms_diff_dbfs": -94.584418226954,
+      "rms_diff_at_shift0_lsb": 19.560457213444884,
+      "best_shift": 0,
+      "rms_diff_at_best_shift_lsb": 19.560457213444884,
+      "spectral_corr": 0.9999933002897194
+    },
+    "R": {
+      "frames": 273600,
+      "ref_peak_lsb": 110607.71875,
+      "model_peak_lsb": 110718.0,
+      "max_abs_diff_lsb": 530.4415588378906,
+      "rms_diff_lsb": 19.681888420780933,
+      "rms_diff_dbfs": -94.53066295748805,
+      "rms_diff_at_shift0_lsb": 19.681888420780933,
+      "best_shift": 0,
+      "rms_diff_at_best_shift_lsb": 19.681888420780933,
+      "spectral_corr": 0.9999935330508232
+    },
+    "mono": {
+      "frames": 273600,
+      "ref_peak_lsb": 113130.5078125,
+      "model_peak_lsb": 113144.5,
+      "max_abs_diff_lsb": 530.4415588378906,
+      "rms_diff_lsb": 19.55741135358265,
+      "rms_diff_dbfs": -94.58577085702507,
+      "rms_diff_at_shift0_lsb": 19.55741135358265,
+      "best_shift": 0,
+      "rms_diff_at_best_shift_lsb": 19.55741135358265,
+      "spectral_corr": 0.9999928158665067
+    }
+  },
+  "proposed_budgets": {
+    "max_abs_diff_lsb": 8192,
+    "rms_diff_dbfs": -46.0,
+    "spectral_corr_min": 0.98
+  },
+  "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+  "proposed_budget_results": {
+    "max_abs_diff_lsb": true,
+    "rms_diff_dbfs": true,
+    "spectral_corr": true
+  },
+  "proposed_tail_budget": {
+    "tail_rms_rel_db": -20.0,
+    "decay_curve_window_s": 0.05,
+    "decay_curve_floor_dbfs": -100.0,
+    "decay_curve_max_dev_db": 1.0
+  },
+  "tail_check": {
+    "tail_offset": 153600,
+    "tail_frames": 120000,
+    "tail_region_source": "declared frames - tail_s (sidecar bus 'wet' declares no last_event_sample)",
+    "tail_region_sidecar": "reports/SXT-028c/fixtures/alienappears__seq-notes-coverage-v1.json",
+    "tail_budget": {
+      "tail_rms_rel_db": -20.0,
+      "decay_curve_window_s": 0.05,
+      "decay_curve_floor_dbfs": -100.0,
+      "decay_curve_max_dev_db": 1.0
+    },
+    "tail_region_covered": true,
+    "tail_present": true,
+    "model_tail_present": true,
+    "tail_max_abs_diff_lsb": 222.54541015625,
+    "tail_rms_diff_lsb": 9.397138941763066,
+    "tail_rms_rel_db": -53.838623488158234,
+    "tail_ref_rms_lsb": 4623.031180476421,
+    "tail_model_rms_lsb": 4623.003566000364,
+    "tail_rms_rel_ok": true,
+    "tail_decay_curve": {
+      "window_frames": 2400,
+      "floor_dbfs": -100.0,
+      "floor_source": "declared budget PROPOSED_TAIL['decay_curve_floor_dbfs'] (never inferred from silence)",
+      "max_dev_budget_db": 1.0,
+      "total_windows": 50,
+      "graded_windows": 50,
+      "ref_first_window_dbfs": -40.0919566322201,
+      "ref_last_graded_window_dbfs": -96.72722788265723,
+      "max_dev_db": 0.011708224407684042,
+      "worst_window": {
+        "index": 47,
+        "start_frame_in_tail": 112800,
+        "ref_dbfs": -94.02977553131278,
+        "model_dbfs": -94.04148375572046
+      },
+      "windows_over_budget": 0,
+      "ok": true,
+      "reason": ""
+    },
+    "tail_decay_curve_ok": true,
+    "ok": true,
+    "reason": ""
+  },
+  "tail_check_lr": {
+    "L": {
+      "tail_offset": 153600,
+      "tail_frames": 120000,
+      "tail_region_source": "declared frames - tail_s (sidecar bus 'wet' declares no last_event_sample)",
+      "tail_region_sidecar": "reports/SXT-028c/fixtures/alienappears__seq-notes-coverage-v1.json",
+      "tail_budget": {
+        "tail_rms_rel_db": -20.0,
+        "decay_curve_window_s": 0.05,
+        "decay_curve_floor_dbfs": -100.0,
+        "decay_curve_max_dev_db": 1.0
+      },
+      "tail_region_covered": true,
+      "tail_present": true,
+      "model_tail_present": true,
+      "tail_max_abs_diff_lsb": 222.8876953125,
+      "tail_rms_diff_lsb": 9.454146553895248,
+      "tail_rms_rel_db": -54.225418336803635,
+      "tail_ref_rms_lsb": 4862.876577744629,
+      "tail_model_rms_lsb": 4862.863273618572,
+      "tail_rms_rel_ok": true,
+      "tail_decay_curve": {
+        "window_frames": 2400,
+        "floor_dbfs": -100.0,
+        "floor_source": "declared budget PROPOSED_TAIL['decay_curve_floor_dbfs'] (never inferred from silence)",
+        "max_dev_budget_db": 1.0,
+        "total_windows": 50,
+        "graded_windows": 50,
+        "ref_first_window_dbfs": -40.183930144886936,
+        "ref_last_graded_window_dbfs": -97.04464915943022,
+        "max_dev_db": 0.010281665749715785,
+        "worst_window": {
+          "index": 47,
+          "start_frame_in_tail": 112800,
+          "ref_dbfs": -93.83125472837875,
+          "model_dbfs": -93.84153639412847
+        },
+        "windows_over_budget": 0,
+        "ok": true,
+        "reason": ""
+      },
+      "tail_decay_curve_ok": true,
+      "ok": true,
+      "reason": ""
+    },
+    "R": {
+      "tail_offset": 153600,
+      "tail_frames": 120000,
+      "tail_region_source": "declared frames - tail_s (sidecar bus 'wet' declares no last_event_sample)",
+      "tail_region_sidecar": "reports/SXT-028c/fixtures/alienappears__seq-notes-coverage-v1.json",
+      "tail_budget": {
+        "tail_rms_rel_db": -20.0,
+        "decay_curve_window_s": 0.05,
+        "decay_curve_floor_dbfs": -100.0,
+        "decay_curve_max_dev_db": 1.0
+      },
+      "tail_region_covered": true,
+      "tail_present": true,
+      "model_tail_present": true,
+      "tail_max_abs_diff_lsb": 222.203125,
+      "tail_rms_diff_lsb": 9.441534200490374,
+      "tail_rms_rel_db": -54.08913511737496,
+      "tail_ref_rms_lsb": 4780.786247583044,
+      "tail_model_rms_lsb": 4780.740733943155,
+      "tail_rms_rel_ok": true,
+      "tail_decay_curve": {
+        "window_frames": 2400,
+        "floor_dbfs": -100.0,
+        "floor_source": "declared budget PROPOSED_TAIL['decay_curve_floor_dbfs'] (never inferred from silence)",
+        "max_dev_budget_db": 1.0,
+        "total_windows": 50,
+        "graded_windows": 50,
+        "ref_first_window_dbfs": -39.80133478579284,
+        "ref_last_graded_window_dbfs": -96.22942217248946,
+        "max_dev_db": 0.01307919999828755,
+        "worst_window": {
+          "index": 47,
+          "start_frame_in_tail": 112800,
+          "ref_dbfs": -94.09692617538761,
+          "model_dbfs": -94.1100053753859
+        },
+        "windows_over_budget": 0,
+        "ok": true,
+        "reason": ""
+      },
+      "tail_decay_curve_ok": true,
+      "ok": true,
+      "reason": ""
+    }
+  },
+  "tail_gate_ok": true,
+  "verdict": "PASS (PENDING-FREEZE: budgets and the wet-path tail-region gate are proposals, not frozen policy; freeze gated on SXT-017 #12 / shared delay-semantics #16)"
+}

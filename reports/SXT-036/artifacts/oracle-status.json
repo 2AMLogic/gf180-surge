@@ -1,0 +1,243 @@
+{
+  "acceptance_items_gated": {
+    "2": "RUNNABLE",
+    "5": "RUNNABLE"
+  },
+  "backfill_predictions": {
+    "carrier_routes": [
+      {
+        "dest_id": 308,
+        "dest_name": "A Filter 1 Cutoff",
+        "expected_depth_normalized": 0.218077,
+        "expected_depth_raw": 28.350002,
+        "modsource": "ms_velocity",
+        "preset": "resources/data/patches_3rdparty/Bluelight/Pads/Bad News.fxp"
+      }
+    ],
+    "destination_extents": {
+      "298": 95.9966,
+      "308": 130.007607,
+      "309": 1.0,
+      "310": 192.00662
+    },
+    "frozen_destination_class": {
+      "298": "A VCA Gain",
+      "308": "A Filter 1 Cutoff",
+      "309": "A Filter 1 Resonance",
+      "310": "A Filter 1 FEG Mod Amount"
+    },
+    "graphs_sha256": "c90424d91f2dc9ec4222c0cd28e4d0dba470dd895419db33305c53df39204715",
+    "observed_source_normalized_range": {
+      "ms_releasevelocity": {
+        "max": 1.0,
+        "min": -1.0,
+        "rows": 162
+      },
+      "ms_velocity": {
+        "max": 1.0,
+        "min": -1.0,
+        "rows": 5212
+      }
+    },
+    "rule": "a disagreement on an oracle host is a finding about the corpus pipeline or about the cited reading of the engine -- never a tuning opportunity, and never a reason to re-derive the corners so they stay green"
+  },
+  "controls": [
+    {
+      "detail": "the stub is importable and carries no engine; accepting it would have reported an oracle that does not exist",
+      "expected": "naive reading TRUE (fooled), pinned reading refuses: status UNPINNED_SURGEPY, surgepy_under_engine_dir False",
+      "fired": true,
+      "id": "O1",
+      "observed": "rc=0 naive=True status=UNPINNED_SURGEPY under_engine_dir=False",
+      "targets": "a bare `import surgepy` accepted as proof of the pinned oracle (the reading used by increments 1-5)"
+    },
+    {
+      "detail": "",
+      "expected": "dir present TRUE but git worktree FALSE and status != AVAILABLE",
+      "fired": true,
+      "id": "O2",
+      "observed": "rc=0 present=True git_worktree=False status=UNAVAILABLE",
+      "targets": "an `os.path.isdir` reading of ORACLE_SURGE_DIR accepted as a pinned checkout"
+    },
+    {
+      "detail": "",
+      "expected": "git worktree TRUE, HEAD != pin, status PIN_MISMATCH",
+      "fired": true,
+      "id": "O3",
+      "observed": "rc=0 git_worktree=True head_present=True head_is_pin=False status=PIN_MISMATCH",
+      "targets": "any git checkout at ORACLE_SURGE_DIR accepted as THE pinned checkout regardless of its HEAD"
+    },
+    {
+      "detail": "",
+      "expected": "exit 2 (fail-closed refusal), 'engine pin drift' on stderr",
+      "fired": true,
+      "id": "O4",
+      "observed": "rc=2 stderr=[\"REFUSED: engine pin drift: manifest '0000000000000000000000000000000000000000' != #70 pin '58914e59c608ed4384ba6002e44c3465c58b2e71'. The oracle backfill must not run against an unpinned engine.\"]",
+      "targets": "an oracle/manifest.json engine pin that disagrees with the commit #70 pins"
+    },
+    {
+      "detail": "",
+      "expected": "both exit 2: 'prediction drift' on a mutated artifact, 'prediction source missing' on an absent one",
+      "fired": true,
+      "id": "O5",
+      "observed": "drift rc=2 fired=True; missing rc=2 fired=True",
+      "targets": "the consolidated backfill predictions drifting away from, or being restated without, the committed artifacts they are derived from"
+    },
+    {
+      "detail": "",
+      "expected": "validate_legs rejects the mutated 'PASS' status; the unmutated leg set validates",
+      "fired": true,
+      "id": "O6",
+      "observed": "mutated_rejected=True baseline_statuses=['NOT_RUN']",
+      "targets": "an oracle-gated leg this tool never ran being emitted as PASS"
+    },
+    {
+      "detail": "",
+      "expected": "a bogus name resolves to MISSING; the real table reports tools/render_fixture.py as CORRECTED",
+      "fired": true,
+      "id": "O7",
+      "observed": "bogus=MISSING corrected=['tools/render_fixture.py']",
+      "targets": "a tool path named by #70 being reported as resolved without checking the tree"
+    },
+    {
+      "detail": "",
+      "expected": "prebuilt_sha256_matches FALSE, status != AVAILABLE",
+      "fired": true,
+      "id": "O8",
+      "observed": "rc=0 prebuilt_sha256_matches=False status=UNAVAILABLE",
+      "targets": "a prebuilt-shaped directory (.installed-sha256 present) whose hash disagrees with manifest.prebuilt.<platform>.sha256 being accepted as a verified prebuilt install"
+    },
+    {
+      "detail": "",
+      "expected": "prebuilt_sha256_matches TRUE, surgepy_importable FALSE, status != AVAILABLE",
+      "fired": true,
+      "id": "O9",
+      "observed": "rc=0 prebuilt_sha256_matches=True surgepy_importable=False status=UNAVAILABLE",
+      "targets": "a sha256-matched prebuilt directory with no real surgepy build underneath it being accepted as AVAILABLE on the strength of the hash alone"
+    },
+    {
+      "detail": "",
+      "expected": "prebuilt_sha256_matches TRUE, surgepy_importable TRUE, surgepy_under_engine_dir TRUE, surgepy_version_matches_pin FALSE, status != AVAILABLE",
+      "fired": true,
+      "id": "O10",
+      "observed": "rc=0 prebuilt_sha256_matches=True surgepy_importable=True under_engine_dir=True version_matches_pin=False status=UNAVAILABLE",
+      "targets": "a sha256-matched prebuilt directory with a present-but-fake surgepy module at the conventional path (PR #309 Judge review repro) being accepted as AVAILABLE because the hash string and a bare import both superficially succeed"
+    }
+  ],
+  "controls_all_fired": true,
+  "issue": 70,
+  "leaf": "SXT-036",
+  "legs": {
+    "blob-verify-carriers": {
+      "acceptance_item": "1 (fixture provenance under item 1)",
+      "gate": "pinned checkout only (no built surgepy needed)",
+      "reason": null,
+      "status": "RUNNABLE",
+      "tool": "model/voice/blob_verify_vel_carriers.py (oracle/oracle_common.py::git_blob_sha1)",
+      "what": "hash the .fxp payloads of the three carriers #70 names, plus the Attacky fixture carrier, in the pinned checkout and compare against the census blob SHA-1s. RUN on this leaf's seventh increment (reports/SXT-036/artifacts/blob-verify-carriers.json, PASS 4/4); the audit's prior census-vs-graphs agreement alone was strictly weaker than this payload hash. This entry still describes the LEG, not the run -- this table never emits PASS (see build_legs())."
+    },
+    "compare-budgets": {
+      "acceptance_item": "2",
+      "gate": "pinned checkout + surgepy built from it",
+      "reason": null,
+      "status": "RUNNABLE",
+      "tool": "tools/compare_audio_reference.py",
+      "what": "model-vs-pinned-engine dry-render budgets on the carrier fixtures: ACHIEVED numbers recorded, not tuned (PENDING-FREEZE per the fidelity policy draft)."
+    },
+    "extract-fixture-depths": {
+      "acceptance_item": "1 (replaces the DECLARED depths behind items 2 and 5)",
+      "gate": "pinned checkout + surgepy built from it",
+      "reason": null,
+      "status": "RUNNABLE",
+      "tool": "model/voice/extract_vel_inputs.py (to be written on the oracle host, modelled on model/voice/extract_mw_inputs.py)",
+      "what": "replace model/voice/attacky_vel_inputs.json -- whose own provenance field says the depths are hand-declared, NOT engine readbacks -- with setModDepth01/getModDepth01 read-back words, and cross-check the live getAllModRoutings against the normalized graphs.jsonl rows. Until this lands, no reference-budget number produced from that file means anything."
+    },
+    "reference-budget-controls": {
+      "acceptance_item": "5",
+      "gate": "pinned checkout + surgepy built from it",
+      "reason": null,
+      "status": "RUNNABLE",
+      "tool": "tools/vel_negative_controls.py (exactness side, landed) + tools/compare_audio_reference.py (budget side, this leg)",
+      "what": "the routing-zeroed control (depth forced to 0, per destination class) and the source-swap control (landed modwheel in place of velocity / release velocity) must BOTH FAIL the reference-budget check. Both mutations already run and already fail the RTL-vs-model EXACTNESS check (E1/E2) -- that is a different check and is not a substitute."
+    },
+    "render-reference": {
+      "acceptance_item": "2",
+      "gate": "pinned checkout + surgepy built from it",
+      "reason": null,
+      "status": "RUNNABLE",
+      "tool": "fixtures/render_vel_fixture.py (to be written on the oracle host, modelled on fixtures/render_mw_fixture.py)",
+      "what": "dry pinned-engine reference renders under the SXT-012 policies (fresh instance, controller reset, 0.25 s settle discarded, block-quantized events, mono int16, no normalization / time warping / fades) for the declared fixture across the three sequences #70 names plus the two leaf-local stimuli."
+    }
+  },
+  "named_tool_resolution": [
+    {
+      "cited_in": "#70 'Fixtures and oracle'; repeated in EVIDENCE.md 'Backfill'",
+      "named_by_issue": "tools/render_fixture.py",
+      "named_path_exists": false,
+      "resolves_to": "fixtures/render_fixture.py",
+      "status": "CORRECTED"
+    },
+    {
+      "cited_in": "#70 'Fixtures and oracle'",
+      "named_by_issue": "tools/compare_audio_reference.py",
+      "named_path_exists": true,
+      "resolves_to": "tools/compare_audio_reference.py",
+      "status": "OK"
+    },
+    {
+      "cited_in": "#70 acceptance item 3",
+      "named_by_issue": "tools/compare_rtl_model.py",
+      "named_path_exists": true,
+      "resolves_to": "tools/compare_rtl_model.py",
+      "status": "OK"
+    },
+    {
+      "cited_in": "#70 'Inputs / outputs / state'",
+      "named_by_issue": "model/voice/extract_inputs.py",
+      "named_path_exists": true,
+      "resolves_to": "model/voice/extract_inputs.py",
+      "status": "OK"
+    }
+  ],
+  "oracle_gate": {
+    "reason": "prebuilt provisioning (#232): .installed-sha256 matches manifest prebuilt.linux-x86_64.sha256 'd2cc702913c4b2d48054351f5447e09c07877364288adc5c46e5f509b777f571', surgepy imports from inside it and reports version '1.4.HEAD.58914e59c', embedding the pinned commit '58914e59c608ed4384ba6002e44c3465c58b2e71'",
+    "status": "AVAILABLE"
+  },
+  "probe": {
+    "engine_dir_is_git_worktree": false,
+    "engine_dir_present": true,
+    "engine_dir_probed": "/home/ubuntu/.cache/gf180-surge-oracle/58914e59c608ed4384ba6002e44c3465c58b2e71/linux-x86_64",
+    "engine_head": null,
+    "engine_head_matches_pin": false,
+    "engine_pin": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+    "expected_checkout": "/Users/joseph/dev/surge-xt-oracle/surge",
+    "oracle_surge_dir_env_set": true,
+    "platform": "linux-x86_64",
+    "prebuilt_buildinfo_present": true,
+    "prebuilt_installed_sha256": "d2cc702913c4b2d48054351f5447e09c07877364288adc5c46e5f509b777f571",
+    "prebuilt_installed_sha256_path": "/home/ubuntu/.cache/gf180-surge-oracle/58914e59c608ed4384ba6002e44c3465c58b2e71/linux-x86_64/.installed-sha256",
+    "prebuilt_manifest_sha256": "d2cc702913c4b2d48054351f5447e09c07877364288adc5c46e5f509b777f571",
+    "prebuilt_sha256_matches": true,
+    "surgepy_importable": true,
+    "surgepy_importable_naive": true,
+    "surgepy_naive": {
+      "file": "/home/ubuntu/.cache/gf180-surge-oracle/58914e59c608ed4384ba6002e44c3465c58b2e71/linux-x86_64/build-py311/src/surge-python/surgepy.cpython-311-x86_64-linux-gnu.so",
+      "mode": "naive",
+      "ok": true,
+      "version": "1.4.HEAD.58914e59c"
+    },
+    "surgepy_pinned": {
+      "file": "/home/ubuntu/.cache/gf180-surge-oracle/58914e59c608ed4384ba6002e44c3465c58b2e71/linux-x86_64/build-py311/src/surge-python/surgepy.cpython-311-x86_64-linux-gnu.so",
+      "mode": "pinned",
+      "ok": true,
+      "version": "1.4.HEAD.58914e59c"
+    },
+    "surgepy_so_dir_present": true,
+    "surgepy_so_dir_probed": "/home/ubuntu/.cache/gf180-surge-oracle/58914e59c608ed4384ba6002e44c3465c58b2e71/linux-x86_64/build-py311/src/surge-python",
+    "surgepy_under_engine_dir": true,
+    "surgepy_version": "1.4.HEAD.58914e59c",
+    "surgepy_version_matches_pin": true
+  },
+  "rule": "AGENTS.md: a test that did not run must never be reported as a pass. This tool runs no oracle-gated leg; it records whether they COULD run. It can never move an acceptance item to PASS, and it establishes no model-vs-reference agreement, no fidelity, and no preset support.",
+  "schema_version": 1,
+  "tool": "vel_oracle_status/1"
+}

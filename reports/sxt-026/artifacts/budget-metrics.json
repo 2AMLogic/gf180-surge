@@ -1,0 +1,240 @@
+{
+ "format": "sxt-026-budget-metrics/1",
+ "sxt022_pre_registered_proposal": {
+  "max_abs_diff_lsb": 3500,
+  "rms_diff_dbfs": -46.0,
+  "spectral_corr_min": 0.98
+ },
+ "sxt026_proposed_workhorse_bounds": {
+  "max_abs_diff_lsb": 8000,
+  "rms_diff_dbfs": -30.0,
+  "spectral_corr_min": 0.92
+ },
+ "rows": [
+  {
+   "frames": 120000,
+   "ref_peak_lsb": 13932.0,
+   "model_peak_lsb": 17218.0,
+   "max_abs_diff_lsb": 5841.0,
+   "rms_diff_lsb": 520.0779625210051,
+   "rms_diff_dbfs": -35.98736459034031,
+   "rms_diff_at_shift0_lsb": 520.0779625210051,
+   "best_shift": -32,
+   "rms_diff_at_best_shift_lsb": 362.7120568733832,
+   "spectral_corr": 0.9523318799228803,
+   "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+   "proposed_budgets": {
+    "max_abs_diff_lsb": 3500,
+    "rms_diff_dbfs": -46.0,
+    "spectral_corr_min": 0.98
+   },
+   "proposed_budget_results": {
+    "max_abs_diff_lsb": false,
+    "rms_diff_dbfs": false,
+    "spectral_corr": false
+   },
+   "verdict": "FAIL against proposed budgets",
+   "fixture": "kick-wtfix / seq-wt-base-v1"
+  },
+  {
+   "frames": 120000,
+   "ref_peak_lsb": 13932.0,
+   "model_peak_lsb": 17218.0,
+   "max_abs_diff_lsb": 5841.0,
+   "rms_diff_lsb": 520.0773275837611,
+   "rms_diff_dbfs": -35.98737519451621,
+   "rms_diff_at_shift0_lsb": 520.0773275837611,
+   "best_shift": -32,
+   "rms_diff_at_best_shift_lsb": 362.7112773274635,
+   "spectral_corr": 0.9523129317076342,
+   "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+   "proposed_budgets": {
+    "max_abs_diff_lsb": 3500,
+    "rms_diff_dbfs": -46.0,
+    "spectral_corr_min": 0.98
+   },
+   "proposed_budget_results": {
+    "max_abs_diff_lsb": false,
+    "rms_diff_dbfs": false,
+    "spectral_corr": false
+   },
+   "verdict": "FAIL against proposed budgets",
+   "fixture": "kick-wtfix-morph25 / seq-wt-base-v1"
+  },
+  {
+   "frames": 120000,
+   "ref_peak_lsb": 13932.0,
+   "model_peak_lsb": 17218.0,
+   "max_abs_diff_lsb": 5841.0,
+   "rms_diff_lsb": 520.0779625210051,
+   "rms_diff_dbfs": -35.98736459034031,
+   "rms_diff_at_shift0_lsb": 520.0779625210051,
+   "best_shift": -32,
+   "rms_diff_at_best_shift_lsb": 362.7120568733832,
+   "spectral_corr": 0.9523318799228803,
+   "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+   "proposed_budgets": {
+    "max_abs_diff_lsb": 3500,
+    "rms_diff_dbfs": -46.0,
+    "spectral_corr_min": 0.98
+   },
+   "proposed_budget_results": {
+    "max_abs_diff_lsb": false,
+    "rms_diff_dbfs": false,
+    "spectral_corr": false
+   },
+   "verdict": "FAIL against proposed budgets",
+   "fixture": "kick-wtfix-morph75 / seq-wt-base-v1"
+  },
+  {
+   "frames": 72000,
+   "ref_peak_lsb": 32767.0,
+   "model_peak_lsb": 32767.0,
+   "max_abs_diff_lsb": 63576.0,
+   "rms_diff_lsb": 8667.037228758998,
+   "rms_diff_dbfs": -11.551320381738226,
+   "rms_diff_at_shift0_lsb": 8667.037228758998,
+   "best_shift": -32,
+   "rms_diff_at_best_shift_lsb": 8640.87144324508,
+   "spectral_corr": 0.8956481813049025,
+   "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+   "proposed_budgets": {
+    "max_abs_diff_lsb": 3500,
+    "rms_diff_dbfs": -46.0,
+    "spectral_corr_min": 0.98
+   },
+   "proposed_budget_results": {
+    "max_abs_diff_lsb": false,
+    "rms_diff_dbfs": false,
+    "spectral_corr": false
+   },
+   "verdict": "FAIL against proposed budgets",
+   "fixture": "kick-wtfix-uni16 / seq-wt-unison16-v1"
+  },
+  {
+   "frames": 132000,
+   "ref_peak_lsb": 27080.0,
+   "model_peak_lsb": 26357.0,
+   "max_abs_diff_lsb": 48233.0,
+   "rms_diff_lsb": 3333.4478696977435,
+   "rms_diff_dbfs": -19.85086026728846,
+   "rms_diff_at_shift0_lsb": 3333.4478696977435,
+   "best_shift": -7,
+   "rms_diff_at_best_shift_lsb": 2744.7891712437563,
+   "spectral_corr": 0.8498154794009908,
+   "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+   "proposed_budgets": {
+    "max_abs_diff_lsb": 3500,
+    "rms_diff_dbfs": -46.0,
+    "spectral_corr_min": 0.98
+   },
+   "proposed_budget_results": {
+    "max_abs_diff_lsb": false,
+    "rms_diff_dbfs": false,
+    "spectral_corr": false
+   },
+   "verdict": "FAIL against proposed budgets",
+   "fixture": "kick-wtfix-kt / seq-wt-pitch-extremes-hi-v1"
+  },
+  {
+   "frames": 108000,
+   "ref_peak_lsb": 16395.0,
+   "model_peak_lsb": 17218.0,
+   "max_abs_diff_lsb": 18459.0,
+   "rms_diff_lsb": 1898.1759136100266,
+   "rms_diff_dbfs": -24.74200445816438,
+   "rms_diff_at_shift0_lsb": 1898.1759136100266,
+   "best_shift": -32,
+   "rms_diff_at_best_shift_lsb": 1490.2345656527107,
+   "spectral_corr": 0.9156558324996035,
+   "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+   "proposed_budgets": {
+    "max_abs_diff_lsb": 3500,
+    "rms_diff_dbfs": -46.0,
+    "spectral_corr_min": 0.98
+   },
+   "proposed_budget_results": {
+    "max_abs_diff_lsb": false,
+    "rms_diff_dbfs": false,
+    "spectral_corr": false
+   },
+   "verdict": "FAIL against proposed budgets",
+   "fixture": "kick-wtfix / seq-wt-pitch-extremes-v1"
+  },
+  {
+   "frames": 120000,
+   "ref_peak_lsb": 32767.0,
+   "model_peak_lsb": 17971.0,
+   "max_abs_diff_lsb": 50735.0,
+   "rms_diff_lsb": 7629.449661269263,
+   "rms_diff_dbfs": -12.658869384559457,
+   "rms_diff_at_shift0_lsb": 7629.449661269263,
+   "best_shift": 4,
+   "rms_diff_at_best_shift_lsb": 7317.962206929859,
+   "spectral_corr": 0.9169167861318831,
+   "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+   "proposed_budgets": {
+    "max_abs_diff_lsb": 3500,
+    "rms_diff_dbfs": -46.0,
+    "spectral_corr_min": 0.98
+   },
+   "proposed_budget_results": {
+    "max_abs_diff_lsb": false,
+    "rms_diff_dbfs": false,
+    "spectral_corr": false
+   },
+   "verdict": "FAIL against proposed budgets",
+   "fixture": "mf-wtfix / seq-wt-base-v1"
+  },
+  {
+   "frames": 120000,
+   "ref_peak_lsb": 32767.0,
+   "model_peak_lsb": 13232.0,
+   "max_abs_diff_lsb": 40312.0,
+   "rms_diff_lsb": 7572.560639105176,
+   "rms_diff_dbfs": -12.723878428102049,
+   "rms_diff_at_shift0_lsb": 7572.560639105176,
+   "best_shift": 5,
+   "rms_diff_at_best_shift_lsb": 7288.884780725337,
+   "spectral_corr": 0.9056153600196133,
+   "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+   "proposed_budgets": {
+    "max_abs_diff_lsb": 3500,
+    "rms_diff_dbfs": -46.0,
+    "spectral_corr_min": 0.98
+   },
+   "proposed_budget_results": {
+    "max_abs_diff_lsb": false,
+    "rms_diff_dbfs": false,
+    "spectral_corr": false
+   },
+   "verdict": "FAIL against proposed budgets",
+   "fixture": "mf-wtfix-morph25 / seq-wt-base-v1"
+  },
+  {
+   "frames": 120000,
+   "ref_peak_lsb": 9733.0,
+   "model_peak_lsb": 11158.0,
+   "max_abs_diff_lsb": 11686.0,
+   "rms_diff_lsb": 3431.7041027199593,
+   "rms_diff_dbfs": -19.59853694428888,
+   "rms_diff_at_shift0_lsb": 3431.7041027199593,
+   "best_shift": -23,
+   "rms_diff_at_best_shift_lsb": 3364.838434261294,
+   "spectral_corr": 0.8808801405195944,
+   "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+   "proposed_budgets": {
+    "max_abs_diff_lsb": 3500,
+    "rms_diff_dbfs": -46.0,
+    "spectral_corr_min": 0.98
+   },
+   "proposed_budget_results": {
+    "max_abs_diff_lsb": false,
+    "rms_diff_dbfs": false,
+    "spectral_corr": false
+   },
+   "verdict": "FAIL against proposed budgets",
+   "fixture": "mf-wtfix-morph75 / seq-wt-base-v1"
+  }
+ ]
+}

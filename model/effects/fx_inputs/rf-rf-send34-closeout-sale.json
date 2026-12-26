@@ -1,0 +1,370 @@
+{
+  "applicability": {
+    "complete_wet_render_possible": false,
+    "complete_wet_render_reason": "a wet-audio render needs BOTH the pinned oracle (surgepy, for the per-slot algorithm parameters -- see oracle_extraction) AND a per-scene send level for buses 3/4, which no artifact carries: fixture freezing for THIS routing form is gated on the SXT-017 send-level data-gap decision (#12), so this stays False even on an oracle host. This leaf's own routing/scheduling claims depend on neither -- see oracle_extraction and send_level_gap",
+    "routing_metadata_verified": true
+  },
+  "base_half_context": {
+    "base_half_slots_active": 2,
+    "note": "send1/send2 are the BASE half of the same send rack. They are not upstream of this leaf (the buses are parallel) -- they are co-tenants of the same main bus, so their returns are part of this leaf's `main_l`/`main_r` stimulus. A sibling rf-send12-class leaf's scope; no such leaf exists in this repository yet.",
+    "send1_occupied": true,
+    "send1_type_name": "Reverb 2",
+    "send2_occupied": true,
+    "send2_type_name": "Flanger"
+  },
+  "both_slots_disabled": true,
+  "carrier_source": "added by this leaf: both slots occupied AND both disabled by fx_disable bits 12|13 (mask 13107)",
+  "cross_check": {
+    "census_vs_graphs_drift_count": 0,
+    "engine_display_names_context": [
+      "Airwindows",
+      "Combulator",
+      "Conditioner",
+      "EQ",
+      "Flanger",
+      "Freq Shift",
+      "Nimbus",
+      "Reverb 2",
+      "Ring Mod",
+      "Spring Reverb"
+    ],
+    "fields_compared": [
+      "blob_sha1",
+      "fx_bypass",
+      "fx_disable",
+      "nonoff_fx_slot_count",
+      "nonoff_fx_type_set",
+      "scene_mode",
+      "stored_revision"
+    ],
+    "fx_type_name_authority": "corpus/census-v0.1/census.py FX table, applied to the graph's stored type ids (content comparison, not spelling)",
+    "values": {
+      "blob_sha1": "e9238ad6f88e416d7db31c83af85b802fbc7e75b",
+      "fx_bypass": 0,
+      "fx_disable": 13107,
+      "nonoff_fx_slot_count": 10,
+      "nonoff_fx_type_set": [
+        "Airwindows",
+        "Combulator",
+        "Conditioner",
+        "EQ",
+        "Flanger",
+        "FrequencyShifter",
+        "Nimbus",
+        "Reverb2",
+        "RingModulator",
+        "SpringReverb"
+      ],
+      "scene_mode": "Single",
+      "stored_revision": 30
+    }
+  },
+  "dual_instance_concurrent": true,
+  "leaf": "SXT-028l",
+  "oracle_extraction": {
+    "attempted": true,
+    "detail": "LIVE surgepy leg RAN against 1.4.HEAD.58914e59c: per-slot algorithm parameters extracted for send3/send4 and cross-checked against graphs.jsonl (drift gate PASS); the loader-default send-level probe for buses 3/4 stays BLOCKED on #12",
+    "live": {
+      "claim_scope": "ENGINE-SIDE extraction + determinism gate only. NOT a model-vs-pinned-engine agreement number (leg 1c, BLOCKED on #12) and NOT an RTL claim.",
+      "determinism_gate": {
+        "drift_per_voicing_scene": {
+          "A": 0.0
+        },
+        "scene_active": 0,
+        "scene_mode_id": 0,
+        "status": "PASS",
+        "voicing_scenes": [
+          "A"
+        ],
+        "what": "engine-side per-scene drift must be 0 in every voicing scene, or no render of this carrier is repeatable"
+      },
+      "engine": {
+        "block_size": 32,
+        "oracle_surge_dir": "/home/ubuntu/.cache/gf180-surge-oracle/58914e59c608ed4384ba6002e44c3465c58b2e71/linux-x86_64",
+        "pin": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+        "sample_rate": 48000.0,
+        "surgepy_module": "/home/ubuntu/.cache/gf180-surge-oracle/58914e59c608ed4384ba6002e44c3465c58b2e71/linux-x86_64/build-py311/src/surge-python/surgepy.cpython-311-x86_64-linux-gnu.so",
+        "surgepy_version": "1.4.HEAD.58914e59c"
+      },
+      "fx_type_vector_matches_graphs": true,
+      "preset_blob_sha1_on_disk": "e9238ad6f88e416d7db31c83af85b802fbc7e75b",
+      "ran": true,
+      "send_level_exposure_recheck": {
+        "buses_3_4_value_read": false,
+        "levels_exposed_per_scene": [
+          2,
+          2
+        ],
+        "loader_default_probe": "BLOCKED (#12) -- deliberately not probed here; the default's semantics are the SXT-017 decision's own input",
+        "what": "live re-verification of the SXT-011 exposure gap's SHAPE against the binding itself (previously documented only)"
+      },
+      "slots": {
+        "send3": {
+          "occupied": true,
+          "params": [
+            {
+              "display": "3.18 %",
+              "graphs_value": 0.031786,
+              "name": "FX S3 Size",
+              "value": 0.031786,
+              "value_type": "float"
+            },
+            {
+              "display": "689.8 ms",
+              "graphs_value": 0.146428,
+              "name": "FX S3 Decay",
+              "value": 0.146428,
+              "value_type": "float"
+            },
+            {
+              "display": "100.00 %",
+              "graphs_value": 1.0,
+              "name": "FX S3 Reflections",
+              "value": 1.0,
+              "value_type": "float"
+            },
+            {
+              "display": "50.00 %",
+              "graphs_value": 0.5,
+              "name": "FX S3 HF Damping",
+              "value": 0.5,
+              "value_type": "float"
+            },
+            {
+              "display": "50.00 %",
+              "graphs_value": 0.5,
+              "name": "FX S3 Spin",
+              "value": 0.5,
+              "value_type": "float"
+            },
+            {
+              "display": "0.00 %",
+              "graphs_value": 0.0,
+              "name": "FX S3 Chaos",
+              "value": 0.0,
+              "value_type": "float"
+            },
+            {
+              "display": "Off",
+              "graphs_value": 0.0,
+              "name": "FX S3 Knock",
+              "value": 0.0,
+              "value_type": "float"
+            },
+            {
+              "display": "100.00 %",
+              "graphs_value": 1.0,
+              "name": "FX S3 Mix",
+              "value": 1.0,
+              "value_type": "float"
+            },
+            {
+              "display": "-",
+              "graphs_value": 0,
+              "name": "FX S3 Param 9",
+              "value": 0,
+              "value_type": "int"
+            },
+            {
+              "display": "-",
+              "graphs_value": 0,
+              "name": "FX S3 Param 10",
+              "value": 0,
+              "value_type": "int"
+            },
+            {
+              "display": "-",
+              "graphs_value": 0,
+              "name": "FX S3 Param 11",
+              "value": 0,
+              "value_type": "int"
+            },
+            {
+              "display": "-",
+              "graphs_value": 0,
+              "name": "FX S3 Param 12",
+              "value": 0,
+              "value_type": "int"
+            }
+          ],
+          "return_level": 1.0,
+          "slot": 12,
+          "type_display": "Spring Reverb",
+          "type_id": 27
+        },
+        "send4": {
+          "occupied": true,
+          "params": [
+            {
+              "display": "Granularizer",
+              "graphs_value": 0,
+              "name": "FX S4 Mode",
+              "value": 0,
+              "value_type": "int"
+            },
+            {
+              "display": "32k 16-bit Mono",
+              "graphs_value": 1,
+              "name": "FX S4 Quality",
+              "value": 1,
+              "value_type": "int"
+            },
+            {
+              "display": "1.29 %",
+              "graphs_value": 0.012857,
+              "name": "FX S4 Position",
+              "value": 0.012857,
+              "value_type": "float"
+            },
+            {
+              "display": "-43.64 %",
+              "graphs_value": -0.436428,
+              "name": "FX S4 Size",
+              "value": -0.436428,
+              "value_type": "float"
+            },
+            {
+              "display": "2.33 semitones",
+              "graphs_value": 2.331242,
+              "name": "FX S4 Pitch",
+              "value": 2.331242,
+              "value_type": "float"
+            },
+            {
+              "display": "-35.71 %",
+              "graphs_value": -0.357142,
+              "name": "FX S4 Density",
+              "value": -0.357142,
+              "value_type": "float"
+            },
+            {
+              "display": "68.43 %",
+              "graphs_value": 0.68429,
+              "name": "FX S4 Texture",
+              "value": 0.68429,
+              "value_type": "float"
+            },
+            {
+              "display": "49.07 %",
+              "graphs_value": 0.490714,
+              "name": "FX S4 Spread",
+              "value": 0.490714,
+              "value_type": "float"
+            },
+            {
+              "display": "0.00 ",
+              "graphs_value": 0.0,
+              "name": "FX S4 Freeze",
+              "value": 0.0,
+              "value_type": "float"
+            },
+            {
+              "display": "77.68 %",
+              "graphs_value": 0.776787,
+              "name": "FX S4 Feedback",
+              "value": 0.776787,
+              "value_type": "float"
+            },
+            {
+              "display": "0.00 %",
+              "graphs_value": 0.0,
+              "name": "FX S4 Reverb",
+              "value": 0.0,
+              "value_type": "float"
+            },
+            {
+              "display": "100.00 %",
+              "graphs_value": 1.0,
+              "name": "FX S4 Mix",
+              "value": 1.0,
+              "value_type": "float"
+            }
+          ],
+          "return_level": 1.0,
+          "slot": 13,
+          "type_display": "Nimbus",
+          "type_id": 22
+        }
+      }
+    },
+    "ok": true
+  },
+  "patch_level": {
+    "fx_bypass": 0,
+    "fx_bypass_name": "All FX",
+    "fx_disable_mask": 13107,
+    "send_stage_runs_in_this_mode": true
+  },
+  "preset": {
+    "bank": "contributor",
+    "census_blob_sha1_verified": "e9238ad6f88e416d7db31c83af85b802fbc7e75b",
+    "census_status": "parsed_static_only",
+    "graphs_blob_sha1_verified": "e9238ad6f88e416d7db31c83af85b802fbc7e75b",
+    "path": "resources/data/patches_3rdparty/Kinsey Dulcet/Percussion/Closeout Sale @ Electro Percussion Warehouse.fxp",
+    "stored_revision": 30
+  },
+  "roles": [
+    "send3",
+    "send4"
+  ],
+  "routing_form": "rf-send34",
+  "same_class_both_buses": false,
+  "scene_context": {
+    "note": "each send bus sums BOTH scenes' post-insert outputs through that scene's own send level; in Single scene mode the engine never instantiates scene B, so only scene A feeds the buses",
+    "scene_b_instantiated": false,
+    "scene_mode": "Single",
+    "scene_mode_id": 0
+  },
+  "schema_version": 1,
+  "send3": {
+    "airwindows_sub_id": null,
+    "airwindows_sub_name": null,
+    "fx_disable_bit": true,
+    "occupied": true,
+    "return_level_consumed_by_send_path": true,
+    "return_level_stored": 1.0,
+    "return_muted": false,
+    "type_id": 27,
+    "type_name": "Spring Reverb"
+  },
+  "send4": {
+    "airwindows_sub_id": null,
+    "airwindows_sub_name": null,
+    "fx_disable_bit": true,
+    "occupied": true,
+    "return_level_consumed_by_send_path": true,
+    "return_level_stored": 1.0,
+    "return_muted": false,
+    "type_id": 22,
+    "type_name": "Nimbus"
+  },
+  "send_level_gap": {
+    "blocking_issue": "#12 (SXT-017 data-gap policy decision)",
+    "consumed_by_this_leaf_as": "control-plane stimulus only (model/effects/rf-rf-send34: send_gain_a / send_gain_b); never derived from a corpus record",
+    "exposed_bus_indices": [
+      1,
+      2
+    ],
+    "exposed_levels_per_scene": [
+      [
+        1.5874,
+        1.5874
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "SXT-011 exposure gap: the engine has 4 send buses but a .fxp stores only 2 per-scene send levels and surgepy exposes only send_level[0..1] (corpus/normalized/README.md 'Send levels 3/4'; corpus/normalized/schema.json scene.send). Buses 3/4 run at LOADER DEFAULTS for every corpus preset; no in-repo artifact carries a value, so none is emitted here. Resolving it needs an engine-behavior probe of the loader default plus an SXT-017 data-gap policy decision (#12) before reference fixtures for this routing form can be frozen.",
+    "send3_send4_levels_stored": null
+  },
+  "slot_index_check": {
+    "source": "corpus/normalized/graphs.jsonl fx[].i / fx[].r (SXT-011 output; no live oracle needed)",
+    "verified_indices": {
+      "12": "send3",
+      "13": "send4",
+      "4": "send1",
+      "5": "send2"
+    }
+  }
+}

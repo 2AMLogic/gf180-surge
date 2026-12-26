@@ -1,0 +1,362 @@
+{
+  "applicability": {
+    "complete_wet_render_possible": false,
+    "complete_wet_render_reason": "a wet-audio render needs BOTH the pinned oracle (surgepy, for the per-slot algorithm parameters -- see oracle_extraction) AND a per-scene send level for buses 3/4, which no artifact carries: fixture freezing for THIS routing form is gated on the SXT-017 send-level data-gap decision (#12), so this stays False even on an oracle host. This leaf's own routing/scheduling claims depend on neither -- see oracle_extraction and send_level_gap",
+    "routing_metadata_verified": true
+  },
+  "base_half_context": {
+    "base_half_slots_active": 2,
+    "note": "send1/send2 are the BASE half of the same send rack. They are not upstream of this leaf (the buses are parallel) -- they are co-tenants of the same main bus, so their returns are part of this leaf's `main_l`/`main_r` stimulus. A sibling rf-send12-class leaf's scope; no such leaf exists in this repository yet.",
+    "send1_occupied": true,
+    "send1_type_name": "Delay",
+    "send2_occupied": true,
+    "send2_type_name": "Reverb 1"
+  },
+  "both_slots_disabled": false,
+  "carrier_source": "issue-named B4-scope carrier",
+  "cross_check": {
+    "census_vs_graphs_drift_count": 0,
+    "engine_display_names_context": [
+      "Airwindows",
+      "Conditioner",
+      "Delay",
+      "Distortion",
+      "Phaser",
+      "Reverb 1"
+    ],
+    "fields_compared": [
+      "blob_sha1",
+      "fx_bypass",
+      "fx_disable",
+      "nonoff_fx_slot_count",
+      "nonoff_fx_type_set",
+      "scene_mode",
+      "stored_revision"
+    ],
+    "fx_type_name_authority": "corpus/census-v0.1/census.py FX table, applied to the graph's stored type ids (content comparison, not spelling)",
+    "values": {
+      "blob_sha1": "e6b6f04bea58347fe3b999bc8ba19a0f7a36febf",
+      "fx_bypass": 0,
+      "fx_disable": 0,
+      "nonoff_fx_slot_count": 6,
+      "nonoff_fx_type_set": [
+        "Airwindows",
+        "Conditioner",
+        "Delay",
+        "Distortion",
+        "Phaser",
+        "Reverb1"
+      ],
+      "scene_mode": "Single",
+      "stored_revision": 30
+    }
+  },
+  "dual_instance_concurrent": true,
+  "leaf": "SXT-028l",
+  "oracle_extraction": {
+    "attempted": true,
+    "detail": "LIVE surgepy leg RAN against 1.4.HEAD.58914e59c: per-slot algorithm parameters extracted for send3/send4 and cross-checked against graphs.jsonl (drift gate PASS); the loader-default send-level probe for buses 3/4 stays BLOCKED on #12",
+    "live": {
+      "claim_scope": "ENGINE-SIDE extraction + determinism gate only. NOT a model-vs-pinned-engine agreement number (leg 1c, BLOCKED on #12) and NOT an RTL claim.",
+      "determinism_gate": {
+        "drift_per_voicing_scene": {
+          "A": 0.0
+        },
+        "scene_active": 0,
+        "scene_mode_id": 0,
+        "status": "PASS",
+        "voicing_scenes": [
+          "A"
+        ],
+        "what": "engine-side per-scene drift must be 0 in every voicing scene, or no render of this carrier is repeatable"
+      },
+      "engine": {
+        "block_size": 32,
+        "oracle_surge_dir": "/home/ubuntu/.cache/gf180-surge-oracle/58914e59c608ed4384ba6002e44c3465c58b2e71/linux-x86_64",
+        "pin": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+        "sample_rate": 48000.0,
+        "surgepy_module": "/home/ubuntu/.cache/gf180-surge-oracle/58914e59c608ed4384ba6002e44c3465c58b2e71/linux-x86_64/build-py311/src/surge-python/surgepy.cpython-311-x86_64-linux-gnu.so",
+        "surgepy_version": "1.4.HEAD.58914e59c"
+      },
+      "fx_type_vector_matches_graphs": true,
+      "preset_blob_sha1_on_disk": "e6b6f04bea58347fe3b999bc8ba19a0f7a36febf",
+      "ran": true,
+      "send_level_exposure_recheck": {
+        "buses_3_4_value_read": false,
+        "levels_exposed_per_scene": [
+          2,
+          2
+        ],
+        "loader_default_probe": "BLOCKED (#12) -- deliberately not probed here; the default's semantics are the SXT-017 decision's own input",
+        "what": "live re-verification of the SXT-011 exposure gap's SHAPE against the binding itself (previously documented only)"
+      },
+      "slots": {
+        "send3": {
+          "occupied": true,
+          "params": [
+            {
+              "display": "0.00 dB",
+              "graphs_value": 0.0,
+              "name": "FX S3 Gain",
+              "value": 0.0,
+              "value_type": "float"
+            },
+            {
+              "display": "548.56 Hz",
+              "graphs_value": 3.81786,
+              "name": "FX S3 Frequency",
+              "value": 3.81786,
+              "value_type": "float"
+            },
+            {
+              "display": "1.94 octaves",
+              "graphs_value": 1.944644,
+              "name": "FX S3 Bandwidth",
+              "value": 1.944644,
+              "value_type": "float"
+            },
+            {
+              "display": "3303.31 Hz",
+              "graphs_value": 34.900024,
+              "name": "FX S3 High Cut",
+              "value": 34.900024,
+              "value_type": "float"
+            },
+            {
+              "display": "-6.93 dB",
+              "graphs_value": -6.925709,
+              "name": "FX S3 Drive",
+              "value": -6.925709,
+              "value_type": "float"
+            },
+            {
+              "display": "0.00 %",
+              "graphs_value": 0.0,
+              "name": "FX S3 Feedback",
+              "value": 0.0,
+              "value_type": "float"
+            },
+            {
+              "display": "9.77 dB",
+              "graphs_value": 9.771435,
+              "name": "FX S3 Gain",
+              "value": 9.771435,
+              "value_type": "float"
+            },
+            {
+              "display": "13448.33 Hz",
+              "graphs_value": 59.205353,
+              "name": "FX S3 Frequency",
+              "value": 59.205353,
+              "value_type": "float"
+            },
+            {
+              "display": "2.03 octaves",
+              "graphs_value": 2.03125,
+              "name": "FX S3 Bandwidth",
+              "value": 2.03125,
+              "value_type": "float"
+            },
+            {
+              "display": "25087.71 Hz",
+              "graphs_value": 70.0,
+              "name": "FX S3 High Cut",
+              "value": 70.0,
+              "value_type": "float"
+            },
+            {
+              "display": "-8.67 dB",
+              "graphs_value": -8.665709,
+              "name": "FX S3 Gain",
+              "value": -8.665709,
+              "value_type": "float"
+            },
+            {
+              "display": "Soft",
+              "graphs_value": 0,
+              "name": "FX S3 Model",
+              "value": 0,
+              "value_type": "int"
+            }
+          ],
+          "return_level": 1.0,
+          "slot": 12,
+          "type_display": "Distortion",
+          "type_id": 5
+        },
+        "send4": {
+          "occupied": true,
+          "params": [
+            {
+              "display": "-1.07 %",
+              "graphs_value": -0.010714,
+              "name": "FX S4 Center",
+              "value": -0.010714,
+              "value_type": "float"
+            },
+            {
+              "display": "-90.00 %",
+              "graphs_value": -0.9,
+              "name": "FX S4 Feedback",
+              "value": -0.9,
+              "value_type": "float"
+            },
+            {
+              "display": "80.00 %",
+              "graphs_value": 0.8,
+              "name": "FX S4 Sharpness",
+              "value": 0.8,
+              "value_type": "float"
+            },
+            {
+              "display": "0.14 Hz",
+              "graphs_value": -2.820281,
+              "name": "FX S4 Rate",
+              "value": -2.820281,
+              "value_type": "float"
+            },
+            {
+              "display": "70.64 %",
+              "graphs_value": 0.706428,
+              "name": "FX S4 Depth",
+              "value": 0.706428,
+              "value_type": "float"
+            },
+            {
+              "display": "60.57 %",
+              "graphs_value": 0.605715,
+              "name": "FX S4 Stereo",
+              "value": 0.605715,
+              "value_type": "float"
+            },
+            {
+              "display": "35.00 %",
+              "graphs_value": 0.35,
+              "name": "FX S4 Mix",
+              "value": 0.35,
+              "value_type": "float"
+            },
+            {
+              "display": "14.83 dB",
+              "graphs_value": 14.8286,
+              "name": "FX S4 Width",
+              "value": 14.8286,
+              "value_type": "float"
+            },
+            {
+              "display": "6 stages",
+              "graphs_value": 6,
+              "name": "FX S4 Count",
+              "value": 6,
+              "value_type": "int"
+            },
+            {
+              "display": "86.61 %",
+              "graphs_value": 0.866071,
+              "name": "FX S4 Spread",
+              "value": 0.866071,
+              "value_type": "float"
+            },
+            {
+              "display": "Sine",
+              "graphs_value": 0,
+              "name": "FX S4 Waveform",
+              "value": 0,
+              "value_type": "int"
+            },
+            {
+              "display": "0.00 %",
+              "graphs_value": 0.0,
+              "name": "FX S4 Tone",
+              "value": 0.0,
+              "value_type": "float"
+            }
+          ],
+          "return_level": 1.0,
+          "slot": 13,
+          "type_display": "Phaser",
+          "type_id": 3
+        }
+      }
+    },
+    "ok": true
+  },
+  "patch_level": {
+    "fx_bypass": 0,
+    "fx_bypass_name": "All FX",
+    "fx_disable_mask": 0,
+    "send_stage_runs_in_this_mode": true
+  },
+  "preset": {
+    "bank": "contributor",
+    "census_blob_sha1_verified": "e6b6f04bea58347fe3b999bc8ba19a0f7a36febf",
+    "census_status": "parsed_static_only",
+    "graphs_blob_sha1_verified": "e6b6f04bea58347fe3b999bc8ba19a0f7a36febf",
+    "path": "resources/data/patches_3rdparty/Exquis MPE/Brass/Batbrass.fxp",
+    "stored_revision": 30
+  },
+  "roles": [
+    "send3",
+    "send4"
+  ],
+  "routing_form": "rf-send34",
+  "same_class_both_buses": false,
+  "scene_context": {
+    "note": "each send bus sums BOTH scenes' post-insert outputs through that scene's own send level; in Single scene mode the engine never instantiates scene B, so only scene A feeds the buses",
+    "scene_b_instantiated": false,
+    "scene_mode": "Single",
+    "scene_mode_id": 0
+  },
+  "schema_version": 1,
+  "send3": {
+    "airwindows_sub_id": null,
+    "airwindows_sub_name": null,
+    "fx_disable_bit": false,
+    "occupied": true,
+    "return_level_consumed_by_send_path": true,
+    "return_level_stored": 1.0,
+    "return_muted": false,
+    "type_id": 5,
+    "type_name": "Distortion"
+  },
+  "send4": {
+    "airwindows_sub_id": null,
+    "airwindows_sub_name": null,
+    "fx_disable_bit": false,
+    "occupied": true,
+    "return_level_consumed_by_send_path": true,
+    "return_level_stored": 1.0,
+    "return_muted": false,
+    "type_id": 3,
+    "type_name": "Phaser"
+  },
+  "send_level_gap": {
+    "blocking_issue": "#12 (SXT-017 data-gap policy decision)",
+    "consumed_by_this_leaf_as": "control-plane stimulus only (model/effects/rf-rf-send34: send_gain_a / send_gain_b); never derived from a corpus record",
+    "exposed_bus_indices": [
+      1,
+      2
+    ],
+    "exposed_levels_per_scene": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "reason": "SXT-011 exposure gap: the engine has 4 send buses but a .fxp stores only 2 per-scene send levels and surgepy exposes only send_level[0..1] (corpus/normalized/README.md 'Send levels 3/4'; corpus/normalized/schema.json scene.send). Buses 3/4 run at LOADER DEFAULTS for every corpus preset; no in-repo artifact carries a value, so none is emitted here. Resolving it needs an engine-behavior probe of the loader default plus an SXT-017 data-gap policy decision (#12) before reference fixtures for this routing form can be frozen.",
+    "send3_send4_levels_stored": null
+  },
+  "slot_index_check": {
+    "source": "corpus/normalized/graphs.jsonl fx[].i / fx[].r (SXT-011 output; no live oracle needed)",
+    "verified_indices": {
+      "12": "send3",
+      "13": "send4",
+      "4": "send1",
+      "5": "send2"
+    }
+  }
+}

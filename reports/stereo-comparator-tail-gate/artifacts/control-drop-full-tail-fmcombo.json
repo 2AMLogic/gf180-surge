@@ -1,0 +1,201 @@
+{
+  "schema_version": 2,
+  "leaf": "SXT-028c",
+  "slug": "fmcombo",
+  "sequence": "seq-notes-coverage-v1",
+  "ref": "reports/SXT-028c/fixtures/fmcombo__seq-notes-coverage-v1-wet.f32.wav",
+  "model": "../../../../../../../tmp/sxt-stereo-tail-gate/leg2/fmcombo/drop-full-tail.f32.wav",
+  "path": "wet",
+  "fixture_sidecar": "reports/SXT-028c/fixtures/fmcombo__seq-notes-coverage-v1.json",
+  "channels": {
+    "L": {
+      "frames": 273600,
+      "ref_peak_lsb": 1328907.375,
+      "model_peak_lsb": 1328914.0,
+      "max_abs_diff_lsb": 472921.5,
+      "rms_diff_lsb": 15193.82799536977,
+      "rms_diff_dbfs": -36.778654153942306,
+      "rms_diff_at_shift0_lsb": 15193.82799536977,
+      "best_shift": 0,
+      "rms_diff_at_best_shift_lsb": 15193.82799536977,
+      "spectral_corr": 0.9851742976828645
+    },
+    "R": {
+      "frames": 273600,
+      "ref_peak_lsb": 1338825.375,
+      "model_peak_lsb": 1338831.0,
+      "max_abs_diff_lsb": 437049.21875,
+      "rms_diff_lsb": 14200.90169977766,
+      "rms_diff_dbfs": -37.36567984158642,
+      "rms_diff_at_shift0_lsb": 14200.90169977766,
+      "best_shift": 0,
+      "rms_diff_at_best_shift_lsb": 14200.90169977766,
+      "spectral_corr": 0.9843874281031483
+    },
+    "mono": {
+      "frames": 273600,
+      "ref_peak_lsb": 1333866.375,
+      "model_peak_lsb": 1333872.5,
+      "max_abs_diff_lsb": 446912.375,
+      "rms_diff_lsb": 14630.167843331841,
+      "rms_diff_dbfs": -37.10701209439903,
+      "rms_diff_at_shift0_lsb": 14630.167843331841,
+      "best_shift": 0,
+      "rms_diff_at_best_shift_lsb": 14630.167843331841,
+      "spectral_corr": 0.9849288248329527
+    }
+  },
+  "proposed_budgets": {
+    "max_abs_diff_lsb": 8192,
+    "rms_diff_dbfs": -46.0,
+    "spectral_corr_min": 0.98
+  },
+  "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+  "proposed_budget_results": {
+    "max_abs_diff_lsb": false,
+    "rms_diff_dbfs": false,
+    "spectral_corr": true
+  },
+  "proposed_tail_budget": {
+    "tail_rms_rel_db": -20.0,
+    "decay_curve_window_s": 0.05,
+    "decay_curve_floor_dbfs": -100.0,
+    "decay_curve_max_dev_db": 1.0
+  },
+  "tail_check": {
+    "tail_offset": 153600,
+    "tail_frames": 120000,
+    "tail_region_source": "declared frames - tail_s (sidecar bus 'wet' declares no last_event_sample)",
+    "tail_region_sidecar": "reports/SXT-028c/fixtures/fmcombo__seq-notes-coverage-v1.json",
+    "tail_budget": {
+      "tail_rms_rel_db": -20.0,
+      "decay_curve_window_s": 0.05,
+      "decay_curve_floor_dbfs": -100.0,
+      "decay_curve_max_dev_db": 1.0
+    },
+    "tail_region_covered": true,
+    "tail_present": true,
+    "model_tail_present": false,
+    "tail_max_abs_diff_lsb": 446912.359375,
+    "tail_rms_diff_lsb": 22091.061367849692,
+    "tail_rms_rel_db": 0.0,
+    "tail_ref_rms_lsb": 22091.061367849692,
+    "tail_model_rms_lsb": 0.0,
+    "tail_rms_rel_ok": false,
+    "tail_decay_curve": {
+      "window_frames": 2400,
+      "floor_dbfs": -100.0,
+      "floor_source": "declared budget PROPOSED_TAIL['decay_curve_floor_dbfs'] (never inferred from silence)",
+      "max_dev_budget_db": 1.0,
+      "total_windows": 50,
+      "graded_windows": 6,
+      "ref_first_window_dbfs": -22.559524318406137,
+      "ref_last_graded_window_dbfs": -95.84245222815461,
+      "max_dev_db": 277.44047568159385,
+      "worst_window": {
+        "index": 0,
+        "start_frame_in_tail": 0,
+        "ref_dbfs": -22.559524318406137,
+        "model_dbfs": -300.0
+      },
+      "windows_over_budget": 6,
+      "ok": false,
+      "reason": "tail decay curve deviates 277.44 dB (> 1.00 dB budget) in 6 of 6 graded windows (worst window 0: reference -22.6 dBFS, model -300.0 dBFS)"
+    },
+    "tail_decay_curve_ok": false,
+    "ok": false,
+    "reason": "model tail region is silent (dropped or stubbed tail); tail residual 0.00 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 277.44 dB (> 1.00 dB budget) in 6 of 6 graded windows (worst window 0: reference -22.6 dBFS, model -300.0 dBFS)"
+  },
+  "tail_check_lr": {
+    "L": {
+      "tail_offset": 153600,
+      "tail_frames": 120000,
+      "tail_region_source": "declared frames - tail_s (sidecar bus 'wet' declares no last_event_sample)",
+      "tail_region_sidecar": "reports/SXT-028c/fixtures/fmcombo__seq-notes-coverage-v1.json",
+      "tail_budget": {
+        "tail_rms_rel_db": -20.0,
+        "decay_curve_window_s": 0.05,
+        "decay_curve_floor_dbfs": -100.0,
+        "decay_curve_max_dev_db": 1.0
+      },
+      "tail_region_covered": true,
+      "tail_present": true,
+      "model_tail_present": false,
+      "tail_max_abs_diff_lsb": 472921.5,
+      "tail_rms_diff_lsb": 22942.169445829462,
+      "tail_rms_rel_db": 0.0,
+      "tail_ref_rms_lsb": 22942.169445829462,
+      "tail_model_rms_lsb": 0.0,
+      "tail_rms_rel_ok": false,
+      "tail_decay_curve": {
+        "window_frames": 2400,
+        "floor_dbfs": -100.0,
+        "floor_source": "declared budget PROPOSED_TAIL['decay_curve_floor_dbfs'] (never inferred from silence)",
+        "max_dev_budget_db": 1.0,
+        "total_windows": 50,
+        "graded_windows": 6,
+        "ref_first_window_dbfs": -22.2310959616619,
+        "ref_last_graded_window_dbfs": -95.8423459300129,
+        "max_dev_db": 277.7689040383381,
+        "worst_window": {
+          "index": 0,
+          "start_frame_in_tail": 0,
+          "ref_dbfs": -22.2310959616619,
+          "model_dbfs": -300.0
+        },
+        "windows_over_budget": 6,
+        "ok": false,
+        "reason": "tail decay curve deviates 277.77 dB (> 1.00 dB budget) in 6 of 6 graded windows (worst window 0: reference -22.2 dBFS, model -300.0 dBFS)"
+      },
+      "tail_decay_curve_ok": false,
+      "ok": false,
+      "reason": "model tail region is silent (dropped or stubbed tail); tail residual 0.00 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 277.77 dB (> 1.00 dB budget) in 6 of 6 graded windows (worst window 0: reference -22.2 dBFS, model -300.0 dBFS)"
+    },
+    "R": {
+      "tail_offset": 153600,
+      "tail_frames": 120000,
+      "tail_region_source": "declared frames - tail_s (sidecar bus 'wet' declares no last_event_sample)",
+      "tail_region_sidecar": "reports/SXT-028c/fixtures/fmcombo__seq-notes-coverage-v1.json",
+      "tail_budget": {
+        "tail_rms_rel_db": -20.0,
+        "decay_curve_window_s": 0.05,
+        "decay_curve_floor_dbfs": -100.0,
+        "decay_curve_max_dev_db": 1.0
+      },
+      "tail_region_covered": true,
+      "tail_present": true,
+      "model_tail_present": false,
+      "tail_max_abs_diff_lsb": 437049.21875,
+      "tail_rms_diff_lsb": 21442.883563872227,
+      "tail_rms_rel_db": 0.0,
+      "tail_ref_rms_lsb": 21442.883563872227,
+      "tail_model_rms_lsb": 0.0,
+      "tail_rms_rel_ok": false,
+      "tail_decay_curve": {
+        "window_frames": 2400,
+        "floor_dbfs": -100.0,
+        "floor_source": "declared budget PROPOSED_TAIL['decay_curve_floor_dbfs'] (never inferred from silence)",
+        "max_dev_budget_db": 1.0,
+        "total_windows": 50,
+        "graded_windows": 6,
+        "ref_first_window_dbfs": -22.818251669278574,
+        "ref_last_graded_window_dbfs": -95.8425585274076,
+        "max_dev_db": 277.1817483307214,
+        "worst_window": {
+          "index": 0,
+          "start_frame_in_tail": 0,
+          "ref_dbfs": -22.818251669278574,
+          "model_dbfs": -300.0
+        },
+        "windows_over_budget": 6,
+        "ok": false,
+        "reason": "tail decay curve deviates 277.18 dB (> 1.00 dB budget) in 6 of 6 graded windows (worst window 0: reference -22.8 dBFS, model -300.0 dBFS)"
+      },
+      "tail_decay_curve_ok": false,
+      "ok": false,
+      "reason": "model tail region is silent (dropped or stubbed tail); tail residual 0.00 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 277.18 dB (> 1.00 dB budget) in 6 of 6 graded windows (worst window 0: reference -22.8 dBFS, model -300.0 dBFS)"
+    }
+  },
+  "tail_gate_ok": false,
+  "verdict": "FAIL against proposed budgets (budget: max_abs_diff_lsb, rms_diff_dbfs; tail-region gate: mono: model tail region is silent (dropped or stubbed tail); tail residual 0.00 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 277.44 dB (> 1.00 dB budget) in 6 of 6 graded windows (worst window 0: reference -22.6 dBFS, model -300.0 dBFS); L: model tail region is silent (dropped or stubbed tail); tail residual 0.00 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 277.77 dB (> 1.00 dB budget) in 6 of 6 graded windows (worst window 0: reference -22.2 dBFS, model -300.0 dBFS); R: model tail region is silent (dropped or stubbed tail); tail residual 0.00 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 277.18 dB (> 1.00 dB budget) in 6 of 6 graded windows (worst window 0: reference -22.8 dBFS, model -300.0 dBFS))"
+}
