@@ -35,7 +35,7 @@ the `erc` field of `exit_status.json`); the lowercase failure control with
 | control_top | ok (route) | clean (was 94045) | match | clean, exit 0; 25884 gates x 5 metals = 129420 levels checked, 0 skipped, all `pass` |
 | ext_mem_instr | ok (route) | clean (was 107856) | **mismatch** | clean, exit 0; 17556 gates x 5 metals = 87780 levels checked, 0 skipped, all `pass` |
 | wavetable_core | ok (route) | clean (was 19850) | match | clean, exit 0; 513 gates x 5 metals = 2565 levels checked, 0 skipped, all `pass` |
-| reverb1_core | ok (route), **batch job** `klt-par-f97d8ba8898c` (runner klt 0.10.0, 2174 s) | clean (0) | **NOT_RUN** (`null`) | **NOT_RUN** (`null`) |
+| reverb1_core | ok (route), **batch job** `klt-par-f97d8ba8898c` (runner klt 0.10.0, 2174 s) | clean (0) | **NOT_RUN** (`null`; 2 attempts, the second cut off at 8859 s) | **NOT_RUN** (`null`; not started, LVS precedes it) |
 
 "Clean" is the curated `gf180mcu` deck's verdict (`klt drc`, 0 violations,
 nothing skipped); it is not full foundry DRC signoff. `reverb1_core`'s two
@@ -96,13 +96,33 @@ job. Its dollar cost is outstanding.
 - DRC (klt 0.8.0, this host, KLayout 0.30.14): **clean**, 0 violations,
   curated deck, nothing skipped beyond the deck's own rule exclusions. The
   run took ~59 min on a host at load average 23-55.
-- LVS and ERC: **NOT_RUN** (`null` in `exit_status.json`, no report). The
-  session's wall-clock ended during LVS: measured on ext_mem_instr (8856
-  instances, `trials/ext_mem_instr/m4-strap-offset-0p0/run.json`) DRC took
-  383 s and LVS 1167 s; scaled to 36290 instances and this host's load, LVS
-  did not fit. `lvs.request.json` is written. Resume with
+- LVS and ERC: **NOT_RUN** (`null` in `exit_status.json`, no report), twice.
+  Measured on ext_mem_instr (8856 instances,
+  `trials/ext_mem_instr/m4-strap-offset-0p0/run.json`) DRC took 383 s and LVS
+  1167 s; reverb1_core has 4.1x the instances.
+  - Attempt 1 (2026-12-27, PR #884): the session's wall-clock ended during LVS
+    on a host at load average 23-55.
+  - Attempt 2 (2026-12-27 20:45:04Z-23:12:44Z): the same command, started
+    detached so it could outlive a single tool call. The `--reuse-drc`
+    binding passed (the DRC report's input hash equals the committed
+    stream's; the measured DRC exit 0 is retained) and `lvs.request.json`
+    was rewritten byte-identical. `klt lvs` (0.8.0, one thread) then ran
+    **8859 s (2 h 27 m) without writing a report** and was interrupted at the
+    session's wall-clock end (SIGINT): no `lvs` exit recorded,
+    `exit_status.json` unchanged, the unpacked stream removed, the directory
+    byte-identical to the committed one. ERC never started; it follows LVS.
+    Through the run the process held 96-100 % of one core with RSS steady at
+    ~0.9 GB (compute-bound, not starved). The host's load average was 5 at
+    the start, 17-24 at 21:43Z, 60-68 at 22:26Z and 8 at the end, so
+    memory-bandwidth contention is not excluded -- but the run had already
+    taken 7.6x ext_mem_instr's LVS time and not finished. **NO_VERDICT**: this
+    is an elapsed-time record, not a verdict of any kind.
+  `lvs.request.json` is written. Resume with
   `python3 signoff/t1-physical/regen.py reverb1_core --checks-only --reuse-drc`
-  on a quiet host. It opens the packed stream and DRC report directly,
+  on a quiet host with a budget above 2.5 h for LVS alone, or give LVS a
+  batch-fleet route: a tool/host decision, not a repo change (the stream,
+  netlist, deck and configuration are not changed to get a result). It opens
+  the packed stream and DRC report directly,
   verifies the DRC input hash against the stream, retains the measured DRC
   exit and runs LVS then ERC. `--pack` compresses available artifacts and
   preserves the recorded process exits. Until then `reverb1_core` has a stream and
@@ -111,8 +131,10 @@ job. Its dollar cost is outstanding.
 
 Not established: why 25 antenna violations appear here and nowhere in Phase A
 (different engine build, 16 threads, or the design), LVS connectivity of this
-stream (the Phase A open-input defect is undiagnosed; `open_pin_probe.py` and
-`pin_geometry_probe.py` were not run on it), and any timing, corner or
+stream (no LVS has finished on it in two attempts; the Phase A open-input
+defect is undiagnosed; `open_pin_probe.py` and `pin_geometry_probe.py` were
+not run on it), how long `klt lvs` needs for 36290 instances on this host
+(more than 8859 s), and any timing, corner or
 "gf180mcu implementation" claim. #554 tracks the remaining physical-flow work.
 #587 tracks the manifest-citation decision after all 11 groups have evidence.
 
