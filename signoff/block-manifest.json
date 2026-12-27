@@ -4,7 +4,7 @@
   "evidence": {
     "9": {
       "file": "signoff/t1-item9-attestation.json",
-      "content_hash": "sha256:a46a33d2407b6d01a33d3c26fc615371e22fcb914a461a1ee5eac67cf31f854e"
+      "content_hash": "sha256:ed03e24add364136a7805f36520018ef328424aac71920188ee1489b479eec6f"
     },
     "10": {
       "file": "signoff/item-10.attestation.json",

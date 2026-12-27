@@ -1,0 +1,307 @@
+#!/usr/bin/env python3
+"""#889 -- a byte-identical duplicate cannot reappear under `reports/`
+without a committed `kept:` reason.
+
+What this pins, and what it does NOT:
+
+  * PINS: every byte-identical group under `reports/`, derived from the git
+    index (same blob id over `git ls-files -s -- reports/`), has each of its
+    non-canonical members -- every path but the byte-order-first -- either
+    covered by exactly one note line of the form
+    ``- `<member>`: identical to `<canonical>`, sha256=..., kept: <reason>``
+    whose `<canonical>` is that group's canonical copy, or zero bytes
+    (`reports/DEDUP-NOTES.md`, "Zero-byte duplicates are excluded"). A note
+    for a path that is not a non-canonical member is stale and fails too.
+    A new unnoted duplicate fails here naming its path.
+  * DOES NOT: run a report's generator, validate any report's content, judge
+    a keep's reason, or claim anything about fidelity, preset support,
+    synthesis or hardware. This is dedup bookkeeping only -- issue #172's
+    canonical-first rule (`reports/DEDUP-NOTES.md`) made permanent: it says
+    no copy was re-added without a recorded reason, never that any report
+    is right.
+
+Why it exists: PR #886 removed 34 duplicate members and left 51 in place
+(47 with a `kept:` note, 4 zero-byte), but its verifier was a scratch
+one-off, so nothing stood between a future commit and a silent
+re-duplication (PR #886, "Not proved"). Generators under `tools/` still
+write per-run copies; the first commit that keeps one without a note fails
+here instead of passing unnoticed.
+
+The index, not `HEAD`, is the source of truth: `git ls-tree HEAD` cannot
+see a staged scratch copy, so a `HEAD`-derived check would pass falsely
+under the failure control below. On a clean checkout the index equals
+`HEAD`. The allowlist is every tracked file under `reports/`, read from the
+same index: the 47 keeps live in `reports/DEDUP-NOTES.md` (37),
+`reports/SXT-043/EVIDENCE.md` (8) and `reports/SXT-028e-sse/EVIDENCE.md`
+(2) today, and a keep noted per the DEDUP-NOTES convention (the
+directory's own `EVIDENCE.md` when it is not pinned) is seen without
+editing this test. Only the whole line form counts: the same files also
+carry prose with "identical to", removal notes with the same opening, and
+a header that mentions `kept:`.
+"""
+
+import collections
+import os
+import re
+import subprocess
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+SCOPE = "reports/"
+NOTE_PREFILTER = "kept:"
+NOTE_LINE = re.compile(
+    r"^- `(?P<member>[^`]+)`: identical to `(?P<canonical>[^`]+)`, "
+    r"sha256=(?P<sha256>[0-9a-f]{64}), kept: (?P<reason>.+)$")
+
+# The issue's failure control: a copy of this canonical member, staged at a
+# path that sorts after it, is an unnoted non-zero-byte duplicate.
+SCRATCH_SOURCE = "reports/SXT-039/artifacts/refcoef-sub12db.f32"
+SCRATCH = "reports/zz-scratch-copy.f32"
+
+
+# ------------------------------------------------------------ the index
+def run_git(*args, env=None, stdin=None, check=True):
+    return subprocess.run(["git", "-C", REPO, *args], capture_output=True,
+                          text=True, check=check, env=env, input=stdin)
+
+
+def index_blobs(env=None):
+    """`{path: blob id}` for every path staged under `reports/`."""
+    out = run_git("ls-files", "-s", "-z", "--", SCOPE, env=env).stdout
+    blobs = {}
+    for record in out.split("\0"):
+        if not record:
+            continue
+        meta, path = record.split("\t", 1)
+        _mode, blob, stage = meta.split()
+        if stage != "0":
+            raise RuntimeError(
+                f"unmerged index entry, not a tree this guard can read: "
+                f"{record!r}")
+        blobs[path] = blob
+    return blobs
+
+
+def blob_sizes(ids, env=None):
+    """`{blob id: size in bytes}` straight from the object database."""
+    ids = sorted(ids)
+    if not ids:
+        return {}
+    out = run_git("cat-file", "--batch-check=%(objectname) %(objectsize)",
+                  env=env, stdin="".join(i + "\n" for i in ids)).stdout
+    sizes = {}
+    for line in out.splitlines():
+        blob, size = line.split()
+        sizes[blob] = int(size)
+    return sizes
+
+
+def duplicate_groups(blobs):
+    """`[(blob id, [canonical, *others])]` for every blob staged at two or
+    more paths; members in byte order, so `[0]` is the canonical copy."""
+    by_blob = collections.defaultdict(list)
+    for path, blob in blobs.items():
+        by_blob[blob].append(path)
+    groups = [(blob, sorted(paths, key=lambda p: p.encode("utf-8")))
+              for blob, paths in by_blob.items() if len(paths) > 1]
+    return sorted(groups, key=lambda group: group[1][0])
+
+
+# ------------------------------------------------------- the allowlist
+def parse_note_lines(hits):
+    """`{member: [(canonical, where), ...]}` from `(where, line)` pairs.
+
+    Only a whole-line match of the note form counts; `NOTE_LINE` is anchored
+    at column 0 and runs through `kept: <reason>`, so prose that merely
+    contains "identical to" or `kept:` is not a note.
+    """
+    notes = collections.defaultdict(list)
+    for where, line in hits:
+        found = NOTE_LINE.match(line)
+        if found:
+            notes[found["member"]].append((found["canonical"], where))
+    return dict(notes)
+
+
+def kept_notes(env=None):
+    """Every note line staged under `reports/`, read from the index.
+
+    `git grep` prefilters on the literal `kept:` and skips binary blobs;
+    `parse_note_lines` alone decides what a note is.
+    """
+    proc = run_git("grep", "--cached", "-z", "-n", "-I", "-e",
+                   NOTE_PREFILTER, "--", SCOPE, env=env, check=False)
+    if proc.returncode not in (0, 1):
+        raise RuntimeError(proc.stderr)
+    hits = []
+    for record in proc.stdout.split("\n"):
+        if record:
+            path, lineno, content = record.split("\0")
+            hits.append((f"{path}:{lineno}", content))
+    return parse_note_lines(hits)
+
+
+def derive(env=None):
+    """`(groups, sizes, notes)` for the index `env` selects."""
+    groups = duplicate_groups(index_blobs(env))
+    sizes = blob_sizes({blob for blob, _ in groups}, env)
+    return groups, sizes, kept_notes(env)
+
+
+# ------------------------------------------------------------------ audit
+def summarize(groups, sizes, notes):
+    non_canonical = [(blob, m) for blob, ms in groups for m in ms[1:]]
+    members = sum(len(ms) for _, ms in groups)
+    return (f"{len(groups)} byte-identical groups / {members} members / "
+            f"{len(non_canonical)} non-canonical = "
+            f"{sum(1 for _, m in non_canonical if m in notes)} noted keeps + "
+            f"{sum(1 for b, _ in non_canonical if sizes[b] == 0)} zero-byte")
+
+
+def audit(groups, sizes, notes):
+    """Findings for every rule the guard enforces; `[]` is PASS."""
+    findings = []
+    non_canonical = {}
+    for blob, members in groups:
+        canonical = members[0]
+        for member in members[1:]:
+            non_canonical[member] = canonical
+            hits = notes.get(member, [])
+            if len(hits) > 1:
+                findings.append(
+                    f"{member}: noted {len(hits)} times "
+                    f"({', '.join(where for _, where in hits)}); a kept: "
+                    "member is noted exactly once")
+            if not hits and sizes[blob] != 0:
+                findings.append(
+                    f"{member}: byte-identical to {canonical} "
+                    f"({sizes[blob]} bytes, blob {blob[:12]}) with no kept: "
+                    "note line -- remove it, or record why it stays with a "
+                    "note line in reports/DEDUP-NOTES.md (or the directory's "
+                    "own EVIDENCE.md when that is not pinned)")
+            for noted, where in hits:
+                if noted != canonical:
+                    findings.append(
+                        f"{where}: notes {member} as identical to {noted}, "
+                        "but the canonical (byte-order-first) copy of its "
+                        f"group is {canonical}")
+    for member, hits in notes.items():
+        if member not in non_canonical:
+            findings.append(
+                f"{hits[0][1]}: a kept: note for {member}, which is not a "
+                "non-canonical member of any byte-identical group under "
+                "reports/ -- the note is stale")
+    return sorted(findings)
+
+
+# ------------------------------------------------------------- the contract
+def test_the_scan_sees_a_nonempty_tree():
+    """Coverage leg: each branch the audit takes is exercised by the real
+    tree, or the contract below could pass on nothing."""
+    groups, sizes, notes = derive()
+    non_canonical = [m for _, ms in groups for m in ms[1:]]
+    assert len(groups) > 10, len(groups)
+    assert any(m in notes for m in non_canonical)
+    assert any(sizes[b] == 0 for b, _ in groups)
+    assert any(sizes[b] > 0 for b, _ in groups)
+    assert SCRATCH_SOURCE in {ms[0] for _, ms in groups}
+    print(summarize(groups, sizes, notes))
+
+
+def test_every_duplicate_member_under_reports_is_canonical_noted_or_empty():
+    """The whole point: a re-added duplicate fails here naming its path.
+
+    A finding means a copy was staged under `reports/` without a committed
+    reason. The fix is to remove the copy, or to add its note line in the
+    same change -- never to relax this audit.
+    """
+    groups, sizes, notes = derive()
+    findings = audit(groups, sizes, notes)
+    assert findings == [], "\n".join([summarize(groups, sizes, notes)]
+                                     + findings)
+
+
+# -------------------------------------------------------- failure controls
+def test_control_only_the_note_line_form_counts():
+    """The parser is anchored on the whole form, not a substring."""
+    sha = "ab" * 32
+    keep = (f"- `reports/x/b.wav`: identical to `reports/x/a.wav`, "
+            f"sha256={sha}, kept: read by tools/x.py")
+    not_notes = [
+        "or kept in place with a `kept:` reason when its path is read",
+        f"- `reports/x/b.wav`: identical to `reports/x/a.wav`, sha256={sha}",
+        "- `reports/x/b.wav` is identical to `reports/x/a.wav`; kept: for now",
+        "- `reports/x/b.wav`: identical to `reports/x/a.wav`, kept: read by "
+        "tools/x.py",
+        f"- `reports/x/b.wav`: identical to `reports/x/a.wav`, "
+        f"sha256={sha[:40]}, kept: read by tools/x.py",
+        f"  {keep}",
+        f"- `reports/x/b.wav`: identical to `reports/x/a.wav`, "
+        f"sha256={sha}, kept:",
+    ]
+    where = "reports/x/EVIDENCE.md:"
+    assert parse_note_lines(
+        [(where + str(i), line) for i, line in enumerate(not_notes)]) == {}
+    assert parse_note_lines([(where + "9", keep)]) == {
+        "reports/x/b.wav": [("reports/x/a.wav", where + "9")]}
+
+
+def test_control_the_audit_fires_on_each_broken_rule_and_only_then():
+    """Synthetic groups: every rule fails when broken and passes when met."""
+    pair = [("b1", ["r/a", "r/b"])]
+    ten_bytes = {"b1": 10}
+
+    def noted(*pairs):
+        return {m: [(c, f"notes.md:{i}")] for i, (m, c) in enumerate(pairs)}
+
+    unnoted = audit(pair, ten_bytes, {})
+    assert [f.startswith("r/b:") for f in unnoted] == [True], unnoted
+    assert audit(pair, ten_bytes, noted(("r/b", "r/a"))) == []
+
+    twice = {"r/b": [("r/a", "notes.md:1"), ("r/a", "notes.md:2")]}
+    assert [f.startswith("r/b:") for f in audit(pair, ten_bytes, twice)] == \
+        [True]
+
+    wrong = audit(pair, ten_bytes, noted(("r/b", "r/other")))
+    assert len(wrong) == 1 and wrong[0].startswith("notes.md:0:"), wrong
+    assert "r/other" in wrong[0] and "r/a" in wrong[0]
+
+    assert audit([("b2", ["r/z", "r/y"])], {"b2": 0}, {}) == []
+
+    stale = audit(pair, ten_bytes,
+                  {**noted(("r/b", "r/a")), "r/a": [("r/b", "notes.md:7")]})
+    assert len(stale) == 1 and stale[0].startswith("notes.md:7:"), stale
+
+    three = [("b3", ["r/c", "r/d", "r/e"])]
+    partial = audit(three, {"b3": 10}, noted(("r/d", "r/c")))
+    assert len(partial) == 1 and partial[0].startswith("r/e:"), partial
+    assert "r/c" in partial[0] and "r/d" not in partial[0]
+
+
+def test_control_a_new_unnoted_duplicate_fails_naming_its_path(tmp_path):
+    """The issue's failure control: in a temporary index seeded from HEAD,
+    stage a copy of `SCRATCH_SOURCE`'s blob at `SCRATCH`; the audit must
+    FAIL naming that path, and PASS again once it is removed. The real
+    index and the worktree are never touched."""
+    env = {**os.environ, "GIT_INDEX_FILE": str(tmp_path / "index")}
+    run_git("read-tree", "HEAD", env=env)
+    groups, sizes, notes = derive(env)
+    assert audit(groups, sizes, notes) == []  # non-vacuity: HEAD is clean
+    assert SCRATCH not in index_blobs(env)
+    assert SCRATCH not in index_blobs()
+
+    mode, blob, _stage = run_git(
+        "ls-files", "-s", "-z", "--", SCRATCH_SOURCE, env=env
+    ).stdout.split("\t")[0].split()
+    run_git("update-index", "--add", "--cacheinfo",
+            f"{mode},{blob},{SCRATCH}", env=env)
+
+    groups, sizes, notes = derive(env)
+    findings = audit(groups, sizes, notes)
+    print(f"failure control: {summarize(groups, sizes, notes)}")
+    print("\n".join(findings))
+    assert [f.startswith(SCRATCH + ":") for f in findings] == [True], findings
+
+    run_git("update-index", "--force-remove", SCRATCH, env=env)
+    assert audit(*derive(env)) == []
+    assert SCRATCH not in index_blobs()
