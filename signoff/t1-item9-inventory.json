@@ -181,6 +181,7 @@
     "tests/test_sxt042_keytrack.py",
     "tests/test_sxt043_fixture_rev2.py",
     "tests/test_sxt043_playmode.py",
+    "tests/test_sxt305.py",
     "tests/test_sxt310_fixture_policy.py",
     "tests/test_sxt565.py",
     "tests/test_sxt_voice_osc_rtl_harness_reporting.py",

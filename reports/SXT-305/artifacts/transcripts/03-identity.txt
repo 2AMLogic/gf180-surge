@@ -1,0 +1,66 @@
+# independent identity verification of the installed sxt028c-tap overlay (beyond the transport's own checks)
+# host: loom-crew-8 | Linux 7.0.0-44-generic x86_64 | Ubuntu 24.04.5 LTS | 2026-12-27T23:10:20Z
+# repo: 0b0bd5464b41ccdbbfcfef062a053067d8a8b0ba + working tree; oracle/fetch_tap_prebuilt.sh sha256 003a798aea1cbb30666267389c6500956f8e76e9e01fd83d5912eca79220a133
+# cmd: tar -tzf / sha256sum / cat BUILDINFO
+
+## tarball member list (tar -tzf)
+./BUILDINFO-sxt028c-tap.json
+./build-py311-sxt028c-tap/src/surge-python/surgepy.cpython-311-x86_64-linux-gnu.so
+
+## tarball vs oracle/manifest.json prebuilt_tap.sxt028c-tap.linux-x86_64
+sha256  on-disk : 036704cc61c260e233c81c5b8fa8c194bebffe1c37343eb4e4aee230cac61394
+sha256  manifest: 036704cc61c260e233c81c5b8fa8c194bebffe1c37343eb4e4aee230cac61394
+bytes   on-disk : 3877036   manifest: 3877036
+
+## installed surgepy module vs manifest surgepy_sha256
+sha256  on-disk : bb5ca185da0c27a8baa895998f21b9b47fccb870f0fc671f23c415187adb2ac6
+sha256  manifest: bb5ca185da0c27a8baa895998f21b9b47fccb870f0fc671f23c415187adb2ac6
+
+## BUILDINFO-sxt028c-tap.json as shipped
+{
+ "artifact": "surge-oracle-tap-sxt028c-tap-dae1aee08e8292bc1f879a75915ce0e379437499-linux-x86_64.tar.gz",
+ "build_date": "2026-12-27",
+ "built_in": "Linux 7.0.0-1021-aws dispatch worker (host toolchain, no container)",
+ "cmake_configure": "cmake -S . -B build-py311-sxt028c-tap -G \"Unix Makefiles\" -DCMAKE_BUILD_TYPE=Release -DSURGE_BUILD_PYTHON_BINDINGS=ON -DSURGE_BUILD_TESTRUNNER=OFF -DPYBIND11_FINDPYTHON=OFF -DPYTHON_EXECUTABLE=<CPython 3.11> -DPYTHON_LIBRARY=<that interpreter's libpython> (oracle/build_tap_oracle.sh)",
+ "diff_files": [
+  "src/common/dsp/effects/ChorusEffect.h",
+  "src/common/dsp/effects/ChorusEffectImpl.h",
+  "src/common/sxt028c_tap.h"
+ ],
+ "engine_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+ "generator": "oracle/sxt028c-tap/apply_tap_patch.py",
+ "generator_sha256": "50fc6f03875e82fdb6d8cb21373eae240e0d5c292c5258cc1890d8b09ad702d2",
+ "glibc_min": "2.39",
+ "header_rel": "src/common/sxt028c_tap.h",
+ "header_sha256": "090be70c3527baf04340be1b6cc34eb9dd6bcfd3e28f497b4589f8cd3846c6e8",
+ "layout": "overlay for the #232 vanilla prebuilt install root: adds build-py311-sxt028c-tap/src/surge-python/surgepy.cpython-311-x86_64-linux-gnu.so next to its resources/ and build-py311/; install with oracle/fetch_tap_prebuilt.sh sxt028c-tap",
+ "license": "GPL-3.0-or-later (Surge XT engine plus an observation-only tap); private prebuilt, stored in the fleet artifact broker, never committed or published",
+ "numpy": "1.26.4",
+ "platform": "linux-x86_64",
+ "python": "3.11.16",
+ "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+ "surgepy_sha256": "bb5ca185da0c27a8baa895998f21b9b47fccb870f0fc671f23c415187adb2ac6",
+ "tap_branch": "sxt028c-tap",
+ "tap_branch_commit": "dae1aee08e8292bc1f879a75915ce0e379437499",
+ "tap_version_string": "1.4.sxt028c-tap.dae1aee0"
+}
+
+## BUILDINFO generator_sha256 (50fc6f03…) is the pre-rename generator; the committed generator is 5c19a981…; the committed provenance record's build.note explains the pair, and the emitted header sha256 090be70c… is the same in both:
+  committed generator sha256 : 5c19a9819849cfe929eeaadf5b0261628d3dfe4ca3258f8915c607973983b90d
+  generator emits header     : 090be70c3527baf04340be1b6cc34eb9dd6bcfd3e28f497b4589f8cd3846c6e8
+  record header_sha256       : 090be70c3527baf04340be1b6cc34eb9dd6bcfd3e28f497b4589f8cd3846c6e8
+  record generator_sha256    : 5c19a9819849cfe929eeaadf5b0261628d3dfe4ca3258f8915c607973983b90d
+
+## install root after the overlay
+  total 32
+  drwxrwxr-x 5 ubuntu ubuntu 4096 Dec 27 23:10 .
+  drwxrwxr-x 5 ubuntu ubuntu 4096 Dec 27 22:58 ..
+  -rw-r--r-- 1 ubuntu ubuntu  504 Oct  1 22:28 BUILDINFO.json
+  -rw-rw-r-- 1 ubuntu ubuntu 1807 Dec 27 17:24 BUILDINFO-sxt028c-tap.json
+  drwxrwxr-x 3 ubuntu ubuntu 4096 Oct  1 22:27 build-py311
+  drwxrwxr-x 3 ubuntu ubuntu 4096 Dec 27 23:10 build-py311-sxt028c-tap
+  -rw-rw-r-- 1 ubuntu ubuntu   65 Dec 27 22:57 .installed-sha256
+  drwxrwxr-x 3 ubuntu ubuntu 4096 Oct  1 22:27 resources
+
+## vanilla module (baseline) sha256 -- untouched by the overlay
+55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9    build-py311/src/surge-python/surgepy.cpython-311-x86_64-linux-gnu.so
