@@ -48,10 +48,10 @@ instances, the sv2v route; `signoff/t1-item1/reverb1_core/`). Its route did
 not finish on a shared single-threaded host in ~2h20m (builder note,
 2026-11-06). The operator ruling of 2026-12-21 authorized one run per group on
 the batch fleet's heavy profile with a 4 h wall-clock cap and no retry; a run
-that hits the cap is NO_VERDICT. Hours and cost are recorded on #554.
+that hits the cap is NO_VERDICT. #554 records 0.60 instance-hours for this
+job. Its dollar cost is outstanding.
 
-**How it ran** (`regen.py reverb1_core --submit-only`, then `--attach`; a
-plain `regen.py reverb1_core` blocks in one `klt` call instead):
+**How it ran** (`regen.py reverb1_core --submit-only`, then `--attach`)
 
 - Die 2250 um (`DIE_UM`): ext_mem_instr's edge scaled by sqrt(36290/8856);
   4872 pin bits at 1.12 um pitch leave 1.6x around the core. Same deck, io,
@@ -78,6 +78,10 @@ plain `regen.py reverb1_core` blocks in one `klt` call instead):
   copy of the committed netlist beside it; the staged request differs from
   the committed `request.json` only in the `netlist` path. `batch-submit.json`
   is the submit record (`job_id`, `launched_at`, `request_sha256`).
+  A blocking run now uses the same submit and attach steps. After a
+  collection error, keep the staged request and manifest and reattach to
+  the same job. A failed submit may have reached the fleet. Inspect its
+  diagnostics and staging before taking further action.
 
 **Recorded outcome (as the tools reported them, nothing waived).**
 
@@ -98,9 +102,10 @@ plain `regen.py reverb1_core` blocks in one `klt` call instead):
   383 s and LVS 1167 s; scaled to 36290 instances and this host's load, LVS
   did not fit. `lvs.request.json` is written. Resume with
   `python3 signoff/t1-physical/regen.py reverb1_core --checks-only --reuse-drc`
-  on a quiet host (gunzip the stream first; `--checks-only` reuses the
-  unpacked `<g>.gds` and the DRC report, runs LVS then ERC and packs), or
-  `--pack` to re-close the record. Until then `reverb1_core` has a stream and
+  on a quiet host. It opens the packed stream and DRC report directly,
+  verifies the DRC input hash against the stream, retains the measured DRC
+  exit and runs LVS then ERC. `--pack` compresses available artifacts and
+  preserves the recorded process exits. Until then `reverb1_core` has a stream and
   is not passing evidence (tests/test_t1_physical_flow.py,
   `test_not_run_checks_cannot_count_as_coverage`).
 
@@ -108,8 +113,8 @@ Not established: why 25 antenna violations appear here and nowhere in Phase A
 (different engine build, 16 threads, or the design), LVS connectivity of this
 stream (the Phase A open-input defect is undiagnosed; `open_pin_probe.py` and
 `pin_geometry_probe.py` were not run on it), and any timing, corner or
-"gf180mcu implementation" claim. The other 7 groups and the manifest-citation
-decision stay in #587.
+"gf180mcu implementation" claim. #554 tracks the remaining physical-flow work.
+#587 tracks the manifest-citation decision after all 11 groups have evidence.
 
 ## Triage (#544 Phase A2)
 
@@ -400,5 +405,5 @@ while the unmutated group stays clean/matching/fully covered.
   complete DRC/LVS/ERC record. `signoff/block-manifest.json` is unchanged:
   items 2/3/4/11 stay uncited (`unmet`) until all 11 groups have passing
   evidence; `tests/test_t1_physical_flow.py` fails on an earlier citation.
-  The other 7 groups and the citation decision are #587 (blocked on #580).
+  The other 7 groups await usable netlists for the #554 batch.
 - No timing closure, corners, "gf180mcu implementation" claim, or fidelity claim.

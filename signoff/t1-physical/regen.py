@@ -23,12 +23,14 @@ Per-block physical-flow evidence only: no timing closure, no corners, no
 tools report them, never waived.
 """
 import gzip
+import hashlib
 import json
 import os
 import pathlib
 import shutil
 import subprocess
 import sys
+from contextlib import nullcontext
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BASE = ROOT / "signoff" / "t1-physical"
@@ -219,40 +221,107 @@ def stage_batch(d, top, pnr_req):
     return stage
 
 
+def batch_error(p, message):
+    """Report the backend diagnostics without turning a client error into evidence."""
+    print(message, p.stdout, p.stderr, sep="\n", file=sys.stderr)
+    sys.exit(p.returncode or 1)
+
+
+def submit_batch(d, top, pnr_req):
+    receipt = d / "batch-submit.json"
+    stage = d / ".klt" / "batch"
+    if stage.exists() or receipt.exists():
+        sys.exit(f"{top}: batch staging or receipt already exists; inspect the "
+                 "existing job before submitting again")
+    stage = stage_batch(d, top, pnr_req)
+    write_json(d / "request.json", pnr_req)
+    p = batch_command(stage, "--submit-only")
+    if p.returncode:
+        batch_error(p, f"{top}: submit failed; staging retained")
+    try:
+        submitted = json.loads(p.stdout)
+        manifest = json.loads((stage / MANIFEST).read_text())
+        if (submitted["status"] != "submitted" or not manifest["job_id"]
+                or submitted["job_id"] != manifest["job_id"]
+                or submitted["request_sha256"] != manifest["request_sha256"]):
+            raise ValueError("submit response differs from manifest")
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        batch_error(p, f"{top}: no verified submit receipt ({exc}); staging retained")
+    pending = stage / "batch-submit.tmp"
+    pending.write_text(neutral_paths(p.stdout))
+    pending.replace(receipt)
+    print(top, submitted["job_id"], "submitted; collect with --attach", flush=True)
+
+
+def batch_command(stage, *args):
+    return klt("place-and-route", (stage / "request.json").relative_to(ROOT),
+               "--pdk", PDK, "--backend", "batch", "--format", "json",
+               *args, version=PNR_BATCH_KLT)
+
+
+def collect_batch(d, top):
+    stage = d / ".klt" / "batch"
+    manifest = stage / MANIFEST
+    if not manifest.is_file():
+        sys.exit(f"{top}: --attach requires the original staged manifest at {manifest}")
+    job_id = json.loads(manifest.read_text())["job_id"]
+    receipt = d / "batch-submit.json"
+    if receipt.exists() and json.loads(receipt.read_text())["job_id"] != job_id:
+        sys.exit(f"{top}: submit receipt and staged manifest name different jobs")
+    p = batch_command(stage, "--attach", manifest.relative_to(ROOT))
+    if p.returncode:
+        # klt also exits nonzero for a poll timeout or a failed download. Its
+        # exit alone cannot tell us what happened to the runner.
+        query = batch_command(stage, "--job-status", job_id)
+        try:
+            state = json.loads(query.stdout)
+            terminal_failure = (
+                query.returncode == 0 and state["job_id"] == job_id
+                and state["terminal"] is True
+                and (state["state"] in ("failed", "timeout", "cancelled")
+                     or (state["state"] == "done" and int(state["exit_code"]) != 0))
+            )
+        except (ValueError, KeyError, TypeError):
+            terminal_failure = False
+        if terminal_failure:
+            (d / "pnr.failure.txt").write_text(neutral_paths(
+                p.stdout + "\n" + p.stderr + "\n" + query.stdout))
+            record(d, {"place-and-route": p.returncode})
+        batch_error(p, f"{top}: --attach failed for {job_id}; staging retained")
+    try:
+        report = json.loads(p.stdout)
+        remote = report["environment"]["remote"]
+        if (report["status"] != "ok" or report["stage_reached"] != "route"
+                or remote["job_id"] != job_id or remote["state"] != "done"
+                or str(remote["exit_code"]) != "0"):
+            raise ValueError("report does not confirm the staged job's route")
+    except (ValueError, KeyError, TypeError) as exc:
+        batch_error(p, f"{top}: unusable collection ({exc}); staging retained")
+    return p
+
+
 def run_group(top, submit_only=False, attach=False):
-    """Place-and-route one group, then DRC/LVS/ERC. `submit_only` launches a
-    batch group's fleet job and returns; `attach` collects a launched one."""
+    """Place-and-route one group, then DRC/LVS/ERC. A blocking batch run
+    persists the same receipt as a split submit/attach."""
     d = BASE / top
     d.mkdir(parents=True, exist_ok=True)
     pnr_req = build_request(top)
-    write_json(d / "request.json", pnr_req)
     scratch = d / ".klt"
     status = {}
     if top in BATCH_GROUPS:
-        if attach:
-            stage = scratch / "batch"
-        else:
-            shutil.rmtree(scratch, ignore_errors=True)
-            stage = stage_batch(d, top, pnr_req)
-        req = (stage / "request.json").relative_to(ROOT)
-        args = ["place-and-route", req, "--pdk", PDK, "--backend", "batch",
-                "--format", "json"]
+        if not attach:
+            submit_batch(d, top, pnr_req)
         if submit_only:
-            args.append("--submit-only")
-        elif attach:
-            args += ["--attach", (stage / MANIFEST).relative_to(ROOT)]
-        p = klt(*args, version=PNR_BATCH_KLT)
-        if submit_only:
-            (d / "batch-submit.json").write_text(neutral_paths(p.stdout))
-            print(top, "submitted; collect with --attach", flush=True)
             return
+        p = collect_batch(d, top)
     else:
+        write_json(d / "request.json", pnr_req)
         shutil.rmtree(scratch, ignore_errors=True)
         p = klt("place-and-route", (d / "request.json").relative_to(ROOT),
                 "--pdk", PDK, "--format", "json")
     status["place-and-route"] = p.returncode
-    (d / "pnr.report.json").write_text(p.stdout)
     if p.returncode != 0:
+        (d / "pnr.report.json").write_text(p.stdout)
         (d / "pnr.failure.txt").write_text(
             neutral_paths(p.stdout + "\n" + p.stderr))
         # the checks that needed the stream did not run: recorded as such
@@ -263,10 +332,20 @@ def run_group(top, submit_only=False, attach=False):
         return
     out = (scratch / "batch" / ".klt" if top in BATCH_GROUPS else scratch) \
         / "place-and-route"
+    for name in (f"{top}.gds", f"{top}.v"):
+        artifact = out / name
+        if not artifact.is_file() or not artifact.stat().st_size:
+            sys.exit(f"{top}: missing or empty {name}; staging retained")
     shutil.copy(out / f"{top}.gds", d / f"{top}.gds")
     shutil.copy(out / f"{top}.v", d / f"{top}.v")
-    shutil.rmtree(scratch, ignore_errors=True)
+    (d / "pnr.report.json").write_text(p.stdout)
+    record(d, status)
+    # A submitter can be interrupted after klt writes the manifest but
+    # before the receipt is saved. Keep that original job record on attach.
+    if top not in BATCH_GROUPS or (d / "batch-submit.json").is_file():
+        shutil.rmtree(scratch, ignore_errors=True)
     check_group(top, status)
+    pack(d)
 
 
 CHECKS = ("drc", "lvs", "erc")
@@ -285,10 +364,18 @@ def check_group(top, status, reuse_drc=False):
     d = BASE / top
     gds = (d / f"{top}.gds").relative_to(ROOT)
     if reuse_drc:
-        # Resume after an interrupted run: the DRC report is already on disk;
-        # its exit code is 0 when clean, 3 (klt's "findings") otherwise.
-        rep = json.loads((d / "drc.report.json").read_text())
-        status["drc"] = 0 if rep["status"] == "clean" else 3
+        report = d / "drc.report.json"
+        if report.exists():
+            rep = json.loads(report.read_bytes())
+        else:
+            with gzip.open(d / "drc.report.json.gz", "rt") as packed:
+                rep = json.load(packed)
+        with (ROOT / gds).open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        if rep["provenance"]["input"]["content_hash"] != "sha256:" + digest:
+            sys.exit(f"{top}: DRC report belongs to a different stream")
+        if type(status.get("drc")) is not int:
+            sys.exit(f"{top}: DRC has no recorded process exit to reuse")
     else:
         p = klt("drc", gds, "--deck", "gf180mcu", "--pdk", PDK, "--format", "json")
         status["drc"] = p.returncode
@@ -314,23 +401,19 @@ def check_group(top, status, reuse_drc=False):
     status["erc"], out = run_erc(gds, spec, top)
     (d / "erc.report.json").write_text(out)
     record(d, status)
-    pack(d)
     print(top, status, flush=True)
 
 
-def pack_only(top):
-    """Close a group whose remaining checks did not run in the session: pack
-    the reports and stream on disk and record every missing check as null."""
+def resume_checks(top, reuse_drc):
     d = BASE / top
-    status = {"place-and-route": 0}
-    for k in CHECKS:
-        if (d / f"{k}.report.json").exists():
-            rep = json.loads((d / f"{k}.report.json").read_text())
-            clean = rep["status"] == "clean" and not rep.get("erc_findings")
-            status[k] = 0 if clean else 3
-    record(d, status)
+    status = json.loads((d / "exit_status.json").read_text())
+    if status["place-and-route"] != 0:
+        sys.exit(f"{top}: checks require a recorded successful route")
+    stream = d / f"{top}.gds"
+    stream_context = nullcontext() if stream.exists() else unpacked_stream(top)
+    with stream_context:
+        check_group(top, status, reuse_drc)
     pack(d)
-    print(top, status, flush=True)
 
 
 def erc_only(top):
@@ -381,17 +464,10 @@ def erc_control():
 
 
 if __name__ == "__main__":
-    # `--checks-only` resumes after place-and-route: reuses the unpacked
-    # `<g>.gds` and `pnr.report.json` left by an interrupted run;
-    # `--reuse-drc` also keeps the unpacked `drc.report.json`. `--erc-only`
-    # (#803) refreshes only the ERC reports under `ERC_KLT` on the committed
-    # streams; `--erc-control` regenerates the lowercase negative control.
-    # A batch group's P&R is split in two (`BATCH_GROUPS`): `--submit-only`
-    # launches its fleet job and returns; `--attach` waits for that job,
-    # installs its artifacts and continues with the checks. Without either,
-    # a batch group blocks in one `klt` invocation until its job ends.
-    # `--pack` closes a group whose remaining checks could not run in the
-    # session: it records them null and packs what is on disk.
+    # --checks-only resumes from packed or unpacked evidence. --reuse-drc
+    # carries the measured exit after binding the saved DRC to this stream.
+    # --pack only compresses files. --erc-only and --erc-control refresh
+    # ERC under its separate pin on the committed streams.
     args = sys.argv[1:]
     if "--erc-control" in args:
         erc_control()
@@ -402,7 +478,9 @@ if __name__ == "__main__":
     attach = "--attach" in args
     pack_only_mode = "--pack" in args
     only = {a for a in args if not a.startswith("--")}
-    if (submit_only or attach) and not only <= set(BATCH_GROUPS):
+    if submit_only and attach:
+        sys.exit("choose either --submit-only or --attach")
+    if (submit_only or attach) and (not only or not only <= set(BATCH_GROUPS)):
         sys.exit("--submit-only/--attach apply to a batch group only: "
                  f"{', '.join(BATCH_GROUPS)}")
     for top in DIE_UM:
@@ -411,9 +489,8 @@ if __name__ == "__main__":
         if erc_only_mode:
             erc_only(top)
         elif pack_only_mode:
-            pack_only(top)
+            pack(BASE / top)
         elif checks_only:
-            check_group(top, {"place-and-route": 0},
-                        reuse_drc="--reuse-drc" in args)
+            resume_checks(top, reuse_drc="--reuse-drc" in args)
         else:
             run_group(top, submit_only=submit_only, attach=attach)

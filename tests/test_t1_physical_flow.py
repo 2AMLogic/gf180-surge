@@ -26,7 +26,13 @@ import hashlib
 import json
 import pathlib
 import re
+import runpy
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BASE = ROOT / "signoff" / "t1-physical"
@@ -339,6 +345,193 @@ class T1PhysicalPhaseB(unittest.TestCase):
             self.assertTrue(any(want in p for p in problems), (want, problems))
         other = {**submit, "job_id": "klt-par-someone-elses"}
         self.assertTrue(batch_pnr_problems(good, other, netlist_sha))
+
+
+class T1PhysicalRecovery(unittest.TestCase):
+    """Exercise the user-facing regen flags on temporary files with klt stubbed."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = pathlib.Path(tmp.name)
+        self.d = self.root / "signoff" / "t1-physical" / BATCH_GROUP
+        self.d.mkdir(parents=True)
+        self.script = self.d.parent / "regen.py"
+        shutil.copyfile(BASE / "regen.py", self.script)
+        shutil.copyfile(ROOT / "signoff/requirements.txt",
+                        self.root / "signoff/requirements.txt")
+        self.status = self.d / "exit_status.json"
+        self.receipt = self.d / "batch-submit.json"
+        self.stage = self.d / ".klt/batch"
+        self.manifest = self.stage / ".klt/place-and-route/par-submit.json"
+
+    def invoke(self, *flags, backend=None, group=BATCH_GROUP):
+        def unexpected(cmd, **kwargs):
+            self.fail(f"unexpected tool call: {cmd}")
+        with patch.object(sys, "argv", [str(self.script), group, *flags]), \
+                patch("subprocess.run", side_effect=backend or unexpected):
+            runpy.run_path(str(self.script), run_name="__main__")
+
+    def test_pack_preserves_partial_and_mixed_records_on_repeat(self):
+        for group in (BATCH_GROUP, "wavetable_core"):
+            d = self.d.parent / group
+            d.mkdir(exist_ok=True)
+            status = read(group, "exit_status.json")
+            (d / "exit_status.json").write_bytes(status)
+            shutil.copy(BASE / group / "drc.report.json.gz", d)
+            if group == "wavetable_core":
+                (d / "lvs.report.json").write_bytes(read(group, "lvs.report.json"))
+            self.invoke("--pack", group=group)
+            self.assertEqual((d / "exit_status.json").read_bytes(), status)
+            packed = {f.name: f.read_bytes() for f in d.iterdir()}
+            if group == "wavetable_core":
+                self.assertNotIn("lvs.report.json", packed)
+                self.assertEqual(gzip.decompress(packed["lvs.report.json.gz"]),
+                                 read(group, "lvs.report.json"))
+            self.invoke("--pack", group=group)
+            self.assertEqual({f.name: f.read_bytes() for f in d.iterdir()}, packed)
+        self.status.write_text('{"place-and-route":42,"drc":null,"lvs":null,"erc":null}')
+        prior = self.status.read_bytes()
+        self.invoke("--pack")
+        self.assertEqual(self.status.read_bytes(), prior)
+
+    def test_resume_packed_record_runs_only_lvs_and_erc(self):
+        for name in ("drc.report.json.gz", f"{BATCH_GROUP}.gds.gz", "exit_status.json"):
+            shutil.copy(BASE / BATCH_GROUP / name, self.d)
+        commands = []
+
+        def checks(cmd, **kwargs):
+            verb = cmd[4]
+            commands.append(verb)
+            self.assertTrue((self.d / f"{BATCH_GROUP}.gds").is_file())
+            if verb == "lvs":
+                return subprocess.CompletedProcess(cmd, 1, '{"status":"mismatch"}', "")
+            self.assertEqual(verb, "erc")
+            return subprocess.CompletedProcess(cmd, 4, json.dumps({
+                "provenance": {"klt_version": "0.9.2"}, "coverage": {}}), "")
+
+        self.invoke("--checks-only", "--reuse-drc", backend=checks)
+        self.assertEqual(commands, ["lvs", "erc"])
+        self.assertEqual(json.loads(self.status.read_bytes()),
+                         {"place-and-route": 0, "drc": 0, "lvs": 1, "erc": 4})
+        self.assertFalse((self.d / f"{BATCH_GROUP}.gds").exists())
+        self.assertEqual((self.d / "drc.report.json.gz").read_bytes(),
+                         (BASE / BATCH_GROUP / "drc.report.json.gz").read_bytes())
+
+    def test_reuse_refuses_foreign_stream_before_any_check_or_status_write(self):
+        status = read(BATCH_GROUP, "exit_status.json")
+        self.status.write_bytes(status)
+        (self.d / f"{BATCH_GROUP}.gds").write_bytes(b"different stream")
+        (self.d / "drc.report.json").write_bytes(read(BATCH_GROUP, "drc.report.json"))
+        with self.assertRaisesRegex(SystemExit, "different stream"):
+            self.invoke("--checks-only", "--reuse-drc")
+        self.assertEqual(self.status.read_bytes(), status)
+
+    def stage_input_netlist(self):
+        netlist = self.root / "signoff" / "t1-item1" / BATCH_GROUP / f"{BATCH_GROUP}_synth.v"
+        netlist.parent.mkdir(parents=True)
+        netlist.write_text("module reverb1_core(); endmodule\n")
+
+    def test_failed_submit_propagates_exit_and_preserves_staging(self):
+        self.stage_input_netlist()
+        with self.assertRaises(SystemExit) as exit_:
+            self.invoke("--submit-only", backend=lambda cmd, **kw:
+                        subprocess.CompletedProcess(cmd, 42, "", "submit error"))
+        self.assertEqual(exit_.exception.code, 42)
+        self.assertFalse(self.receipt.exists())
+        self.assertFalse(self.status.exists())
+        self.assertTrue((self.stage / "request.json").is_file())
+        with self.assertRaisesRegex(SystemExit, "staging or receipt already exists"):
+            self.invoke("--submit-only")
+
+    def test_empty_successful_submit_cannot_publish_a_receipt(self):
+        self.stage_input_netlist()
+        with self.assertRaises(SystemExit) as exit_:
+            self.invoke("--submit-only", backend=lambda cmd, **kw:
+                        subprocess.CompletedProcess(cmd, 0, "", ""))
+        self.assertEqual(exit_.exception.code, 1)
+        self.assertFalse(self.receipt.exists())
+        self.assertTrue(self.stage.is_dir())
+
+    def test_collection_errors_retain_one_submission_for_reattachment(self):
+        self.stage_input_netlist()
+        submitted = load(BATCH_GROUP, "batch-submit.json")
+        job_id = submitted["job_id"]
+
+        def submit(cmd, **kwargs):
+            self.assertIn("--submit-only", cmd)
+            self.manifest.parent.mkdir(parents=True)
+            self.manifest.write_text(json.dumps({"job_id": job_id,
+                                                "request_sha256": submitted["request_sha256"]}))
+            return subprocess.CompletedProcess(cmd, 0, json.dumps(submitted), "")
+
+        self.invoke("--submit-only", backend=submit)
+        receipt = self.receipt.read_bytes()
+        manifest = self.manifest.read_bytes()
+        self.assertEqual(json.loads(receipt), submitted)
+
+        def collect(cmd, **kwargs):
+            if "--attach" in cmd:
+                self.assertEqual(self.root / cmd[-1], self.manifest)
+                return subprocess.CompletedProcess(cmd, 42, "", "collect error")
+            self.assertEqual(cmd[-2:], ["--job-status", job_id])
+            return subprocess.CompletedProcess(cmd, query_rc, json.dumps(state), "")
+
+        for query_rc, state in (
+                (42, {}),
+                (0, {"job_id": job_id, "state": "running", "terminal": False}),
+                (0, {"job_id": "foreign", "state": "failed", "terminal": True}),
+                (0, {"job_id": job_id, "state": "done", "terminal": True,
+                     "exit_code": "0"}),
+                (0, {"job_id": job_id, "state": "failed", "terminal": True,
+                     "exit_code": "17"})):
+            with self.subTest(state=state):
+                with self.assertRaises(SystemExit) as exit_:
+                    self.invoke("--attach", backend=collect)
+                self.assertEqual(exit_.exception.code, 42)
+                self.assertEqual(self.receipt.read_bytes(), receipt)
+                self.assertEqual(self.manifest.read_bytes(), manifest)
+                self.assertTrue((self.stage / "request.json").is_file())
+                confirmed = state.get("job_id") == job_id and state.get("state") == "failed"
+                self.assertEqual(self.status.exists(), confirmed)
+                failure = self.d / "pnr.failure.txt"
+                self.assertEqual(failure.exists(), confirmed)
+                if confirmed:
+                    self.assertEqual(json.loads(self.status.read_bytes()),
+                                     {"place-and-route": 42, "drc": None,
+                                      "lvs": None, "erc": None})
+                    self.assertIn(json.dumps(state), failure.read_text())
+
+    def test_blocking_batch_keeps_receipt_and_resumes_at_checks(self):
+        self.stage_input_netlist()
+        submitted = load(BATCH_GROUP, "batch-submit.json")
+        observed = []
+
+        def backend(cmd, **kwargs):
+            if "--submit-only" in cmd:
+                observed.append("submit")
+                self.manifest.parent.mkdir(parents=True)
+                self.manifest.write_text(json.dumps(submitted))
+                return subprocess.CompletedProcess(cmd, 0, json.dumps(submitted), "")
+            if "--attach" in cmd:
+                observed.append("attach")
+                self.assertEqual(json.loads(self.receipt.read_bytes()), submitted)
+                for suffix in (".gds", ".v"):
+                    (self.manifest.parent / (BATCH_GROUP + suffix)).write_bytes(b"fixture")
+                return subprocess.CompletedProcess(cmd, 0,
+                        read(BATCH_GROUP, "pnr.report.json").decode(), "")
+            self.assertEqual(cmd[4], "drc")
+            observed.append("drc")
+            raise InterruptedError("fixture interrupted before first check finished")
+
+        with self.assertRaisesRegex(InterruptedError, "before first check"):
+            self.invoke(backend=backend)
+        self.assertEqual(observed, ["submit", "attach", "drc"])
+        self.assertEqual(json.loads(self.receipt.read_bytes()), submitted)
+        self.assertEqual(json.loads(self.status.read_bytes()),
+                         {"place-and-route": 0, "drc": None, "lvs": None, "erc": None})
+        self.assertEqual((self.d / "pnr.report.json").read_bytes(),
+                         read(BATCH_GROUP, "pnr.report.json"))
 
 
 NC = BASE / "negative-control"
