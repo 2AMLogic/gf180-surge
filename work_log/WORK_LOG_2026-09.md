@@ -2,6 +2,34 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-09-30
+
+- **PR #264**: SXT-019/#25: read the notice, not the line — four more masks off the non-exemptible provenance rule
+- **PR #263**: SXT: consolidate 56 duplicate `Refuse` definitions into one shared class
+- **PR #262**: SXT-019/#25: close an own-attribution mask on the non-exemptible license tripwire
+- **PR #259**: SXT-028e-sse: delete the dead sse_tables helper and declare what the negative-control metrics are exact under (#243)
+- **Issue #258** (closed): Consolidate 58 duplicate 'class Refuse(Exception)' definitions into one shared exception
+- **PR #257**: Remove 2 unused functions in probes/
+- **PR #256**: SXT-015: params_digest stays override-blind; every override records itself explicitly
+- **PR #255**: chore: drop shadowed instantize() duplicates and three unused names
+- **Issue #253** (closed): Remove 2 unused functions in probes/: zero in-repo references
+- **Issue #252** (closed): Remove dead code confirmed by ruff: duplicate instantize() methods, unused imports, unused locals
+- **PR #250**: Deduplicate render_classic_reference.py and render_sine_reference.py
+- **PR #249**: SXT-015: charge modulation rows once per live voice, not once per frame
+- **Issue #248** (closed): SXT-015 params_digest is blind to declared REG.override() experiments, contrary to the mechanism's own docstring
+- **Issue #245** (closed): Deduplicate render_classic_reference.py and render_sine_reference.py
+- **PR #244**: Remove 7 unused functions across tools/ and model/: zero in-repo references
+- **Issue #243** (closed): Deleting unused _u32_of_f32 in sse_tables.py invalidates the SXT-028e-sse frozen-model revision pin
+- **PR #242**: SXT-036: measure the oracle gate and freeze the backfill plan (oracle-independent)
+- **PR #240**: SXT-036: record the SXT-015 half of the cost accounting (oracle-independent)
+- **Issue #239** (closed): SXT-015 cost model: modulation rows are charged once per frame, but voice-list rows are evaluated once per live voice (measured in SXT-036)
+- **PR #238**: SXT-036: freeze the per-instance state rules with live controls (oracle-independent)
+- **PR #237**: Remove six unused functions in model/: dead code with zero in-repo references
+- **PR #236**: SXT-036: freeze the declared parameter corners (oracle-independent)
+- **Issue #234** (closed): Remove unused functions in model/: dead code with zero in-repo references
+- **PR #166**: #110: shared full-scale log-floor spectral_corr (-100 dBFS/bin) with full regrade — SXT-017 freeze input
+- **PR #114**: SXT-019/#25: provenance audit (acceptance item 4) + complete decision-record index
+- **Issue #110** (closed): Pilot freeze input: spectral_corr is unit-dependent (native-unit log1p knee); recommend a full-scale log floor
 ### 2026-09-29
 
 - **PR #235**: SXT-036: account for #70's declared inputs (sequences + carriers) — declared-sequence exactness, precondition-aware controls, carrier audit

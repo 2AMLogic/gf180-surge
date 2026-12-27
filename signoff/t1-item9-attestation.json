@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 235/235 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 236/236 attestation checks passed (klt signoff --attest)",
   "source": "signoff/t1-item9-inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 235,
-    "passed_count": 235,
+    "check_count": 236,
+    "passed_count": 236,
     "checks": [
       {
         "check": "present",
@@ -708,6 +708,13 @@
       {
         "check": "present",
         "role": "testbench",
+        "path": "tests/test_reports_duplicate_guard.py",
+        "passed": true,
+        "content_hash": "sha256:02fc81c411bb2418d05262a071b96fd599fccad2ad3c5f3928838dac6fbd2972"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
         "path": "tests/test_rms_polarity_audit.py",
         "passed": true,
         "content_hash": "sha256:9555e1ddef2298c2f7df4534f42f7b54040faa637b564f2afb69d01da21c3ff1"
@@ -1284,7 +1291,7 @@
         "role": "testbench",
         "path": "tests/test_t1_physical_flow.py",
         "passed": true,
-        "content_hash": "sha256:6eb6c661e63055347a0dda763dc26114bd71374b29d0969803a987d1971a459b"
+        "content_hash": "sha256:0927012740b116e160c105e505aea4381483e02c3cbe8e27ab099374922a3df4"
       },
       {
         "check": "present",
@@ -1685,7 +1692,7 @@
         "path": "signoff/t1-item9-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:a46a33d2407b6d01a33d3c26fc615371e22fcb914a461a1ee5eac67cf31f854e"
+      "content_hash": "sha256:ed03e24add364136a7805f36520018ef328424aac71920188ee1489b479eec6f"
     }
   }
 }
