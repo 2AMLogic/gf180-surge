@@ -55,12 +55,15 @@ NATIVE_GROUPS = {"control_top", "ext_mem_instr", "wavetable_core"}
 # 3600 s, only 2x what already failed; see RECORD.md and #579/#641/#657 for
 # why a budget argument is exhausted here.
 #
-# rf_ains34_core is deliberately NOT in this table: it keeps the 300 s default
-# because it exits 0 there -- but only because its own inputs are not ports,
-# so Yosys constant-folds its datapath away (RECORD.md "rf_ains34_core").
+# rf_ains34_core joins them at the same budget (#694): since #514 promoted its
+# inputs to ports its 300 s default run is NO_VERDICT like the siblings', and
+# so was the 1800 s run (2026-11-29) -- killed in the same ABC pass, with the
+# rf_bins12_core cell figures (rf_ains34_core/RECORD.md). Kept at the measured
+# budget so the committed failure record is reproducible.
 YOSYS_TIMEOUT_S = {
     "galactic_core": 1800,
     "logical4_core": 1800,
+    "rf_ains34_core": 1800,
     "rf_bins12_core": 1800,
     "rf_global2_core": 1800,
     "rf_global34_core": 1800,
