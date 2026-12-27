@@ -49,12 +49,19 @@ and PR states are as read on 2026-12-21.
 Measured since 2026-11-13, all recorded in the two READMEs above:
 
 - **Synthesis.** The six NO_VERDICT groups were re-run at a 1800 s Yosys budget
-  and still time out in the generic ABC pass. The cause is established: the
-  cells are the multiply and accumulator arithmetic itself (#695), narrowing
-  the widths (#641) and removing the `galactic_core` loops (#657) did not
-  reach a verdict, and the runs were computing, not wedged (#802). The item 1
-  README says raising the budget again is not the next step and that the
-  remaining drivers are schedule and contract questions for #12.
+  and all timed out in the generic ABC pass; the guarded re-runs were
+  computing, not wedged (#802). The diagnosis differs between them:
+  - For `logical4_core` and `rf_{bins12,global2,global34,send34}_core`, the
+    operator census (#695) shows the cells are the multiply and accumulator
+    arithmetic itself. The item 1 README calls the remaining drivers schedule
+    and contract questions for #12.
+  - `galactic_core` has its own measurements: narrowing the widths (#641) and
+    removing the loops (#657) did not reach a verdict. Its
+    [record](../signoff/t1-item1/galactic_core/RECORD.md) leaves an upstream
+    or tool-pin question (klayout-tools, Yosys or ABC version or script) over
+    generic ABC on about 2.8e5 cells of arithmetic.
+
+  The item 1 README says raising the budget again is not the next step.
 - **`rf_ains34_core`** left the exit-0 set: once its inputs became ports (#475)
   the datapath survives and it times out at 300 s like its siblings.
 - **`ext_mem_instr` LVS.** The four open input pins have committed
@@ -68,10 +75,19 @@ Measured since 2026-11-13, all recorded in the two READMEs above:
 
 1. **Run the physical flow on the remaining 8 groups** (#554, ready). The
    operator authorized it on 2026-12-21: a 4 h wall-clock cap per group, no
-   retries, a group that hits the cap recorded as NO_VERDICT. Done when each
-   group has committed evidence or a NO_VERDICT record, with hours and cost
-   recorded on the issue. Items 2, 3, 4 and 11 stay uncited until all 11
-   groups have run.
+   retries, a group that hits the cap recorded as NO_VERDICT. #554 owns this
+   one batch. Only `reverb1_core` of the 8 has a usable netlist; the other
+   seven each depend on an item 1 netlist first:
+   - `logical4_core` and `rf_{bins12,global2,global34,send34}_core`: #580.
+   - `rf_ains34_core`: #580, after #694.
+   - `galactic_core`: NO_VERDICT, with the upstream or tool-pin question above
+     (#579 closed without a netlist).
+
+   #587 still lists those seven for physical flow. That overlap in the issue
+   text is unresolved: until both issues are revised, do not dispatch a second
+   batch from #587. Done when each of the 8 groups has committed evidence or a
+   NO_VERDICT record, with hours and cost recorded on #554. Items 2, 3, 4 and
+   11 stay uncited until all 11 groups have run.
 2. **Rebuild the two tap-patched oracle builds from source under a recorded
    identity** (#565, ready). The operator named the approved private store on
    2026-12-21; never a public location. #94 and #305 name the SXT-028c tap
@@ -89,8 +105,8 @@ Measured since 2026-11-13, all recorded in the two READMEs above:
 - **Decide the fate of #580** once #694 lands: its remaining acceptance is a
   netlist or a NO_VERDICT record per group, and five groups already carry a
   NO_VERDICT record at 1800 s.
-- **Physical flow for the other seven groups and the manifest citation
-  decision** (#587), after #554 and each group's item 1 netlist.
+- **Manifest citation decision for T1 items 2, 3, 4 and 11** (#587), once all
+  11 groups have evidence. This is separate from the #554 batch.
 - **Effect-input observation** (#372, PR #445 blocked; then #444, #318). Done
   when Delay/EQ, Chorus and Reverb 2 have a settle-boundary verdict.
 - **Carrier reproducibility under decision record 0019** (#382 with PR #446
@@ -116,16 +132,20 @@ Measured since 2026-11-13, all recorded in the two READMEs above:
   no Builder work is left per its 2026-11-02 note), #426 (the last open child
   of #331), the parked PRs #446 and #445, and PR #50.
 - **`ext_mem_instr` LVS** (#804): one trial slot remains and no candidate
-  setting with a measured prediction is identified. The tool-side half is
-  klayout-tools#6905.
+  setting with a measured prediction is identified. klayout-tools#6905 is
+  closed: `v0.10.9` detects disconnected routed pins. That is detection; a
+  routing fix for these four pins is not shown.
 - **Oracle host or tap builds:** #94, #101, #135, #150, #155, #270, #305,
   #307, #308, #317. The LP 24 dB leaf (#72) is blocked with them.
 - **Hardware access:** #304. No FPGA board or capture rig is available; the
   procedure is `docs/fpga-capture-calibration-procedure.md`.
-- **Upstream klayout-tools:** a tagged release carrying the `klt drc --rerun`
-  fix (klayout-tools#6986, fixed after `v0.9.2`); the LVS rerun residual
-  (klayout-tools#5812); a request-level placement density (klayout-tools#4716,
-  absent from the pinned 0.8.0).
+- **klayout-tools pin:** no upstream release is being waited on.
+  [`v0.10.9`](https://github.com/2AMLogic/klayout-tools/releases/tag/v0.10.9)
+  (2026-12-20) contains the `klt drc --rerun` fix (klayout-tools#6986) and the
+  LVS provenance path fix (klayout-tools#5812); request-level placement density
+  (klayout-tools#4716) is in 0.9.x and later. The open work is deciding whether
+  to adopt and validate a newer pin than 0.8.0 (question 3). The recorded 0.8.0
+  and 0.9.2 results stand as measured.
 
 Dispatchable today: Now items 1 and 2. Item 3 is claimed; item 4 needs
 curation first.
@@ -144,13 +164,14 @@ curation first.
 1. Seven of the 8 groups #554 now authorizes have no synthesized netlist.
    Does the 4 h cap apply to synthesis as well as place-and-route, given that
    the item 1 README records klt capping `yosys_timeout_s` at 3600 s?
-2. The item 1 README calls the synthesis obstacle a schedule and contract
-   question. Should the arithmetic cores be re-scheduled to share multipliers
-   so they synthesize, or does the project wait for a tool-side change?
+2. For the five cores in the #695 census, the item 1 README calls the
+   obstacle a schedule and contract question. Should they be re-scheduled to
+   share multipliers so they synthesize, or does the project wait for a
+   tool-side change? `galactic_core`'s upstream question is separate.
 3. `signoff/requirements.txt` pins `klayout-tools==0.8.0` while ERC and the
    long synthesis runs use 0.9.2 by override. Should the pin move, accepting
    the re-attestation and DRC/LVS regeneration #803 describes?
 4. Is the last #804 trial slot to be spent on a die-area congestion
-   diagnostic, or held until klayout-tools#6905 or a 0.9.x pin offers more?
+   diagnostic, or held until a newer pin offers more?
 5. Is FPGA hardware for #304 planned, or does hardware qualification stay
    parked indefinitely?
