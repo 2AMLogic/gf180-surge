@@ -50,7 +50,7 @@ on a single-commit branch:
 
 | | `sxt028a-tap` (DR-0006, AW-49 Galactic) | `sxt028c-tap` (DR-0007, Chorus) |
 |---|---|---|
-| generator (the only committed form) | `oracle/sxt028a-tap/apply_tap_patch.py` sha256 `b2de128a…85c6` | `oracle/sxt028c-tap/apply_tap_patch.py` sha256 `58e68649…26e7` |
+| generator (the only committed form) | `oracle/sxt028a-tap/apply_tap_patch.py` sha256 `e5e39612…a7d7` | `oracle/sxt028c-tap/apply_tap_patch.py` sha256 `5c19a981…b90d` |
 | tap header written into the engine tree | `src/common/sxt028a_tap.h` sha256 `5f2586d9…0964` | `src/common/sxt028c_tap.h` sha256 `090be70c…c6e8` |
 | instrumented files | `airwindows/AirWindowsEffect.cpp`, `libs/airwindows/src/Galactic.cpp`, `GalacticProc.cpp` (7 inserted calls) | `ChorusEffect.h`, `ChorusEffectImpl.h` (5 inserted calls) |
 | branch commit on the pin | `bc7f8695cc28e5a0b1c2c497ddc9e4c30d2b8185` | `dae1aee08e8292bc1f879a75915ce0e379437499` |

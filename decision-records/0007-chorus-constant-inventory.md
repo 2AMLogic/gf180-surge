@@ -84,7 +84,7 @@ The `sxt028c-tap` build the Consequences section cites (single commit
 `21056f915` on the pin, tap header sha256 `556581c6…`) existed only in a
 departed maintainer's local checkout and was not recovered. Under #565 the
 tap is re-derived as an original generator script,
-`oracle/sxt028c-tap/apply_tap_patch.py` (sha256 `58e68649…`), which writes
+`oracle/sxt028c-tap/apply_tap_patch.py` (sha256 `5c19a981…`), which writes
 `src/common/sxt028c_tap.h` (sha256 `090be70c…`) and instruments
 `ChorusEffect.h` / `ChorusEffectImpl.h`; the rebuilt single commit on the
 pin is `dae1aee08e8292bc1f879a75915ce0e379437499`, version

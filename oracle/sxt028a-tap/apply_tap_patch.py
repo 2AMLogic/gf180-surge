@@ -39,6 +39,11 @@ import os
 import subprocess
 import sys
 
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, REPO)
+
+from refusal import Refuse  # noqa: E402
+
 PIN = "58914e59c608ed4384ba6002e44c3465c58b2e71"
 BRANCH = "sxt028a-tap"
 HEADER_REL = "src/common/sxt028a_tap.h"
@@ -328,10 +333,6 @@ EDITS = [
      "before"),
 ]
 EDITED_FILES = (AW_ADAPTER, GALACTIC_CTOR, GALACTIC_PROC)
-
-
-class Refuse(Exception):
-    pass
 
 
 def sha256_bytes(b):

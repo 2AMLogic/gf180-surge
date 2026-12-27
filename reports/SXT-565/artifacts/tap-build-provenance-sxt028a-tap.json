@@ -64,7 +64,7 @@
    "src/common/dsp/effects/airwindows/AirWindowsEffect.cpp"
   ],
   "generator": "oracle/sxt028a-tap/apply_tap_patch.py",
-  "generator_sha256": "b2de128a7639de7751ac8a1390195025665da221b3fdecd7941a6bae5d8f85c6",
+  "generator_sha256": "e5e396128e4e871be39839e5c0813bc53809aba1ec7218a9e0f441b16504a7d7",
   "header_rel": "src/common/sxt028a_tap.h",
   "header_sha256": "5f2586d9daa16e9f0009caa51cd9ecddc279e6793f8263495af995ba41d70964",
   "header_sha256_matches_generator": true,

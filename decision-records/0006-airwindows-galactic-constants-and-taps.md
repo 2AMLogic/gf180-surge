@@ -145,7 +145,7 @@ SXT-307 method; the evidence record is `reports/SXT-565/EVIDENCE.md`.
 
 | | `sxt028a-tap` (this record) | `sxt028c-tap` (DR-0007) |
 |---|---|---|
-| generator | `oracle/sxt028a-tap/apply_tap_patch.py` sha256 `b2de128a…` | `oracle/sxt028c-tap/apply_tap_patch.py` sha256 `58e68649…` |
+| generator | `oracle/sxt028a-tap/apply_tap_patch.py` sha256 `e5e39612…` | `oracle/sxt028c-tap/apply_tap_patch.py` sha256 `5c19a981…` |
 | tap header | `src/common/sxt028a_tap.h` sha256 `5f2586d9…` | `src/common/sxt028c_tap.h` sha256 `090be70c…` |
 | instrumented files | `AirWindowsEffect.cpp`, `libs/airwindows/src/Galactic.cpp`, `GalacticProc.cpp` | `ChorusEffect.h`, `ChorusEffectImpl.h` |
 | single commit on the pin | `bc7f8695cc28e5a0b1c2c497ddc9e4c30d2b8185` | `dae1aee08e8292bc1f879a75915ce0e379437499` |

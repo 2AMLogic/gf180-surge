@@ -36,12 +36,10 @@ import tempfile
 import time
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, REPO)
+from refusal import Refuse  # noqa: E402
 PIN = json.load(open(os.path.join(REPO, "oracle", "manifest.json")))["engine"]["commit"]
 VARIANTS = ("sxt028a-tap", "sxt028c-tap")
-
-
-class Refuse(Exception):
-    pass
 
 
 def sha256_file(path):

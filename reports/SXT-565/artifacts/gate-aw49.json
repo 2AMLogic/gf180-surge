@@ -475,7 +475,7 @@
       "countM",
       "countI"
     ],
-    "sha256": "f43319baf6b4d8bb41d466980c7f04f1421303054845e8c4f5e56db6b9bdfc43"
+    "sha256": "713d7e2a25562f196e5c3bc4c6526ed9a5255b030acb34ac39f12bd8934dc00b"
   },
   "inputs": {
     "committed_npz": "reports/sxt-028a/fixtures/temple__seq-notes-coverage-v1-aw49-taps.npz",

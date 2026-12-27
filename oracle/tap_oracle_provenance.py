@@ -27,6 +27,8 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, REPO)
+from refusal import Refuse  # noqa: E402
 PIN = json.load(open(os.path.join(REPO, "oracle", "manifest.json")))["engine"]["commit"]
 LOST_ORIGINALS = {
     "sxt028a-tap": {
@@ -44,10 +46,6 @@ LOST_ORIGINALS = {
         "availability": "not recoverable: existed only in a departed maintainer's local oracle checkout",
     },
 }
-
-
-class Refuse(Exception):
-    pass
 
 
 def sha256_file(path):

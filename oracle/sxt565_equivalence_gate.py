@@ -72,6 +72,8 @@ import tempfile
 import numpy as np
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, REPO)
+from refusal import Refuse  # noqa: E402
 sys.path.insert(0, os.path.join(REPO, "tools"))
 sys.path.insert(0, os.path.join(REPO, "model", "effects", "aw-49"))
 
@@ -123,10 +125,6 @@ DRIFT_REL_TOL = 1.5e-4
 # fixed-vs-float quantization floor, ~ -100 dB; 20 dB above is a class
 # change, e.g. a one-sample capture-point error).
 MODEL_LEG_DB_WINDOW = 20.0
-
-
-class Refuse(Exception):
-    pass
 
 
 def _shown(path):

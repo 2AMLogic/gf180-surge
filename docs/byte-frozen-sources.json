@@ -963,7 +963,7 @@
       "recorded_in": [
         "reports/SXT-565/artifacts/tap-build-provenance-sxt028a-tap.json"
       ],
-      "sha256": "b2de128a7639de7751ac8a1390195025665da221b3fdecd7941a6bae5d8f85c6"
+      "sha256": "e5e396128e4e871be39839e5c0813bc53809aba1ec7218a9e0f441b16504a7d7"
     },
     {
       "covers": [
@@ -976,7 +976,7 @@
       "recorded_in": [
         "reports/SXT-565/artifacts/tap-build-provenance-sxt028c-tap.json"
       ],
-      "sha256": "58e68649e22be825b11e4698c55d5396bcd4f13fc98713e867ee8af80b2c26e7"
+      "sha256": "5c19a9819849cfe929eeaadf5b0261628d3dfe4ca3258f8915c607973983b90d"
     },
     {
       "covers": [
@@ -990,7 +990,7 @@
         "reports/SXT-565/artifacts/gate-aw49.json",
         "reports/SXT-565/artifacts/gate-chorus.json"
       ],
-      "sha256": "f43319baf6b4d8bb41d466980c7f04f1421303054845e8c4f5e56db6b9bdfc43"
+      "sha256": "713d7e2a25562f196e5c3bc4c6526ed9a5255b030acb34ac39f12bd8934dc00b"
     }
   ],
   "live_pins_note": "A live pin is re-derived from the current bytes every time its freshness test runs, so any edit -- including whitespace or a comment -- turns a committed PASS record STALE. Editing a covered file requires re-running that leaf's comparator/control tooling and re-committing every record listed in recorded_in, in the same change.",

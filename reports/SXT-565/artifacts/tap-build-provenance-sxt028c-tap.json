@@ -62,7 +62,7 @@
    "src/common/dsp/effects/ChorusEffectImpl.h"
   ],
   "generator": "oracle/sxt028c-tap/apply_tap_patch.py",
-  "generator_sha256": "58e68649e22be825b11e4698c55d5396bcd4f13fc98713e867ee8af80b2c26e7",
+  "generator_sha256": "5c19a9819849cfe929eeaadf5b0261628d3dfe4ca3258f8915c607973983b90d",
   "header_rel": "src/common/sxt028c_tap.h",
   "header_sha256": "090be70c3527baf04340be1b6cc34eb9dd6bcfd3e28f497b4589f8cd3846c6e8",
   "header_sha256_matches_generator": true,
