@@ -1263,7 +1263,7 @@
         "role": "testbench",
         "path": "tests/test_sxt_voice_osc_rtl_harness_reporting.py",
         "passed": true,
-        "content_hash": "sha256:848d35c02946db8e3da8bf6aaf73034d553f21efc4b74c0914194002a94190da"
+        "content_hash": "sha256:fb660b9f1007d861f22a3b8b8ccb7278757d0cd3c071a7ba95982eabe112f27c"
       },
       {
         "check": "present",
