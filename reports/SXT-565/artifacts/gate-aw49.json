@@ -1,0 +1,792 @@
+{
+  "arrays": {
+    "countI": {
+      "bit_identical": true,
+      "committed_dtype": "int32",
+      "committed_shape": [
+        32768
+      ],
+      "compared_shape": [
+        32768
+      ],
+      "elements": 32768,
+      "fresh_dtype": "int32",
+      "fresh_shape": [
+        285600
+      ],
+      "identity": "IDENTICAL",
+      "max_abs_diff": 0.0,
+      "mismatched_elements": 0,
+      "rms_committed": 752.0691736547044,
+      "rms_diff": 0.0,
+      "rms_fresh": 752.0691736547044,
+      "seed_class": "seed_independent",
+      "window": "first 32768 samples (the committed capture keeps 32768 diagnostic samples; the fresh capture keeps 285600)"
+    },
+    "countM": {
+      "bit_identical": true,
+      "committed_dtype": "int32",
+      "committed_shape": [
+        285600
+      ],
+      "compared_shape": [
+        285600
+      ],
+      "elements": 285600,
+      "fresh_dtype": "int32",
+      "fresh_shape": [
+        285600
+      ],
+      "identity": "IDENTICAL",
+      "max_abs_diff": 0.0,
+      "mismatched_elements": 0,
+      "rms_committed": 147.92865832955448,
+      "rms_diff": 0.0,
+      "rms_fresh": 147.92865832955448,
+      "seed_class": "seed_independent",
+      "window": "whole array"
+    },
+    "fbAL": {
+      "bit_identical": false,
+      "committed_dtype": "float64",
+      "committed_shape": [
+        32768
+      ],
+      "compared_shape": [
+        32768
+      ],
+      "elements": 32768,
+      "fresh_dtype": "float64",
+      "fresh_shape": [
+        285600
+      ],
+      "identity": "DIFFERS (seed-dependent class)",
+      "max_abs_diff": 0.15704449053199532,
+      "mismatched_elements": 19776,
+      "rms_committed": 0.09269041880333771,
+      "rms_diff": 0.026430253819452583,
+      "rms_fresh": 0.09630745548111927,
+      "seed_class": "seed_dependent",
+      "window": "first 32768 samples (the committed capture keeps 32768 diagnostic samples; the fresh capture keeps 285600)"
+    },
+    "fbAR": {
+      "bit_identical": false,
+      "committed_dtype": "float64",
+      "committed_shape": [
+        32768
+      ],
+      "compared_shape": [
+        32768
+      ],
+      "elements": 32768,
+      "fresh_dtype": "float64",
+      "fresh_shape": [
+        285600
+      ],
+      "identity": "DIFFERS (seed-dependent class)",
+      "max_abs_diff": 0.09038067883531908,
+      "mismatched_elements": 19843,
+      "rms_committed": 0.06310610936882824,
+      "rms_diff": 0.018598641255567698,
+      "rms_fresh": 0.06579609960624253,
+      "seed_class": "seed_dependent",
+      "window": "first 32768 samples (the committed capture keeps 32768 diagnostic samples; the fresh capture keeps 285600)"
+    },
+    "gal_in": {
+      "bit_identical": false,
+      "committed_dtype": "float32",
+      "committed_shape": [
+        8925,
+        32,
+        2
+      ],
+      "compared_shape": [
+        8925,
+        32,
+        2
+      ],
+      "elements": 571200,
+      "fresh_dtype": "float32",
+      "fresh_shape": [
+        8925,
+        32,
+        2
+      ],
+      "identity": "DIFFERS (seed-dependent class)",
+      "max_abs_diff": 0.5117799043655396,
+      "mismatched_elements": 503936,
+      "rms_committed": 0.04671021844105719,
+      "rms_diff": 0.023377822418722993,
+      "rms_fresh": 0.04635930192653559,
+      "seed_class": "seed_dependent",
+      "window": "whole array"
+    },
+    "gal_out": {
+      "bit_identical": false,
+      "committed_dtype": "float32",
+      "committed_shape": [
+        8925,
+        32,
+        2
+      ],
+      "compared_shape": [
+        8925,
+        32,
+        2
+      ],
+      "elements": 571200,
+      "fresh_dtype": "float32",
+      "fresh_shape": [
+        8925,
+        32,
+        2
+      ],
+      "identity": "DIFFERS (seed-dependent class)",
+      "max_abs_diff": 0.11221463978290558,
+      "mismatched_elements": 545283,
+      "rms_committed": 0.019649740041619464,
+      "rms_diff": 0.010579590834342728,
+      "rms_fresh": 0.018861305185542514,
+      "seed_class": "seed_dependent",
+      "window": "whole array"
+    },
+    "iirAL": {
+      "bit_identical": false,
+      "committed_dtype": "float64",
+      "committed_shape": [
+        32768
+      ],
+      "compared_shape": [
+        32768
+      ],
+      "elements": 32768,
+      "fresh_dtype": "float64",
+      "fresh_shape": [
+        285600
+      ],
+      "identity": "DIFFERS (seed-dependent class)",
+      "max_abs_diff": 0.05865678966445016,
+      "mismatched_elements": 20690,
+      "rms_committed": 0.014420046392671259,
+      "rms_diff": 0.004168120841922782,
+      "rms_fresh": 0.014544344202334705,
+      "seed_class": "seed_dependent",
+      "window": "first 32768 samples (the committed capture keeps 32768 diagnostic samples; the fresh capture keeps 285600)"
+    },
+    "iirBL": {
+      "bit_identical": false,
+      "committed_dtype": "float64",
+      "committed_shape": [
+        32768
+      ],
+      "compared_shape": [
+        32768
+      ],
+      "elements": 32768,
+      "fresh_dtype": "float64",
+      "fresh_shape": [
+        285600
+      ],
+      "identity": "DIFFERS (seed-dependent class)",
+      "max_abs_diff": 0.014886691317071252,
+      "mismatched_elements": 19776,
+      "rms_committed": 0.011945070780359794,
+      "rms_diff": 0.0027004353862734934,
+      "rms_fresh": 0.01219945502856019,
+      "seed_class": "seed_dependent",
+      "window": "first 32768 samples (the committed capture keeps 32768 diagnostic samples; the fresh capture keeps 285600)"
+    },
+    "oldfpd": {
+      "bit_identical": false,
+      "committed_dtype": "float64",
+      "committed_shape": [
+        32768
+      ],
+      "compared_shape": [
+        32768
+      ],
+      "elements": 32768,
+      "fresh_dtype": "float64",
+      "fresh_shape": [
+        285600
+      ],
+      "identity": "DIFFERS (seed-dependent class)",
+      "max_abs_diff": 0.030608289229799968,
+      "mismatched_elements": 32708,
+      "rms_committed": 18378.519318252682,
+      "rms_diff": 0.0305802536645212,
+      "rms_fresh": 18378.519317179584,
+      "seed_class": "seed_dependent",
+      "window": "first 32768 samples (the committed capture keeps 32768 diagnostic samples; the fresh capture keeps 285600)"
+    },
+    "vibM": {
+      "bit_identical": false,
+      "committed_dtype": "float64",
+      "committed_shape": [
+        285600
+      ],
+      "compared_shape": [
+        285600
+      ],
+      "elements": 285600,
+      "fresh_dtype": "float64",
+      "fresh_shape": [
+        285600
+      ],
+      "identity": "DIFFERS (seed-dependent class)",
+      "max_abs_diff": 5.9921823171438975,
+      "mismatched_elements": 285539,
+      "rms_committed": 3.15367071187004,
+      "rms_diff": 1.0796727852919672,
+      "rms_fresh": 3.139730579293021,
+      "seed_class": "seed_dependent",
+      "window": "whole array"
+    }
+  },
+  "capture_invariants": {
+    "committed": {
+      "checks": {
+        "countM_is_counter_schedule": true,
+        "ctor_state_first_sample": true,
+        "diagnostic_window_consistent": true,
+        "drift_within_patch_bound": true,
+        "dtype:countI": true,
+        "dtype:countM": true,
+        "dtype:fbAL": true,
+        "dtype:fbAR": true,
+        "dtype:gal_in": true,
+        "dtype:gal_out": true,
+        "dtype:iirAL": true,
+        "dtype:iirBL": true,
+        "dtype:oldfpd": true,
+        "dtype:vibM": true,
+        "finite:fbAL": true,
+        "finite:fbAR": true,
+        "finite:gal_in": true,
+        "finite:gal_out": true,
+        "finite:iirAL": true,
+        "finite:iirBL": true,
+        "finite:oldfpd": true,
+        "finite:vibM": true,
+        "first_wrap_present": true,
+        "frames_consistent": true,
+        "post_wrap_oldfpd_from_seed": true,
+        "pre_wrap_oldfpd_is_ctor_value": true,
+        "present:countI": true,
+        "present:countM": true,
+        "present:fbAL": true,
+        "present:fbAR": true,
+        "present:gal_in": true,
+        "present:gal_out": true,
+        "present:iirAL": true,
+        "present:iirBL": true,
+        "present:oldfpd": true,
+        "present:vibM": true,
+        "vibrato_recurrence_single_drift": true,
+        "wraps_land_on_exactly_zero": true
+      },
+      "detail": {
+        "blocks": 8925,
+        "diagnostic_frames": 32768,
+        "drift_est": 5.275894617330547e-05,
+        "drift_nominal": 5.2758845559441996e-05,
+        "drift_rel_to_patch": 1.9070520290184648e-06,
+        "expected_post_wrap_oldfpd": 0.6608219579532,
+        "first_wrap_index": 60,
+        "frames": 285600,
+        "recurrence_max_residual": 0.0,
+        "recurrence_window_samples": [
+          30000,
+          32000
+        ],
+        "wrap_indices": [
+          60,
+          180675
+        ]
+      },
+      "summary": {
+        "failed": [],
+        "not_evaluable": [],
+        "pass": true
+      }
+    },
+    "fresh": {
+      "checks": {
+        "countM_is_counter_schedule": true,
+        "ctor_state_first_sample": true,
+        "diagnostic_window_consistent": true,
+        "drift_within_patch_bound": true,
+        "dtype:countI": true,
+        "dtype:countM": true,
+        "dtype:fbAL": true,
+        "dtype:fbAR": true,
+        "dtype:gal_in": true,
+        "dtype:gal_out": true,
+        "dtype:iirAL": true,
+        "dtype:iirBL": true,
+        "dtype:oldfpd": true,
+        "dtype:vibM": true,
+        "finite:fbAL": true,
+        "finite:fbAR": true,
+        "finite:gal_in": true,
+        "finite:gal_out": true,
+        "finite:iirAL": true,
+        "finite:iirBL": true,
+        "finite:oldfpd": true,
+        "finite:vibM": true,
+        "first_wrap_present": true,
+        "frames_consistent": true,
+        "post_wrap_oldfpd_from_seed": true,
+        "pre_wrap_oldfpd_is_ctor_value": true,
+        "present:countI": true,
+        "present:countM": true,
+        "present:fbAL": true,
+        "present:fbAR": true,
+        "present:gal_in": true,
+        "present:gal_out": true,
+        "present:iirAL": true,
+        "present:iirBL": true,
+        "present:oldfpd": true,
+        "present:vibM": true,
+        "vibrato_recurrence_single_drift": true,
+        "wraps_land_on_exactly_zero": true
+      },
+      "detail": {
+        "blocks": 8925,
+        "diagnostic_frames": 285600,
+        "drift_est": 5.275894617360537e-05,
+        "drift_nominal": 5.2758845559441996e-05,
+        "drift_rel_to_patch": 1.9070577134467393e-06,
+        "expected_post_wrap_oldfpd": 0.6302136687234,
+        "first_wrap_index": 60,
+        "frames": 285600,
+        "recurrence_max_residual": 1.1102230246251565e-16,
+        "recurrence_window_samples": [
+          30000,
+          32000
+        ],
+        "wrap_indices": [
+          60,
+          189428
+        ]
+      },
+      "summary": {
+        "failed": [],
+        "not_evaluable": [],
+        "pass": true
+      }
+    }
+  },
+  "case": "temple__seq-notes-coverage-v1",
+  "committed_render": {
+    "aw_slot_record_counts": {
+      "4-49": 8925,
+      "7-42": 8925
+    },
+    "engine": {
+      "block_size_samples": 32,
+      "engine_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+      "engine_version_string": "1.4.sxt028a-tap.962503f3e",
+      "sample_rate": 48000,
+      "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+      "tempo_bpm": 120
+    },
+    "fpd_records": [
+      [
+        3743126674,
+        3929597467
+      ]
+    ],
+    "tap_build": "build-py311-aw49",
+    "wet_sha256": "706d09ebf2a0a3468c150c6573f16a29ad6264826663733f01d7d3f6673d4d56"
+  },
+  "difference_confined_to_seed_dependent_class": true,
+  "dsp_neutrality_in_tool": {
+    "cross_build_baseline_build": "build-py311 (sxt037-tap tree; FX-path DSP-identical per DR-0005)",
+    "cross_build_baseline_eq": true,
+    "probe_deterministic_taps_off_x2": true,
+    "probe_taps_on_eq_taps_off": true
+  },
+  "fpd_seeds": {
+    "committed_fpdL": 3743126674,
+    "fresh_fpdL": 3247846913,
+    "identical": false
+  },
+  "fresh_render": {
+    "aw_slot_record_counts": {
+      "4-49": 8925,
+      "7-42": 8925
+    },
+    "engine": {
+      "block_size_samples": 32,
+      "engine_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+      "engine_version_string": "1.4.sxt028a-tap.bc7f8695",
+      "sample_rate": 48000,
+      "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+      "tempo_bpm": 120
+    },
+    "fpd_records": [
+      [
+        3247846913,
+        3420328787
+      ]
+    ],
+    "neutrality_gate_in_tool": {
+      "baseline_build": "build-py311 (sxt037-tap tree; FX-path DSP-identical per DR-0005)",
+      "cross_build_baseline_eq": true,
+      "method": "DR-0005 adapted for nondeterministic fixtures: probe carrier (2x bit-identical self-check) with an injected AW49 insert (Modulation 0); taps-on == taps-off; structural side pinned by the sxt028a-tap single-commit diff (DR-0006)",
+      "probe_deterministic_taps_off_x2": true,
+      "probe_taps_on_eq_taps_off": true
+    },
+    "render": {
+      "block_size": 32,
+      "blocks": 8550,
+      "frames": 273600,
+      "policies": "fixtures/render_fixture.py (reset/scheduling/tail); single render - conditioned-on-tap repeatability class (no 3x gate; cross-instance spread measured in EVIDENCE.md)",
+      "sample_rate": 48000,
+      "settle_blocks": 375,
+      "settle_s": 0.25,
+      "tail_s": 2.5,
+      "tapped_blocks": 8925
+    },
+    "tap_build": "build-py311-aw49",
+    "wet_sha256": "24d45ceea693ae82bd8a1fb087475405b4cb5ea189ddf7fd531b7fd41bfb90ee"
+  },
+  "gate_definition": {
+    "drift_rel_tol": 0.00015,
+    "file": "oracle/sxt565_equivalence_gate.py",
+    "model_leg_db_window": 20.0,
+    "recurrence_tol": 1e-12,
+    "recurrence_window": [
+      30000,
+      32000
+    ],
+    "seed_dependent_arrays": [
+      "gal_in",
+      "gal_out",
+      "vibM",
+      "oldfpd",
+      "iirAL",
+      "iirBL",
+      "fbAL",
+      "fbAR"
+    ],
+    "seed_independent_arrays": [
+      "countM",
+      "countI"
+    ],
+    "sha256": "f43319baf6b4d8bb41d466980c7f04f1421303054845e8c4f5e56db6b9bdfc43"
+  },
+  "inputs": {
+    "committed_npz": "reports/sxt-028a/fixtures/temple__seq-notes-coverage-v1-aw49-taps.npz",
+    "committed_npz_sha256": "8607b1c9d25333f86e9f746f1a99aeae99aca79439ccb6b2d57650dd9f7358c1",
+    "committed_npz_sha256_matches_sidecar": true,
+    "committed_sidecar_sha256": "4652dd555ba5578bdc7b522592b8b33aa933a1711a898ce37d6d7c3b9ca8a137",
+    "fresh_npz": "oracle/build/sxt565-render/aw49/temple__seq-notes-coverage-v1-aw49-taps.npz",
+    "fresh_npz_sha256": "57eb22d2f0506be4d3ba2a86dc651bc9586220d0388b7aba636b99959de0bbbb",
+    "fresh_sidecar_sha256": "9c637cc44ecdca168e467ac182f73df773f3bccfbb9bcb5cd086a38c4d7e45a3"
+  },
+  "leg": "aw49",
+  "leg_verdict": {
+    "bit_for_bit": "FAIL (named difference: seed-dependent class only -- wall-clock seeding; every seed-independent leg is bit-identical)",
+    "capture_invariants": "PASS",
+    "difference_confined_to_seed_dependent_class": true,
+    "dsp_neutrality_in_tool": "PASS",
+    "leg": "PASS (seed-independent arrays bit-identical, capture invariants hold on both captures, DSP-neutral, model-conditioned leg and negative controls pass); the bit-for-bit comparison itself is recorded under bit_for_bit",
+    "model_conditioned_leg": "PASS",
+    "named_difference": {
+      "arrays_differing": [
+        "fbAL",
+        "fbAR",
+        "gal_in",
+        "gal_out",
+        "iirAL",
+        "iirBL",
+        "oldfpd",
+        "vibM"
+      ],
+      "class": "seed-dependent"
+    },
+    "negative_controls": "PASS (every control detected)",
+    "seed_independent": "PASS",
+    "sidecar_meta": "PASS"
+  },
+  "model_conditioned_committed_capture_leg": {
+    "achieved": {
+      "max_abs_diff": 5.029141902923584e-07,
+      "ref_rms": 0.02007603130572505,
+      "rms_abs": 4.4534301003591956e-08,
+      "rms_rel_db": -113.07966448151724,
+      "saturations": 0,
+      "spectral_corr": 0.9999999998355352,
+      "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)"
+    },
+    "blocks_compared": 8550,
+    "max_blocks": null,
+    "model_frozen_revision": "ae49a4536d7079fdc4ff9148555a52e6cfca8b90b6f6c3892e59c86544cf63c0",
+    "note": "diagnostic input to the gate: the unchanged comparator on the COMMITTED capture under the current model; it is not a re-grade and rewrites no committed record",
+    "record": "reports/SXT-565/artifacts/model-leg-compare-committed-capture.json",
+    "state_diagnostics": {
+      "countM_agree": true,
+      "max_fbAR_delta_q6_25_lsb": 12591827.76260457,
+      "max_iirAL_delta_q6_25_lsb": 4513539.787584013
+    },
+    "verdict": "PASS (PENDING-FREEZE: budgets are proposals, not frozen policy)"
+  },
+  "model_conditioned_leg": {
+    "achieved": {
+      "max_abs_diff": 4.1350722312927246e-07,
+      "ref_rms": 0.019270491750514675,
+      "rms_abs": 4.310773841751425e-08,
+      "rms_rel_db": -113.00675116829105,
+      "saturations": 0,
+      "spectral_corr": 0.9999999998532879,
+      "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)"
+    },
+    "blocks_compared": 8550,
+    "max_blocks": null,
+    "model_frozen_revision": "ae49a4536d7079fdc4ff9148555a52e6cfca8b90b6f6c3892e59c86544cf63c0",
+    "record": "reports/SXT-565/artifacts/model-leg-compare-fresh.json",
+    "state_diagnostics": {
+      "countM_agree": true,
+      "max_fbAR_delta_q6_25_lsb": 13625365.429943517,
+      "max_iirAL_delta_q6_25_lsb": 4383199.060294355
+    },
+    "verdict": "PASS (PENDING-FREEZE: budgets are proposals, not frozen policy)"
+  },
+  "model_conditioned_verdict": {
+    "committed_capture_same_model_rms_rel_db": -113.07966448151724,
+    "committed_record": "reports/sxt-028a/artifacts/compare-temple__seq-notes-coverage-v1.json",
+    "committed_record_model_frozen_revision": "1901510e97d84c02a1da374be6ce8eb2e7626df42bc8319cb6debf75cf7d7a87",
+    "committed_record_rms_rel_db": -113.06059404345093,
+    "fresh_rms_rel_db": -113.00675116829105,
+    "pass": true,
+    "rule": "fresh verdict PASS with countM_agree, same model frozen revision as the committed-capture run, and |fresh - committed-capture| rms_rel_db <= 20.0 dB; the committed compare record is stale against the live frozen model per #270 and is a reference only, never rewritten"
+  },
+  "named_difference": {
+    "arrays_differing": [
+      "fbAL",
+      "fbAR",
+      "gal_in",
+      "gal_out",
+      "iirAL",
+      "iirBL",
+      "oldfpd",
+      "vibM"
+    ],
+    "class": "seed-dependent"
+  },
+  "negative_controls": [
+    {
+      "detected": true,
+      "expected": "countM DIFFERS, the seed-independent verdict FAIL, the counter-schedule invariant fails",
+      "id": "NC-1-countM-perturbed",
+      "targets": "seed-independent bit identity (countM)"
+    },
+    {
+      "detected": true,
+      "expected": "the vibrato prefix leg and the ctor-state invariant fail",
+      "id": "NC-2-vibM-shifted-late-one-sample",
+      "targets": "capture-point convention (vibrato prefix / ctor state)"
+    },
+    {
+      "detected": true,
+      "expected": "the first-wrap index differs, the prefix leg fails and the post-wrap oldfpd relation breaks",
+      "id": "NC-3-vibM-shifted-early-one-sample",
+      "targets": "capture-point convention (the dump placed before the phase update)"
+    },
+    {
+      "detected": true,
+      "expected": "the fresh-capture post-wrap oldfpd check fails",
+      "id": "NC-4-post-wrap-oldfpd-tampered",
+      "targets": "seed-derived oldfpd invariant"
+    },
+    {
+      "detected": true,
+      "expected": "the fresh-capture post-wrap oldfpd check fails",
+      "id": "NC-5-wrong-seed-recorded",
+      "targets": "seed-derived oldfpd invariant"
+    },
+    {
+      "detected": true,
+      "expected": "countI DIFFERS and the seed-independent verdict FAIL",
+      "id": "NC-6-countI-perturbed",
+      "targets": "seed-independent bit identity (countI window)"
+    },
+    {
+      "detected": true,
+      "expected": "the pre-onset gal_in leg fails and the seed-independent verdict FAIL",
+      "id": "NC-7-signal-before-onset",
+      "targets": "seed-free settle window"
+    },
+    {
+      "detected": true,
+      "expected": "countM DIFFERS (shape) and the fresh frames-consistent / window invariants fail",
+      "id": "NC-8-fresh-capture-truncated",
+      "targets": "whole-array identity (countM) and frame consistency"
+    },
+    {
+      "detail": {
+        "max_abs": 1.5227124094963074e-07,
+        "max_blocks": 1024,
+        "rms_rel_db": -112.12688998620834,
+        "verdict": "PASS (PENDING-FREEZE: budgets are proposals, not frozen policy)"
+      },
+      "detected": true,
+      "expected": "the unchanged comparator PASSes the unperturbed truncated fresh taps",
+      "id": "NC-M0-clean-model-leg-baseline",
+      "targets": "model-conditioned leg (positive control)"
+    },
+    {
+      "detail": {
+        "clean_rms_rel_db": -112.12688998620834,
+        "max_abs": 0.010000152047723532,
+        "rms_rel_db": -4.742661744412034,
+        "verdict": "FAIL against proposed budgets"
+      },
+      "detected": true,
+      "expected": "the unchanged comparator FAILs the perturbed engine output",
+      "id": "NC-M1-gal-out-perturbed",
+      "targets": "model-conditioned leg"
+    },
+    {
+      "detail": {
+        "clean_rms_rel_db": -112.12688998620834,
+        "max_abs": 2.155732363462448e-05,
+        "rms_rel_db": -70.83852449402613,
+        "verdict": "PASS (PENDING-FREEZE: budgets are proposals, not frozen policy)"
+      },
+      "detected": true,
+      "expected": "the unchanged comparator's residual is at least MODEL_LEG_DB_WINDOW dB worse than the clean leg (a one-sample capture-point error is resolved)",
+      "id": "NC-M2-vibm-one-sample-early",
+      "targets": "model-conditioned leg"
+    }
+  ],
+  "negative_controls_all_detected": true,
+  "schema_version": 2,
+  "seed_classes": {
+    "seed_dependent": [
+      "gal_in",
+      "gal_out",
+      "vibM",
+      "oldfpd",
+      "iirAL",
+      "iirBL",
+      "fbAL",
+      "fbAR"
+    ],
+    "seed_independent": [
+      "countM",
+      "countI"
+    ],
+    "why": "DR-0006: Galactic fpdL/fpdR come from the srand(time(nullptr)) stream and the Temple carrier's voices are themselves non-repeatable across instances; countM and countI are pure counters, and the vibrato before its first wrap runs on constructor state and the seed-free parameter lag"
+  },
+  "seed_dependent_comparison": "DIFFERS (seed-dependent class) -- a named difference; not a match, not a pass",
+  "seed_independent_detail": {
+    "committed_first_wrap_index": 60,
+    "fresh_first_wrap_index": 60,
+    "gal_in_before_onset_max_abs": [
+      0.0,
+      0.0
+    ],
+    "onset_block": 375
+  },
+  "seed_independent_legs": {
+    "countI_common_window": true,
+    "countM_whole_render": true,
+    "first_wrap_index_equal": true,
+    "gal_in_before_onset": true,
+    "gal_out_before_onset": true,
+    "oldfpd_before_first_wrap": true,
+    "vibM_through_first_wrap": true
+  },
+  "sidecar_meta": {
+    "all_equal": true,
+    "preset.aw49_slot": [
+      4,
+      4,
+      true
+    ],
+    "preset.census_blob_sha1": [
+      "3c8e6d56f4055a68a5a266ebb25f530c888f21cf",
+      "3c8e6d56f4055a68a5a266ebb25f530c888f21cf",
+      true
+    ],
+    "preset.path": [
+      "resources/data/patches_3rdparty/Altenberg/Guitars/Temple.fxp",
+      "resources/data/patches_3rdparty/Altenberg/Guitars/Temple.fxp",
+      true
+    ],
+    "render.blocks": [
+      8550,
+      8550,
+      true
+    ],
+    "render.frames": [
+      273600,
+      273600,
+      true
+    ],
+    "render.settle_blocks": [
+      375,
+      375,
+      true
+    ],
+    "render.settle_s": [
+      0.25,
+      0.25,
+      true
+    ],
+    "render.tail_s": [
+      2.5,
+      2.5,
+      true
+    ],
+    "render.tapped_blocks": [
+      8925,
+      8925,
+      true
+    ],
+    "sequence.id": [
+      "seq-notes-coverage-v1",
+      "seq-notes-coverage-v1",
+      true
+    ],
+    "tap_build": [
+      "build-py311-aw49",
+      "build-py311-aw49",
+      true
+    ],
+    "taps.aw_slot_record_counts": [
+      {
+        "4-49": 8925,
+        "7-42": 8925
+      },
+      {
+        "4-49": 8925,
+        "7-42": 8925
+      },
+      true
+    ],
+    "taps.fpd_record_count": [
+      1,
+      1,
+      true
+    ]
+  },
+  "summary": {
+    "capture_invariants_hold": {
+      "committed": true,
+      "fresh": true
+    },
+    "seed_dependent_bit_identical": "0/8",
+    "seed_independent_arrays_identical": "2/2",
+    "seed_independent_legs_all_identical": true,
+    "seeds_identical": false
+  },
+  "verdict": {
+    "bit_for_bit": "FAIL (named difference: seed-dependent class only -- wall-clock seeding; every seed-independent leg is bit-identical)",
+    "capture_invariants": "PASS",
+    "seed_independent": "PASS"
+  }
+}

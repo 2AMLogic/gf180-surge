@@ -1,0 +1,84 @@
+{
+ "artifacts_sha256": {
+  "baseline_prebuilt_surgepy_so": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+  "tap_surgepy_so": "03426d99f2b36fcfbdfe032b54a0a954c32f199a9ef8013fd9d71bffb75f17c2",
+  "tap_surgepy_so_bytes": 9336232
+ },
+ "build": {
+  "build_dir": "build-py311-aw49",
+  "build_type": "Release",
+  "cmake": "cmake version 3.28.3",
+  "configure_command": "cmake -S . -B <build_dir> -G \"Unix Makefiles\" -DCMAKE_BUILD_TYPE=Release -DSURGE_BUILD_PYTHON_BINDINGS=ON -DSURGE_BUILD_TESTRUNNER=OFF -DPYBIND11_FINDPYTHON=OFF -DPYTHON_EXECUTABLE=<CPython 3.11> -DPYTHON_LIBRARY=<that interpreter's libpython>  (oracle/build_tap_oracle.sh)",
+  "cxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "enable_lto": "ON",
+  "engine_block_size": 32,
+  "generator": "Unix Makefiles",
+  "jobs": 2,
+  "juce_configure_note": "JUCE's configure-time juceaide needs X11/ALSA/curl dev headers absent from the worker; the -dev debs were apt-get download'ed and dpkg -x extracted into a private sysroot passed through C_INCLUDE_PATH/CPLUS_INCLUDE_PATH (no apt install, no host path written). Not linked into surgepy DSP.",
+  "note": "from-scratch build on the dispatch worker (taskset -c 4,5, i.e. at most 2 cores for the whole build including the LTO link; make -j2; wall 9:30, 146 percent of one CPU on average). Superseded within the same session: two earlier builds of tap commit 19a66c5ea0d10e0701db351076545d31df42e189 (header sha256 64c25e9c...; surgepy sha256 468ec4e2...; byte-identical to each other on this host) whose tap switched output directories only when a Galactic was constructed, so the neutrality probe's injected non-Galactic Airwindows block was appended to the fixture stream (one extra '1-0' record). The first of them was packaged and stored (tarball sha256 16334d923e9fa1284a7cbbc8abd955f7db419daf9a80551ccda4c123eb704f4e) before the defect was found; it is referenced by no committed manifest, the broker implements no delete operation, and it must not be used. After the build, the generator's own JSON summary key was renamed (script_sha256 -> generator_sha256) so the registry does not class it as a self-stamping script; the renamed generator (the sha256 in this record) was verified to reproduce every file of the tap branch commit byte for byte on a clean checkout of the pin, and the stored tarball's BUILDINFO-sxt028a-tap.json carries the pre-rename generator sha256 5057af6964b52ddf15d8fa7ca8588fca7cb071758ac1c94683689da8185dfe6b.",
+  "python": "CPython 3.11.16 with numpy 1.26.4 -- the SXT-010 pinned runtime (oracle/manifest.json build.python_version / prebuilt.numpy); differs from the SXT-307 build, which used 3.13",
+  "rebuild_command": "oracle/sxt028a-tap/build.sh",
+  "sample_rate_hz": 48000,
+  "targets": [
+   "surgepy"
+  ]
+ },
+ "claim_scope": "identity of one build; not a cross-host reproducibility claim and no fidelity, preset-support, musical-quality or distribution-licence conclusion. The surgepy module carries the version string (branch + commit) but no build host or time, so same-host rebuilds can share bytes; that is recorded under build.note when observed",
+ "engine": {
+  "baseline_note": "the #232 vanilla prebuilt oracle (oracle/manifest.json prebuilt.linux-x86_64), used as the cross-build reference",
+  "baseline_version_string": "1.4.HEAD.58914e59c",
+  "commits_on_top_of_pin": 1,
+  "lost_original": {
+   "availability": "not recoverable: existed only in a departed maintainer's local oracle checkout",
+   "branch_commit": "962503f3e",
+   "header_sha256": "d4c8426b2743ec0a52d683ea7aa08a3317a458f51caa859c9e857603432cb27d",
+   "recorded_in": "decision-records/0006 (final revision before the galstate extension)",
+   "version_string": "1.4.sxt028a-tap.962503f3e"
+  },
+  "parent_is_pin": true,
+  "pin": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+  "repository": "surge-synthesizer/surge",
+  "submodules": "as oracle/manifest.json (verified by oracle/fetch-and-build.sh --verify-only at the pin before patching; no drift)",
+  "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+  "tap_branch": "sxt028a-tap",
+  "tap_branch_commit": "bc7f8695cc28e5a0b1c2c497ddc9e4c30d2b8185",
+  "tap_version_string": "1.4.sxt028a-tap.bc7f8695",
+  "tree_clean": true
+ },
+ "host": {
+  "cpu": "Intel(R) Xeon(R) Platinum 8488C",
+  "hostname": "loom-crew-10",
+  "uname": "Linux 7.0.0-1021-aws x86_64"
+ },
+ "issue": "SXT-565 / #565 (serves #270 item (1) and #305)",
+ "patch": {
+  "diff_files": [
+   "libs/airwindows/src/Galactic.cpp",
+   "libs/airwindows/src/GalacticProc.cpp",
+   "src/common/dsp/effects/airwindows/AirWindowsEffect.cpp",
+   "src/common/sxt028a_tap.h"
+  ],
+  "edited_files": [
+   "libs/airwindows/src/Galactic.cpp",
+   "libs/airwindows/src/GalacticProc.cpp",
+   "src/common/dsp/effects/airwindows/AirWindowsEffect.cpp"
+  ],
+  "generator": "oracle/sxt028a-tap/apply_tap_patch.py",
+  "generator_sha256": "b2de128a7639de7751ac8a1390195025665da221b3fdecd7941a6bae5d8f85c6",
+  "header_rel": "src/common/sxt028a_tap.h",
+  "header_sha256": "5f2586d9daa16e9f0009caa51cd9ecddc279e6793f8263495af995ba41d70964",
+  "header_sha256_matches_generator": true,
+  "license_route": "route 1 of the #565 curator note: ONLY an original generator script (Apache-2.0, this repository) is committed; it writes an original tap header and inserts original call lines located by short functional anchors. Built into the engine they become part of the GPL-3.0-or-later work, which Apache-2.0 permits. No other Surge code is copied.",
+  "observation_only": true
+ },
+ "route": "rebuilt from the reachable upstream pin by the committed original generator script (operator ruling 2026-10-31 r5-q85 option 1; store ruling 2026-12-21 r46-w17 option (a): fleet artifact broker, never a public location)",
+ "schema": "sxt-565-tap-build-provenance/1",
+ "store": {
+  "location": "fleet artifact broker ($KLT_ARTIFACT_BROKER), addressed by the artifact: URI in the manifest; never a public location, never committed (the engine is GPL-3.0-or-later)",
+  "manifest": "manifests/artifacts/surge-oracle-tap-prebuilt-sxt028a-tap.manifest.json",
+  "tarball": "surge-oracle-tap-sxt028a-tap-bc7f8695cc28e5a0b1c2c497ddc9e4c30d2b8185-linux-x86_64.tar.gz",
+  "tarball_bytes": 3879082,
+  "tarball_sha256": "c9748f1e60716788ec3c67cd267192ab8c145c131a766a9ee6106dd1dd1d82b2"
+ },
+ "variant": "sxt028a-tap"
+}

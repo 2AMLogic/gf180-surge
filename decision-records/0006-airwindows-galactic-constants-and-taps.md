@@ -119,3 +119,87 @@ DSP-neutrality gate. This record is the SXT-028a successor under 0005.
 - This record establishes no fidelity, preset-support, musical-quality, or
   distribution-license conclusion; it is a repository-content boundary and
   instrumentation-method decision only.
+
+## Amendment 2026-12-27 — lost original build, rebuilt oracle identity, equivalence gate (issue #565)
+
+- **Status:** PROPOSED — appended by the #565 Builder; the ratified text
+  above is not rewritten. It carries out two operator rulings (2026-10-31,
+  fleet:decide r5-q85 option 1: rebuild the tap-patched oracle builds from
+  source under a new recorded identity; 2026-12-21, r46-w17 option (a): the
+  fleet artifact broker is the approved private store, never a public
+  location). Until the owner ratifies this amendment, no re-grade uses the
+  rebuilt oracle.
+
+**Lost original.** The `sxt028a-tap` build of record this decision names
+(single commit `962503f3e`, header sha256 `d4c8426b…`, version
+`1.4.sxt028a-tap.962503f3e`), and the `sxt028c-tap` build DR-0007's
+consequences cite (`21056f915`, header `556581c6…`), existed only in a
+departed maintainer's local oracle checkout and were not recovered at
+offboarding. Every committed record rendered on them stays exactly as
+committed; the six `reports/sxt-028a/artifacts/compare-*.json` keep their
+`STALE-AFTER-#165` status (#270).
+
+**Rebuilt identity.** Both taps are re-derived from the reachable pin as
+original generator scripts — the only committed form — and rebuilt with the
+SXT-307 method; the evidence record is `reports/SXT-565/EVIDENCE.md`.
+
+| | `sxt028a-tap` (this record) | `sxt028c-tap` (DR-0007) |
+|---|---|---|
+| generator | `oracle/sxt028a-tap/apply_tap_patch.py` sha256 `b2de128a…` | `oracle/sxt028c-tap/apply_tap_patch.py` sha256 `58e68649…` |
+| tap header | `src/common/sxt028a_tap.h` sha256 `5f2586d9…` | `src/common/sxt028c_tap.h` sha256 `090be70c…` |
+| instrumented files | `AirWindowsEffect.cpp`, `libs/airwindows/src/Galactic.cpp`, `GalacticProc.cpp` | `ChorusEffect.h`, `ChorusEffectImpl.h` |
+| single commit on the pin | `bc7f8695cc28e5a0b1c2c497ddc9e4c30d2b8185` | `dae1aee08e8292bc1f879a75915ce0e379437499` |
+| version string | `1.4.sxt028a-tap.bc7f8695` | `1.4.sxt028c-tap.dae1aee0` |
+| `surgepy` sha256 | `03426d99…` | `bb5ca185…` |
+| prebuilt (broker overlay) | `surge-oracle-tap-sxt028a-tap-bc7f8695…-linux-x86_64.tar.gz` sha256 `c9748f1e…` | `…sxt028c-tap-dae1aee0…-linux-x86_64.tar.gz` sha256 `036704cc…` |
+| build | Release, g++ 13.3.0, Ubuntu 24.04 dispatch worker, CPython 3.11.16 / numpy 1.26.4, at most 2 jobs | same |
+| provenance | `reports/SXT-565/artifacts/tap-build-provenance-sxt028a-tap.json` | `…-sxt028c-tap.json` |
+
+Licence route: only an original generator script is committed. It writes an
+original tap header and inserts original call lines located by short
+functional anchors quoted from the pinned sources as cited data — the
+principle under which this record was ratified. Built into the engine they
+become part of the GPL-3.0-or-later work, which Apache-2.0 permits. No
+Surge-derived hunk, table or asset and no binary is committed.
+
+The instrumentation is the one section (b) describes — tap sink enabled only
+when `SXT028A_TAP_DIR` is set; a dump in `AirWindowsEffect::process`
+(adapter-boundary in/out blocks, slot index, streamed algorithm id); dumps in
+the `Galactic` constructor (`fpdL/fpdR`) and in `Galactic::processReplacing`
+(per-sample `vibM/oldfpd/countM/iirAL/iirBL/countI/fbAL/fbAR`) — observation
+only. The stream layouts are the ones the committed `tools/render_aw49_reference.py`
+parses. The rebuilt oracle is not the lost build: a different generator,
+different header bytes, a different branch commit.
+
+**Equivalence gate** (defined before the first rebuilt render;
+`oracle/sxt565_equivalence_gate.py`; `reports/SXT-565/artifacts/gate-*.json`):
+
+- `sxt028a-tap`, AW-49, `temple__seq-notes-coverage-v1`: seed-INDEPENDENT
+  arrays and legs **PASS** bit for bit (`countM` whole render, `countI`
+  window, the first wrap at sample 60 in both captures, `vibM` through it,
+  `oldfpd` before it, the settle window); capture invariants hold on both
+  captures; the unchanged frozen model driven with the fresh taps passes at
+  the same residual class as the committed capture (−113.0 vs −113.1 dB
+  rel); DSP neutrality holds taps-on == taps-off == vanilla prebuilt. The
+  eight seed-DEPENDENT arrays are a **named difference** (`gal_in`,
+  `gal_out`, `vibM`, `oldfpd`, `iirAL`, `iirBL`, `fbAL`, `fbAR`): the
+  wall-clock seeding this record itself documents makes them differ between
+  any two renders, committed or rebuilt. Recorded as a difference, never as
+  a match.
+- `sxt028c-tap`, Chorus: **PASS** — the six committed SXT-028c fixtures
+  re-render bit-exactly, taps on and taps off, and on the vanilla prebuilt.
+- Twelve negative controls, every one detected.
+
+**Consequences.**
+
+- Once ratified, the rebuilt `sxt028a-tap` and `sxt028c-tap` builds named
+  above are the oracles of record for fresh renders, selectable through
+  `oracle/manifest.json` → `prebuilt_tap` and `oracle/fetch_tap_prebuilt.sh`.
+  They never stand in for the lost builds when a record's identity is what
+  is claimed: an AW-49 comparison conditioned on taps uses the taps of its
+  own render, and its seed-dependent arrays are never compared across
+  renders as if they could match.
+- The unblocking of #270 item (1) and #305 is a follow-up step that reads
+  this amendment and the gate record; it is not done by #565.
+- This amendment establishes no fidelity, preset-support, musical-quality or
+  distribution-licence conclusion.

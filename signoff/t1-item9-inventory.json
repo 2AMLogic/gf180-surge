@@ -181,6 +181,7 @@
     "tests/test_sxt043_fixture_rev2.py",
     "tests/test_sxt043_playmode.py",
     "tests/test_sxt310_fixture_policy.py",
+    "tests/test_sxt565.py",
     "tests/test_sxt_classic_rtl_harness_reporting.py",
     "tests/test_sxt_kt_rtl_harness_reporting.py",
     "tests/test_sxt_lfo_rtl_harness_reporting.py",

@@ -126,5 +126,56 @@
       "numpy": "1.26.4",
       "verified": "2026-10-01 on loom-worker-1: reports/sxt-035/artifacts/reference-seq-modwheel-v1 re-rendered through this artifact (fixtures/render_mw_fixture.py) reproduces the committed wav_sha256 cdc6dd7b9915735b5cf05e74329cd19db0bd0f9a719f24f9b3d1e2e9693d2002 byte-identically"
     }
+  },
+  "prebuilt_tap_note": "Rebuilt DR-0006 / DR-0007 tap oracles (#565). Each is an OVERLAY of compiled output for the prebuilt.linux-x86_64 install root, selected explicitly by variant through oracle/fetch_tap_prebuilt.sh; the baseline pin and the drift gate of fetch-and-build.sh are untouched. Stored in the fleet artifact broker (location via $KLT_ARTIFACT_BROKER, addressed by the artifact: URI) and never committed or public: the engine is GPL-3.0-or-later. The original tap builds were lost; a rebuilt oracle is not the oracle of record for any re-grade until the DR-0006 amendment is ratified (reports/SXT-565/EVIDENCE.md).",
+  "prebuilt_tap": {
+    "sxt028a-tap": {
+      "linux-x86_64": {
+        "artifact": "surge-oracle-tap-sxt028a-tap-bc7f8695cc28e5a0b1c2c497ddc9e4c30d2b8185-linux-x86_64.tar.gz",
+        "sha256": "c9748f1e60716788ec3c67cd267192ab8c145c131a766a9ee6106dd1dd1d82b2",
+        "bytes": 3879082,
+        "uri": "artifact:evidence/2AMLogic__gf180-surge/c9/c9748f1e60716788ec3c67cd267192ab8c145c131a766a9ee6106dd1dd1d82b2",
+        "store": "fleet artifact broker, by the artifact: URI recorded in store_manifest; never committed, never a public location",
+        "store_manifest": "manifests/artifacts/surge-oracle-tap-prebuilt-sxt028a-tap.manifest.json",
+        "tap_branch": "sxt028a-tap",
+        "tap_branch_commit": "bc7f8695cc28e5a0b1c2c497ddc9e4c30d2b8185",
+        "tap_version_string": "1.4.sxt028a-tap.bc7f8695",
+        "surgepy_sha256": "03426d99f2b36fcfbdfe032b54a0a954c32f199a9ef8013fd9d71bffb75f17c2",
+        "build_dir_rel": "build-py311-aw49",
+        "tap_env_var": "SXT028A_TAP_DIR",
+        "built": "2026-12-27",
+        "built_in": "Ubuntu 24.04 dispatch worker (loom-crew-10), host toolchain g++ 13.3.0, Release, at most 2 jobs",
+        "python": "3.11.16",
+        "numpy": "1.26.4",
+        "generator": "oracle/sxt028a-tap/apply_tap_patch.py",
+        "install": "oracle/fetch_tap_prebuilt.sh sxt028a-tap (over the prebuilt.linux-x86_64 root; sha256, member list and version string are verified before use)",
+        "provenance": "reports/SXT-565/artifacts/tap-build-provenance-sxt028a-tap.json",
+        "equivalence_gate": "reports/SXT-565/artifacts/gate-aw49.json"
+      }
+    },
+    "sxt028c-tap": {
+      "linux-x86_64": {
+        "artifact": "surge-oracle-tap-sxt028c-tap-dae1aee08e8292bc1f879a75915ce0e379437499-linux-x86_64.tar.gz",
+        "sha256": "036704cc61c260e233c81c5b8fa8c194bebffe1c37343eb4e4aee230cac61394",
+        "bytes": 3877036,
+        "uri": "artifact:evidence/2AMLogic__gf180-surge/03/036704cc61c260e233c81c5b8fa8c194bebffe1c37343eb4e4aee230cac61394",
+        "store": "fleet artifact broker, by the artifact: URI recorded in store_manifest; never committed, never a public location",
+        "store_manifest": "manifests/artifacts/surge-oracle-tap-prebuilt-sxt028c-tap.manifest.json",
+        "tap_branch": "sxt028c-tap",
+        "tap_branch_commit": "dae1aee08e8292bc1f879a75915ce0e379437499",
+        "tap_version_string": "1.4.sxt028c-tap.dae1aee0",
+        "surgepy_sha256": "bb5ca185da0c27a8baa895998f21b9b47fccb870f0fc671f23c415187adb2ac6",
+        "build_dir_rel": "build-py311-sxt028c-tap",
+        "tap_env_var": "SXT028C_TAP_DIR",
+        "built": "2026-12-27",
+        "built_in": "Ubuntu 24.04 dispatch worker (loom-crew-10), host toolchain g++ 13.3.0, Release, at most 2 jobs",
+        "python": "3.11.16",
+        "numpy": "1.26.4",
+        "generator": "oracle/sxt028c-tap/apply_tap_patch.py",
+        "install": "oracle/fetch_tap_prebuilt.sh sxt028c-tap (over the prebuilt.linux-x86_64 root; sha256, member list and version string are verified before use); select with ORACLE_BUILD_DIR_REL=build-py311-sxt028c-tap",
+        "provenance": "reports/SXT-565/artifacts/tap-build-provenance-sxt028c-tap.json",
+        "equivalence_gate": "reports/SXT-565/artifacts/gate-chorus.json"
+      }
+    }
   }
 }

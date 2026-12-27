@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 238/238 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 239/239 attestation checks passed (klt signoff --attest)",
   "source": "signoff/t1-item9-inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 238,
-    "passed_count": 238,
+    "check_count": 239,
+    "passed_count": 239,
     "checks": [
       {
         "check": "present",
@@ -1254,6 +1254,13 @@
       {
         "check": "present",
         "role": "testbench",
+        "path": "tests/test_sxt565.py",
+        "passed": true,
+        "content_hash": "sha256:47732c1093cf3175c6a8404ff267aac544d530c6d68afbc37a206d090460bcbd"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
         "path": "tests/test_sxt_classic_rtl_harness_reporting.py",
         "passed": true,
         "content_hash": "sha256:faccc29bbae6c11541284ab6b88f898b12d06c10507882ea3076480b17de8f1d"
@@ -1706,7 +1713,7 @@
         "path": "signoff/t1-item9-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:f91e757283068b2403f48774a96a67f298c2c05d647916250cb7bb0d1de728bc"
+      "content_hash": "sha256:abf2ad0442b694b7f28f5fbf55ecb53371d416a0fd65ee0398736139c7d55842"
     }
   }
 }
