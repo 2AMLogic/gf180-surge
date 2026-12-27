@@ -30,14 +30,13 @@ here instead of passing unnoticed.
 The index, not `HEAD`, is the source of truth: `git ls-tree HEAD` cannot
 see a staged scratch copy, so a `HEAD`-derived check would pass falsely
 under the failure control below. On a clean checkout the index equals
-`HEAD`. The allowlist is every tracked file under `reports/`, read from the
-same index: the 47 keeps live in `reports/DEDUP-NOTES.md` (37),
-`reports/SXT-043/EVIDENCE.md` (8) and `reports/SXT-028e-sse/EVIDENCE.md`
-(2) today, and a keep noted per the DEDUP-NOTES convention (the
-directory's own `EVIDENCE.md` when it is not pinned) is seen without
-editing this test. Only the whole line form counts: the same files also
-carry prose with "identical to", removal notes with the same opening, and
-a header that mentions `kept:`.
+`HEAD`. The allowlist is exactly `NOTE_FILES`, read from the same index:
+`reports/DEDUP-NOTES.md`, `reports/SXT-043/EVIDENCE.md` and
+`reports/SXT-028e-sse/EVIDENCE.md`. A note line anywhere else (a generated
+output, say) excuses nothing; a new note file is added to `NOTE_FILES` in a
+reviewed change. Only the whole line form counts, with a non-blank reason:
+those files also carry prose with "identical to", removal notes with the
+same opening, and a header that mentions `kept:`.
 """
 
 import collections
@@ -48,10 +47,13 @@ import subprocess
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 SCOPE = "reports/"
+NOTE_FILES = ("reports/DEDUP-NOTES.md",
+              "reports/SXT-043/EVIDENCE.md",
+              "reports/SXT-028e-sse/EVIDENCE.md")
 NOTE_PREFILTER = "kept:"
 NOTE_LINE = re.compile(
     r"^- `(?P<member>[^`]+)`: identical to `(?P<canonical>[^`]+)`, "
-    r"sha256=(?P<sha256>[0-9a-f]{64}), kept: (?P<reason>.+)$")
+    r"sha256=(?P<sha256>[0-9a-f]{64}), kept: (?P<reason>.*\S.*)$")
 
 # The issue's failure control: a copy of this canonical member, staged at a
 # path that sorts after it, is an unnoted non-zero-byte duplicate.
@@ -124,13 +126,13 @@ def parse_note_lines(hits):
 
 
 def kept_notes(env=None):
-    """Every note line staged under `reports/`, read from the index.
+    """Every note line staged in `NOTE_FILES`, read from the index.
 
     `git grep` prefilters on the literal `kept:` and skips binary blobs;
     `parse_note_lines` alone decides what a note is.
     """
     proc = run_git("grep", "--cached", "-z", "-n", "-I", "-e",
-                   NOTE_PREFILTER, "--", SCOPE, env=env, check=False)
+                   NOTE_PREFILTER, "--", *NOTE_FILES, env=env, check=False)
     if proc.returncode not in (0, 1):
         raise RuntimeError(proc.stderr)
     hits = []
@@ -177,8 +179,7 @@ def audit(groups, sizes, notes):
                     f"{member}: byte-identical to {canonical} "
                     f"({sizes[blob]} bytes, blob {blob[:12]}) with no kept: "
                     "note line -- remove it, or record why it stays with a "
-                    "note line in reports/DEDUP-NOTES.md (or the directory's "
-                    "own EVIDENCE.md when that is not pinned)")
+                    f"note line in one of {', '.join(NOTE_FILES)}")
             for noted, where in hits:
                 if noted != canonical:
                     findings.append(
@@ -196,16 +197,12 @@ def audit(groups, sizes, notes):
 
 # ------------------------------------------------------------- the contract
 def test_the_scan_sees_a_nonempty_tree():
-    """Coverage leg: each branch the audit takes is exercised by the real
-    tree, or the contract below could pass on nothing."""
-    groups, sizes, notes = derive()
-    non_canonical = [m for _, ms in groups for m in ms[1:]]
-    assert len(groups) > 10, len(groups)
-    assert any(m in notes for m in non_canonical)
-    assert any(sizes[b] == 0 for b, _ in groups)
-    assert any(sizes[b] > 0 for b, _ in groups)
-    assert SCRATCH_SOURCE in {ms[0] for _, ms in groups}
-    print(summarize(groups, sizes, notes))
+    """Coverage leg: the scan reads real files, and the failure controls'
+    source is there to copy. Nothing here requires the corpus to keep any
+    duplicate -- the audit's branches are exercised by the synthetic and
+    staged controls below, so a cleanup under `reports/` stays legal."""
+    assert SCRATCH_SOURCE in index_blobs()
+    print(summarize(*derive()))
 
 
 def test_every_duplicate_member_under_reports_is_canonical_noted_or_empty():
@@ -238,6 +235,10 @@ def test_control_only_the_note_line_form_counts():
         f"  {keep}",
         f"- `reports/x/b.wav`: identical to `reports/x/a.wav`, "
         f"sha256={sha}, kept:",
+        f"- `reports/x/b.wav`: identical to `reports/x/a.wav`, "
+        f"sha256={sha}, kept:    ",
+        f"- `reports/x/b.wav`: identical to `reports/x/a.wav`, "
+        f"sha256={sha}, kept: \t ",
     ]
     where = "reports/x/EVIDENCE.md:"
     assert parse_note_lines(
@@ -305,3 +306,39 @@ def test_control_a_new_unnoted_duplicate_fails_naming_its_path(tmp_path):
     run_git("update-index", "--force-remove", SCRATCH, env=env)
     assert audit(*derive(env)) == []
     assert SCRATCH not in index_blobs()
+
+
+def test_control_a_note_counts_only_in_a_designated_file(tmp_path):
+    """The same valid note line leaves the finding in place when staged in an
+    unrelated file under `reports/`, and clears it in a designated one. Runs
+    in a temporary index; only unreferenced blobs reach the object store."""
+    env = {**os.environ, "GIT_INDEX_FILE": str(tmp_path / "index")}
+    run_git("read-tree", "HEAD", env=env)
+    mode, blob, _stage = run_git(
+        "ls-files", "-s", "-z", "--", SCRATCH_SOURCE, env=env
+    ).stdout.split("\t")[0].split()
+
+    def stage(path, blob_id, blob_mode="100644"):
+        run_git("update-index", "--add", "--cacheinfo",
+                f"{blob_mode},{blob_id},{path}", env=env)
+
+    def write_blob(text):
+        return run_git("hash-object", "-w", "--stdin", env=env,
+                       stdin=text).stdout.strip()
+
+    stage(SCRATCH, blob, mode)
+    # The canonical of the group may predate SCRATCH_SOURCE; ask the tree.
+    canonical = next(ms[0] for b, ms in derive(env)[0] if b == blob)
+    note = (f"- `{SCRATCH}`: identical to `{canonical}`, "
+            f"sha256={'ab' * 32}, kept: control\n")
+    elsewhere = "reports/zz-generated-output.txt"
+    designated = NOTE_FILES[0]
+    original = run_git("show", f":{designated}", env=env).stdout
+
+    stage(elsewhere, write_blob(note))
+    findings = audit(*derive(env))
+    assert [f.startswith(SCRATCH + ":") for f in findings] == [True], findings
+
+    run_git("update-index", "--force-remove", elsewhere, env=env)
+    stage(designated, write_blob(original + "\n" + note))
+    assert audit(*derive(env)) == []
