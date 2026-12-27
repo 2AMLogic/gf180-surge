@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "sha256": "c9748f1e60716788ec3c67cd267192ab8c145c131a766a9ee6106dd1dd1d82b2",
+      "size": 3879082,
+      "kind": "evidence",
+      "producer": {
+        "tool": "klt",
+        "version": "0.10.14.dev890+g7f510ae0cc2a",
+        "loom.repo": "2AMLogic/gf180-surge",
+        "commit": "141eda51cee39ad2674409c71fe003a35f0d9349"
+      },
+      "uri": "artifact:evidence/2AMLogic__gf180-surge/c9/c9748f1e60716788ec3c67cd267192ab8c145c131a766a9ee6106dd1dd1d82b2",
+      "name": "surge-oracle-tap-sxt028a-tap-bc7f8695cc28e5a0b1c2c497ddc9e4c30d2b8185-linux-x86_64.tar.gz",
+      "media_type": "application/x-tar"
+    }
+  ]
+}

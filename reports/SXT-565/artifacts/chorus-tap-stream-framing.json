@@ -1,0 +1,90 @@
+{
+ "ctrl_blocks": 17775,
+ "ctrl_bytes": 2559600,
+ "ctrl_first": [
+  {
+   "block": 0,
+   "lag_target": 821.438232421875,
+   "lfoout": 0.4309551417827606,
+   "lfophase": 0.0001703559246379882,
+   "rate": 0.0001703559246379882,
+   "slot": 1,
+   "tag": 3,
+   "voice": 0
+  },
+  {
+   "block": 0,
+   "lag_target": 491.36083984375,
+   "lfoout": -0.14404354989528656,
+   "lfophase": 0.3335036991920788,
+   "rate": 0.0001703559246379882,
+   "slot": 1,
+   "tag": 3,
+   "voice": 1
+  },
+  {
+   "block": 0,
+   "lag_target": 491.6982727050781,
+   "lfoout": -0.14345577359199524,
+   "lfophase": 0.6668370424595196,
+   "rate": 0.0001703559246379882,
+   "slot": 1,
+   "tag": 3,
+   "voice": 2
+  },
+  {
+   "block": 0,
+   "lag_target": 821.438232421875,
+   "lfoout": 0.4309551417827606,
+   "lfophase": 0.0001703559246379882,
+   "rate": 0.0001703559246379882,
+   "slot": 1,
+   "tag": 3,
+   "voice": 3
+  }
+ ],
+ "ctrl_leftover_bytes": 0,
+ "ctrl_record_bytes": 36,
+ "ctrl_records": 71100,
+ "ctrl_slots": [
+  1
+ ],
+ "ctrl_tags": [
+  3
+ ],
+ "ctrl_voices": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "k_range": [
+  0,
+  31
+ ],
+ "lag_target_range": [
+  326.4962158203125,
+  821.5963134765625
+ ],
+ "lfophase_range": [
+  5.323105142451823e-05,
+  0.9999892776249908
+ ],
+ "time_bytes": 45504000,
+ "time_leftover_bytes": 0,
+ "time_records": 2275200,
+ "time_records_per_voice_per_block": 32.0,
+ "time_tags": [
+  4
+ ],
+ "time_v_range": [
+  330.1473693847656,
+  821.438232421875
+ ],
+ "time_voices": [
+  0,
+  1,
+  2,
+  3
+ ]
+}

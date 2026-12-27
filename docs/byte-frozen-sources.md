@@ -52,7 +52,7 @@ compares the SXT-028a records against the live `frozen_revision()`, and
 
 ## Live pins
 
-61 pin sites covering 64 files. Digests, the full `recorded_in` record lists,
+65 pin sites covering 68 files. Digests, the full `recorded_in` record lists,
 and the per-leaf freshness test are in the JSON registry; this table is the
 human-readable index.
 
@@ -73,6 +73,9 @@ human-readable index.
 | `model/effects/type-reverb 2/reverb2_model.py::model_revision()` | itself | SXT-028f | `tests/test_sxt028f.py` |
 | `fixtures/control/manifest.json::files[…]` | `fixtures/control/sequences/generate_control_sequences.py` | SXT-021 | `tests/test_sxt021_control.py` |
 | `reports/SXT-043/EVIDENCE.md` provenance table | `model/voice/playmode/fixture_config.py` (revision 2; plain sha256 of its bytes, no self-hash function) | SXT-043 | `tests/test_sxt043_fixture_rev2.py` |
+| `reports/SXT-565/artifacts/tap-build-provenance-sxt028a-tap.json::patch.generator_sha256` | `oracle/sxt028a-tap/apply_tap_patch.py` (plain sha256 of its bytes: the rebuilt DR-0006 tap oracle's only committed form, #565; editing it means the provenance no longer names the bytes that patch the engine) | SXT-565 | `tests/test_sxt565.py` |
+| `reports/SXT-565/artifacts/tap-build-provenance-sxt028c-tap.json::patch.generator_sha256` | `oracle/sxt028c-tap/apply_tap_patch.py` (same terms, the rebuilt DR-0007 tap oracle) | SXT-565 | `tests/test_sxt565.py` |
+| `reports/SXT-565/artifacts/gate-aw49.json::gate_definition.sha256` (the same digest is in `gate-chorus.json`) | `oracle/sxt565_equivalence_gate.py` (plain sha256 of its bytes: both gate records were graded by these bytes; editing it means re-running both legs on the tap oracles) | SXT-565 | `tests/test_sxt565.py` |
 | `signoff/t1-item9-attestation.json` check for `model/integration/negative_controls.py` | `model/integration/negative_controls.py` (plain sha256 of its bytes; no self-hash function) | T1 item 9 (#538) | `tests/test_byte_frozen_sources.py` |
 | `signoff/t1-item9-attestation.json` check for `tools/aw49_negative_controls.py` | `tools/aw49_negative_controls.py` (plain sha256 of its bytes; no self-hash function) | T1 item 9 (#538) | `tests/test_byte_frozen_sources.py` |
 | `signoff/t1-item9-attestation.json` check for `tools/aw49_stimulus_invariance_controls.py` | `tools/aw49_stimulus_invariance_controls.py` (plain sha256 of its bytes; no self-hash function) | T1 item 9 (#538) | `tests/test_byte_frozen_sources.py` |
@@ -154,7 +157,7 @@ file in an inventory, and `.github/workflows/signoff.yml` re-checks both on ever
 
 | Envelope | Inventory — the authoritative list | Content-hashed files | Rest of the envelope |
 |---|---|---|---|
-| `signoff/t1-item9-attestation.json` | `signoff/t1-item9-inventory.json`, key `testbenches` | 231 of 234 checks: 125 under `tests/`, 59 `rtl/*.sv` benches and mutant controls, 46 `tools/*.py`, and `model/integration/negative_controls.py` | one `cold_start` command check, two `pin` checks |
+| `signoff/t1-item9-attestation.json` | `signoff/t1-item9-inventory.json`, key `testbenches` | 232 of 235 checks: 126 under `tests/`, 59 `rtl/*.sv` benches and mutant controls, 46 `tools/*.py`, and `model/integration/negative_controls.py` | one `cold_start` command check, two `pin` checks |
 | `signoff/item-10.attestation.json` | `signoff/hygiene-inventory.json`, key `hygiene` | 5 of 9 checks: `README.md`, `LICENSE`, `.github/workflows/ci.yml`, `.github/workflows/signoff.yml`, `.github/workflows/slow-controls.yml` | four `command` audit checks |
 
 **Read the inventories; this registry does not transcribe them.** The
@@ -177,8 +180,8 @@ is in an inventory but has no [Live pins](#live-pins) row:
 - **Every file with a [Live pins](#live-pins) row** keeps the stronger rule
   stated at the top of this file: do not edit, and a lint finding inside one is
   permanently kept. Nothing here relaxes that. That covers the 13 `self_hash`
-  pins, the two other `manifest_entry` pins (`fixtures/control/manifest.json`
-  and the SXT-043 evidence table), and the item 9 rows.
+  pins, the five other `manifest_entry` pins (`fixtures/control/manifest.json`,
+  the SXT-043 evidence table, and the three SXT-565 records), and the item 9 rows.
 
 The item 9 rows sit in both camps — they are listed pins *and* they are item 9
 inventory entries — so the stronger rule wins for them.
