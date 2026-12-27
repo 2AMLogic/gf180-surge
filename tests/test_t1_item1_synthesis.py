@@ -13,6 +13,7 @@ DOES NOT: establish P&R, timing, equivalence, fidelity, or that item 1 is
 import hashlib
 import json
 import pathlib
+import re
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -47,73 +48,76 @@ def check_route(gid, req, route, rc_value):
             raise AssertionError(f"{gid}: native group has non-zero exit")
 
 
-def output_ports(netlist_text):
-    """Names of the top-level `output` ports declared in a synthesized netlist."""
-    import re
-    return re.findall(r"^\s*output\s+(?:\[[^\]]*\]\s*)?(\w+)\s*;", netlist_text, re.M)
+def module_interface(text, top):
+    """Return the named module's port list and body, with comments removed."""
+    text = re.sub(r"//[^\n]*|/\*.*?\*/", " ", text, flags=re.S)
+    module = re.search(r"\bmodule\s+" + re.escape(top) + r"\s*(?=[#(])([^;]*);", text)
+    if module is None:
+        raise AssertionError(f"{top}: module header not found")
+    header = module[1].strip()
+    if header.startswith("#"):
+        params = header[1:].lstrip()
+        header = params[_close_paren(params) + 1:].strip()
+    if _close_paren(header) != len(header) - 1:
+        raise AssertionError(f"{top}: malformed port list")
+    end = re.compile(r"\bendmodule\b").search(text, module.end())
+    if end is None:
+        raise AssertionError(f"{top}: missing endmodule")
+    return header[1:-1], text[module.end():end.start()]
 
 
-def input_ports(netlist_text):
-    """Names of the top-level `input` ports declared in a synthesized netlist."""
-    import re
-    return re.findall(r"^\s*input\s+(?:\[[^\]]*\]\s*)?(\w+)\s*;", netlist_text, re.M)
+def netlist_ports(netlist_text, top, direction):
+    """Yosys emits bare names in its header and one direction declaration per port."""
+    header, body = module_interface(netlist_text, top)
+    members = {port.strip() for port in header.split(",")}
+    declared = re.findall(rf"^\s*{direction}\s+(?:\[[^\]]*\]\s*)?(\w+)\s*;", body, re.M)
+    return [port for port in declared if port in members]
 
 
-def datapath_observable(netlist_text):
+def output_ports(netlist_text, top):
+    return netlist_ports(netlist_text, top, "output")
+
+
+def input_ports(netlist_text, top):
+    return netlist_ports(netlist_text, top, "input")
+
+
+def datapath_observable(netlist_text, top):
     """False when `block_done` is the only output (datapath pruned, #580)."""
-    return set(output_ports(netlist_text)) - {"block_done"} != set()
+    return bool(set(output_ports(netlist_text, top)) - {"block_done"})
 
 
-def inputs_preserved(netlist_text, declared):
-    """False when the netlist lacks any RTL-declared input port (#694).
-
-    `declared` is the non-empty list from rtl_input_ports(); an empty list
-    refuses rather than passing, so a parser that finds nothing cannot make
-    this predicate vacuous.
-    """
-    return bool(declared) and set(declared) <= set(input_ports(netlist_text))
+def inputs_preserved(netlist_text, top, declared):
+    """Require a nonempty RTL input list and every name to be an input of top."""
+    return bool(declared) and set(declared) <= set(input_ports(netlist_text, top))
 
 
 def rtl_input_ports(rtl_text, top):
-    """Names of the `input` ports in the ANSI port list of RTL module `top`.
-
-    Splits the port list on commas, so a declaration carrying several names
-    (`input logic a, b,`) yields one name per item with the direction carried
-    over, and strips comments, `logic`/`wire`/`reg`, `signed` and the packed
-    range so an unpacked array port (`cfg [2][0:N-1]`) reduces to its name.
-    """
-    import re
-    text = re.sub(r"//[^\n]*", "", rtl_text)
-    m = re.search(r"\bmodule\s+" + re.escape(top) + r"\b", text)
-    if m is None:
-        raise AssertionError(f"{top}: module not found")
-    i = m.end()
-    while True:
-        while text[i].isspace():
-            i += 1
-        if text[i] != "#":
-            break
-        i = _close_paren(text, i + 1) + 1
+    """Read this corpus's ANSI ports, requiring every comma-separated entry to parse."""
+    header, _ = module_interface(rtl_text, top)
     direction, names = None, []
-    for item in text[i + 1:_close_paren(text, i)].split(","):
-        d = re.match(r"\s*(?:(input|output|inout)\b\s*)?(?:(?:logic|wire|reg)\s+)?"
-                     r"(?:signed\s+)?(?:\[[^\]]*\]\s*)?(\w+)", item)
-        if d is None:
-            continue
-        if d.group(1):
-            direction = d.group(1)
+    for item in header.split(","):
+        port = re.fullmatch(
+            r"\s*(?:(input|output|inout)\b\s*(?:(?:logic|wire|reg)\b\s*)?"
+            r"(?:signed\b\s*)?(?:\[[^\]]+\]\s*)*)?"
+            r"(?!(?:input|output|inout|logic|wire|reg|signed)\b)([A-Za-z_][\w$]*)\s*(?:\[[^\]]+\]\s*)*", item)
+        if port is None or (port[1] is None and direction is None):
+            raise AssertionError(f"{top}: unrecognized port entry {item.strip()!r}")
+        direction = port[1] or direction
         if direction == "input":
-            names.append(d.group(2))
+            names.append(port[2])
     return names
 
 
-def _close_paren(text, i):
-    """Index of the `)` closing the `(` at text[i], by nesting depth."""
+def _close_paren(text):
+    """Index of the closing parenthesis for the leading parenthesized group."""
+    if not text.startswith("("):
+        raise AssertionError("expected opening parenthesis in module header")
     depth = 0
-    for j in range(i, len(text)):
-        if text[j] == "(":
+    for j, char in enumerate(text):
+        if char == "(":
             depth += 1
-        elif text[j] == ")":
+        elif char == ")":
             depth -= 1
             if depth == 0:
                 return j
@@ -236,15 +240,16 @@ class T1Item1(unittest.TestCase):
             if (d / "exit_status.txt").read_text().strip() != "0":
                 continue  # NO_VERDICT groups carry no netlist
             netlist = (d / f"{gid}_synth.v").read_text()
-            self.assertTrue(datapath_observable(netlist), gid)
+            self.assertTrue(datapath_observable(netlist, g["top"]), gid)
             declared = rtl_input_ports((ROOT / g["source"]).read_text(), g["top"])
-            self.assertTrue(inputs_preserved(netlist, declared), gid)
+            self.assertTrue(inputs_preserved(netlist, g["top"], declared), gid)
 
     def test_negative_control_block_done_only_netlist_is_detected(self):
         pre_change = "module rf_global2_core(clk, state_reset, start_block, block_done);\n  output block_done;\n  input clk;\nendmodule\n"
-        self.assertFalse(datapath_observable(pre_change))
-        with_results = pre_change.replace("  output block_done;\n", "  output block_done;\n  output [1023:0] out_l;\n")
-        self.assertTrue(datapath_observable(with_results))
+        self.assertFalse(datapath_observable(pre_change, "rf_global2_core"))
+        with_results = pre_change.replace("block_done);", "block_done, out_l);")
+        with_results = with_results.replace("  output block_done;\n", "  output block_done;\n  output [1023:0] out_l;\n")
+        self.assertTrue(datapath_observable(with_results, "rf_global2_core"))
 
     def test_negative_control_input_less_shell_netlist_is_detected(self):
         """#694: the pre-#514 `rf_ains34_core` netlist, as a literal fixture.
@@ -260,22 +265,34 @@ class T1Item1(unittest.TestCase):
                  "  input clk;\n  input state_reset;\n  input start_block;\n"
                  "  output block_done;\n  output [1023:0] out_l;\n  output [1023:0] out_r;\n"
                  "endmodule\n")
-        self.assertTrue(datapath_observable(shell))
+        top = "rf_ains34_core"
+        self.assertTrue(datapath_observable(shell, top))
         declared = rtl_input_ports((ROOT / "rtl/effects/rf-rf-ains34/rf_ains34_core.sv").read_text(),
-                                   "rf_ains34_core")
+                                   top)
         self.assertEqual(declared, [
             "clk", "state_reset", "start_block", "cfg_fx_bypass", "cfg_fx_disable",
             "cfg_slot3_occupied", "cfg_slot4_occupied", "cfg_slot3_reload", "cfg_slot4_reload",
             "cfg_slot3_c", "cfg_slot4_c", "in_l", "in_r", "sc_in"])
-        self.assertFalse(inputs_preserved(shell, declared))
-        self.assertFalse(inputs_preserved(shell, []))
-        lost = [p for p in declared if p not in input_ports(shell)]
+        self.assertFalse(inputs_preserved(shell, top, declared))
+        self.assertFalse(inputs_preserved(shell, top, []))
+        lost = [p for p in declared if p not in input_ports(shell, top)]
         self.assertEqual(len(lost), 11)
-        with_inputs = shell.replace("endmodule", "".join(f"  input {p};\n" for p in lost) + "endmodule")
-        self.assertTrue(inputs_preserved(with_inputs, declared))
+        declarations = "".join(f"  input {p};\n" for p in lost)
+        body_only = shell.replace("endmodule", declarations + "endmodule")
+        self.assertFalse(inputs_preserved(body_only, top, declared))
+        with_inputs = body_only.replace("out_r);", f"out_r, {', '.join(lost)});")
+        self.assertTrue(inputs_preserved(with_inputs, top, declared))
+
+        other_module = with_inputs.replace("module rf_ains34_core(", "module other(")
+        self.assertFalse(inputs_preserved(other_module + shell, top, declared))
+        wrong_top = with_inputs.replace("input sc_in;", "output sc_in;")
+        self.assertFalse(inputs_preserved(wrong_top + other_module, top, declared))
         for missing in lost:
-            one_short = with_inputs.replace(f"  input {missing};\n", "")
-            self.assertFalse(inputs_preserved(one_short, declared), missing)
+            with self.subTest(port=missing):
+                missing_header = with_inputs.replace(f", {missing}", "", 1)
+                self.assertFalse(inputs_preserved(missing_header, top, declared))
+                wrong_direction = with_inputs.replace(f"input {missing};", f"output {missing};")
+                self.assertFalse(inputs_preserved(wrong_direction, top, declared))
 
     def test_negative_control_rtl_port_parser_handles_multi_name_and_array_ports(self):
         rtl = ("// module fake is named in a comment first\n"
@@ -290,6 +307,21 @@ class T1Item1(unittest.TestCase):
         self.assertEqual(rtl_input_ports(rtl, "fake"), ["clk", "a", "b", "c", "d"])
         with self.assertRaises(AssertionError):
             rtl_input_ports(rtl, "absent")
+
+    def test_rtl_input_ports_keep_annotated_sidechain_and_refuse_unknown_entries(self):
+        top = "rf_bins12_core"
+        rtl = (ROOT / "rtl/effects/rf-rf-bins12/rf_bins12_core.sv").read_text()
+        original = rtl_input_ports(rtl, top)
+        self.assertIn("sc_in", original)
+        annotated, replacements = re.subn(r"(input\s+logic\s+sc_in\b)",
+                                          r"/* sidechain, (\n */ \1", rtl)
+        self.assertEqual(replacements, 1)
+        self.assertEqual(rtl_input_ports(annotated, top), original)
+        for bad in ("@ sc_in", "input logic sc_in ???", "input unfamiliar_type sc_in", "input logic"):
+            with self.subTest(entry=bad):
+                invalid = re.sub(r"input\s+logic\s+sc_in\b", bad, rtl)
+                with self.assertRaisesRegex(AssertionError, "unrecognized port entry"):
+                    rtl_input_ports(invalid, top)
 
     def test_inventory_freshness_checks_hash_the_committed_netlist(self):
         inv = json.loads((BASE / "inventory.partial.json").read_text())
