@@ -10,12 +10,21 @@ single-threaded. Keeps only the commit-safe artifacts
 (requests, reports, the routed stream and as-built netlist) and removes the
 `.klt/` scratch directory.
 
+`reverb1_core` alone has its place-and-route submitted to the Spot batch
+fleet's heavy profile as one job (operator ruling on #554, 2026-12-21: a 4 h
+wall-clock cap per group and no retry; a run that hits the cap is NO_VERDICT).
+DRC, LVS and ERC then run on the returned stream exactly as for the other
+groups. Because such a job outlives any session, its P&R is split:
+`regen.py reverb1_core --submit-only` stages and launches, `regen.py
+reverb1_core --attach` collects and continues.
+
 Per-block physical-flow evidence only: no timing closure, no corners, no
 "gf180mcu implementation" claim. DRC/LVS/ERC outcomes are recorded as the
 tools report them, never waived.
 """
 import gzip
 import json
+import os
 import pathlib
 import shutil
 import subprocess
@@ -34,8 +43,36 @@ PIN = (ROOT / "signoff" / "requirements.txt").read_text().strip()
 ERC_KLT = "klayout-tools==0.9.2"
 # Square die edge (um): sized for the top-level pin count (PPL-0024) and a
 # routable utilization. Block-level, pin-limited; not a floorplan proposal.
-DIE_UM = {"wavetable_core": 500, "control_top": 1000, "ext_mem_instr": 1100}
+# reverb1_core: 36290 instances (4.1x ext_mem_instr) and 4872 pin bits; 2250
+# scales ext_mem_instr's edge by sqrt(4.1) and leaves 1.6x the 1.12 um
+# Metal2/Metal3 pin pitch around the core (the tool reported 20.6 % cell
+# utilization on it).
+DIE_UM = {"wavetable_core": 500, "control_top": 1000, "ext_mem_instr": 1100,
+          "reverb1_core": 2250}
 LVS_POWER = {"VDD": "VDD", "VNW": "VDD", "VPW": "VSS", "VSS": "VSS"}
+# Place-and-route on the Spot batch fleet's heavy profile (#554, operator
+# ruling 2026-12-21: one run per group, 4 h wall-clock cap, no retry; a run
+# that hits the cap is NO_VERDICT). reverb1_core's route did not finish on a
+# shared single-threaded host in ~2h20m (builder note, 2026-11-06). The batch
+# backend uploads the request's own directory and refuses a netlist outside it
+# (`batch_input_outside_tree`), so the request is staged under `.klt/` with
+# the committed netlist copied beside it: the committed `request.json` and the
+# staged one differ only in the `netlist` path, never in the netlist's bytes.
+# The pinned 0.8.0 refuses a single-unit batch request ("needs at least two
+# corners"; the single-unit form is klayout-tools #5799), so this P&R alone
+# is submitted by a 0.10.x klt -- a per-group override like ERC_KLT: the flow
+# pin and the DRC/LVS reports stay 0.8.0. The submitting klt is 2am's
+# `batch-image-pins.env` PIN_KLAYOUT_TOOLS_VERSION; the report is the runner's
+# own and records the klt the deployed heavy image actually ran
+# (`provenance.klt_version`, `environment.remote.runner_klt_version`).
+# `threads: max` hands OpenROAD the worker's vCPUs. The heavy profile's own
+# job ceiling (2am `batch-fleet.env` BATCH_HEAVY_MAX_JOB_SECONDS, 7200 s)
+# clamps below `job_timeout_s`.
+BATCH_GROUPS = ("reverb1_core",)
+PNR_BATCH_KLT = "klayout-tools==0.10.9"
+BATCH_REQUEST = {"batch": {"job_timeout_s": 4 * 3600, "capacity_wait_s": 600},
+                 "threads": "max"}
+MANIFEST = ".klt/place-and-route/par-submit.json"
 # Power delivery: the ORFS `gf180mcu_9t_6M` strap geometry, written out so two
 # flow settings can differ from the preset (#544 triage; measured on
 # wavetable_core, DRC 19850 -> 0 with both changes, 19096 with the tapcell
@@ -68,7 +105,7 @@ POWER = {
 def klt(*args, version=None):
     cmd = ["uvx", "--from", version or PIN, "klt", *map(str, args)]
     p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True,
-                       env={**__import__("os").environ, "PDK": PDK})
+                       env={**os.environ, "PDK": PDK})
     return p
 
 
@@ -166,33 +203,81 @@ def build_request(top):
         "seed": 1,
         "target_stage": "route",
         "portable_paths": True,
+        **({"batch": BATCH_REQUEST["batch"], "threads": BATCH_REQUEST["threads"]}
+           if top in BATCH_GROUPS else {}),
     }
 
 
-def run_group(top):
+def stage_batch(d, top, pnr_req):
+    """The self-contained tree the batch backend uploads: the request with
+    its `netlist` path pointing at a copy of the committed netlist beside it."""
+    stage = d / ".klt" / "batch"
+    netlist = ROOT / "signoff" / "t1-item1" / top / f"{top}_synth.v"
+    stage.mkdir(parents=True)
+    shutil.copy(netlist, stage / netlist.name)
+    write_json(stage / "request.json", {**pnr_req, "netlist": netlist.name})
+    return stage
+
+
+def run_group(top, submit_only=False, attach=False):
+    """Place-and-route one group, then DRC/LVS/ERC. `submit_only` launches a
+    batch group's fleet job and returns; `attach` collects a launched one."""
     d = BASE / top
     d.mkdir(parents=True, exist_ok=True)
     pnr_req = build_request(top)
     write_json(d / "request.json", pnr_req)
     scratch = d / ".klt"
-    shutil.rmtree(scratch, ignore_errors=True)
     status = {}
-    p = klt("place-and-route", (d / "request.json").relative_to(ROOT),
-            "--pdk", PDK, "--format", "json")
+    if top in BATCH_GROUPS:
+        if attach:
+            stage = scratch / "batch"
+        else:
+            shutil.rmtree(scratch, ignore_errors=True)
+            stage = stage_batch(d, top, pnr_req)
+        req = (stage / "request.json").relative_to(ROOT)
+        args = ["place-and-route", req, "--pdk", PDK, "--backend", "batch",
+                "--format", "json"]
+        if submit_only:
+            args.append("--submit-only")
+        elif attach:
+            args += ["--attach", (stage / MANIFEST).relative_to(ROOT)]
+        p = klt(*args, version=PNR_BATCH_KLT)
+        if submit_only:
+            (d / "batch-submit.json").write_text(neutral_paths(p.stdout))
+            print(top, "submitted; collect with --attach", flush=True)
+            return
+    else:
+        shutil.rmtree(scratch, ignore_errors=True)
+        p = klt("place-and-route", (d / "request.json").relative_to(ROOT),
+                "--pdk", PDK, "--format", "json")
     status["place-and-route"] = p.returncode
     (d / "pnr.report.json").write_text(p.stdout)
     if p.returncode != 0:
         (d / "pnr.failure.txt").write_text(
             neutral_paths(p.stdout + "\n" + p.stderr))
-        write_json(d / "exit_status.json", status)
+        # the checks that needed the stream did not run: recorded as such
+        write_json(d / "exit_status.json",
+                   {**status, "drc": None, "lvs": None, "erc": None})
         shutil.rmtree(scratch, ignore_errors=True)
-        print(top, "place-and-route FAILED", flush=True)
+        print(top, "place-and-route FAILED", status, flush=True)
         return
-    out = scratch / "place-and-route"
+    out = (scratch / "batch" / ".klt" if top in BATCH_GROUPS else scratch) \
+        / "place-and-route"
     shutil.copy(out / f"{top}.gds", d / f"{top}.gds")
     shutil.copy(out / f"{top}.v", d / f"{top}.v")
     shutil.rmtree(scratch, ignore_errors=True)
     check_group(top, status)
+
+
+CHECKS = ("drc", "lvs", "erc")
+
+
+def record(d, status):
+    """`exit_status.json` after each check, so an interrupted run leaves the
+    checks that did not run recorded as null, never as a missing or passing
+    one."""
+    write_json(d / "exit_status.json",
+               {**status, **{k: status.get(k) for k in CHECKS}})
 
 
 def check_group(top, status, reuse_drc=False):
@@ -208,6 +293,7 @@ def check_group(top, status, reuse_drc=False):
         p = klt("drc", gds, "--deck", "gf180mcu", "--pdk", PDK, "--format", "json")
         status["drc"] = p.returncode
         (d / "drc.report.json").write_text(p.stdout)
+    record(d, status)
 
     write_json(d / "lvs.request.json", {
         "schema": "klt.lvs.request/1",
@@ -222,12 +308,27 @@ def check_group(top, status, reuse_drc=False):
     p = klt("lvs", (d / "lvs.request.json").relative_to(ROOT), "--format", "json")
     status["lvs"] = p.returncode
     (d / "lvs.report.json").write_text(p.stdout)
+    record(d, status)
 
     spec = (BASE / "erc-supply-spec.json").relative_to(ROOT)
     status["erc"], out = run_erc(gds, spec, top)
     (d / "erc.report.json").write_text(out)
+    record(d, status)
+    pack(d)
+    print(top, status, flush=True)
 
-    write_json(d / "exit_status.json", status)
+
+def pack_only(top):
+    """Close a group whose remaining checks did not run in the session: pack
+    the reports and stream on disk and record every missing check as null."""
+    d = BASE / top
+    status = {"place-and-route": 0}
+    for k in CHECKS:
+        if (d / f"{k}.report.json").exists():
+            rep = json.loads((d / f"{k}.report.json").read_text())
+            clean = rep["status"] == "clean" and not rep.get("erc_findings")
+            status[k] = 0 if clean else 3
+    record(d, status)
     pack(d)
     print(top, status, flush=True)
 
@@ -285,20 +386,34 @@ if __name__ == "__main__":
     # `--reuse-drc` also keeps the unpacked `drc.report.json`. `--erc-only`
     # (#803) refreshes only the ERC reports under `ERC_KLT` on the committed
     # streams; `--erc-control` regenerates the lowercase negative control.
+    # A batch group's P&R is split in two (`BATCH_GROUPS`): `--submit-only`
+    # launches its fleet job and returns; `--attach` waits for that job,
+    # installs its artifacts and continues with the checks. Without either,
+    # a batch group blocks in one `klt` invocation until its job ends.
+    # `--pack` closes a group whose remaining checks could not run in the
+    # session: it records them null and packs what is on disk.
     args = sys.argv[1:]
     if "--erc-control" in args:
         erc_control()
         sys.exit(0)
     checks_only = "--checks-only" in args
     erc_only_mode = "--erc-only" in args
+    submit_only = "--submit-only" in args
+    attach = "--attach" in args
+    pack_only_mode = "--pack" in args
     only = {a for a in args if not a.startswith("--")}
+    if (submit_only or attach) and not only <= set(BATCH_GROUPS):
+        sys.exit("--submit-only/--attach apply to a batch group only: "
+                 f"{', '.join(BATCH_GROUPS)}")
     for top in DIE_UM:
         if only and top not in only:
             continue
         if erc_only_mode:
             erc_only(top)
+        elif pack_only_mode:
+            pack_only(top)
         elif checks_only:
             check_group(top, {"place-and-route": 0},
                         reuse_drc="--reuse-drc" in args)
         else:
-            run_group(top)
+            run_group(top, submit_only=submit_only, attach=attach)

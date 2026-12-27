@@ -1,19 +1,23 @@
-# T1 physical-flow evidence (#544), Phases A and A2
+# T1 physical-flow evidence (#544, #554), Phases A, A2 and B
 
-Per-block gf180mcu physical-flow evidence for the 3 product groups that
-synthesize today (`control_top`, `ext_mem_instr`, `wavetable_core`; see
-`signoff/t1-item1/README.md`). Pinned tool: `klayout-tools==0.8.0`
-(`signoff/requirements.txt`) via `uvx`; regenerate with
+Per-block gf180mcu physical-flow evidence for the 4 product groups that have
+a synthesized netlist today (`control_top`, `ext_mem_instr`, `wavetable_core`,
+`reverb1_core`; see `signoff/t1-item1/README.md`). Pinned tool:
+`klayout-tools==0.8.0` (`signoff/requirements.txt`) via `uvx`; regenerate with
 `python3 signoff/t1-physical/regen.py [group...]` (sequential; ext_mem_instr
-P&R takes roughly 40 minutes).
+P&R takes roughly 40 minutes). `reverb1_core`'s P&R alone runs on the Spot
+batch fleet (Phase B below); its DRC/LVS/ERC run here under the pin.
 
 Per group: `request.json` (place-and-route), routed stream `<g>.gds.gz`, as-built
 netlist `<g>.v`, `lvs.request.json`, and `pnr` / `drc` / `lvs` / `erc` reports
 (`*.report.json.gz`), plus `exit_status.json`. Large artifacts are gzipped
 deterministically; the content hashes inside the reports bind the
 **uncompressed** stream. ERC uses `erc-supply-spec.json`, which declares `ties[]`.
+A check that did not run is recorded `null` in `exit_status.json` with no
+report, never as a pass.
 
-Tool versions: P&R, DRC and LVS reports are pinned `klayout-tools==0.8.0`
+Tool versions: P&R, DRC and LVS reports of the three Phase A groups are pinned
+`klayout-tools==0.8.0`
 (`signoff/requirements.txt` via `uvx`). ERC alone is regenerated under
 `klayout-tools==0.9.2` (#803), the first release with the gf180mcu
 antenna-ratio table (2AMLogic/klayout-tools#4003): a per-check override in
@@ -31,9 +35,81 @@ the `erc` field of `exit_status.json`); the lowercase failure control with
 | control_top | ok (route) | clean (was 94045) | match | clean, exit 0; 25884 gates x 5 metals = 129420 levels checked, 0 skipped, all `pass` |
 | ext_mem_instr | ok (route) | clean (was 107856) | **mismatch** | clean, exit 0; 17556 gates x 5 metals = 87780 levels checked, 0 skipped, all `pass` |
 | wavetable_core | ok (route) | clean (was 19850) | match | clean, exit 0; 513 gates x 5 metals = 2565 levels checked, 0 skipped, all `pass` |
+| reverb1_core | ok (route), **batch job** `klt-par-f97d8ba8898c` (runner klt 0.10.0, 2174 s) | clean (0) | **NOT_RUN** (`null`) | **NOT_RUN** (`null`) |
 
 "Clean" is the curated `gf180mcu` deck's verdict (`klt drc`, 0 violations,
-nothing skipped); it is not full foundry DRC signoff.
+nothing skipped); it is not full foundry DRC signoff. `reverb1_core`'s two
+NOT_RUN cells are recorded, not waived: see Phase B.
+
+## Phase B (#554): `reverb1_core` on the batch fleet
+
+`reverb1_core` is the one further group with a real datapath netlist (36290
+instances, the sv2v route; `signoff/t1-item1/reverb1_core/`). Its route did
+not finish on a shared single-threaded host in ~2h20m (builder note,
+2026-11-06). The operator ruling of 2026-12-21 authorized one run per group on
+the batch fleet's heavy profile with a 4 h wall-clock cap and no retry; a run
+that hits the cap is NO_VERDICT. Hours and cost are recorded on #554.
+
+**How it ran** (`regen.py reverb1_core --submit-only`, then `--attach`; a
+plain `regen.py reverb1_core` blocks in one `klt` call instead):
+
+- Die 2250 um (`DIE_UM`): ext_mem_instr's edge scaled by sqrt(36290/8856);
+  4872 pin bits at 1.12 um pitch leave 1.6x around the core. Same deck, io,
+  power, tapcell, clock and seed as the Phase A requests; the netlist is the
+  committed `../../t1-item1/reverb1_core/reverb1_core_synth.v`, bound in the
+  report by `provenance.input.content_hash`.
+- **One fleet job**: `klt-par-f97d8ba8898c`, launched 2026-12-27T16:20:36Z,
+  heavy image profile, `m6i.4xlarge` Spot (16 vCPU), `threads: max` (16
+  effective), `elapsed_seconds` 2174 (36 min), state `done`, exit 0 -- under
+  both the 4 h request cap (`batch.job_timeout_s` 14400) and the heavy
+  profile's own 7200 s ceiling. `batch.capacity_wait_s` 600.
+- **A per-group klt override, like `ERC_KLT`.** The pinned 0.8.0 refuses a
+  single-unit batch request before any upload (`backend 'batch' dispatches
+  one job per pdk.rebuild_corners unit and needs at least two corners; a
+  single-unit request runs on this host`, exit 1; the single-unit form is
+  klayout-tools #5799). `PNR_BATCH_KLT` submits with klt 0.10.9 (2am's
+  `batch-image-pins.env` pin); the report is the **runner's own** and records
+  klt 0.10.0 (`9152898a`), KLayout 0.30.14, OpenROAD `26Q4-1310-g98c6045c72`
+  -- a different engine build from the Phase A groups' `26Q3-1510-g6cb3f2b704`.
+  `signoff/requirements.txt` is unchanged and the Phase A reports are
+  untouched; the deck hash equals the Phase A groups' (`sha256:c0b6946a...`).
+- **Staging.** The batch backend uploads the request's directory and refuses
+  a netlist outside it, so the request is staged under `.klt/batch/` with a
+  copy of the committed netlist beside it; the staged request differs from
+  the committed `request.json` only in the `netlist` path. `batch-submit.json`
+  is the submit record (`job_id`, `launched_at`, `request_sha256`).
+
+**Recorded outcome (as the tools reported them, nothing waived).**
+
+- P&R `ok`, `route` reached: utilization 20.58 %, wirelength 3 953 570 um,
+  `route_drc_violation_count` 0, global-route overflow 0, 4874 pins.
+  Recorded findings in the P&R report: **25 antenna violations** (Phase A: 0
+  each), 579 setup violations / worst slack -101.754 ns (constrained at
+  20 ns; control_top 1916 / -92.3, ext_mem_instr 792 / -27.7), 458
+  max-transition and 46 max-capacitance violations. No timing closure is
+  claimed for any group. `def_net_names.single_pin_markers` 928 (tie-cell
+  outputs, the Phase A corroboration signal).
+- DRC (klt 0.8.0, this host, KLayout 0.30.14): **clean**, 0 violations,
+  curated deck, nothing skipped beyond the deck's own rule exclusions. The
+  run took ~59 min on a host at load average 23-55.
+- LVS and ERC: **NOT_RUN** (`null` in `exit_status.json`, no report). The
+  session's wall-clock ended during LVS: measured on ext_mem_instr (8856
+  instances, `trials/ext_mem_instr/m4-strap-offset-0p0/run.json`) DRC took
+  383 s and LVS 1167 s; scaled to 36290 instances and this host's load, LVS
+  did not fit. `lvs.request.json` is written. Resume with
+  `python3 signoff/t1-physical/regen.py reverb1_core --checks-only --reuse-drc`
+  on a quiet host (gunzip the stream first; `--checks-only` reuses the
+  unpacked `<g>.gds` and the DRC report, runs LVS then ERC and packs), or
+  `--pack` to re-close the record. Until then `reverb1_core` has a stream and
+  is not passing evidence (tests/test_t1_physical_flow.py,
+  `test_not_run_checks_cannot_count_as_coverage`).
+
+Not established: why 25 antenna violations appear here and nowhere in Phase A
+(different engine build, 16 threads, or the design), LVS connectivity of this
+stream (the Phase A open-input defect is undiagnosed; `open_pin_probe.py` and
+`pin_geometry_probe.py` were not run on it), and any timing, corner or
+"gf180mcu implementation" claim. The other 7 groups and the manifest-citation
+decision stay in #587.
 
 ## Triage (#544 Phase A2)
 
@@ -249,7 +325,7 @@ no gf180mcu antenna table, so every gate reported `unchecked` with reason
 DRC/LVS/P&R reports are still 0.8.0 artifacts; the pin did not move (#803
 records why: moving it re-attests the item 9 / item 10 envelopes and
 regenerates DRC/LVS -- filed separately if wanted). Item 11 remains
-`unmet`/`no_evidence` at the manifest level: this is 3 of 11 groups, and the
+`unmet`/`no_evidence` at the manifest level: this is 4 of 11 groups, and the
 all-11-groups citation rule in `tests/test_t1_physical_flow.py` is unchanged.
 
 ### Reproducibility
@@ -320,8 +396,9 @@ while the unmutated group stays clean/matching/fully covered.
 
 ## What this does not establish
 
-- Coverage is 3 of 11 product groups. `signoff/block-manifest.json` is
-  unchanged: items 2/3/4/11 stay uncited (`unmet`) until all 11 groups have
-  passing evidence; `tests/test_t1_physical_flow.py` fails on an earlier
-  citation. The other 8 groups wait on #537 (Phase B).
+- Coverage is 4 of 11 product groups with a routed stream, 3 of 11 with a
+  complete DRC/LVS/ERC record. `signoff/block-manifest.json` is unchanged:
+  items 2/3/4/11 stay uncited (`unmet`) until all 11 groups have passing
+  evidence; `tests/test_t1_physical_flow.py` fails on an earlier citation.
+  The other 7 groups and the citation decision are #587 (blocked on #580).
 - No timing closure, corners, "gf180mcu implementation" claim, or fidelity claim.
