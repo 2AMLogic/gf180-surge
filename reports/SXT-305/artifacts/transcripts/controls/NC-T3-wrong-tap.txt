@@ -1,0 +1,20 @@
+# SXT-305 live control: NC-T3-wrong-tap
+# target: /home/ubuntu/GitHub/gf180-surge/.loom/worktrees/issue-305/oracle/fetch_tap_prebuilt.sh sxt028c-tap  (script sha256 003a798aea1cbb30666267389c6500956f8e76e9e01fd83d5912eca79220a133)
+# host: loom-crew-8 | Linux 7.0.0-44-generic x86_64 | Ubuntu 24.04.5 LTS | 2026-12-27T23:10:23Z
+# isolated via ORACLE_MANIFEST=$CTL/manifest.json ORACLE_PREBUILT_ROOT=$CTL/root (venv and CPython symlinked from the real per-user install; vanilla build-py311/ and resources/ not linked)
+## manifest pins used (prebuilt_tap.sxt028c-tap.linux-x86_64)
+{"artifact":"ctl-t3.tar.gz","sha256":"8b00675330d0a58e19a203f78c998c0527dc0e0779d1076cc06708696d9b43c6","bytes":3882036,"uri":"artifact:evidence/SXT-305-CONTROL/not-in-any-store","tap_branch_commit":"dae1aee08e8292bc1f879a75915ce0e379437499","tap_version_string":"1.4.sxt028c-tap.dae1aee0","surgepy_sha256":"bb5ca185da0c27a8baa895998f21b9b47fccb870f0fc671f23c415187adb2ac6","build_dir_rel":"build-py311-sxt028c-tap"}
+## pre-placed tarball sha256
+8b00675330d0a58e19a203f78c998c0527dc0e0779d1076cc06708696d9b43c6    ctl-t3.tar.gz
+## command output
+```
+fetch_tap_prebuilt: ok  tap prebuilt sha256 8b00675330d0 matches the manifest
+fetch_tap_prebuilt: REFUSING: unpacked surgepy sha256 is 03426d99f2b36fcfbdfe032b54a0a954c32f199a9ef8013fd9d71bffb75f17c2, not the manifest's surgepy_sha256 bb5ca185da0c27a8baa895998f21b9b47fccb870f0fc671f23c415187adb2ac6. Overlay removed; nothing is installed under build-py311-sxt028c-tap.
+```
+## exit status: 2
+## non-symlink files under the scratch install root afterwards
+  ctl-t3.tar.gz
+  linux-x86_64/.installed-sha256
+## nothing under build-py311-sxt028c-tap: a later ORACLE_BUILD_DIR_REL=build-py311-sxt028c-tap cannot load this build
+## expected: REFUSING: unpacked surgepy sha256 is .* not the manifest's surgepy_sha256
+## control detected (refused): YES

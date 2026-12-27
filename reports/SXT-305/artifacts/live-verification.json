@@ -1,0 +1,281 @@
+{
+ "schema": "sxt-305-live-verification/1",
+ "issue": "SXT-305 / #305 (serves #94)",
+ "date": "2026-12-27",
+ "claim_scope": "availability of the rebuilt sxt028c-tap oracle to a fresh dispatch worker through the owner-selected route, and the transport's refusal behaviour. Not a re-grade, not a hash pair of record, and no fidelity, preset-support, musical-quality or distribution-licence conclusion. The rebuilt build is not the lost original.",
+ "host": {
+  "hostname": "loom-crew-8",
+  "uname": "Linux 7.0.0-44-generic x86_64",
+  "os": "Ubuntu 24.04.5 LTS",
+  "fresh_worker": true,
+  "fresh_worker_evidence": "no ~/.cache/gf180-surge-oracle/ existed on this host before step 01 (transcript 01 is the first install)"
+ },
+ "route": {
+  "selected": "option (a): private prebuilt tap artifact -- owner vote 2026-10-08 (joseph@2amlogic.com), status decided 1 of 2",
+  "identity_ruling": "operator r5-q85 option 1 (2026-11-04): the exact lost build from 21056f91 cannot be met; the oracle leg waits on the source rebuild under a new recorded identity, gated on equivalence (#565, PR #883). This record verifies that rebuilt identity.",
+  "store": "fleet artifact broker, by the artifact: URI recorded in store_manifest; never committed, never a public location",
+  "install": "oracle/fetch_tap_prebuilt.sh sxt028c-tap (over the prebuilt.linux-x86_64 root; sha256, member list and version string are verified before use); select with ORACLE_BUILD_DIR_REL=build-py311-sxt028c-tap",
+  "distribution_licence": "only original generator scripts are committed (licence route 1 of the #565 curation, DR-0006 amendment); engine source, patches, headers, presets and binaries stay external"
+ },
+ "identity": {
+  "artifact": "surge-oracle-tap-sxt028c-tap-dae1aee08e8292bc1f879a75915ce0e379437499-linux-x86_64.tar.gz",
+  "sha256": "036704cc61c260e233c81c5b8fa8c194bebffe1c37343eb4e4aee230cac61394",
+  "bytes": 3877036,
+  "uri": "artifact:evidence/2AMLogic__gf180-surge/03/036704cc61c260e233c81c5b8fa8c194bebffe1c37343eb4e4aee230cac61394",
+  "tap_branch": "sxt028c-tap",
+  "tap_branch_commit": "dae1aee08e8292bc1f879a75915ce0e379437499",
+  "tap_version_string": "1.4.sxt028c-tap.dae1aee0",
+  "surgepy_sha256": "bb5ca185da0c27a8baa895998f21b9b47fccb870f0fc671f23c415187adb2ac6",
+  "build_dir_rel": "build-py311-sxt028c-tap",
+  "tap_env_var": "SXT028C_TAP_DIR",
+  "engine_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+  "parent_is_pin": true,
+  "commits_on_top_of_pin": 1,
+  "submodules": "as oracle/manifest.json; verified at the pin before patching (provenance record engine.submodules)",
+  "tap_header": {
+   "path": "src/common/sxt028c_tap.h",
+   "sha256": "090be70c3527baf04340be1b6cc34eb9dd6bcfd3e28f497b4589f8cd3846c6e8"
+  },
+  "generator": {
+   "path": "oracle/sxt028c-tap/apply_tap_patch.py",
+   "sha256": "5c19a9819849cfe929eeaadf5b0261628d3dfe4ca3258f8915c607973983b90d",
+   "emits_header_sha256": "090be70c3527baf04340be1b6cc34eb9dd6bcfd3e28f497b4589f8cd3846c6e8"
+  },
+  "buildinfo_generator_sha256": "50fc6f03875e82fdb6d8cb21373eae240e0d5c292c5258cc1890d8b09ad702d2",
+  "buildinfo_generator_note": "BUILDINFO carries the pre-rename generator digest; the committed generator was renamed after the build and reproduces the tap branch byte for byte (reports/SXT-565/artifacts/tap-build-provenance-sxt028c-tap.json build.note). Both emit the same tap header digest.",
+  "built": "2026-12-27",
+  "built_in": "Ubuntu 24.04 dispatch worker (loom-crew-10), host toolchain g++ 13.3.0, Release, at most 2 jobs",
+  "provenance": "reports/SXT-565/artifacts/tap-build-provenance-sxt028c-tap.json",
+  "equivalence_gate": "reports/SXT-565/artifacts/gate-chorus.json",
+  "runtime": {
+   "sample_rate_hz": 48000,
+   "block_size_samples": 32,
+   "python": "3.11.16",
+   "numpy": "oracle/manifest.json prebuilt.linux-x86_64.numpy"
+  },
+  "lost_original": {
+   "availability": "not recoverable: existed only in a departed maintainer's local oracle checkout",
+   "branch_commit": "21056f915a214ebca18671abe98f5d3099fe1b38",
+   "header_sha256": "556581c658cf8d76392c99cf291ec07ada61a2b8b76d2d9525bfcbb2ab72d3ef",
+   "recorded_in": "reports/SXT-028c/EVIDENCE.md section 10, decision-records/0007",
+   "version_string": "1.4.sxt028c-tap.21056f915"
+  }
+ },
+ "transport": {
+  "script": "oracle/fetch_tap_prebuilt.sh",
+  "script_sha256_at_transcript": "003a798aea1cbb30666267389c6500956f8e76e9e01fd83d5912eca79220a133",
+  "script_sha256_note": "historical provenance stamp: the bytes the transcripts were taken against. Not a live pin; tests/test_sxt305.py pins behaviour.",
+  "checks_before_unpack": [
+   "archive sha256 == manifest prebuilt_tap.<variant>.linux-x86_64.sha256 (a mismatch deletes the download)",
+   "archive members == exactly BUILDINFO-<variant>.json + <build_dir_rel>/src/surge-python/surgepy.cpython-311-x86_64-linux-gnu.so",
+   "neither member already installed"
+  ],
+  "checks_before_import": [
+   "unpacked module sha256 == manifest surgepy_sha256",
+   "BUILDINFO engine_commit / tap_branch_commit / tap_version_string / surgepy_sha256 == manifest",
+   "the overlay is both members"
+  ],
+  "checks_through_engine": [
+   "surgepy.getVersion() == manifest tap_version_string",
+   "module loaded from under the overlay build dir",
+   "createSurge(48000).getSampleRate() == 48000"
+  ],
+  "refused_overlay_removed": true,
+  "changes_this_issue": [
+   "rollback on every refusal after unpacking begins",
+   "module-digest and BUILDINFO checks before the import",
+   "48 kHz assert",
+   "refuse a store client that returns without the artifact",
+   "closing hint no longer credits tools/render_aw49_reference.py with the sxt028c-tap build"
+  ]
+ },
+ "steps": [
+  {
+   "id": "01",
+   "name": "vanilla prebuilt install on the fresh worker",
+   "command": "oracle/fetch-and-build.sh --prebuilt",
+   "exit_status": 0,
+   "observed": {
+    "artifact_sha256": "d2cc702913c4b2d48054351f5447e09c07877364288adc5c46e5f509b777f571",
+    "engine_version": "1.4.HEAD.58914e59c",
+    "sr": "48000.0",
+    "block": "32"
+   },
+   "transcript": "transcripts/01-vanilla-install.txt"
+  },
+  {
+   "id": "02",
+   "name": "sxt028c-tap overlay install through the consumer path (broker fetch, then all transport checks)",
+   "command": "oracle/fetch_tap_prebuilt.sh sxt028c-tap",
+   "exit_status": 0,
+   "observed": {
+    "artifact_sha256": "036704cc61c260e233c81c5b8fa8c194bebffe1c37343eb4e4aee230cac61394",
+    "engine_version": "1.4.sxt028c-tap.dae1aee0",
+    "sr": "48000.0",
+    "block": "32"
+   },
+   "transcript": "transcripts/02-tap-overlay-install.txt"
+  },
+  {
+   "id": "03",
+   "name": "independent identity of the installed overlay",
+   "exit_status": 0,
+   "observed": {
+    "tarball_sha256_eq_manifest": true,
+    "module_sha256_eq_manifest": true,
+    "vanilla_module_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9"
+   },
+   "transcript": "transcripts/03-identity.txt"
+  },
+  {
+   "id": "04",
+   "name": "negative controls",
+   "exit_status": 0,
+   "record": "artifacts/negative-controls.json",
+   "transcripts": "transcripts/controls/"
+  },
+  {
+   "id": "05",
+   "name": "#94's unchanged fresh-render procedure against the overlay (availability smoke)",
+   "command": "$ORACLE_PYTHON tools/render_chorus_fixtures.py --out-dir <scratch> --presets fmcombo,fmtwang2,alienappears  (ORACLE_BUILD_DIR_REL=build-py311-sxt028c-tap)",
+   "exit_status": 0,
+   "transcript": "transcripts/05-render-smoke.txt"
+  },
+  {
+   "id": "06",
+   "name": "baseline oracle path preserved",
+   "exit_status": 0,
+   "observed": {
+    "baseline_files_identical_to_origin_main": [
+     "oracle/fetch-and-build.sh",
+     "oracle/manifest.json",
+     "oracle/oracle_common.py"
+    ],
+    "vanilla_module_sha256_after_overlay": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+    "default_build_dir_loads": "1.4.sxt028c-tap.dae1aee0",
+    "explicit_build_dir_loads": "1.4.sxt028c-tap.dae1aee0"
+   },
+   "transcript": "transcripts/06-baseline-preserved.txt"
+  }
+ ],
+ "render_smoke": {
+  "tool": "tools/render_chorus_fixtures.py (unmodified at this commit)",
+  "is_regrade": false,
+  "engine_identity_in_sidecars": {
+   "block_size_samples": 32,
+   "engine_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+   "engine_version_string": "1.4.sxt028c-tap.dae1aee0",
+   "sample_rate": 48000,
+   "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+   "tempo_bpm": 120
+  },
+  "determinism_gate": {
+   "repeats": 3,
+   "bit_identical_all_six": true
+  },
+  "fixtures": [
+   {
+    "fixture": "alienappears__seq-notes-coverage-v1",
+    "bus": "dry",
+    "committed_sha256": "275324d79c9c464aa65037b59307f13dd1e648f73c720f81722be5de7c89eb76",
+    "smoke_sha256": "275324d79c9c464aa65037b59307f13dd1e648f73c720f81722be5de7c89eb76",
+    "equal": true
+   },
+   {
+    "fixture": "alienappears__seq-notes-coverage-v1",
+    "bus": "wet",
+    "committed_sha256": "759895c4c0274d67f7e4d3d5d375af811b9191042782029f7c10e3dd045ce84e",
+    "smoke_sha256": "759895c4c0274d67f7e4d3d5d375af811b9191042782029f7c10e3dd045ce84e",
+    "equal": true
+   },
+   {
+    "fixture": "alienappears__seq-poly-8-v1",
+    "bus": "dry",
+    "committed_sha256": "f65caef6aa37e750012ed3808ce4a332ab01024efab33feba4753fedd94e4e84",
+    "smoke_sha256": "f65caef6aa37e750012ed3808ce4a332ab01024efab33feba4753fedd94e4e84",
+    "equal": true
+   },
+   {
+    "fixture": "alienappears__seq-poly-8-v1",
+    "bus": "wet",
+    "committed_sha256": "2c82f61625dc51633214e9c09dd0baf70869aced76d4ca0d9fad1d62a8d0d55e",
+    "smoke_sha256": "2c82f61625dc51633214e9c09dd0baf70869aced76d4ca0d9fad1d62a8d0d55e",
+    "equal": true
+   },
+   {
+    "fixture": "fmcombo__seq-notes-coverage-v1",
+    "bus": "dry",
+    "committed_sha256": "2f02477e8697e72c327609d4446be811fabfab4af9c8300a86569f5479a7d420",
+    "smoke_sha256": "2f02477e8697e72c327609d4446be811fabfab4af9c8300a86569f5479a7d420",
+    "equal": true
+   },
+   {
+    "fixture": "fmcombo__seq-notes-coverage-v1",
+    "bus": "wet",
+    "committed_sha256": "89d42e518eab60e28cac3e308dda7e3cce09e53d074264abb88f75fffbafe333",
+    "smoke_sha256": "89d42e518eab60e28cac3e308dda7e3cce09e53d074264abb88f75fffbafe333",
+    "equal": true
+   },
+   {
+    "fixture": "fmcombo__seq-poly-8-v1",
+    "bus": "dry",
+    "committed_sha256": "5405297df3f01786073cffc5f16f64d0fe19240d66ca028908a56743c2462a6b",
+    "smoke_sha256": "5405297df3f01786073cffc5f16f64d0fe19240d66ca028908a56743c2462a6b",
+    "equal": true
+   },
+   {
+    "fixture": "fmcombo__seq-poly-8-v1",
+    "bus": "wet",
+    "committed_sha256": "f1b6a0506c98444da021721f50adcac922120894e9b1ec67ee579d4269d77d83",
+    "smoke_sha256": "f1b6a0506c98444da021721f50adcac922120894e9b1ec67ee579d4269d77d83",
+    "equal": true
+   },
+   {
+    "fixture": "fmtwang2__seq-notes-coverage-v1",
+    "bus": "dry",
+    "committed_sha256": "12fbca1b65e3733aa9f8caab4d748a5d62efaa2fc69c161a17ea59081934cbe7",
+    "smoke_sha256": "12fbca1b65e3733aa9f8caab4d748a5d62efaa2fc69c161a17ea59081934cbe7",
+    "equal": true
+   },
+   {
+    "fixture": "fmtwang2__seq-notes-coverage-v1",
+    "bus": "wet",
+    "committed_sha256": "dea2a3350ba0a34ef3de88ac90c7a7572663620249ede962583d625f7b3fac8d",
+    "smoke_sha256": "dea2a3350ba0a34ef3de88ac90c7a7572663620249ede962583d625f7b3fac8d",
+    "equal": true
+   },
+   {
+    "fixture": "fmtwang2__seq-poly-8-v1",
+    "bus": "dry",
+    "committed_sha256": "3e579fbb7e61d0f9e3ada20024052e8a9c8bdc23a4636821441d5b85a80cf59f",
+    "smoke_sha256": "3e579fbb7e61d0f9e3ada20024052e8a9c8bdc23a4636821441d5b85a80cf59f",
+    "equal": true
+   },
+   {
+    "fixture": "fmtwang2__seq-poly-8-v1",
+    "bus": "wet",
+    "committed_sha256": "2bfc8311ce6db199eeea36c29c4b332a88229b5448256a05cdc9e58da0d3d1c1",
+    "smoke_sha256": "2bfc8311ce6db199eeea36c29c4b332a88229b5448256a05cdc9e58da0d3d1c1",
+    "equal": true
+   }
+  ],
+  "observation": "the smoke output reproduces the committed SXT-028c fixture WAV sha256s on this host, through the broker-installed overlay, with the rebuilt build named in every sidecar. Recorded as an availability observation only: no SXT-028c record is edited, re-pinned or re-graded here, and the hash pair of record is #94's to add after #888.",
+  "cross_host_note": "built on loom-crew-10 (provenance record), rendered here on loom-crew-8: one render on one other host of the same OS class with the same binary. Not a repeatability or cross-platform measurement."
+ },
+ "verdict": {
+  "availability": "PASS",
+  "re_grade_authorization": "BLOCKED"
+ },
+ "re_grade_authorization": {
+  "blocked_by": 888,
+  "s94_released": false,
+  "text": "DR-0006 amendment 2026-12-27 is PROPOSED: until the owner ratifies it (#888) no re-grade uses the rebuilt oracle. #94's hold is re-tracked from #305 to #888, not released; #94 stays open and owns its hash pair, control transcript and surgical re-pin."
+ },
+ "not_established": [
+  "fresh-render agreement of record (that is #94's re-grade; BLOCKED on #888)",
+  "the lost original's identity (21056f91\u2026): not recoverable; the rebuilt identity is a different build",
+  "cross-host or cross-platform repeatability; same-environment repeatability beyond the tool's own 3x gate",
+  "the AW-49 (sxt028a-tap) consumer path on this host (the #565 builder verified it on a scratch root; not re-run here)",
+  "fidelity, preset support, musical quality, distribution licence"
+ ]
+}

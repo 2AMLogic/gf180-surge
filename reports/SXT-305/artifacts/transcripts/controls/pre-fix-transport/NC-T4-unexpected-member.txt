@@ -1,0 +1,20 @@
+# SXT-305 live control: NC-T4-unexpected-member
+# target: /tmp/sxt305/prefix/oracle/fetch_tap_prebuilt.sh sxt028c-tap  (script sha256 57b77910f18d6e3652f872e20455a67aeef3b6747745644a2c23ec15177cdcd1)
+# host: loom-crew-8 | Linux 7.0.0-44-generic x86_64 | Ubuntu 24.04.5 LTS | 2026-12-27T23:10:29Z
+# isolated via ORACLE_MANIFEST=$CTL/manifest.json ORACLE_PREBUILT_ROOT=$CTL/root (venv and CPython symlinked from the real per-user install; vanilla build-py311/ and resources/ not linked)
+## manifest pins used (prebuilt_tap.sxt028c-tap.linux-x86_64)
+{"artifact":"ctl-t4.tar.gz","sha256":"33cedab25981c9f8c08ee1bf894fb8648ac8c97695c9fbbd75f856022e66526c","bytes":3880143,"uri":"artifact:evidence/SXT-305-CONTROL/not-in-any-store","tap_branch_commit":"dae1aee08e8292bc1f879a75915ce0e379437499","tap_version_string":"1.4.sxt028c-tap.dae1aee0","surgepy_sha256":"bb5ca185da0c27a8baa895998f21b9b47fccb870f0fc671f23c415187adb2ac6","build_dir_rel":"build-py311-sxt028c-tap"}
+## pre-placed tarball sha256
+33cedab25981c9f8c08ee1bf894fb8648ac8c97695c9fbbd75f856022e66526c    ctl-t4.tar.gz
+## command output
+```
+fetch_tap_prebuilt: ok  tap prebuilt sha256 33cedab25981 matches the manifest
+fetch_tap_prebuilt: REFUSING: ctl-t4.tar.gz holds unexpected members; not unpacking:
+./build-py311-sxt028c-tap/src/surge-python/surgepy.py
+```
+## exit status: 2
+## non-symlink files under the scratch install root afterwards
+  ctl-t4.tar.gz
+  linux-x86_64/.installed-sha256
+## nothing under build-py311-sxt028c-tap: a later ORACLE_BUILD_DIR_REL=build-py311-sxt028c-tap cannot load this build
+## finding (pre-#305 transport): refused before unpacking; nothing left behind (this path was already sound)

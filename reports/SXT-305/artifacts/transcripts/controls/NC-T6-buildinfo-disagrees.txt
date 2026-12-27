@@ -1,0 +1,21 @@
+# SXT-305 live control: NC-T6-buildinfo-disagrees
+# target: /home/ubuntu/GitHub/gf180-surge/.loom/worktrees/issue-305/oracle/fetch_tap_prebuilt.sh sxt028c-tap  (script sha256 003a798aea1cbb30666267389c6500956f8e76e9e01fd83d5912eca79220a133)
+# host: loom-crew-8 | Linux 7.0.0-44-generic x86_64 | Ubuntu 24.04.5 LTS | 2026-12-27T23:10:25Z
+# isolated via ORACLE_MANIFEST=$CTL/manifest.json ORACLE_PREBUILT_ROOT=$CTL/root (venv and CPython symlinked from the real per-user install; vanilla build-py311/ and resources/ not linked)
+## manifest pins used (prebuilt_tap.sxt028c-tap.linux-x86_64)
+{"artifact":"ctl-t6.tar.gz","sha256":"98696ec8f96edd9f3e3995e9041c8cbf44ddadbbd4cef11a3f2bd6ab254ea369","bytes":3879960,"uri":"artifact:evidence/SXT-305-CONTROL/not-in-any-store","tap_branch_commit":"dae1aee08e8292bc1f879a75915ce0e379437499","tap_version_string":"1.4.sxt028c-tap.dae1aee0","surgepy_sha256":"bb5ca185da0c27a8baa895998f21b9b47fccb870f0fc671f23c415187adb2ac6","build_dir_rel":"build-py311-sxt028c-tap"}
+## pre-placed tarball sha256
+98696ec8f96edd9f3e3995e9041c8cbf44ddadbbd4cef11a3f2bd6ab254ea369    ctl-t6.tar.gz
+## command output
+```
+fetch_tap_prebuilt: ok  tap prebuilt sha256 98696ec8f96e matches the manifest
+fetch_tap_prebuilt: REFUSING: BUILDINFO-sxt028c-tap.json disagrees with oracle/manifest.json. Overlay removed; nothing is installed under build-py311-sxt028c-tap:
+  tap_branch_commit: BUILDINFO says '0000000000000000000000000000000000000000', manifest says 'dae1aee08e8292bc1f879a75915ce0e379437499'
+```
+## exit status: 2
+## non-symlink files under the scratch install root afterwards
+  ctl-t6.tar.gz
+  linux-x86_64/.installed-sha256
+## nothing under build-py311-sxt028c-tap: a later ORACLE_BUILD_DIR_REL=build-py311-sxt028c-tap cannot load this build
+## expected: REFUSING: BUILDINFO-sxt028c-tap.json disagrees with oracle/manifest.json.*tap_branch_commit: BUILDINFO says '0000
+## control detected (refused): YES

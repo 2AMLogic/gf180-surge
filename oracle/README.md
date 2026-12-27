@@ -127,7 +127,10 @@ oracle/sxt028a-tap/build.sh        # -> <engine>/build-py311-aw49, version 1.4.s
 
 # 2. Use the private prebuilt overlay instead of building (broker, never public)
 ORACLE_PREBUILT_URL=<private store> oracle/fetch-and-build.sh --prebuilt   # vanilla root first
-oracle/fetch_tap_prebuilt.sh sxt028a-tap            # verified by sha256, member list and version string
+oracle/fetch_tap_prebuilt.sh sxt028a-tap            # -> build-py311-aw49
+oracle/fetch_tap_prebuilt.sh sxt028c-tap            # -> build-py311-sxt028c-tap (the #94 Chorus re-render build)
+# both verified by archive sha256, member list, unpacked module digest, BUILDINFO, the
+# engine's own version string and 48 kHz; a refused overlay is removed again (#305)
 
 # 3. The equivalence gate and its negative controls
 python3 oracle/sxt565_equivalence_gate.py aw49   --fresh-dir <tapped render dir> --out <json>
@@ -147,11 +150,28 @@ python3 oracle/sxt565_equivalence_gate.py chorus --fresh-dir <taps-on> --taps-of
   never replaces the vanilla `build-py311/` or `resources/`, and the baseline
   pin and drift gate of `fetch-and-build.sh` are untouched. Selection is
   explicit by variant (`tools/render_aw49_reference.py` selects
-  `build-py311-aw49` by default; other tools take
+  `build-py311-aw49` by default; nothing selects `build-py311-sxt028c-tap`
+  by default — `tools/render_chorus_fixtures.py` and every other tool take
   `ORACLE_BUILD_DIR_REL=build-py311-sxt028c-tap`).
+- `fetch_tap_prebuilt.sh` fails closed, exit 2, and a refusal holds: before
+  unpacking it checks the archive sha256 against the manifest (a mismatch
+  deletes the download) and the member list against exactly the two files;
+  before the engine is loaded it checks the unpacked module's sha256 against
+  the manifest's `surgepy_sha256` and the shipped `BUILDINFO-<variant>.json`
+  against the manifest's `engine_commit` / `tap_branch_commit` /
+  `tap_version_string` / `surgepy_sha256`; through the engine it checks the
+  version string, the load origin and 48 kHz. Any refusal after unpacking
+  has begun removes the overlay, so a baseline-only or wrong-tap build is
+  never left under the build directory a later `ORACLE_BUILD_DIR_REL` would
+  load; a second install refuses to overwrite. The refusals are exercised
+  hermetically by `tests/test_sxt305.py` and were demonstrated live on a
+  fresh dispatch worker (`reports/SXT-305/EVIDENCE.md`, which also records
+  the pre-#305 behaviour this replaced).
 - A rebuilt oracle is not the oracle of record for any re-grade until
-  DR-0006's amendment is ratified; see `reports/SXT-565/EVIDENCE.md` for the
-  gate result and what it does not establish.
+  DR-0006's amendment is ratified (#888); see `reports/SXT-565/EVIDENCE.md`
+  for the gate result and what it does not establish. Availability of the
+  `sxt028c-tap` overlay to a fresh worker is recorded separately in
+  `reports/SXT-305/EVIDENCE.md`; that record establishes availability only.
 
 ## Semantics pinned by this oracle
 
