@@ -43,7 +43,6 @@ case "$(uname -s)-$(uname -m)" in
   *) die "no tap prebuilt for $(uname -s)-$(uname -m); only linux-x86_64 is built" ;;
 esac
 command -v python3 >/dev/null 2>&1 || die "python3 not found (needed to read the manifest)"
-command -v klt >/dev/null 2>&1 || die "klt not found on PATH (klt artifact get fetches from the broker)"
 
 # ---- pins --------------------------------------------------------------------
 ENTRY="$(python3 - "$MANIFEST" "$VARIANT" "$PLATFORM" <<'PYEOF'
@@ -68,6 +67,7 @@ VENV="$BASE/venv"
 # ---- fetch + verify BEFORE unpacking -------------------------------------------
 DL="$BASE/$PB_ART"
 if [ ! -f "$DL" ] || [ "$(sha256_of "$DL")" != "$PB_SHA" ]; then
+  command -v klt >/dev/null 2>&1 || die "klt not found on PATH (klt artifact get fetches from the broker)"
   info "fetching $PB_ART from the fleet artifact broker"
   klt artifact get "$PB_URI" -o "$DL" --force || die "klt artifact get failed (is \$KLT_ARTIFACT_BROKER set on this worker?)"
 fi
