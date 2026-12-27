@@ -710,7 +710,7 @@
         "role": "testbench",
         "path": "tests/test_reports_duplicate_guard.py",
         "passed": true,
-        "content_hash": "sha256:fe67776e7d96c97a8d9123d308a287212e25eb2a7454dcdb1e80f33435c6bc4b"
+        "content_hash": "sha256:02fc81c411bb2418d05262a071b96fd599fccad2ad3c5f3928838dac6fbd2972"
       },
       {
         "check": "present",
