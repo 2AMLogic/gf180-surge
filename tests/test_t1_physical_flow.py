@@ -24,6 +24,7 @@ import copy
 import gzip
 import hashlib
 import json
+import os
 import pathlib
 import re
 import runpy
@@ -31,6 +32,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 from unittest.mock import patch
 
@@ -1491,23 +1493,26 @@ class T1PhysicalPNRTrials(unittest.TestCase):
         self.assertEqual(measurements(trial), base_sites)
 
 
-# #827 -- the relative-argv convention #826 established for the two
-# `pin_geometry_probe.py` calls in `trial.py`: the probe records its argv as
+# #827 -- the relative-argv convention #826 established for the
+# `pin_geometry_probe.py` launch in `trial.py`: the probe records its argv as
 # given, so running from the trial directory (`cwd=tdir`) under bare names
 # keeps absolute host paths out of a produced record's `provenance.argv`.
+# #881 -- the full flow and --rerun-geometry share one launcher, so the
+# launch is stated once (PROBE_CALL_SITES) and both paths are checked
+# through it with `subprocess.run` mocked (T1PhysicalTrialProbeLaunch).
 TRIAL_PY = BASE / "trial.py"
 PROBE_SCRIPT = "pin_geometry_probe.py"
 PROBE_PATH_FLAGS = ("--stream", "--out", "--conn")
-PROBE_CALL_SITES = 2  # the full flow and --rerun-geometry
-# One call site of trial.py as of 32e7c566, before #826 made both relative.
-PRE_826_PROBE_CALL = '''
-gp = subprocess.run(
-    [sys.executable, str(HERE / "pin_geometry_probe.py"), group,
-     "--stream", str(tdir / f"{group}.gds.gz"), "--out",
-     str(tdir / "pin_geometry_probe.json"), "--conn",
-     str(tdir / "open_pin_probe.json")],
-    cwd=ROOT, capture_output=True, text=True, env=os.environ)
-'''
+PROBE_CALL_SITES = 1  # the launcher the full flow and --rerun-geometry share
+# The launcher as of 32e7c566, before #826 made it relative: cwd=ROOT and
+# str(tdir / ...) values, applied to the shared launch by the control below.
+PRE_826_LAUNCH_REWRITES = (
+    ("cwd=tdir, capture_output=True", "cwd=ROOT, capture_output=True"),
+    ('f"{group}.gds.gz"', 'str(tdir / f"{group}.gds.gz")'),
+    ('"pin_geometry_probe.json"', 'str(tdir / "pin_geometry_probe.json")'),
+    ('"open_pin_probe.json"', 'str(tdir / "open_pin_probe.json")'),
+)
+TRIAL_GROUP = "ext_mem_instr"  # the group the #804 trials run on
 
 
 def _argv_list(call):
@@ -1586,13 +1591,32 @@ def probe_argv_problems(source):
     return v
 
 
+def launch_segment(source):
+    """The source text of `source`'s single probe launch."""
+    return ast.get_source_segment(source, probe_calls(ast.parse(source))[0])
+
+
+def rewrite_launch(source, *rewrites):
+    """`source` with each (old, new) pair applied once inside its probe
+    launch and nowhere else; a pair not matching exactly once there is an
+    error, never a silent no-op."""
+    segment = launch_segment(source)
+    for old, new in rewrites:
+        if segment.count(old) != 1:
+            raise AssertionError(f"{old!r} found {segment.count(old)} times "
+                                 f"in the probe launch, want once")
+        segment = segment.replace(old, new)
+    return source.replace(launch_segment(source), segment, 1)
+
+
 class T1PhysicalTrialProbeArgv(unittest.TestCase):
     """#827: `trial.py` invokes `pin_geometry_probe.py` under relative
-    argv from the trial directory (#826), checked live at the source level."""
+    argv from the trial directory (#826), through one launcher shared by
+    both trial paths (#881), checked live at the source level."""
 
     def test_probe_calls_run_from_trial_dir_under_relative_names(self):
-        """Proves only the *invocation shape* of the two
-        `pin_geometry_probe.py` calls in `signoff/t1-physical/trial.py`
+        """Proves only the *invocation shape* of the one
+        `pin_geometry_probe.py` launch in `signoff/t1-physical/trial.py`
         (#815 AC1, promoted from a one-shot grep): `cwd=tdir` and bare
         `--stream` / `--out` / `--conn` names. It proves only that shape --
         never that a produced record is host-neutral, which needs a real
@@ -1600,29 +1624,28 @@ class T1PhysicalTrialProbeArgv(unittest.TestCase):
         self.assertEqual(probe_argv_problems(TRIAL_PY.read_text()), [])
 
     def test_negative_control_pre826_absolute_argv_is_rejected(self):
-        # Both call sites as of 32e7c566, before #826: cwd=ROOT and
-        # str(tdir / ...) values. The checker must name every defect.
-        bad = probe_argv_problems(PRE_826_PROBE_CALL * 2)
-        self.assertEqual(len(bad), 8, bad)
-        self.assertEqual(sum("cwd=ROOT, want cwd=tdir" in x for x in bad), 2)
+        # The shared launch rewritten as the 32e7c566 call site, before
+        # #826: cwd=ROOT and str(tdir / ...) values. The checker must name
+        # the working-directory defect and all three path defects.
+        bad = probe_argv_problems(
+            rewrite_launch(TRIAL_PY.read_text(), *PRE_826_LAUNCH_REWRITES))
+        self.assertEqual(len(bad), 4, bad)
+        self.assertEqual(sum("cwd=ROOT, want cwd=tdir" in x for x in bad), 1)
         for flag in PROBE_PATH_FLAGS:
             self.assertEqual(
-                sum(f"{flag} value str(tdir / " in x for x in bad), 2, bad)
+                sum(f"{flag} value str(tdir / " in x for x in bad), 1, bad)
 
     def test_negative_control_added_call_site_fails_the_count(self):
-        # A third, well-formed call site changes nothing but the count.
+        # A second, well-formed launch changes nothing but the count: the
+        # pre-#881 shape, one launch copied into each trial path.
         src = TRIAL_PY.read_text()
-        site = ast.get_source_segment(src, probe_calls(ast.parse(src))[0])
         self.assertEqual(
-            probe_argv_problems(src + "\n" + site + "\n"),
-            [f"found 3 {PROBE_SCRIPT} call sites, want {PROBE_CALL_SITES}"])
+            probe_argv_problems(src + "\n" + launch_segment(src) + "\n"),
+            [f"found 2 {PROBE_SCRIPT} call sites, want {PROBE_CALL_SITES}"])
 
     def test_negative_control_each_non_relative_form_is_rejected(self):
-        # One known-good call site, twice, with one defect introduced at a
-        # time: each form is rejected, and only for its own defect.
-        src = TRIAL_PY.read_text()
-        good = ast.get_source_segment(src, probe_calls(ast.parse(src))[0])
-        self.assertEqual(probe_argv_problems(good + "\n" + good), [])
+        # The known-good launch with one defect introduced at a time: each
+        # form is rejected, and only for its own defect.
         for old, new, want in (
                 ('f"{group}.gds.gz"', '"/home/ubuntu/trial/x.gds.gz"',
                  "is an absolute path"),
@@ -1632,9 +1655,102 @@ class T1PhysicalTrialProbeArgv(unittest.TestCase):
                 ('f"{group}.gds.gz"', 'f"{tdir / group}.gds.gz"',
                  "is an f-string of something other than a bare name"),
                 ('"--conn"', '"--input"', "no --conn argument")):
-            bad = probe_argv_problems((good + "\n" + good).replace(old, new))
-            self.assertEqual(len(bad), 2, (new, bad))
-            self.assertTrue(all(want in x for x in bad), (new, bad))
+            bad = probe_argv_problems(
+                rewrite_launch(TRIAL_PY.read_text(), (old, new)))
+            self.assertEqual(len(bad), 1, (new, bad))
+            self.assertIn(want, bad[0])
+
+
+class T1PhysicalTrialProbeLaunch(unittest.TestCase):
+    """#881: both `trial.py` paths (the full flow and --rerun-geometry)
+    launch `pin_geometry_probe.py` once, with the same argv, working
+    directory and options -- `trial.py` run from a scratch tree with klt,
+    the connectivity probe and `subprocess.run` mocked. Proves the launch
+    shape only: no probe, klt, PDK or P&R runs, and nothing about a produced
+    record."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = pathlib.Path(tmp.name)
+        self.base = self.root / "signoff" / "t1-physical"
+        self.base.mkdir(parents=True)
+        for name in ("trial.py", "regen.py", "open_pin_probe.py"):
+            shutil.copyfile(BASE / name, self.base / name)
+        shutil.copyfile(ROOT / "signoff/requirements.txt",
+                        self.root / "signoff/requirements.txt")
+        (self.base / TRIAL_GROUP).mkdir()
+        shutil.copyfile(BASE / TRIAL_GROUP / "request.json",
+                        self.base / TRIAL_GROUP / "request.json")
+        self.tdir = self.base / "trials" / TRIAL_GROUP / "probe-launch"
+        (self.tdir / ".klt" / "place-and-route").mkdir(parents=True)
+        for name in (f"{TRIAL_GROUP}.gds", f"{TRIAL_GROUP}.v"):
+            (self.tdir / ".klt" / "place-and-route" / name).write_text("x")
+        (self.tdir / "open_pin_probe.json").write_text(json.dumps({
+            "findings": [], "summary": {"single_pin_nets": 0},
+            "pins_examined": {"input": 1}}))
+        self.launches = []
+        self.klt_verbs = []
+
+    def fake_run(self, cmd, **kwargs):
+        if cmd[0] == "uvx":
+            self.klt_verbs.append(cmd[4])
+            return subprocess.CompletedProcess(cmd, 0, "{}", "")
+        self.assertEqual(cmd[0], sys.executable, cmd)
+        self.assertTrue(cmd[1].endswith(PROBE_SCRIPT), cmd)
+        self.launches.append((
+            cmd, kwargs.get("cwd"),
+            {**{k: v for k, v in kwargs.items() if k not in ("cwd", "env")},
+             "env is os.environ": kwargs.get("env") is os.environ}))
+        (self.tdir / "pin_geometry_probe.json").write_text(json.dumps(
+            {"summary": {"masters_with_isolated_inputs": []}}))
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    def invoke(self, *flags):
+        argv = [str(self.base / "trial.py"), TRIAL_GROUP, "probe-launch",
+                "--set", "seed=2", *flags]
+        fake_probe = types.SimpleNamespace(probe=lambda *a, **k: None)
+        with patch.object(sys, "argv", argv), \
+                patch.object(sys, "path", list(sys.path)), \
+                patch.dict(sys.modules, {"open_pin_probe": fake_probe}), \
+                patch.dict(os.environ, {"PDK_ROOT": "/nonexistent"}), \
+                patch("subprocess.run", side_effect=self.fake_run):
+            runpy.run_path(str(self.base / "trial.py"), run_name="__main__")
+
+    def assert_one_launch(self):
+        self.assertEqual(len(self.launches), 1, self.launches)
+        self.assertEqual(self.launches[0], (
+            [sys.executable, str(self.base / PROBE_SCRIPT), TRIAL_GROUP,
+             "--stream", f"{TRIAL_GROUP}.gds.gz", "--out",
+             "pin_geometry_probe.json", "--conn", "open_pin_probe.json"],
+            self.tdir,
+            {"capture_output": True, "text": True,
+             "env is os.environ": True}))
+
+    def test_both_paths_launch_the_probe_identically_from_the_trial_dir(self):
+        self.invoke()
+        self.assert_one_launch()
+        self.assertEqual(self.klt_verbs, ["place-and-route", "drc", "lvs"])
+        full = self.launches[0]
+        self.launches.clear()
+        self.invoke("--rerun-geometry")
+        self.assertEqual(self.klt_verbs, ["place-and-route", "drc", "lvs"])
+        self.assert_one_launch()
+        self.assertEqual(self.launches[0], full)
+        run = json.loads((self.tdir / "run.json").read_text())
+        self.assertEqual([c["step"] for c in run["commands"]].count(
+            "pin-geometry-probe"), 2)
+
+    def test_negative_control_mutated_launch_fails_the_shape_check(self):
+        # The shared launch with #826 undone (cwd=ROOT, absolute names) is
+        # still one launch the full flow runs; the shape check must
+        # reject it.
+        (self.base / "trial.py").write_text(rewrite_launch(
+            TRIAL_PY.read_text(), *PRE_826_LAUNCH_REWRITES))
+        self.invoke()
+        self.assertEqual(len(self.launches), 1)
+        with self.assertRaises(AssertionError):
+            self.assert_one_launch()
 
 
 if __name__ == "__main__":
