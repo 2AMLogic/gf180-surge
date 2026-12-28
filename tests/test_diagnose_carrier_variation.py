@@ -54,10 +54,10 @@ def per_render(rb):
 
 
 def entry(dry_n, wet_n=2, effective=True, dep=(), original=False):
-    before = {"a": 1.0, "b": 2.0}
-    after = {"a": 0.0 if effective and not original else 1.0, "b": 2.0}
+    before = {"a": 1.0, "s0.o0.type": 7.0, "s0.drift": 0.01, "s1.drift": 0.0}
+    after = dict(before, a=0.0 if effective and not original else 1.0)
     for d in dep:
-        before[d], after[d] = 0.0, 1.0
+        after[d] = 1.0
     declared = {} if original else {"a": {"before": 1.0, "after": after["a"]}}
     rb = {"declared": declared, "applied": not original,
           "candidates_before": before, "candidates_after": after}
@@ -80,11 +80,14 @@ def positive_rows():
 
 def drift_entry(dry_n, effective=True):
     row = entry(dry_n)
-    before = {"s0.drift": 0.01, "s1.drift": 0.0}
-    after = dict.fromkeys(before, 0.0) if effective else before.copy()
-    row["readback"].update(
-        candidates_before=before, candidates_after=after,
-        declared={k: {"before": before[k], "after": after[k]} for k in before})
+    rb = row["readback"]
+    before = rb["candidates_before"]
+    after = before.copy()
+    names = ("s0.drift", "s1.drift")
+    if effective:
+        after.update(dict.fromkeys(names, 0.0))
+    rb.update(candidates_after=after,
+              declared={k: {"before": before[k], "after": after[k]} for k in names})
     return row
 
 
@@ -108,11 +111,6 @@ def good_shards(base, stable_factor=None):
         n = 1 if v["id"] == stable_factor else 4
         make_entry = drift_entry if v["id"] == "drift_all_osc" else entry
         s["variants"][v["id"]] = {q: make_entry(n) for q in SEQS}
-    for q in SEQS:
-        original = s["variants"]["original"][q]["readback"]
-        baseline = s["variants"]["drift_all_osc"][q]["readback"]["candidates_before"]
-        original["candidates_before"].update(baseline)
-        original["candidates_after"].update(baseline)
     return s
 
 
@@ -267,7 +265,7 @@ def test_loader_dependent_change_is_disclosed():
 def test_loader_dependent_surfaces_in_limits(tmp_path):
     s = good_shards(tmp_path, "drift_all_osc")
     s["variants"]["unison_voices_s0_o0"] = {
-        q: entry(4, dep=("x",)) for q in SEQS}
+        q: entry(4, dep=("s0.o0.type",)) for q in SEQS}
     r = dcv.evaluate(s, base=tmp_path)
     assert any("unison_voices_s0_o0" in m and "not isolated" in m
                for m in r["limits"])
@@ -721,6 +719,82 @@ def test_last_readback_alone_cannot_identify_a_factor(tmp_path, who):
     assert result["status"] == "NO_VERDICT" and fid in result["incomplete_factors"]
 
 
+@pytest.mark.parametrize("defect", ["dependent_change", "original_baseline", "variant_baseline"])
+def test_drift_attribution_uses_all_watched_states(tmp_path, defect):
+    data = good_shards(tmp_path, "drift_all_osc")
+    for seq in SEQS:
+        subject = "original" if defect == "original_baseline" else "drift_all_osc"
+        row = data["variants"][subject][seq]
+        last = row["readback"]
+        early = copy.deepcopy(last)
+        if defect == "dependent_change":
+            early["candidates_after"]["s0.o0.type"] = 1.0
+        else:
+            name = "s0.drift" if subject == "original" else "s0.o0.type"
+            early["candidates_before"][name] = early["candidates_after"][name] = 0.0
+        renders = row["readbacks"][0]["renders"]
+        row["readbacks"] = [{"readback": early, "renders": renders[:-1]},
+                            {"readback": last, "renders": renders[-1:]}]
+    plan = dcv.plan()
+    write_run(tmp_path, plan, data)
+    result = dcv.assemble(plan, base=tmp_path)
+    assert result["batch_binding"]["status"] == "PASS"
+    assert result["status"] == "NO_VERDICT" and result["conclusion"] is None
+    assert "contributing_factors" not in result
+    drift = next(r for r in result["factors"] if r["factor"] == "drift_all_osc")
+    for seq, observed in drift["sequences"].items():
+        assert observed["dry"] == data["variants"]["drift_all_osc"][seq]["dry"]
+        assert observed["readbacks"] == data["variants"]["drift_all_osc"][seq]["readbacks"]
+        assert result["original"][seq]["readbacks"] == data["variants"]["original"][seq]["readbacks"]
+        if defect == "dependent_change":
+            assert observed["isolation"]["loader_dependent_changes"] == ["s0.o0.type"]
+            assert observed["isolation"]["dependent_changes_by_group"] == [{
+                "first_render": {"phase": "gate", "bus": "wet", "rep": 1},
+                "parameters": ["s0.o0.type"]}]
+            assert any("s0.o0.type" in limit for limit in result["limits"])
+        else:
+            assert "wet bus, gate repetition 1" in observed["reason"]
+
+
+def test_watched_changes_include_added_and_removed_handles(tmp_path):
+    data = good_shards(tmp_path, "drift_all_osc")
+    row = data["variants"]["drift_all_osc"][SEQS[0]]
+    first = copy.deepcopy(row["readback"])
+    first["candidates_after"]["new.slot"] = 1.0
+    del row["readback"]["candidates_after"]["s0.o0.type"]
+    renders = row["readbacks"][0]["renders"]
+    row["readbacks"] = [{"readback": first, "renders": renders[:1]},
+                        {"readback": row["readback"], "renders": renders[1:]}]
+    result = dcv.evaluate(data, base=tmp_path)
+    assert result["status"] == "NO_VERDICT"
+    drift = next(r for r in result["factors"] if r["factor"] == "drift_all_osc")
+    assert drift["sequences"][SEQS[0]]["isolation"]["loader_dependent_changes"] == [
+        "new.slot", "s0.o0.type"]
+
+
+@pytest.mark.parametrize("defect", ["unreadable", "unbound_summary", "duplicate_rep", "missing_rep"])
+def test_incomplete_render_state_refuses_attribution(tmp_path, defect):
+    data = good_shards(tmp_path, "drift_all_osc")
+    row = data["variants"]["drift_all_osc"][SEQS[0]]
+    group = row["readbacks"][0]
+    if defect == "unreadable":
+        for variant in ("original", "drift_all_osc"):
+            rb = data["variants"][variant][SEQS[0]]["readback"]
+            rb["candidates_before"]["s0.o0.type"] = rb["candidates_after"]["s0.o0.type"] = "unreadable"
+    elif defect == "unbound_summary":
+        row["readback"] = copy.deepcopy(group["readback"])
+        row["readback"]["candidates_after"]["s0.o0.type"] = 1.0
+    elif defect == "duplicate_rep":
+        group["renders"][-1] = group["renders"][0]
+    else:
+        group["renders"].pop()
+    result = dcv.evaluate(data, base=tmp_path)
+    assert result["status"] == "NO_VERDICT" and result["conclusion"] is None
+    drift = next(r for r in result["factors"] if r["factor"] == "drift_all_osc")
+    observed = drift["sequences"][SEQS[0]]
+    assert observed["status"] == "NO_VERDICT" and observed["dry"] == row["dry"]
+
+
 # ---- batch job script (tools/diagnose_carrier_variation_batch.sh) ---------
 #
 # Hermetic: a fake job tree stands in for the Spot instance.  The installer,
@@ -983,31 +1057,34 @@ def test_batch_job_argument_selects_a_plan_subset_in_plan_order(tmp_path):
     p, log = run_batch(root, second, first)
     assert p.returncode == 0 and log["summary"]["shards_attempted"] == 2
     assert [s["job_id"] for s in log["shards"]] == [first, second]
-    for args in (("novuo:not-in-plan:x",), (first, first)):
-        p, log = run_batch(root, *args)
-        assert p.returncode != 0 and log["status"] == "BLOCKED"
-        assert log["shards"] == []
 
 
-def test_stage_script_refuses_a_missing_or_mismatched_prebuilt_store(tmp_path):
-    import subprocess
-    store = tmp_path / "store"
-    art = json.loads(Path(REPO, "oracle", "manifest.json").read_text())["prebuilt"]["linux-x86_64"]["artifact"]
-    env = dict(os.environ, ORACLE_PREBUILT_URL=str(store))
-    cmd = [STAGE, str(tmp_path / "out.tar.gz")]
-    p = subprocess.run(cmd, env=env, capture_output=True, text=True, check=False)
-    assert p.returncode == 2 and "prebuilt oracle not found" in p.stderr
-    store.mkdir()
-    (store / art).write_bytes(b"not the pinned artifact")
-    p = subprocess.run(cmd, env=env, capture_output=True, text=True, check=False)
-    assert p.returncode == 2 and "prebuilt sha256 mismatch" in p.stderr
-    assert not (tmp_path / "out.tar.gz").exists()
+@pytest.mark.parametrize("jobs", [("novuo:not-in-plan:x",), ("positive-controls",) * 2])
+def test_batch_rejects_invalid_selection(tmp_path, jobs):
+    root, _ = fake_job_tree(tmp_path)
+    p, log = run_batch(root, *jobs)
+    assert p.returncode != 0 and log["status"] == "BLOCKED"
+    assert log["shards"] == []
 
 
-def test_stage_validates_the_selected_commit_before_publishing(tmp_path):
+def test_batch_retry_preserves_the_first_log_and_shard(tmp_path):
+    root, _ = fake_job_tree(tmp_path)
+    job = "positive-controls"
+    p, log = run_batch(root, job)
+    assert p.returncode == 0 and log["status"] == "PASS"
+    files = [root / NOVUO / "batch-shard-log.json", root / log["shards"][0]["output"]]
+    original = [path.read_bytes() for path in files]
+    assert hashlib.sha256(original[1]).hexdigest() == log["shards"][0]["output_sha256"]
+    p, _ = run_batch(root, job)
+    assert p.returncode != 0
+    assert [path.read_bytes() for path in files] == original
+    assert (root / NOVUO / "calls.txt").read_text().splitlines() == [job]
+
+
+@pytest.fixture
+def staged_revisions(tmp_path):
     import shutil
     import subprocess
-    import tarfile
 
     root = tmp_path / "repo"
     root.mkdir()
@@ -1055,23 +1132,60 @@ def test_stage_validates_the_selected_commit_before_publishing(tmp_path):
 
     output = tmp_path / "archive.tar.gz"
 
-    def stage(revision):
+    def stage(revision, location=store):
         return subprocess.run([root / "tools" / Path(STAGE).name, output, "--commit", revision],
-                              env=dict(os.environ, ORACLE_PREBUILT_URL=str(store)),
+                              env=dict(os.environ, ORACLE_PREBUILT_URL=str(location)),
                               capture_output=True, text=True)
 
+    return stage, valid, broken, store / "historical.tar.gz", output
+
+
+def test_stage_validates_the_selected_commit_before_publishing(staged_revisions):
+    import tarfile
+    stage, valid, broken, path, output = staged_revisions
     result = stage(broken)
     assert result.returncode != 0 and "differs from plan()" in result.stderr
     assert not output.exists() and "Submit" not in result.stdout
+    result = stage(valid, path.with_suffix(".absent"))
+    assert result.returncode == 2 and "prebuilt oracle not found" in result.stderr
+    assert not output.exists()
     result = stage(valid[:12])
     assert result.returncode == 0 and valid in result.stdout, result.stderr
     with tarfile.open(output) as archive:
-        assert archive.extractfile("./oracle/build/prebuilt/historical.tar.gz").read() == artifact
+        assert archive.extractfile("./oracle/build/prebuilt/historical.tar.gz").read() == path.read_bytes()
         staged = json.load(archive.extractfile("./oracle/manifest.json"))
         assert staged["prebuilt"]["linux-x86_64"]["artifact"] == "historical.tar.gz"
         assert json.load(archive.extractfile(f"./{NOVUO}/plan.json")) == dcv.plan()
     before = output.read_bytes()
-    (store / "historical.tar.gz").write_bytes(b"wrong artifact")
+    path.write_bytes(b"wrong artifact")
     result = stage(valid)
+    assert result.returncode != 0 and "sha256 mismatch" in result.stderr
+    assert output.read_bytes() == before and "Submit" not in result.stdout
+
+
+@pytest.mark.parametrize("form", ["file", "file_uri", "directory_uri", "https", "http"])
+def test_stage_fetches_the_selected_artifact_from_private_store(staged_revisions, form, monkeypatch):
+    import tarfile
+    stage, valid, _, path, output = staged_revisions
+    if form in ("https", "http"):
+        # Exercise curl's request locally. Only the transport is doubled.
+        url = f"{form}://store.invalid/private/"
+        curl = path.parent / "curl"
+        curl.write_text('#!/bin/sh\n[ "$1" = -fsSL ] && [ "$2" = -o ] && '
+                        '[ "$4" = "$EXPECTED_URL" ] || exit 1\ncp -- "$SOURCE" "$3"\n')
+        curl.chmod(0o755)
+        monkeypatch.setenv("PATH", str(path.parent) + os.pathsep + os.environ["PATH"])
+        monkeypatch.setenv("EXPECTED_URL", url + path.name)
+        monkeypatch.setenv("SOURCE", str(path))
+        location = url
+    else:
+        location = {"file": path, "file_uri": path.as_uri(), "directory_uri": path.parent.as_uri()}[form]
+    result = stage(valid, location)
+    assert result.returncode == 0, result.stderr
+    with tarfile.open(output) as archive:
+        assert archive.extractfile("./oracle/build/prebuilt/" + path.name).read() == path.read_bytes()
+    before = output.read_bytes()
+    path.write_bytes(b"incorrect bytes")
+    result = stage(valid, location)
     assert result.returncode != 0 and "sha256 mismatch" in result.stderr
     assert output.read_bytes() == before and "Submit" not in result.stdout

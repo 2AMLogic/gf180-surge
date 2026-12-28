@@ -66,16 +66,19 @@ MANIFEST="$TREE/oracle/manifest.json"
 ART="$(jq -er '.prebuilt["linux-x86_64"].artifact | select(test("^[a-zA-Z0-9][a-zA-Z0-9._-]*$"))' "$MANIFEST")"
 ART_SHA="$(jq -er '.prebuilt["linux-x86_64"].sha256 | select(test("^[0-9a-f]{64}$"))' "$MANIFEST")"
 STORE="${ORACLE_PREBUILT_URL:?ORACLE_PREBUILT_URL is unset: the private store holding $ART}"
-SRC="$STORE"
-if [ -d "$STORE" ]; then
-  SRC="$STORE/$ART"
-fi
-[ -f "$SRC" ] || { echo "prebuilt oracle not found: $SRC" >&2; exit 2; }
 mkdir -p "$TREE/oracle/build/prebuilt"
 STAGED="$TREE/oracle/build/prebuilt/$ART"
-cp -- "$SRC" "$STAGED"
+case "$STORE" in
+  http://*|https://*) curl -fsSL -o "$STAGED" "${STORE%/}/$ART" ;;
+  *)
+    src="${STORE#file://}"
+    if [ -d "$src" ]; then src="$src/$ART"; fi
+    [ -f "$src" ] || { echo "prebuilt oracle not found: $ART" >&2; exit 2; }
+    cp -- "$src" "$STAGED"
+    ;;
+esac
 [ "$(sha256sum -- "$STAGED" | cut -d' ' -f1)" = "$ART_SHA" ] \
-  || { echo "prebuilt sha256 mismatch against oracle/manifest.json: $SRC" >&2; exit 2; }
+  || { echo "prebuilt sha256 mismatch against oracle/manifest.json: $ART" >&2; exit 2; }
 
 tar -czf "$STAGE/source.tar.gz" -C "$TREE" .
 mv -f -- "$STAGE/source.tar.gz" "$OUT"

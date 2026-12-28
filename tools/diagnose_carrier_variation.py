@@ -289,28 +289,21 @@ def classify_positive_controls(rows):
     return {"status": "PASS", "reason": "all three wet sha256 re-derived", "rows": rows}
 
 
+def changed_candidates(before, after):
+    """Watched parameters whose value or presence changed."""
+    return (before.keys() ^ after.keys()) | {
+        key for key in before.keys() & after.keys() if before[key] != after[key]}
+
+
 def isolation_audit(readback):
-    """From a variant's read-back, report the isolation facts.
-
-    readback = {"declared": {param: {"before":..,"after":..}},
-                "candidates_before": {...}, "candidates_after": {...}}
-    Returns {"effective", "not_exposed", "loader_dependent_changes"}.
-    """
-    declared = readback.get("declared", {})
-    if not declared:
-        return {"effective": False, "not_exposed": True,
-                "loader_dependent_changes": []}
-    eff = any(d.get("after") != d.get("before") for d in declared.values())
-    before = readback.get("candidates_before", {})
-    after = readback.get("candidates_after", {})
-    dep = sorted(k for k in before
-                 if k not in declared and after.get(k) != before.get(k))
-    return {"effective": eff, "not_exposed": False,
-            "loader_dependent_changes": dep}
+    """Identify the declared and dependent changes in one normalized state."""
+    declared = readback["declared"]
+    changed = changed_candidates(readback["candidates_before"], readback["candidates_after"])
+    return {"effective": bool(changed & declared.keys()), "not_exposed": not declared,
+            "loader_dependent_changes": sorted(changed - declared.keys())}
 
 
-def valid_readback(row, original=False):
-    rb = row.get("readback")
+def valid_readback(rb, original=False):
     if not isinstance(rb, dict):
         return False
     declared, before, after = (rb.get(k) for k in
@@ -328,20 +321,6 @@ def valid_readback(row, original=False):
         for name, pair in declared.items())
 
 
-def drift_error(row, original):
-    """A legacy oscillator lookup or a partial setter cannot establish removal."""
-    rb = row["readback"]
-    names = {f"s{sc}.drift" for sc in SCENES}
-    if set(rb["declared"]) != names:
-        return "both scene drift read-backs required"
-    baseline = original["readback"]["candidates_before"]
-    if any(rb["declared"][name]["before"] != baseline.get(name) for name in names):
-        return "scene drift differs from the original or original read-back missing"
-    if any(rb["declared"][name]["after"] != 0.0 for name in names):
-        return "scene drift did not read back as zero in both scenes"
-    return None
-
-
 def render_ids():
     """(phase, bus, repetition) of every render a shard's observations rest on."""
     return [(phase, bus, i + 1)
@@ -349,47 +328,85 @@ def render_ids():
             for bus in ("wet", "dry") for i in range(count)]
 
 
-def readback_error(row, check):
-    """Apply ``check`` to the read-back of every render, not just the last one.
+def readback_groups(row, original):
+    """Validated (state, location) pairs. Legacy records have one unlocated state."""
+    last = row.get("readback")
+    invalid = "missing or modified original read-back" if original else "invalid read-back"
+    if not valid_readback(last, original):
+        raise ValueError(invalid)
+    if "readbacks" not in row:
+        return [(last, "")]
 
-    Identical read-backs are stored once with the renders that produced them.
-    A failure names the bus, phase and repetition.
-    """
-    entries = row.get("readbacks")
+    planned = render_ids()
+    remaining = set(planned)
+    groups = []
+    entries = row["readbacks"]
     if not isinstance(entries, list) or not entries:
-        return "missing per-render read-backs"
-    covered, declared = [], None
+        raise ValueError("missing per-render read-backs")
     for entry in entries:
-        try:
-            renders = [(r["phase"], r["bus"], r["rep"]) for r in entry["renders"]]
-            phase, bus, number = renders[0]
-            rb = entry["readback"]
-        except (KeyError, IndexError, TypeError):
-            return "malformed per-render read-backs"
-        reason = check({"readback": rb})
-        if not reason and declared is not None and rb["declared"] != declared:
-            reason = "declared read-back differs between renders"
-        if reason:
-            return f"{reason} ({bus} bus, {phase} repetition {number})"
-        declared = rb["declared"]
-        covered += renders
-    if len(covered) != len(render_ids()) or set(covered) != set(render_ids()):
-        return "per-render read-backs do not cover every render exactly once"
-    return None
+        if (not isinstance(entry, dict) or not isinstance(entry.get("renders"), list)
+                or not entry["renders"]):
+            raise ValueError("malformed per-render read-backs")
+        rb = entry.get("readback")
+        for render in entry["renders"]:
+            if not isinstance(render, dict):
+                raise ValueError("malformed render identity")
+            phase, bus, number = (render.get(k) for k in ("phase", "bus", "rep"))
+            key = (phase, bus, number)
+            if (not isinstance(phase, str) or not isinstance(bus, str) or type(number) is not int
+                    or key not in remaining):
+                raise ValueError("duplicate or invalid render identity")
+            remaining.remove(key)
+            if key == planned[-1] and rb != last:
+                raise ValueError("last read-back differs from the final render")
+        first = entry["renders"][0]
+        where = f" ({first['bus']} bus, {first['phase']} repetition {first['rep']})"
+        if not valid_readback(rb, original):
+            raise ValueError(invalid + where)
+        groups.append((rb, where))
+    if remaining:
+        raise ValueError("per-render read-backs do not cover every render exactly once")
+    return groups
 
 
-def intervention_error(row, original, kind):
-    """Why a variant row's read-backs cannot establish its intervention."""
-    def check(r):
-        if not valid_readback(r):
-            return "invalid read-back"
-        return drift_error(r, original) if kind == "drift" else None
-
-    if "readbacks" in row:
-        return readback_error(row, check) or check(row)
-    # Historical records hold the last read-back only.  They stay reportable,
-    # but cannot support a drift removal or a contributing-factor claim.
-    return check(row) or ("missing per-render read-backs" if kind == "drift" else None)
+def audit_readbacks(row, *, original=False, baseline=None, drift=False):
+    """Audit each distinct state before allowing its renders to support attribution."""
+    try:
+        groups = readback_groups(row, original)
+    except ValueError as exc:
+        return None, str(exc)
+    last = row["readback"]
+    if original:
+        baseline = last["candidates_before"]
+    audits = [isolation_audit(rb) for rb, _ in groups]
+    isolation = {
+        "effective": all(a["effective"] for a in audits),
+        "not_exposed": all(a["not_exposed"] for a in audits),
+        "loader_dependent_changes": sorted({key for a in audits
+                                            for key in a["loader_dependent_changes"]}),
+    }
+    if isolation["loader_dependent_changes"] and "readbacks" in row:
+        isolation["dependent_changes_by_group"] = [
+            {"first_render": group["renders"][0], "parameters": audit["loader_dependent_changes"]}
+            for group, audit in zip(row["readbacks"], audits) if audit["loader_dependent_changes"]]
+    for rb, where in groups:
+        if drift:
+            if rb["declared"].keys() != {f"s{sc}.drift" for sc in SCENES}:
+                return isolation, "both scene drift read-backs required" + where
+            if any(pair["after"] != 0.0 for pair in rb["declared"].values()):
+                return isolation, "scene drift did not read back as zero in both scenes" + where
+        if baseline is not None and rb["candidates_before"] != baseline:
+            changed = sorted(changed_candidates(baseline, rb["candidates_before"]))
+            return isolation, f"watched baseline differs from the original for {changed}{where}"
+        for side in ("candidates_before", "candidates_after"):
+            unreadable = [name for name, value in rb[side].items() if type(value) not in (int, float)]
+            if unreadable:
+                return isolation, f"unreadable watched parameters in {side}: {unreadable}{where}"
+        if rb["declared"] != last["declared"]:
+            return isolation, "declared read-back differs between renders" + where
+    if drift and "readbacks" not in row:
+        return isolation, "missing per-render read-backs"
+    return isolation, None
 
 
 def reference_error(row, directory, base):
@@ -410,6 +427,26 @@ def reference_error(row, directory, base):
         except OSError as e:
             return f"original wet reference unavailable: {e}"
     return None
+
+
+def evaluate_variant_sequence(entry, baseline, original_error, kind):
+    # Return the observations even when the comparison cannot identify a cause.
+    if not isinstance(entry, dict):
+        return {"status": "NOT_RUN", "reason": "missing shard"}
+    result = {k: entry[k] for k in ("readback", "readbacks", "gate_3x", "dry", "wet") if k in entry}
+    error = observation_error(entry)
+    if not error:
+        isolation, error = audit_readbacks(entry, baseline=baseline, drift=kind == "drift")
+        if isolation and (not error or isolation["loader_dependent_changes"]):
+            result["isolation"] = isolation
+        error = original_error or error
+    if error:
+        return dict(result, status="NO_VERDICT" if entry else "NOT_RUN", reason=error)
+    gate = entry["gate_3x"]["dry"]
+    stable = bus_stable(entry["dry"])
+    return dict(result, status="PASS", dry_stable=stable,
+                repeatable_dry=(stable and gate["bit_identical"]
+                                and gate["hashes"][0] in entry["dry"]["buffer_counts"]))
 
 
 def evaluate(shards, plan_doc=None, base=REPO):
@@ -440,16 +477,15 @@ def evaluate(shards, plan_doc=None, base=REPO):
     out["original"] = orig
     dirs = {sh["sequence"]: sh.get("original_wet_dir") for sh in pd["shards"]
             if sh["kind"] == "variant" and sh["variant"] == "original"}
+    baselines, original_errors = {}, {}
     for seq in SEQUENCES:
         row = orig.get(seq)
         error = observation_error(row)
         if error:
             return no_verdict(f"original:{seq}: {error}")
-        check = lambda r: (None if valid_readback(r, original=True)  # noqa: E731
-                           else "missing or modified original read-back")
-        error = (readback_error(row, check) if "readbacks" in row else None) or check(row)
-        if error:
-            return no_verdict(f"original:{seq}: {error}")
+        _, error = audit_readbacks(row, original=True)
+        original_errors[seq] = f"original:{seq}: {error}" if error else None
+        baselines[seq] = None if error else row["readback"]["candidates_before"]
         error = reference_error(row, dirs.get(seq), base)
         if error:
             return no_verdict(f"original:{seq}: {error}")
@@ -461,51 +497,30 @@ def evaluate(shards, plan_doc=None, base=REPO):
     for v in variants[1:]:
         fid = v["id"]
         per = vres.get(fid, {})
-        row = {"factor": fid, "sequences": {}}
-        complete = True
-        attempted = False
-        for s in SEQUENCES:
-            e = per.get(s)
-            error = observation_error(e) or intervention_error(
-                e, orig[s], v["factors"][0]["kind"])
-            if error:
-                complete = False
-                row["sequences"][s] = {"status": "NO_VERDICT" if e else "NOT_RUN",
-                                       "reason": error}
-                if isinstance(e, dict):
-                    # Retain the observations even when they cannot count as an intervention.
-                    for key in ("readback", "readbacks", "gate_3x", "dry", "wet"):
-                        if key in e:
-                            row["sequences"][s][key] = e[key]
-                continue
-            attempted |= e["readback"]["applied"]
-            gate = e["gate_3x"]["dry"]
-            row["sequences"][s] = {
-                "status": "PASS", "gate_3x": e["gate_3x"], "dry": e["dry"], "wet": e["wet"],
-                "dry_stable": bus_stable(e["dry"]),
-                "repeatable_dry": (gate["bit_identical"] and bus_stable(e["dry"])
-                                   and gate["hashes"][0] in e["dry"]["buffer_counts"]),
-                "readback": e["readback"], "isolation": isolation_audit(e["readback"])}
-        if not complete:
+        results = {s: evaluate_variant_sequence(per.get(s), baselines[s], original_errors[s],
+                                                v["factors"][0]["kind"]) for s in SEQUENCES}
+        row = {"factor": fid, "sequences": results}
+        dependent = sorted({name for r in results.values()
+                            for name in r.get("isolation", {}).get("loader_dependent_changes", [])})
+        if dependent:
+            out["limits"].append(f"{fid}: loader-dependent changes to {', '.join(dependent)}, "
+                                 "cause not isolated to a scalar")
+        if any(r["status"] == "PASS" and r["readback"]["applied"] for r in results.values()):
+            tried.append(fid)
+        if any(r["status"] != "PASS" for r in results.values()):
             incomplete.append(fid)
             row["verdict"] = "NO_VERDICT"
         else:
             ok = all(r["repeatable_dry"] and r["isolation"]["effective"]
-                     for r in row["sequences"].values())
+                     for r in results.values())
             row["verdict"] = "REPEATABLE_DRY" if ok else "STILL_UNSTABLE_OR_INEFFECTIVE"
-            if ok and not all("readbacks" in r for s in SEQUENCES
-                              for r in (per[s], orig[s])):
+            if ok and not all("readbacks" in per[s] and "readbacks" in orig[s] for s in SEQUENCES):
                 incomplete.append(fid)
                 row.update(verdict="NO_VERDICT", reason="missing per-render read-backs")
+            elif ok and dependent:
+                row.update(verdict="NO_VERDICT", reason="watched parameters also changed")
             elif ok:
                 identified.append(fid)
-            if any(row["sequences"][s]["isolation"]["loader_dependent_changes"]
-                   for s in SEQUENCES):
-                out["limits"].append(
-                    f"{fid}: loader-dependent parameter changes recorded; "
-                    "cause not isolated to a scalar")
-        if attempted:
-            tried.append(fid)
         out["factors"].append(row)
 
     out["factors_tried"] = tried
@@ -523,7 +538,7 @@ def evaluate(shards, plan_doc=None, base=REPO):
                               "(not a determinism claim): " + ", ".join(identified))
     else:
         out.update(status="NO_VERDICT", conclusion=None,
-                   reason="no single factor makes the dry bus repeatable; "
+                   reason="no isolated intervention established dry-bus repeatability; "
                           "factors tried: " + ", ".join(tried))
     return out
 

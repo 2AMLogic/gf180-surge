@@ -61,6 +61,8 @@ read -r PB_ART PB_SHA <<< "$PB"
 [ -f "$STAGED/$PB_ART" ] || { echo "staged prebuilt oracle missing: $STAGED/$PB_ART" >&2; exit 2; }
 
 START="$(now)"
+initial_log="$(mktemp "$LOG.XXXXXXXX")"
+trap 'rm -f -- "$initial_log"' EXIT
 jq -n \
   --arg kind "sxt-012-novuo-batch-shard-log" --arg issue "382" \
   --arg started "$START" --arg host "$(hostname)" --arg uname "$(uname -srm)" \
@@ -80,7 +82,10 @@ jq -n \
     prebuilt:{artifact:$artifact, manifest_sha256:$artifact_sha, staged_sha256:$staged_sha},
     inputs:{plan_sha256:$plan_sha, tool_sha256:$tool_sha, script_sha256:$script_sha,
             install_script_sha256:$install_script_sha},
-    oracle_install:null, shards:[], summary:null}' > "$LOG" || exit 2
+    oracle_install:null, shards:[], summary:null}' > "$initial_log" || exit 2
+# Publish the first complete log exclusively. A retry (including a concurrent
+# launch) leaves the winning run's log and every output it identifies intact.
+ln -T -- "$initial_log" "$LOG" || { echo "cannot reserve fresh batch log: $LOG" >&2; exit 2; }
 [ "$PB_SHA" = "$(sha "$STAGED/$PB_ART")" ] \
   || fail "staged prebuilt sha256 differs from the manifest"
 

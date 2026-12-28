@@ -112,8 +112,9 @@ batch job records and retained shard observations:
     `unison_voices_s0_o0` and `unison_voices_s0_o1` (2 -> 1 voice),
     `noise_level_s1` (0 dB -> -inf), `noise_colour_s0` (6.22 % -> 0 %),
     `lfo_random_s0` (LFO 1 and Scene LFO 4, Noise -> Sine) and `lfo_random_s1`
-    (Scene LFO 6, Noise -> Sine). No loader-dependent change of any watched
-    oscillator slot or LFO parameter was observed (`limits: []`).
+    (Scene LFO 6, Noise -> Sine). Each shard retained the read-back of its
+    final render. Those read-backs showed no loader-dependent changes to the
+    watched oscillator slots or LFO parameters.
   - **8 no-ops on this carrier (setter invoked, read-back before == after):**
     `osc_type_s0_o2`, `osc_type_s1_o1`, `osc_type_s1_o2` (already Sine),
     `noise_level_s0` (already -inf dB), `noise_colour_s1` (already 0 %),
@@ -173,11 +174,16 @@ batch job records and retained shard observations:
     Novuo dry or wet hash recurs between the two jobs.
   - The revised `plan.json` puts the three positive controls first and keeps
     the historical `drift_all_osc` job ID for the two scene controls. Staging
-    validates the selected commit's coordinator, plan and prebuilt artifact.
+    validates the selected commit's coordinator, plan and prebuilt artifact
+    from the private store. Each batch reserves its log before starting the
+    oracle install, so a retry preserves the first run's log and shards.
     The batch wrapper requires a fresh, matching record and a logged SHA-256
     for each job, and a shard counts as completed only when it holds its
     control rows or gate/stress observations (and, for the original, its wet
-    references). The coordinator now records the read-back of every render.
+    references). The coordinator checks that all original and variant renders
+    for each sequence start from the same watched parameter values. It records
+    which read-back groups show a dependent change and excludes that factor
+    from single-factor attribution.
     `assemble` allows a contributing-factor claim only when the plan and every
     returned file match one batch log. The historical records hold the last
     read-back only and ran the earlier plan, so `transcript.json` carries
