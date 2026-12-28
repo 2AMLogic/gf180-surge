@@ -29,7 +29,7 @@ replay the raw observations.
 | One neutrality environment on all rows (`c5e7cd5eaa53`, x86_64, CPython 3.11.16, NumPy 1.26.4) | 1 |
 | A0 wet-bus repeatability on all buses, all rows | 15/15 |
 | Raw bundle bytes summed over the capture record (103,149,404) equal the published total | equal |
-| Tap build: one clean commit `fb8b20e77518` on parent `58914e59c608`, tree clean, 48 kHz, block 32; patch sha256 `7ebe0f251cfc2ec6…` equal in capture record and audit; generator sha256 re-derives from the committed `oracle/sxt372-effect-tap/apply_tap_patch.py` | equal |
+| Tap build: one clean commit `fb8b20e77518` on parent `58914e59c608`, tree clean, 48 kHz, block 32; patch sha256 `7ebe0f251cb73e93c4ef6a9de7317e47d1225527d0933962f9d541ff1cfc2ec6` equal in capture record and audit; generator sha256 re-derives from the committed `oracle/sxt372-effect-tap/apply_tap_patch.py` | equal |
 | v3 bundle hashes are disjoint from the v2 (shifted) manifest hashes | 15 vs 15, 0 shared |
 
 The committed tap `BUILDINFO` carries no compiler or NumPy field. It predates
@@ -45,21 +45,21 @@ sets are retained in [audit.json](artifacts/fixture-v3/audit.json).
 
 | Leaf | Carrier / sequence | Pre-roll | Instances | Observations | Neutrality | A0 | B | Leg E | Instance verdicts | Boundary | C mono at 0 ; at 375 | C comparator by pre-roll | Committed PASS on capture host | NC-C | Routed to #12 |
 |---|---|---:|---:|---:|---|---|---|---|---|---|---|---|---|---|---|
-| SXT-023 Delay | `dexie` / `seq-notes-coverage-v1` | 375 | 1 | 3 | PASS | PASS | DIFFERS | NO_VERDICT | slot 0: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -49.12 / 44777.8 ; -130.29 / 11.1 | 0: FAIL; 375: PASS (sensitive) | PASS (reproduced) | NOT_RUN | none |
-| SXT-023 Delay | `metallic` / `seq-notes-coverage-v1` | 375 | 2 | 6 | PASS | PASS | identical | NO_VERDICT | slots 0, 4: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -33.49 / 203756.3 ; -108.98 / 182.4 | 0: FAIL; 375: PASS (sensitive) | PASS (reproduced) | NOT_RUN | none |
-| SXT-023 EQ | `fm_bass_1` / `seq-notes-coverage-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 0: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -72.15 / 14262.7 ; -120.04 / 7.8 | 0: FAIL; 375: PASS (sensitive) | PASS (reproduced) | NOT_RUN | none |
-| SXT-028c Chorus | `alienappears` / `seq-notes-coverage-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 7: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -94.44 / 530.4 ; -94.59 / 530.4 | 0: PASS; 375: PASS (insensitive) | STALE | NOT_RUN | none |
-| SXT-028c Chorus | `alienappears` / `seq-poly-8-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 7: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -79.23 / 1241.6 ; -79.65 / 1230.1 | 0: PASS; 375: PASS (insensitive) | STALE | NOT_RUN | none |
-| SXT-028c Chorus | `fmcombo` / `seq-notes-coverage-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 1: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -15.50 / 1051694.1 ; -98.42 / 274.9 | 0: FAIL; 375: PASS (sensitive) | PASS (reproduced) | NOT_RUN | none |
-| SXT-028c Chorus | `fmcombo` / `seq-poly-8-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 1: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -19.91 / 573764.0 ; -106.01 / 114.4 | 0: FAIL; 375: PASS (sensitive) | PASS (reproduced) | NOT_RUN | none |
-| SXT-028c Chorus | `fmtwang2` / `seq-notes-coverage-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 0: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -26.39 / 346572.9 ; -101.42 / 186.4 | 0: FAIL; 375: PASS (sensitive) | PASS (reproduced) | NOT_RUN | none |
-| SXT-028c Chorus | `fmtwang2` / `seq-poly-8-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 0: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -13.45 / 1479919.5 ; -99.58 / 177.2 | 0: FAIL; 375: PASS (sensitive) | PASS (reproduced) | NOT_RUN | none |
-| SXT-028f Reverb 2 | `moire1` / `seq-notes-coverage-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 7: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -55.17 / 11736.8 ; -130.34 / 1.7 | 0: FAIL; 375: PASS (sensitive) | PASS (reproduced) | NOT_RUN | none |
-| SXT-028f Reverb 2 | `moire1` / `seq-poly-8-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 7: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -45.07 / 33029.1 ; -129.23 / 2.6 | 0: FAIL; 375: PASS (sensitive) | PASS (reproduced) | NOT_RUN | none |
-| SXT-028f Reverb 2 | `mystical` / `seq-notes-coverage-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 7: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -50.79 / 16373.8 ; -126.42 / 2.9 | 0: FAIL; 375: PASS (sensitive) | PASS (reproduced) | NOT_RUN | none |
-| SXT-028f Reverb 2 | `mystical` / `seq-poly-8-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 7: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -51.26 / 17321.5 ; -126.81 / 4.0 | 0: FAIL; 375: PASS (sensitive) | PASS (reproduced) | NOT_RUN | none |
-| SXT-028f Reverb 2 | `tacobell` / `seq-notes-coverage-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 6: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -51.99 / 20923.3 ; -118.66 / 9.0 | 0: FAIL; 375: PASS (sensitive) | PASS (reproduced) | NOT_RUN | none |
-| SXT-028f Reverb 2 | `tacobell` / `seq-poly-8-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 6: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -47.20 / 43532.1 ; -114.32 / 22.0 | 0: FAIL; 375: PASS (sensitive) | PASS (reproduced) | NOT_RUN | none |
+| SXT-023 Delay | `dexie` / `seq-notes-coverage-v1` | 375 | 1 | 3 | PASS | PASS | DIFFERS | NO_VERDICT | slot 0: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -49.12 / 44777.8 ; -130.29 / 11.1 | 0: FAIL; 375: PASS | PASS (reproduced) | NOT_RUN | none |
+| SXT-023 Delay | `metallic` / `seq-notes-coverage-v1` | 375 | 2 | 6 | PASS | PASS | identical | NO_VERDICT | slots 0, 4: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -33.49 / 203756.3 ; -108.98 / 182.4 | 0: FAIL; 375: PASS | PASS (reproduced) | NOT_RUN | none |
+| SXT-023 EQ | `fm_bass_1` / `seq-notes-coverage-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 0: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -72.15 / 14262.7 ; -120.04 / 7.8 | 0: FAIL; 375: PASS | PASS (reproduced) | NOT_RUN | none |
+| SXT-028c Chorus | `alienappears` / `seq-notes-coverage-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 7: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -94.44 / 530.4 ; -94.59 / 530.4 | 0: PASS; 375: PASS | STALE | NOT_RUN | none |
+| SXT-028c Chorus | `alienappears` / `seq-poly-8-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 7: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -79.23 / 1241.6 ; -79.65 / 1230.1 | 0: PASS; 375: PASS | STALE | NOT_RUN | none |
+| SXT-028c Chorus | `fmcombo` / `seq-notes-coverage-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 1: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -15.50 / 1051694.1 ; -98.42 / 274.9 | 0: FAIL; 375: PASS | PASS (reproduced) | NOT_RUN | none |
+| SXT-028c Chorus | `fmcombo` / `seq-poly-8-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 1: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -19.91 / 573764.0 ; -106.01 / 114.4 | 0: FAIL; 375: PASS | PASS (reproduced) | NOT_RUN | none |
+| SXT-028c Chorus | `fmtwang2` / `seq-notes-coverage-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 0: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -26.39 / 346572.9 ; -101.42 / 186.4 | 0: FAIL; 375: PASS | PASS (reproduced) | NOT_RUN | none |
+| SXT-028c Chorus | `fmtwang2` / `seq-poly-8-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 0: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -13.45 / 1479919.5 ; -99.58 / 177.2 | 0: FAIL; 375: PASS | PASS (reproduced) | NOT_RUN | none |
+| SXT-028f Reverb 2 | `moire1` / `seq-notes-coverage-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 7: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -55.17 / 11736.8 ; -130.34 / 1.7 | 0: FAIL; 375: PASS | PASS (reproduced) | NOT_RUN | none |
+| SXT-028f Reverb 2 | `moire1` / `seq-poly-8-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 7: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -45.07 / 33029.1 ; -129.23 / 2.6 | 0: FAIL; 375: PASS | PASS (reproduced) | NOT_RUN | none |
+| SXT-028f Reverb 2 | `mystical` / `seq-notes-coverage-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 7: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -50.79 / 16373.8 ; -126.42 / 2.9 | 0: FAIL; 375: PASS | PASS (reproduced) | NOT_RUN | none |
+| SXT-028f Reverb 2 | `mystical` / `seq-poly-8-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 7: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -51.26 / 17321.5 ; -126.81 / 4.0 | 0: FAIL; 375: PASS | PASS (reproduced) | NOT_RUN | none |
+| SXT-028f Reverb 2 | `tacobell` / `seq-notes-coverage-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 6: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -51.99 / 20923.3 ; -118.66 / 9.0 | 0: FAIL; 375: PASS | PASS (reproduced) | NOT_RUN | none |
+| SXT-028f Reverb 2 | `tacobell` / `seq-poly-8-v1` | 375 | 1 | 3 | PASS | PASS | identical | NO_VERDICT | slot 6: NO_VERDICT INPUT_DIFFERS | UNRESOLVED | -47.20 / 43532.1 ; -114.32 / 22.0 | 0: FAIL; 375: PASS | PASS (reproduced) | NOT_RUN | none |
 
 Coverage: 15/15 rows, 16/16 instances, 48/48 scheduled observations (0, 2 and
 375 silent blocks). Boundary status: 15/15 **NO_VERDICT**. On every instance
@@ -69,11 +69,27 @@ load vs save-and-reload) is byte-identical on 14 rows and differs on `dexie`.
 Wet-bus invariance A (375 vs 3750) differs on 14 rows and is byte-identical on
 `fm_bass_1`; A_early (2 vs 375) differs on all 15 rows.
 
-The comparator verdict depends on the pre-roll on 13 rows (0: FAIL, 375: PASS)
-and on neither of the two `alienappears` rows (0: PASS, 375: PASS). The C
-numbers equal the shifted-v2 record on 14 rows. `alienappears` / poly-8
-differs by 0.5 LSB in max-abs at pre-roll 0 (1241.6 here, 1242.1 there); it is
-one of the two rows whose model render is not reproduced on the capture host.
+All 15 rows have different model WAV hashes at pre-roll 0 and 375
+(`C_model_boundary_vs_engine.model_output_preroll_sensitive` is true).
+The comparator verdict changes on 13 rows (0: FAIL, 375: PASS). Both
+`alienappears` sequences have different model WAV hashes yet both candidates
+pass the comparator. The [capture record](artifacts/fixture-v3/capture-run.json)
+also records different slot-7 audio-window `input_sha256` values at 0 and
+375 for both sequences. The measured input difference leaves their effect
+boundaries unresolved (`INPUT_DIFFERS`), and the comparator cannot
+discriminate between the two candidate boundaries.
+
+Joining the fixture-v3 audit and `artifacts/shifted-v2/audit/{chorus,fx,reverb2}.json`
+by carrier, sequence and pre-roll (0 and 375), 14/15 rows agree on both
+`metrics.channels.mono.rms_diff_dbfs` and `max_abs_diff_lsb` at the table's
+precision (two decimal places in dBFS, one decimal place in LSB) at both
+pre-rolls. Only 12/15 agree exactly on those two unrounded metrics at both
+pre-rolls. The exact differences occur on both `alienappears` sequences
+and `fm_bass_1`. For example, `alienappears` / notes at pre-roll 0 has a
+mono RMS of -94.44379355633502 dBFS in v2 and -94.44386661146254 dBFS in v3.
+The sole rounded mismatch is `alienappears` / poly-8 at pre-roll 0, differing
+by 0.5 LSB in displayed max-abs (1241.6 here, 1242.1 there). Both
+`alienappears` rows have STALE committed PASSes on the capture host.
 
 ## Acceptance reconciliation
 
@@ -84,12 +100,12 @@ and stays open under the existing rules; it is not a completion.
 |---|---|---|
 | Tap or method documented, with a neutrality check showing the tap does not change the output | PASS | DR-0022 and EVIDENCE.md document the method, build identity and inference rule. Four-way neutrality holds on 15/15 rows. Recorded on the capture host. |
 | Invariance A measured with the input-only method; each #318 table row moves to a verdict or to NOT_RUN with a stated reason | **Open: NO_VERDICT** | Applied to 15/15 rows. All 15 are NO_VERDICT (`INPUT_DIFFERS`), not a verdict and not NOT_RUN: the measurement ran and the method cannot resolve the boundary. |
-| Each leaf whose numbers depend on the boundary gets an NC-C-shape negative control (the wrong boundary must FAIL) | **Open: NOT_RUN** | 15/15 NOT_RUN: no boundary resolved, so no wrong boundary is designated. 13 rows are boundary-sensitive and become eligible once a boundary resolves. |
+| Each leaf whose numbers depend on the boundary gets an NC-C-shape negative control (the wrong boundary must FAIL) | **Open: NOT_RUN** | 15/15 NOT_RUN: all 15 rows have pre-roll-sensitive model output. No boundary resolved, so no wrong boundary is designated. The comparator verdict changes on 13/15. Both candidates pass on the other two. |
 | Any committed PASS that moves is routed to #12 with both numbers | NOT_RUN (nothing to route) | Zero committed PASSes moved under a RESOLVED leg-E verdict. See "#12 routing". |
 | Live verification establishes the paired method and both neutrality comparisons; missing inputs give NOT_RUN or BLOCKED | PASS (recorded) / BLOCKED (independent replay) | Tap-on vs tap-off and patched-off vs unpatched are bit-identical on 15/15 rows in one environment from the same public pin. The raw v3 bundles are not published, and this host holds neither them nor the tap build, so the observation could not be replayed here. |
 | Apply the method to every listed row; report boundary status and coverage separately; ambiguity gives NO_VERDICT and a bounded finding | PASS | 15/15 rows applied; boundary status and coverage reported separately above; the bounded finding is `INPUT_DIFFERS` on 16/16 instances. |
 | Refuse missing/truncated/reordered taps, wrong slot/build/hash/sample rate, failed neutrality, nonrepeatable A0, incompatible metric definitions; a lower C error must not override | PASS (synthetic) | 249 regressions in `tests/test_effect_settle_boundaries.py` pass on this host. The shifted v2 capture (1, 3, 376 blocks) is a retained live refusal. No live refusal was re-run here. |
-| Wrong-boundary NC-C executed for each independently resolved, boundary-sensitive row; insensitive rows need measured invariance and an explanation | **Open: NOT_RUN** | No row is independently resolved. The two insensitive rows both pass the comparator at 0 and 375, so a wrong-boundary control would not discriminate; their input invariance is not measured (`INPUT_DIFFERS`), so no explanation can be given yet. |
+| Wrong-boundary NC-C executed for each independently resolved, boundary-sensitive row; insensitive rows need measured invariance and an explanation | **Open: NOT_RUN** | No row is independently resolved. Both `alienappears` rows have different model WAV hashes and measured differing slot-7 audio inputs at 0 and 375 (`INPUT_DIFFERS`). Their boundary remains NO_VERDICT. Both candidates pass the comparator, so the wrong-boundary control cannot discriminate between them. NC-C execution remains NOT_RUN. A claimed discriminating control would remain NO_VERDICT. |
 | Retain both old/new numbers for any moved PASS; route to #12 before corrective publication; preserve #318's rule and all budgets | PASS | No committed number was overwritten. The historical #318 table and the shifted-v2 record are preserved; new records live in `artifacts/fixture-v3/`. No budget changed. |
 
 ## Bounded gaps kept open
@@ -122,11 +138,12 @@ and stays open under the existing rules; it is not a completion.
 
 Zero committed PASSes moved, so nothing was routed to #12. The exposure is
 contingent and recorded here so it is not lost: a resolved zero-block boundary
-would move the 13 boundary-sensitive rows' committed PASSes, because their
-comparator verdict at pre-roll 0 is FAIL. A resolved 375-block boundary would
-confirm them. Neither is resolved. Both C sets per row are retained above and
-in `artifacts/fixture-v3/audit.json`, so a future resolution can quote old and
-new numbers without re-measuring C.
+would move the committed PASSes of the 13 rows with pre-roll-dependent
+comparator verdicts, because their comparator verdict at pre-roll 0 is FAIL.
+A resolved 375-block boundary would retain their comparator PASSes. Neither
+is resolved. Both C sets per row are retained above and in
+`artifacts/fixture-v3/audit.json`, so a future resolution can quote old and new
+numbers without re-measuring C.
 
 ## Handoff to #318
 
@@ -163,3 +180,23 @@ main at `d86a6558` is green. No envelope was re-attested.
 
 This change adds this file and a pointer in EVIDENCE.md. It edits no source,
 test, tool, fixture, manifest or attested file.
+
+### Review correction verification (2026-12-28)
+
+The retained JSON records were checked again using Python's standard library.
+For each carrier and sequence, comparing the two leg-C `model_wav_sha256`
+values and `metrics.verdict_class` values independently established 15/15
+model-output changes and 13/15 comparator verdict changes. Comparing the
+capture's `instances.<slot>.window_digests.{0,375}.audio.input_sha256`
+values established differences for 16/16 instances. The two mono metrics
+were compared at both pre-rolls against the shifted-v2 audit, using exact
+numeric equality and then the table's displayed precision. The counts were
+12/15 and 14/15 respectively. The full patch digest agreed across the
+capture and all 15 audit neutrality records.
+
+The report check compared all 15 table rows against the fixture-v3 metrics,
+comparator verdicts, leg-E and NC-C statuses. It also checked the sensitivity
+and precision statements and full patch digest. The reviewed report at
+`a4ea594aa747ca5bac750c97530433b999fa9697` failed the digest, sensitivity
+and agreement-qualification checks as expected. The corrected report passes.
+Independent raw-bundle replay remains NOT_RUN.
