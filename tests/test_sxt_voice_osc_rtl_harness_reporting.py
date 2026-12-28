@@ -17,6 +17,16 @@ reuse controls -- in the per-leaf data-table layout
 lp12/lp24/lpmoog. This is a test-layout change only: no case is removed, no
 assertion is loosened and no stub input is changed.
 
+Issue #885 then tightened one assertion that layout change had preserved as
+scoped. The kt and mw rows of
+`test_readmemh_open_failure_on_stdout_is_a_sim_failure` required only a
+non-empty `sim_fails` naming the control hex -- which the non-zero-exit
+entry alone already satisfies on those two leaves, because their stubbed
+testbench FATALs (so `vvp` exits 1) and the stderr echoed into that entry
+names the same hex. Both rows now pin exactly two entries and require the
+stdout-scan entry's distinctive `never loaded` text, so disabling
+`scan_stdout_for_load_failures`'s matcher fails all five leaves, not three.
+
 All five harnesses were migrated to the shared
 `tools/_rtl_compile_common.compile_and_run` helper's opt-in
 `report_sim_fails=True` / `stimulus_files=...` mode (issue #193's
@@ -231,8 +241,11 @@ def _sine_mismatching(mod):
 #     but the missing-input pre-flight check fires before the simulator is
 #     ever invoked either way, so that distinction does not matter to the
 #     harness). Hence `readmemh_rc=1` and TWO reported `sim_fails` entries
-#     (the non-zero exit and the stdout scan), which is why this leaf's own
-#     control asserted "at least one" rather than exactly one.
+#     (the non-zero exit and the stdout scan). The exit entry's stderr names
+#     the same hex, so this row pins the exact count of two and requires the
+#     stdout-scan entry's own `never loaded` text (issue #885); the "at
+#     least one" this leaf's own control asserted let the exit entry alone
+#     satisfy it, with the stdout scan disabled.
 KT_TB_REL = "rtl/voice/tb_kt.sv"
 KT_SIM_STDERR = \
     "vvp: tb_kt.vvp: simulated simulator failure (no rtl/kt_ctrl.hex)"
@@ -274,7 +287,8 @@ KT_MISMATCHING_TRACE = "V 0 0 101 10 20 30 1 2 3 4\n"
 # genuine run dir built by
 # `model/voice/run_mw_model.py --sequence seq-modwheel-v1`. Same two
 # conditions and the same rc=1 FATAL-on-exhausted-ctrl-stream reading as the
-# kt rows above, hence the same "at least one" `sim_fails` expectation.
+# kt rows above, hence the same two-entry `sim_fails` shape and the same
+# issue #885 pinning of it.
 MW_TB_REL = "rtl/voice/tb_mw.sv"
 MW_SIM_STDERR = \
     "vvp: tb_mw.vvp: simulated simulator failure (no rtl/mw_ctrl.hex)"
@@ -375,11 +389,13 @@ class Leaf:
       zero_checked
           the `checked[...]` keys both no-comparison controls pinned to 0.
       readmemh_fail_count
-          the exact `sim_fails` length where the leaf's control pinned one
-          (classic/sine/lfo), or None where it only required a non-empty
-          list because the leaf reports two entries (kt/mw, see their notes).
+          the exact `sim_fails` length: 1 on classic/sine/lfo (rc=0, so only
+          the stdout scan reports), 2 on kt/mw (rc=1: the non-zero exit and
+          the stdout scan; see their notes).
       readmemh_fail_substrings
-          substrings that control required in the reported `sim_fails`.
+          substrings required in the reported `sim_fails`. On kt/mw they
+          include `never loaded`, which only the stdout-scan entry carries,
+          because the exit entry's stderr already names the hex (issue #885).
     """
 
     def __init__(self, name, module, script, tb_relpath, trace_name,
@@ -463,8 +479,9 @@ LEAVES = [
          "rtl/kt_ctrl.hex", "missing V line", "kt_word",
          pass_checked={"voice_checkpoints": 1, "fields": 8},
          zero_checked={"fields": 0},
-         readmemh_rc=1, readmemh_fail_count=None,
-         readmemh_fail_substrings=("rtl/kt_ctrl.hex",),
+         readmemh_rc=1, readmemh_fail_count=2,
+         readmemh_fail_substrings=("rtl/kt_ctrl.hex", "vvp exited rc=1",
+                                   "never loaded"),
          pass_fields={"rtl_qmuls": 180126},
          missing_fields={"rtl_qmuls": None},
          pass_shows_healthy_stdout=True),
@@ -477,8 +494,9 @@ LEAVES = [
          pass_checked={"mw_values": 1, "route_sum_checkpoints": 1,
                        "route_sums": 3},
          zero_checked={"route_sums": 0},
-         readmemh_rc=1, readmemh_fail_count=None,
-         readmemh_fail_substrings=("rtl/mw_ctrl.hex",),
+         readmemh_rc=1, readmemh_fail_count=2,
+         readmemh_fail_substrings=("rtl/mw_ctrl.hex", "vvp exited rc=1",
+                                   "never loaded"),
          pass_shows_healthy_stdout=True),
     Leaf("lfo", "tools.compare_lfo_rtl_model",
          "compare_lfo_rtl_model.py", LFO_TB_REL, "tb_lfo_trace.txt",
@@ -584,15 +602,13 @@ def _assert_fields(d, expected):
 
 
 def _assert_sim_fails(sim_fails, count):
-    """`count` is an exact length, or None for "at least one".
+    """Exactly `count` reported `sim_fails` entries.
 
-    None is used only where the leaf's own control asserted a non-empty list
-    rather than a length, because that leaf reports two entries -- see the
-    kt/mw notes above. It never relaxes a length a leaf did pin.
+    Every row pins a length. Issue #885 retired the kt/mw "at least one",
+    which the non-zero-exit entry alone satisfied; a count of at least one
+    implies a non-empty list.
     """
-    assert sim_fails, sim_fails
-    if count is not None:
-        assert len(sim_fails) == count, sim_fails
+    assert len(sim_fails) == count, sim_fails
 
 
 # ---------------------------------------------------------------- regression
@@ -662,7 +678,13 @@ def test_readmemh_open_failure_on_stdout_is_a_sim_failure(
     STDOUT. On classic/sine/lfo `vvp` still exits 0, so `check=True` alone
     would never have caught it; on kt/mw the testbench also FATALs and `vvp`
     exits 1. Either way the harness must report a simulator-level failure
-    and leave the comparison NOT_RUN."""
+    and leave the comparison NOT_RUN.
+
+    On kt/mw the exit entry's stderr names the hex too, so those rows also
+    require `never loaded` -- text only the stdout-scan entry carries -- and
+    the exact count of two; a non-zero exit alone never satisfies this
+    (issue #885).
+    """
     mod = _mod(leaf)
     run_dir = _write_run_dir(leaf, mod, tmp_path)
     _stub_simulator(leaf, monkeypatch, run_dir, leaf.readmemh_rc, None,
