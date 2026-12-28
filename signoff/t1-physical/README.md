@@ -14,7 +14,10 @@ netlist `<g>.v`, `lvs.request.json`, and `pnr` / `drc` / `lvs` / `erc` reports
 deterministically; the content hashes inside the reports bind the
 **uncompressed** stream. ERC uses `erc-supply-spec.json`, which declares `ties[]`.
 A check that did not run is recorded `null` in `exit_status.json` with no
-report, never as a pass.
+report, never as a pass. `lvs.request.json` is one definition,
+`regen.lvs_request` in `regen.py` (#911): the group flow, the bounded trials
+and the tie-cell control all write it, each naming its own stream and
+reference netlist relative to its own request file.
 
 Tool versions: P&R, DRC and LVS reports of the three Phase A groups are pinned
 `klayout-tools==0.8.0`

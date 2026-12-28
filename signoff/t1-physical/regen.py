@@ -210,6 +210,26 @@ def build_request(top):
     }
 
 
+def lvs_request(top, layout, netlist):
+    """The LVS request every physical-flow path writes (#911): the group flow
+    (`check_group`), the bounded trials (trial.py) and the tie-cell control
+    (negative-control/regen.py) all build it here, so the deck, the
+    abstract-cell pattern, the reference library, the supply aliases and the
+    portable-path setting have one definition. `layout` and `netlist` are
+    paths relative to the request file's own directory; each caller names
+    its own routed stream and reference netlist."""
+    return {
+        "schema": "klt.lvs.request/1",
+        "engine": "klayout",
+        "layout": {"file": layout, "deck": "gf180mcu", "top": top,
+                   "abstract_cells": [f"{CELL_LIBRARY}__*"]},
+        "reference": {"netlist": netlist, "form": "gate-level-verilog",
+                      "library": CELL_LIBRARY, "top": top},
+        "options": {"power_connectivity": {"expected_nets": dict(LVS_POWER)}},
+        "portable_paths": True,
+    }
+
+
 def stage_batch(d, top, pnr_req):
     """The self-contained tree the batch backend uploads: the request with
     its `netlist` path pointing at a copy of the committed netlist beside it."""
@@ -382,16 +402,8 @@ def check_group(top, status, reuse_drc=False):
         (d / "drc.report.json").write_text(p.stdout)
     record(d, status)
 
-    write_json(d / "lvs.request.json", {
-        "schema": "klt.lvs.request/1",
-        "engine": "klayout",
-        "layout": {"file": f"{top}.gds", "deck": "gf180mcu", "top": top,
-                   "abstract_cells": [f"{CELL_LIBRARY}__*"]},
-        "reference": {"netlist": f"{top}.v", "form": "gate-level-verilog",
-                      "library": CELL_LIBRARY, "top": top},
-        "options": {"power_connectivity": {"expected_nets": LVS_POWER}},
-        "portable_paths": True,
-    })
+    write_json(d / "lvs.request.json",
+               lvs_request(top, f"{top}.gds", f"{top}.v"))
     p = klt("lvs", (d / "lvs.request.json").relative_to(ROOT), "--format", "json")
     status["lvs"] = p.returncode
     (d / "lvs.report.json").write_text(p.stdout)

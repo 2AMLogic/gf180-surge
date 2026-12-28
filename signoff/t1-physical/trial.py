@@ -309,16 +309,8 @@ def main():
                            "status": drc.get("status"),
                            "violations": drc.get("violation_count")}
 
-    write_json(tdir / "lvs.request.json", {
-        "schema": "klt.lvs.request/1",
-        "engine": "klayout",
-        "layout": {"file": f"{group}.gds", "deck": "gf180mcu", "top": group,
-                   "abstract_cells": [f"{regen.CELL_LIBRARY}__*"]},
-        "reference": {"netlist": f"{group}.v", "form": "gate-level-verilog",
-                      "library": regen.CELL_LIBRARY, "top": group},
-        "options": {"power_connectivity": {"expected_nets": regen.LVS_POWER}},
-        "portable_paths": True,
-    })
+    write_json(tdir / "lvs.request.json",
+               regen.lvs_request(group, f"{group}.gds", f"{group}.v"))
     p = step("lvs", lambda: klt("lvs",
                                 (tdir / "lvs.request.json")
                                 .relative_to(ROOT), "--format", "json"))

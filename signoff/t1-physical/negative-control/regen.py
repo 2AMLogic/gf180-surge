@@ -22,14 +22,20 @@ import os
 import pathlib
 import shutil
 import subprocess
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 BASE = ROOT / "signoff" / "t1-physical"
 NC = BASE / "negative-control"
+# The LVS request (deck, abstract cells, reference library, supply aliases,
+# portable paths) is the group flow's one definition, regen.lvs_request
+# (#911). This directory holds a regen.py of its own -- this file -- so the
+# parent directory goes first on the import path to name that one.
+sys.path.insert(0, str(BASE))
+import regen as flow  # noqa: E402
+
 PIN = (ROOT / "signoff" / "requirements.txt").read_text().strip()
 PDK = "gf180mcuD"
-CELL_LIBRARY = "gf180mcu_fd_sc_mcu9t5v0"
-LVS_POWER = {"VDD": "VDD", "VNW": "VDD", "VPW": "VSS", "VSS": "VSS"}
 MUTATION = {
     "base_netlist": "signoff/t1-physical/wavetable_core/wavetable_core.v",
     "line": 624,
@@ -91,18 +97,9 @@ def main():
     (work / "wavetable_core.gds").write_bytes(
         gzip.decompress((wc / "wavetable_core.gds.gz").read_bytes()))
     (work / "wavetable_core.v").write_text(mutated_netlist())
-    (NC / "lvs.request.json").write_text(json.dumps({
-        "schema": "klt.lvs.request/1",
-        "engine": "klayout",
-        "layout": {"file": ".work/wavetable_core.gds", "deck": "gf180mcu",
-                   "top": "wavetable_core",
-                   "abstract_cells": [f"{CELL_LIBRARY}__*"]},
-        "reference": {"netlist": ".work/wavetable_core.v",
-                      "form": "gate-level-verilog", "library": CELL_LIBRARY,
-                      "top": "wavetable_core"},
-        "options": {"power_connectivity": {"expected_nets": LVS_POWER}},
-        "portable_paths": True,
-    }, indent=2) + "\n")
+    (NC / "lvs.request.json").write_text(json.dumps(
+        flow.lvs_request("wavetable_core", ".work/wavetable_core.gds",
+                         ".work/wavetable_core.v"), indent=2) + "\n")
     p = uvx("klt", "lvs", (NC / "lvs.request.json").relative_to(ROOT),
             "--format", "json")
     status["lvs"] = p.returncode
