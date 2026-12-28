@@ -998,6 +998,10 @@ def tap_build_identity(engine_dir, b, tap):
     if b.get("engine_commit") != ENGINE_PIN or b.get("kind") != "effect-tap":
         mismatches.append("BUILDINFO kind or engine_commit differs from the effect-tap pin")
     try:
+        writer.check_build_metadata(tap)
+    except writer.Refuse as exc:
+        mismatches.append(str(exc))
+    try:
         source = writer.source_identity(engine_dir)
     except (writer.Refuse, OSError, subprocess.CalledProcessError) as exc:
         return mismatches + [str(exc)]
@@ -2044,6 +2048,27 @@ def source_reconciliation(prod, fixture_settle):
     }
 
 
+def _with_leg_e_disagreement(out, baseline, c, declared, e, prod):
+    """Keep both boundary readings when A/B and a RESOLVED leg E differ."""
+    eb = leg_e_boundary(e)
+    if eb is None or eb == declared:
+        return out
+    verdicts = {str(k): c["legs"][str(k)]["metrics"]["verdict_class"]
+                for k in (prod, declared, eb) if str(k) in c["legs"]}
+    return dict(
+        out, boundaries_disagree=True,
+        ab_declared_preroll_blocks=declared,
+        leg_e_declared_preroll_blocks=eb,
+        runner_preroll_blocks=prod,
+        verdict_by_candidate_preroll=verdicts,
+        committed_pass_moves=(
+            baseline.get("committed_verdict_class") == "PASS"
+            and any(verdicts.get(str(k), "PASS") != "PASS"
+                    for k in (declared, eb))),
+        reason=out["reason"] + "; A/B declares %s and leg E resolves %d: "
+                               "both readings are retained" % (declared, eb))
+
+
 def escalation(vstat, baseline, c, declared, src=None, e=None, prod=None):
     if vstat != "FAIL":
         # leg E (#372): a RESOLVED effect-input observation can designate the
@@ -2055,7 +2080,7 @@ def escalation(vstat, baseline, c, declared, src=None, e=None, prod=None):
             eb = ev["declared_preroll_blocks"]
             right = c["legs"].get(str(eb))
             right_v = right["metrics"]["verdict_class"] if right else None
-            return {"route": "#12 (SXT-017)",
+            out = {"route": "#12 (SXT-017)",
                     "trigger": "leg E (#372) RESOLVED the effect-input "
                                "boundary the A/B legs could not, and the "
                                "runner's pre-roll is not that boundary",
@@ -2081,6 +2106,9 @@ def escalation(vstat, baseline, c, declared, src=None, e=None, prod=None):
                               "leg E; both numbers are retained here and "
                               "the committed record is NOT replaced by this "
                               "audit"}
+            if declared is None:
+                return out
+            return _with_leg_e_disagreement(out, baseline, c, declared, e, prod)
         if src is not None and src["status"] == "FAIL":
             return {"route": "#12 (SXT-017)",
                     "trigger": "runner pre-roll matches neither candidate "
@@ -2098,14 +2126,16 @@ def escalation(vstat, baseline, c, declared, src=None, e=None, prod=None):
         return None
     right = c["legs"].get(str(declared))
     if right is None:
-        return {"route": "#12", "reason": "runner boundary measured wrong; "
-                "correct-boundary leg not in C"}
-    return {"route": "#12 (SXT-017)",
-            "committed_verdict": baseline.get("committed_verdict_class"),
-            "correct_boundary_verdict": right["metrics"]["verdict_class"],
-            "reason": "the runner's pre-roll is measured wrong; both numbers "
-                      "are retained here and the committed record is NOT "
-                      "replaced by this audit"}
+        out = {"route": "#12", "reason": "runner boundary measured wrong; "
+               "correct-boundary leg not in C"}
+    else:
+        out = {"route": "#12 (SXT-017)",
+               "committed_verdict": baseline.get("committed_verdict_class"),
+               "correct_boundary_verdict": right["metrics"]["verdict_class"],
+               "reason": "the runner's pre-roll is measured wrong; both "
+                         "numbers are retained here and the committed record "
+                         "is NOT replaced by this audit"}
+    return _with_leg_e_disagreement(out, baseline, c, declared, e, prod)
 
 
 # --------------------------------------------------------------------------
@@ -2284,7 +2314,11 @@ def tap_availability(oracle):
     """
     if not (oracle and oracle.get("available")):
         return {"status": "BLOCKED", "reason": ORACLE_DEPENDENCY}
-    bi = ((oracle.get("identity") or {}).get("buildinfo") or {})
+    idn = oracle.get("identity") or {}
+    if idn.get("matches_manifest") is False:
+        return {"status": "BLOCKED", "reason": (
+            "oracle identity is refused: %s" % idn.get("mismatches"))}
+    bi = idn.get("buildinfo") or {}
     tap = bi.get("effect_tap")
     if not isinstance(tap, dict) or not _is_sha(tap.get("patch_sha256")):
         return {"status": "BLOCKED", "reason": (

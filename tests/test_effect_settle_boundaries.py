@@ -1423,6 +1423,40 @@ def test_a_pass_moved_by_leg_e_is_routed_to_12_with_both_numbers(runner):
     assert "NOT replaced" in esc["reason"]
 
 
+@pytest.mark.parametrize("prod", [240, 375, 0])
+def test_escalation_keeps_both_readings_when_ab_and_leg_e_disagree(prod):
+    base = chorus_baseline_metrics()
+    c = stub_c(base, base, 240, 375)
+    c["legs"]["0"] = {"metrics": base}
+    c["legs"]["375"] = {"metrics": failing_copy(base)}
+    esc = aud.escalation("PASS" if prod == 0 else "FAIL",
+                         {"committed_verdict_class": "PASS"}, c, 0, None,
+                         e=_e("MEASURED", "NONZERO", 375), prod=prod)
+    assert esc["boundaries_disagree"] is True
+    assert esc["ab_declared_preroll_blocks"] == 0
+    assert esc["leg_e_declared_preroll_blocks"] == 375
+    assert esc["verdict_by_candidate_preroll"]["0"] == "PASS"
+    assert esc["verdict_by_candidate_preroll"]["375"] == "FAIL"
+    assert esc["committed_pass_moves"] is True
+
+
+@pytest.mark.parametrize("field", ["compiler", "python_version",
+                                   "numpy_version"])
+def test_writer_and_live_gate_refuse_missing_build_metadata(
+        tmp_path, monkeypatch, field):
+    import importlib
+    writer = importlib.import_module("oracle.sxt372-effect-tap.build_identity")
+    eng, bi, tap = _tap_checkout(tmp_path, monkeypatch)
+    del tap[field]
+    (eng / "BUILDINFO.json").write_text(json.dumps(bi))
+    assert writer.main(["--engine-dir", str(eng), "--python", sys.executable,
+                        "--check"]) == 2
+    idn = aud.oracle_identity(str(eng))
+    assert not idn["matches_manifest"]
+    assert aud.tap_availability({"available": True, "identity": idn})["status"] \
+        == "BLOCKED"
+
+
 def test_leg_e_routes_nothing_when_the_runner_pre_roll_is_the_boundary():
     c = _c_sensitive(prod=375)
     assert aud.escalation("NO_VERDICT", {"committed_verdict_class": "PASS"}, c,
@@ -1742,7 +1776,8 @@ def test_capture_parses_the_tap_record_layout_and_hashes_channel_major(
     assert layout["frames"] == aud.BLOCK == 32
 
 
-@pytest.mark.parametrize("damage", ["truncate", "magic", "version", "frames"])
+@pytest.mark.parametrize("damage", ["truncate", "magic", "version", "frames",
+                                    "process"])
 def test_capture_refuses_a_damaged_tap_stream(tmp_path, damage):
     sil = bytes(64 * 4)
     p = _stream([(0, 0, 1, True, sil, sil)], tmp_path / "t.bin")
@@ -1753,6 +1788,8 @@ def test_capture_refuses_a_damaged_tap_stream(tmp_path, damage):
         data[0:4] = b"\x00\x00\x00\x00"
     elif damage == "version":
         data[4:6] = b"\x02\x00"
+    elif damage == "process":
+        data[20] = 2          # the B `processed` byte of the record header
     else:
         struct.pack_into("<I", data, 24, 16)
     open(p, "wb").write(bytes(data))
@@ -1877,8 +1914,9 @@ def test_explicitly_partial_capture_is_read_but_not_pilot_accepted(monkeypatch):
                         lambda _s: [(FX, CARRIER, SMALL_SC, "unused")])
     monkeypatch.setattr(aud, "expected_tap_instances", lambda *_: [{"slot": 0}])
     args = argparse.Namespace(carrier=None, out="unused")
-    for count, code in ((2, 2), (3, 0)):
-        monkeypatch.setattr(cap, "check_row", lambda *_: (None, {
+    for count, repeatable, code in ((2, True, 2), (3, True, 0), (3, False, 2)):
+        ab = {"A0_repeatability": dict(A0_OK, all_buses_repeatable=repeatable)}
+        monkeypatch.setattr(cap, "check_row", lambda *_: (ab, {
             "status": "MEASURED", "validated_observations": count}))
         assert cap.cmd_check(args, {}) == code
 

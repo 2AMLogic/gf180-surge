@@ -221,6 +221,9 @@ def parse_tap_stream(path):
                          "record (magic %x, version %d, record bytes %d, "
                          "frames %d)" % (off, frames, magic, ver, rbytes,
                                          nframes))
+        if processed not in (0, 1):
+            raise Refuse("tap record at byte %d has process flag %d; the "
+                         "writer emits only 0 or 1" % (off, processed))
         n = frames * 4
         i = off + hsz
         in_sha = hashlib.sha256(data[i:i + n] + data[i + n:i + 2 * n]).hexdigest()
@@ -526,14 +529,17 @@ def cmd_check(args, oracle):
     rows = selected_rows(args.carrier)
     accepted = True
     for runner, carrier, sidecar, sc_path in rows:
-        _, result = check_row(runner, carrier, sidecar, sc_path, oracle, args.out)
+        ab, result = check_row(runner, carrier, sidecar, sc_path, oracle, args.out)
         print(f"{runner} {carrier['slug']}__{carrier['seq']} -> "
               f"{result['status']} {result.get('reason', '')}")
         for slot, verdict in result.get("inference", {}).get("per_instance", {}).items():
             print(f"    slot {slot}: {verdict['status']} {verdict.get('boundary', '')} "
                   f"{verdict.get('reason', '')}")
-        # pilot acceptance needs every instance at every collector settle;
-        # an explicitly partial bundle is readable but not accepted
+        # pilot acceptance needs a repeatable A0 (without it the adapter
+        # checks neither the host nor the wet buses) and every instance at
+        # every collector settle; an explicitly partial bundle is readable
+        # but not accepted
+        accepted &= aud.a0_repeatable(ab["A0_repeatability"])
         want = len(aud.expected_tap_instances(runner, carrier, sidecar)) * len(SETTLES)
         accepted &= result.get("validated_observations") == want
     return 0 if accepted else 2

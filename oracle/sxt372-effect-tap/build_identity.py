@@ -119,6 +119,23 @@ def source_identity(engine):
     }
 
 
+def check_build_metadata(tap):
+    """Required BUILDINFO build fields; shared by this writer and the live
+    audit gate, so neither accepts a record the other refuses."""
+    compiler = tap.get("compiler")
+    if not isinstance(compiler, str) or not compiler.strip():
+        raise Refuse("BUILDINFO effect_tap records no compiler")
+    pin = MANIFEST["prebuilt"]["linux-x86_64"]
+    got = (tap.get("python_version"), tap.get("numpy_version"))
+    if got != (pin["python"]["version"], pin["numpy"]):
+        raise Refuse(f"runtime is CPython {got[0]} / NumPy {got[1]}, "
+                     "not the oracle/manifest.json pin")
+    rate = (tap.get("engine_sample_rate"), tap.get("engine_block_size"))
+    if rate != (48000, 32):
+        raise Refuse(f"engine runtime is {rate[0]} Hz / block {rate[1]}, "
+                     "pinned 48000 / 32")
+
+
 def engine_version(so_dir, python_bin):
     env = dict(os.environ)
     env["PYTHONPATH"] = so_dir + ":" + env.get("PYTHONPATH", "")
@@ -171,15 +188,6 @@ def main(argv=None):
         short = version.rsplit(".", 1)[-1]
         if len(short) < 7 or not head.startswith(short):
             raise Refuse(f"engine version {version!r} names a commit that is not HEAD {head}")
-        if sample_rate != 48000 or block_size != 32:
-            raise Refuse(f"engine runtime is {sample_rate} Hz / block {block_size}, "
-                         "pinned 48000 / 32")
-
-        pin_rt = MANIFEST["prebuilt"]["linux-x86_64"]
-        if (py_version, np_version) != (pin_rt["python"]["version"], pin_rt["numpy"]):
-            raise Refuse(f"runtime is CPython {py_version} / NumPy {np_version}, "
-                         "not the oracle/manifest.json pin")
-
         cache = open(os.path.join(build_dir, "CMakeCache.txt"), encoding="utf-8",
                      errors="replace").read()
 
@@ -224,6 +232,7 @@ def main(argv=None):
                              "the engine they become part of that work, which Apache-2.0 "
                              "permits. No Surge source, patch text or binary is committed.",
         }
+        check_build_metadata(bi["effect_tap"])
         path = os.path.join(engine, "BUILDINFO.json")
         if args.check:
             got = json.load(open(path))
