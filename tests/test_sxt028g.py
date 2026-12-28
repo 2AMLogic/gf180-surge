@@ -607,3 +607,78 @@ def test_mutation_control_on_synthetic_failed_original():
     ok["original_eligibility"]["render_eligible"] = True
     with pytest.raises(AssertionError):
         check_original_eligibility(ok)
+
+
+# --------------------------------------------------------------------------
+# #905: original_eligibility is the shared cds.original_eligibility report of
+# the record stored as original_result (no per-leaf classifier, no second
+# search). The injected, NON-LIVE responses over the committed corpus come
+# from the shared `carrier_screen_responses` driver (tests/conftest.py) and
+# drive the real screen_shape path; nothing here is live-oracle evidence.
+# --------------------------------------------------------------------------
+
+RESPONSES = ("passing_original", "failed_original", "refused_original",
+             "original_absent", "BLOCKED", "NOT_RUN")
+
+
+@pytest.mark.parametrize("response", RESPONSES)
+def test_original_eligibility_is_the_shared_report_of_original_result(
+        carrier_screen_responses, tmp_path, response):
+    drv = carrier_screen_responses
+    shape = scr.SHAPES[0]
+    rec, handed = drv.run(scr, shape, response)
+    if response in ("BLOCKED", "NOT_RUN"):
+        assert rec["run"]["status"] == response
+        assert "original_result" not in rec
+        assert "original_eligibility" not in rec and handed == []
+        return
+    assert handed == [rec["original_result"]]
+    assert handed[0] is rec["original_result"]
+    assert rec["original_eligibility"] == drv.expected_eligibility(
+        shape, response)
+    orig = handed[0]
+    if response == "original_absent":
+        assert orig is None
+        assert len(rec["run"]["candidates"]) == shape["expected_count"] - 1
+    else:
+        assert orig["path"] == shape["path"]
+        assert orig is next(c for c in rec["run"]["candidates"]
+                            if c["path"] == shape["path"])
+        assert orig["screened"] is (response != "refused_original")
+        assert (orig["determinism_gate"] or {}).get("status") == {
+            "passing_original": "PASS",
+            "failed_original": "FAIL"}.get(response)     # None when refused
+    out = tmp_path / "never-written.json"                 # never live evidence
+    with pytest.raises(cds.Refuse):
+        cds.write_record(rec["run"], str(out))
+    assert not out.exists()
+
+
+def _expect_failed_original(rec):
+    """The unchanged expectation for a screened original with nonzero drift."""
+    assert rec["original_result"]["screened"] is True
+    assert rec["original_result"]["determinism_gate"]["status"] == "FAIL"
+    assert rec["original_eligibility"]["drift_screen"] == "FAIL"
+    assert rec["original_eligibility"]["render_eligible"] is False
+
+
+def test_control_bypassed_gate_fails_the_failed_original_expectation(
+        carrier_screen_responses):
+    drv = carrier_screen_responses
+    shape = scr.SHAPES[0]
+    real, _ = drv.run(scr, shape, "failed_original")
+    _expect_failed_original(real)                                # real: ok
+    bypassed, _ = drv.run(scr, shape, "failed_original", bypass_gate=True)
+    el = bypassed["original_eligibility"]
+    assert el["drift_screen"] != "FAIL"              # expectation 1 fails
+    assert el["render_eligible"] is not False        # expectation 2 fails
+    with pytest.raises(AssertionError):              # bypassed: caught
+        _expect_failed_original(bypassed)
+    assert el == {"drift_screen": "PASS",
+                  "render_eligible": drv.NOT_ESTABLISHED}
+    # the screen itself still recorded the nonzero drift; only the report moved
+    assert bypassed["original_result"]["determinism_gate"] == \
+        real["original_result"]["determinism_gate"]
+    restored, _ = drv.run(scr, shape, "failed_original")
+    _expect_failed_original(restored)                            # restored: ok
+    assert restored["original_eligibility"] == real["original_eligibility"]

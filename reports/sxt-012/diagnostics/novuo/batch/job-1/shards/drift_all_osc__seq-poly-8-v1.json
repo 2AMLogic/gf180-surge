@@ -1,0 +1,420 @@
+{
+  "dry": {
+    "buffer_counts": {
+      "0faa3bc1c8595373d33a815891f0b01f34960f6bd67103de66a5be40a72500be": 1,
+      "1793bebf44629d095b6fcb802e891908dde07d09337e26f5fffb5d10fb2aa206": 1,
+      "22c3b7a324eda874e665fdc0d2a40c7778171a7456d962424cef987e0abbe15d": 1,
+      "3316583b314b29797c1237530d90acb6ddc8f19c1f290994bdb1d35636815d5f": 1,
+      "3ffb373752db8e64d7a52acfcb85a245e00381cc59b7f7917b424ccf1e0ba502": 1,
+      "40690ec70fe3be2f22dfe8d087827cb056cc50257f2fb1713c8e24b63e3232f3": 1,
+      "48809dcf31c1808957b2b3052163220fc8b382a988fff7af220f023a54e815d5": 1,
+      "5358ba8ae7c021a545092981068cf874fdfab0bcbf4f956c5295719021a084e1": 1,
+      "669ab0abccef4237cb9cb240d1ca9f367321189868e3e4d589bb6ed04edac2a6": 1,
+      "8fc6aa6b918e76a9fa4e602f3f15a4eff778ddf1ea3a857bdbbe726527e2986f": 1,
+      "92f6549fb4ca4edf4b14ff6714057908f4b89b8b8323c8da7b95a1310bd50c34": 1,
+      "98203a714502f18c10efcb2ea5723e7b00d03046abb3ac471a459adb843a4f1b": 1,
+      "9d82fc41e8a022aeaba0c259ff4d933f71bbec552e87579cd38cf68642eae17d": 1,
+      "a87f3f6d1ff85287058219433436436d986136dd21132f8a171d79004b93f223": 1,
+      "b0f7f5ce4609c330e1a5a4c823e11e777a53c2c076695c693783e10617058f6a": 1,
+      "b3f991530bddb1bfe6f40316dc67f79fc0467a4d86cce535a9b21d05809358bc": 1,
+      "b4a7abf1568637de19694f102ce337e70084a44730712deb28434e6f6e8c4863": 1,
+      "bf2f87a8a18d51f5f6f5ffc338c66e97dd5c2363ec6a15deb16b5ce194014543": 1,
+      "cfd85e75905cb7ffe63a7007a9aa880a693b2bbba4a37a0e2411eb05b14b3aa6": 1,
+      "e3a5862ab4f22e6d714432e450c8f90b4658c8aab7dcddaf391ec079bd046160": 1
+    },
+    "distinct_buffers": 20,
+    "hashes_in_order": [
+      "b0f7f5ce4609c330e1a5a4c823e11e777a53c2c076695c693783e10617058f6a",
+      "9d82fc41e8a022aeaba0c259ff4d933f71bbec552e87579cd38cf68642eae17d",
+      "3316583b314b29797c1237530d90acb6ddc8f19c1f290994bdb1d35636815d5f",
+      "3ffb373752db8e64d7a52acfcb85a245e00381cc59b7f7917b424ccf1e0ba502",
+      "b4a7abf1568637de19694f102ce337e70084a44730712deb28434e6f6e8c4863",
+      "8fc6aa6b918e76a9fa4e602f3f15a4eff778ddf1ea3a857bdbbe726527e2986f",
+      "48809dcf31c1808957b2b3052163220fc8b382a988fff7af220f023a54e815d5",
+      "bf2f87a8a18d51f5f6f5ffc338c66e97dd5c2363ec6a15deb16b5ce194014543",
+      "cfd85e75905cb7ffe63a7007a9aa880a693b2bbba4a37a0e2411eb05b14b3aa6",
+      "22c3b7a324eda874e665fdc0d2a40c7778171a7456d962424cef987e0abbe15d",
+      "e3a5862ab4f22e6d714432e450c8f90b4658c8aab7dcddaf391ec079bd046160",
+      "0faa3bc1c8595373d33a815891f0b01f34960f6bd67103de66a5be40a72500be",
+      "a87f3f6d1ff85287058219433436436d986136dd21132f8a171d79004b93f223",
+      "b3f991530bddb1bfe6f40316dc67f79fc0467a4d86cce535a9b21d05809358bc",
+      "92f6549fb4ca4edf4b14ff6714057908f4b89b8b8323c8da7b95a1310bd50c34",
+      "98203a714502f18c10efcb2ea5723e7b00d03046abb3ac471a459adb843a4f1b",
+      "1793bebf44629d095b6fcb802e891908dde07d09337e26f5fffb5d10fb2aa206",
+      "5358ba8ae7c021a545092981068cf874fdfab0bcbf4f956c5295719021a084e1",
+      "40690ec70fe3be2f22dfe8d087827cb056cc50257f2fb1713c8e24b63e3232f3",
+      "669ab0abccef4237cb9cb240d1ca9f367321189868e3e4d589bb6ed04edac2a6"
+    ],
+    "repeats": 20
+  },
+  "gate_3x": {
+    "dry": {
+      "bit_identical": false,
+      "hashes": [
+        "42f642ee87c8635ac53b94916d9ccf91bb05ed2594660176ad78292387ffb1b5",
+        "88343c513ff421b38de286307a649b2664eeeb167bd003a5fa657d5155fbac59",
+        "af8d2795d000815f130195817c0bde30726c33e8d99ad5b1e620bc91d9cd2ed0"
+      ]
+    },
+    "wet": {
+      "bit_identical": false,
+      "hashes": [
+        "3b92611994a81d0a38bb970a5f9ef7c9f04ef8801c18c44ad98f97d7f8245740",
+        "69a91a067524f4694c8f711033d12ef88b3147282831d82694cd717c63bc4f1d",
+        "943b1910c1b7f44781b31a8d96f8afc249246b98add8b3bf20daaa660f97ac4c"
+      ]
+    }
+  },
+  "job_id": "novuo:drift_all_osc:seq-poly-8-v1",
+  "kind": "variant",
+  "preset": "resources/data/patches_3rdparty/A.Liv/Leads/Novuo.fxp",
+  "provenance": {
+    "block_size": 32,
+    "engine_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+    "environment": {
+      "clang": "Apple clang 21.0.0 (clang-2100.1.1.101), target arm64-apple-darwin25.5.0",
+      "cmake": "4.4.3",
+      "git": "2.55.0",
+      "ninja": "1.11.1.git.kitware.jobserver-1",
+      "os": "macOS 26.5.1 (Build 25F80), arm64",
+      "python_alternatives_verified": "3.14.7: full surgepy build + import verified (build-py314), not used for evidence; 3.12/3.13: no numpy runtime installed",
+      "python_runtime": "3.11.16 (numpy 1.26.4)",
+      "xcode": "26.6 (Build 17F113)"
+    },
+    "provenance_note": "engine_commit, submodules, runtime and environment are copied verbatim from oracle/manifest.json: they describe the pinned oracle build, not the host that wrote this file, and were not re-derived here. They are run evidence only when the transcript also carries returned shard results; a BLOCKED or NOT_RUN transcript used no oracle build at all. script_sha256 is a one-shot historical provenance stamp of this tool's bytes at write time (docs/byte-frozen-sources.md), not a live pin.",
+    "repo_commit": "8136180d1f824faf7cd3c9f23c6a412adca866a6",
+    "runtime": {
+      "block_size_note": "SURGE_COMPILE_BLOCK_SIZE default 32 (src/CMakeLists.txt); process scheduling is per-multiblock via surgepy.processMultiBlock",
+      "block_size_samples": 32,
+      "data_home": "SURGE_DATA_HOME=<engine>/resources/data",
+      "data_home_note": "Engine env override read by SurgeStorage::getOverrideDataHome (src/common/SurgeStorage.cpp); pins all factory assets/wavetables to the pinned source tree, never to machine-global Surge installs",
+      "fx_modulation_randomness": {
+        "characterization": "reports/SXT-028-rng/artifacts/rng-characterization.json",
+        "consequence": "Model and RTL leaves REFUSE the RNG-driven FX modulation shapes fail-closed rather than substituting a convenient deterministic shape; the preset-coverage cost is published as a reduction (reports/SXT-028-rng/artifacts/coverage-impact.json) and routed to SXT-017 (#12). This manifest field records the characterization; it does not change any pin and applies no seed override.",
+        "decision_record": "decision-records/0013-fx-modulation-rng-stream.md",
+        "evidence": "reports/SXT-028-rng/EVIDENCE.md",
+        "finding": "No reseed call site reachable from a patch load exists in the pinned engine (SurgeStorage::seed_rand is commented out), so the seed is a function of wall-clock time and not of the patch or of this manifest. Two loads of the same patch therefore do not share an FX-modulation RNG stream. Pinning one would require PATCHING the pinned engine, and this manifest states that the pinned engine's own RNG initialization IS part of the reference -- a patched engine is a different reference.",
+        "generators": {
+          "FXModControl::rng": "sst-basic-blocks dsp::RNG (std::minstd_rand), ONE PER FXModControl INSTANCE, seeded from std::chrono::system_clock at construction; drives mod_wave 5 (Noise) and 6 (Sample & Hold). Consumers at the pin: sst-effects Phaser, Surge Neuron (via Surge::ModControl).",
+          "SurgeStorage::rngGen": "std::minstd_rand, ONE PER SurgeStorage (shared by every storage->rand_* consumer on the audio thread), seeded from std::chrono::system_clock at construction; reached from FX through SurgeSSTFXAdapter.h rand01 -> EffectCore storageRand01(). Consumers at the pin: sst-effects Flanger (waves 3/4), Surge Combulator (noise mix > 0).",
+          "chowdsp std::random_device": "per-processor generators in Tape and Spring Reverb; strictly less pinnable than the clock-seeded generators."
+        },
+        "issue": "#122",
+        "status": "MEASURED NOT REPRODUCIBLE"
+      },
+      "mpe": false,
+      "ppq_pos": 0,
+      "randomness": "No seed override is applied; the pinned engine's own RNG initialization is part of the reference. The first-note capture measures render-to-render repeatability and reports it (bit-identical or max abs diff), it does not assume determinism.",
+      "reset_policy": "Harness calls allNotesOff() before each patch load; loadPatch() unstreams the patch into a fresh patch object. No global engine state outside the loaded patch is modified by the harness.",
+      "sample_rate_hz": 48000,
+      "tempo_bpm": 120,
+      "tuning": "Engine default: standard 12-TET, no SCL/KBM override, default tuningApplicationMode. MTS-ESP client not connected."
+    },
+    "sample_rate": 48000,
+    "script": "tools/diagnose_carrier_variation.py",
+    "script_sha256": "b8fa1932ee12a74be0d081a38222b85ed96a1aa8691ae22027c206eb8ad7e3c8",
+    "submodules": [
+      {
+        "commit": "a8c7c714c7564b9248749e1e8cefcc5ef2b6f0cc",
+        "path": "libs/JUCE"
+      },
+      {
+        "commit": "64af78c6a7959cd5753ad165ec9f65591aa96f2d",
+        "path": "libs/PEGTL"
+      },
+      {
+        "commit": "16e9d4ca7b1e86c76e04584b2c08e85a764bcda8",
+        "path": "libs/clap-juce-extensions"
+      },
+      {
+        "commit": "888298b0e3ec5daabf96c5ab912ffc42825a2b4c",
+        "path": "libs/eurorack/eurorack"
+      },
+      {
+        "commit": "e424e3f2e607da02742f73db84873b8084fc714c",
+        "path": "libs/fmt"
+      },
+      {
+        "commit": "18b087cd2cd4ddc4a79782bf155383a689d5093d",
+        "path": "libs/luajitlib/LuaJIT"
+      },
+      {
+        "commit": "b859bf0ffd1ca447b09a6384c99846fcfe3e27b7",
+        "path": "libs/luajitlib/cmake"
+      },
+      {
+        "commit": "9e91e4e3d6cc41688c8d2108ef7ed33c1a90dcc9",
+        "path": "libs/melatonin_inspector"
+      },
+      {
+        "commit": "ec13f5749ea8c4ad45158477ce284082f3ce4e0d",
+        "path": "libs/oddsound-mts/MTS-ESP"
+      },
+      {
+        "commit": "d027f2a290ca0047d95513c2a20570d13557e381",
+        "path": "libs/pffft"
+      },
+      {
+        "commit": "7c33cdc2d39c7b99a122579f53bc94c8eb3332ff",
+        "path": "libs/pybind11"
+      },
+      {
+        "commit": "b3f0753d90b3325b8ea8a08fd699e8e6db26e5b5",
+        "path": "libs/r8brain-free-src"
+      },
+      {
+        "commit": "71fd833d9666141edcd1d3c109a80e228303d8d7",
+        "path": "libs/simde"
+      },
+      {
+        "commit": "a32b8aec14d661e415bb676bb2e2a0a4da4efc96",
+        "path": "libs/sst/sst-basic-blocks"
+      },
+      {
+        "commit": "49008aacfe82507be59b08f25809cc271cdc0bf6",
+        "path": "libs/sst/sst-cmake"
+      },
+      {
+        "commit": "52c4b749c0e155077ee1df79fee5d237bef7a1a8",
+        "path": "libs/sst/sst-cpputils"
+      },
+      {
+        "commit": "adcac6950292dacc529651093e7ece2d1c8c0d4b",
+        "path": "libs/sst/sst-effects"
+      },
+      {
+        "commit": "e92d93a92beabde03fa4ab767b285fa21c6608d6",
+        "path": "libs/sst/sst-filters"
+      },
+      {
+        "commit": "ebdaf5e936361994a30b0d51d2ff6cb750232d4b",
+        "path": "libs/sst/sst-plugininfra"
+      },
+      {
+        "commit": "dd12f31a5a9016c9895e52d1a00eee0e1eebe6ce",
+        "path": "libs/sst/sst-waveshapers"
+      },
+      {
+        "commit": "5a18353a0444caa068b648383cae37d156b97e1c",
+        "path": "libs/tuning-library"
+      },
+      {
+        "commit": "92505deb29bc17fe014ed918e67f15a84d70b230",
+        "path": "libs/zstd"
+      }
+    ]
+  },
+  "readback": {
+    "applied": false,
+    "candidates_after": {
+      "s0.level_noise": 0.0,
+      "s0.lfo0.shape": 4.0,
+      "s0.lfo1.shape": 0.0,
+      "s0.lfo10.shape": 9.0,
+      "s0.lfo11.shape": 3.0,
+      "s0.lfo2.shape": 0.0,
+      "s0.lfo3.shape": 0.0,
+      "s0.lfo4.shape": 0.0,
+      "s0.lfo5.shape": 0.0,
+      "s0.lfo6.shape": 9.0,
+      "s0.lfo7.shape": 8.0,
+      "s0.lfo8.shape": 8.0,
+      "s0.lfo9.shape": 4.0,
+      "s0.noise_colour": 0.06217658519744873,
+      "s0.o0.p0": 0.39768436551094055,
+      "s0.o0.p1": 8.341110229492188,
+      "s0.o0.p2": 6.0,
+      "s0.o0.p3": -60.0,
+      "s0.o0.p4": 70.0,
+      "s0.o0.p5": 0.01787947304546833,
+      "s0.o0.p6": 2.0,
+      "s0.o0.type": 7.0,
+      "s0.o1.p0": 0.41147056221961975,
+      "s0.o1.p1": 8.91363525390625,
+      "s0.o1.p2": 6.0,
+      "s0.o1.p3": -60.0,
+      "s0.o1.p4": 70.0,
+      "s0.o1.p5": 0.01234654150903225,
+      "s0.o1.p6": 2.0,
+      "s0.o1.type": 7.0,
+      "s0.o2.p0": 0.0,
+      "s0.o2.p1": 0.0,
+      "s0.o2.p2": 1.0,
+      "s0.o2.p3": -60.0,
+      "s0.o2.p4": 70.0,
+      "s0.o2.p5": 0.10000000149011612,
+      "s0.o2.p6": 1.0,
+      "s0.o2.type": 1.0,
+      "s1.level_noise": 1.0,
+      "s1.lfo0.shape": 0.0,
+      "s1.lfo1.shape": 0.0,
+      "s1.lfo10.shape": 0.0,
+      "s1.lfo11.shape": 4.0,
+      "s1.lfo2.shape": 0.0,
+      "s1.lfo3.shape": 0.0,
+      "s1.lfo4.shape": 0.0,
+      "s1.lfo5.shape": 0.0,
+      "s1.lfo6.shape": 9.0,
+      "s1.lfo7.shape": 0.0,
+      "s1.lfo8.shape": 0.0,
+      "s1.lfo9.shape": 0.0,
+      "s1.noise_colour": 0.0,
+      "s1.o0.p0": 0.0,
+      "s1.o0.p1": 0.0,
+      "s1.o0.p2": 0.0,
+      "s1.o0.p3": -48.0,
+      "s1.o0.p4": 1.0,
+      "s1.o0.p5": -60.0,
+      "s1.o0.p6": 70.0,
+      "s1.o0.type": 4.0,
+      "s1.o1.p0": 0.0,
+      "s1.o1.p1": 0.0,
+      "s1.o1.p2": 1.0,
+      "s1.o1.p3": -60.0,
+      "s1.o1.p4": 70.0,
+      "s1.o1.p5": 0.10000000149011612,
+      "s1.o1.p6": 1.0,
+      "s1.o1.type": 1.0,
+      "s1.o2.p0": 0.0,
+      "s1.o2.p1": 0.0,
+      "s1.o2.p2": 1.0,
+      "s1.o2.p3": -60.0,
+      "s1.o2.p4": 70.0,
+      "s1.o2.p5": 0.10000000149011612,
+      "s1.o2.p6": 1.0,
+      "s1.o2.type": 1.0
+    },
+    "candidates_before": {
+      "s0.level_noise": 0.0,
+      "s0.lfo0.shape": 4.0,
+      "s0.lfo1.shape": 0.0,
+      "s0.lfo10.shape": 9.0,
+      "s0.lfo11.shape": 3.0,
+      "s0.lfo2.shape": 0.0,
+      "s0.lfo3.shape": 0.0,
+      "s0.lfo4.shape": 0.0,
+      "s0.lfo5.shape": 0.0,
+      "s0.lfo6.shape": 9.0,
+      "s0.lfo7.shape": 8.0,
+      "s0.lfo8.shape": 8.0,
+      "s0.lfo9.shape": 4.0,
+      "s0.noise_colour": 0.06217658519744873,
+      "s0.o0.p0": 0.39768436551094055,
+      "s0.o0.p1": 8.341110229492188,
+      "s0.o0.p2": 6.0,
+      "s0.o0.p3": -60.0,
+      "s0.o0.p4": 70.0,
+      "s0.o0.p5": 0.01787947304546833,
+      "s0.o0.p6": 2.0,
+      "s0.o0.type": 7.0,
+      "s0.o1.p0": 0.41147056221961975,
+      "s0.o1.p1": 8.91363525390625,
+      "s0.o1.p2": 6.0,
+      "s0.o1.p3": -60.0,
+      "s0.o1.p4": 70.0,
+      "s0.o1.p5": 0.01234654150903225,
+      "s0.o1.p6": 2.0,
+      "s0.o1.type": 7.0,
+      "s0.o2.p0": 0.0,
+      "s0.o2.p1": 0.0,
+      "s0.o2.p2": 1.0,
+      "s0.o2.p3": -60.0,
+      "s0.o2.p4": 70.0,
+      "s0.o2.p5": 0.10000000149011612,
+      "s0.o2.p6": 1.0,
+      "s0.o2.type": 1.0,
+      "s1.level_noise": 1.0,
+      "s1.lfo0.shape": 0.0,
+      "s1.lfo1.shape": 0.0,
+      "s1.lfo10.shape": 0.0,
+      "s1.lfo11.shape": 4.0,
+      "s1.lfo2.shape": 0.0,
+      "s1.lfo3.shape": 0.0,
+      "s1.lfo4.shape": 0.0,
+      "s1.lfo5.shape": 0.0,
+      "s1.lfo6.shape": 9.0,
+      "s1.lfo7.shape": 0.0,
+      "s1.lfo8.shape": 0.0,
+      "s1.lfo9.shape": 0.0,
+      "s1.noise_colour": 0.0,
+      "s1.o0.p0": 0.0,
+      "s1.o0.p1": 0.0,
+      "s1.o0.p2": 0.0,
+      "s1.o0.p3": -48.0,
+      "s1.o0.p4": 1.0,
+      "s1.o0.p5": -60.0,
+      "s1.o0.p6": 70.0,
+      "s1.o0.type": 4.0,
+      "s1.o1.p0": 0.0,
+      "s1.o1.p1": 0.0,
+      "s1.o1.p2": 1.0,
+      "s1.o1.p3": -60.0,
+      "s1.o1.p4": 70.0,
+      "s1.o1.p5": 0.10000000149011612,
+      "s1.o1.p6": 1.0,
+      "s1.o1.type": 1.0,
+      "s1.o2.p0": 0.0,
+      "s1.o2.p1": 0.0,
+      "s1.o2.p2": 1.0,
+      "s1.o2.p3": -60.0,
+      "s1.o2.p4": 70.0,
+      "s1.o2.p5": 0.10000000149011612,
+      "s1.o2.p6": 1.0,
+      "s1.o2.type": 1.0
+    },
+    "declared": {},
+    "limit": "parameter not exposed by the binding"
+  },
+  "sequence": "seq-poly-8-v1",
+  "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+  "status": "PASS",
+  "variant": "drift_all_osc",
+  "wet": {
+    "buffer_counts": {
+      "14a45492bfdc96d65074769a3bbc2c126f7ddab37dcbe716f2cbeb7dee0bdd56": 1,
+      "1a2b37ee8258f2580d2e6c3c02d92e884ea1a9af8e7367f5688a78aa895eb43a": 1,
+      "3f0431a4fc9cca73201ab21ca417a88ab7665f4cb8f2570b249be026d8ff41ea": 1,
+      "4774550be7c9b831fb6eb8b398aa27b1aae599577e85b5d093c3a59dace92816": 1,
+      "5053c0aecac8674f434da43065b41b23dfd80d96540b615438d61b4e315137ad": 1,
+      "531d325b972843c783b581afc178aedd5ea1dc23919e260edc5406a3850b3aa0": 1,
+      "63c5e0bbc585c573556a412088d2a5a764450e508979673ea52bf91f00f11dab": 1,
+      "6745e7d1b7129daad27bd6a131856cdf57ab3ee89bf6b5d9b1a229d018b467b2": 1,
+      "6ffc30e20c2e72ad4c4c7854114341b8b36d3006c62f12962fdc4251d679cae0": 1,
+      "79f0dc7898deafb5265474396c6d59cda10a2273da0e858d7614c9e36c13f69e": 1,
+      "7f8c6e2743617fd6f91c4f810096b4f27cccc7bd35aa349b25b1331d954a438a": 1,
+      "8a400566cebd77cf75db05bdaedd5fc27a20e96b6a1152f6ff02541b83c3d2f5": 1,
+      "8e91a55d9ddec40aa1a5721f2f44dec29a73e94cf0182592cec5f22ec8e6e8d5": 1,
+      "95d6fd6978537051cdccbb2b97aa236f7aee4c8e96aeb19cbd89233f4bed8d75": 1,
+      "9d839d345cf2b4f02db1e2547469c8c6c68108bc5ca16b240514f94f8f29549e": 1,
+      "c6d92aacbe80c3f7bcc7f110e9bc0a13a35fd19ef66dffdda1b7f530800c4ef5": 1,
+      "d5aeb35139a803058fa682faccf133286b7146026f790c2c1c25d5d7f486cdbe": 1,
+      "d98f9000b35b5578f1b9d0ce6d37884b9d7a6fb6f9fb59a989948c42ab49781a": 1,
+      "e83bd64394f5821f914b3cd29e62b9a0e2e54d59ed205665a2bfc0fcb642c91a": 1,
+      "ec7312a7a9f1211244e6ed794ef3283f7d834d647dd55ed859c332d3707db566": 1
+    },
+    "distinct_buffers": 20,
+    "hashes_in_order": [
+      "95d6fd6978537051cdccbb2b97aa236f7aee4c8e96aeb19cbd89233f4bed8d75",
+      "4774550be7c9b831fb6eb8b398aa27b1aae599577e85b5d093c3a59dace92816",
+      "63c5e0bbc585c573556a412088d2a5a764450e508979673ea52bf91f00f11dab",
+      "8e91a55d9ddec40aa1a5721f2f44dec29a73e94cf0182592cec5f22ec8e6e8d5",
+      "3f0431a4fc9cca73201ab21ca417a88ab7665f4cb8f2570b249be026d8ff41ea",
+      "79f0dc7898deafb5265474396c6d59cda10a2273da0e858d7614c9e36c13f69e",
+      "531d325b972843c783b581afc178aedd5ea1dc23919e260edc5406a3850b3aa0",
+      "d98f9000b35b5578f1b9d0ce6d37884b9d7a6fb6f9fb59a989948c42ab49781a",
+      "9d839d345cf2b4f02db1e2547469c8c6c68108bc5ca16b240514f94f8f29549e",
+      "d5aeb35139a803058fa682faccf133286b7146026f790c2c1c25d5d7f486cdbe",
+      "6ffc30e20c2e72ad4c4c7854114341b8b36d3006c62f12962fdc4251d679cae0",
+      "1a2b37ee8258f2580d2e6c3c02d92e884ea1a9af8e7367f5688a78aa895eb43a",
+      "ec7312a7a9f1211244e6ed794ef3283f7d834d647dd55ed859c332d3707db566",
+      "6745e7d1b7129daad27bd6a131856cdf57ab3ee89bf6b5d9b1a229d018b467b2",
+      "c6d92aacbe80c3f7bcc7f110e9bc0a13a35fd19ef66dffdda1b7f530800c4ef5",
+      "e83bd64394f5821f914b3cd29e62b9a0e2e54d59ed205665a2bfc0fcb642c91a",
+      "8a400566cebd77cf75db05bdaedd5fc27a20e96b6a1152f6ff02541b83c3d2f5",
+      "5053c0aecac8674f434da43065b41b23dfd80d96540b615438d61b4e315137ad",
+      "7f8c6e2743617fd6f91c4f810096b4f27cccc7bd35aa349b25b1331d954a438a",
+      "14a45492bfdc96d65074769a3bbc2c126f7ddab37dcbe716f2cbeb7dee0bdd56"
+    ],
+    "repeats": 20
+  }
+}

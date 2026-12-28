@@ -168,21 +168,6 @@ def select_replacement(candidates, original_path, original_types,
     return paths, (paths[0] if paths else None)
 
 
-def original_eligibility(candidates, path):
-    """Render-eligibility (drift screening condition only) of the original."""
-    rec = next((c for c in candidates if c["path"] == path), None)
-    if rec is None:
-        return {"drift_screen": "NOT_IN_DENOMINATOR", "render_eligible": False}
-    try:
-        cds.assert_drift_gate_passed(rec)
-    except AssertionError as e:
-        return {"drift_screen": "FAIL" if rec.get("screened") else "REFUSED",
-                "render_eligible": False, "reason": str(e)}
-    return {"drift_screen": "PASS",
-            "render_eligible": "NOT_ESTABLISHED (drift 0 is necessary, "
-                               "never sufficient)"}
-
-
 def _original_graph(path, graphs_path=None):
     with open(graphs_path or cds.GRAPHS, encoding="utf-8") as f:
         for line in f:
@@ -220,7 +205,8 @@ def screen_shape(shape, loader, **kw):
     cands = doc["candidates"]
     out["original_result"] = next(
         (c for c in cands if c["path"] == shape["path"]), None)
-    out["original_eligibility"] = original_eligibility(cands, shape["path"])
+    out["original_eligibility"] = cds.original_eligibility(
+        out["original_result"])
     otypes = [fx.get("t", 0) for fx in orig["g"]["fx"]]
     ranked, selected = select_replacement(cands, shape["path"], otypes)
     out["selection"] = {

@@ -42,6 +42,11 @@
   ],
   "shards": [
     {
+      "job_id": "positive-controls",
+      "kind": "positive_control",
+      "output": "reports/sxt-012/diagnostics/novuo/shards/positive-controls.json"
+    },
+    {
       "job_id": "novuo:original:seq-notes-coverage-v1",
       "kind": "variant",
       "original_wet_dir": "reports/sxt-012/diagnostics/novuo/original-wet/seq-notes-coverage-v1",
@@ -336,11 +341,6 @@
       "output": "reports/sxt-012/diagnostics/novuo/shards/lapharp__seq-poly-8-v1.json",
       "sequence": "seq-poly-8-v1",
       "variant": "original"
-    },
-    {
-      "job_id": "positive-controls",
-      "kind": "positive_control",
-      "output": "reports/sxt-012/diagnostics/novuo/shards/positive-controls.json"
     }
   ],
   "status": "NOT_RUN",
@@ -567,7 +567,7 @@
         {
           "id": "drift_all_osc",
           "kind": "drift",
-          "note": "normalized read-back first, then set to 0 on every oscillator (a single named native factor)",
+          "note": "read both native scene drift controls before setting both to zero as one factor",
           "target": 0.0
         }
       ],
@@ -579,9 +579,15 @@
         {
           "id": "lfo_random_s0",
           "kind": "lfo_random",
-          "note": "every LFO of the scene whose shape is a random or S&H source is replaced by a sine shape",
+          "note": "every LFO of the scene whose shape displays as a random source (engine display value) is replaced by the shape displaying as Sine",
+          "random_sources": [
+            "Noise",
+            "Sample & Hold",
+            "S&H",
+            "Sample and Hold"
+          ],
           "scene": 0,
-          "target": "ls_sine"
+          "target": "Sine"
         }
       ],
       "id": "lfo_random_s0",
@@ -592,9 +598,15 @@
         {
           "id": "lfo_random_s1",
           "kind": "lfo_random",
-          "note": "every LFO of the scene whose shape is a random or S&H source is replaced by a sine shape",
+          "note": "every LFO of the scene whose shape displays as a random source (engine display value) is replaced by the shape displaying as Sine",
+          "random_sources": [
+            "Noise",
+            "Sample & Hold",
+            "S&H",
+            "Sample and Hold"
+          ],
           "scene": 1,
-          "target": "ls_sine"
+          "target": "Sine"
         }
       ],
       "id": "lfo_random_s1",

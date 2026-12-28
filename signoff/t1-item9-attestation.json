@@ -437,7 +437,7 @@
         "role": "testbench",
         "path": "tests/conftest.py",
         "passed": true,
-        "content_hash": "sha256:c2defb4726331b18cb8a391f550752186971f71db71da294e34bb4c95b648a1e"
+        "content_hash": "sha256:61407e5a4cade6f5ad0cd41cd7a2c8de737093f2eab5052ecd7eccc3a51a204e"
       },
       {
         "check": "present",
@@ -472,7 +472,7 @@
         "role": "testbench",
         "path": "tests/test_carrier_drift_screen.py",
         "passed": true,
-        "content_hash": "sha256:6a518620b8d7374e287d75c4d5f3198e042b27a88b05de97950f3e9dc1c86ee1"
+        "content_hash": "sha256:3651f95aae543e2c582bbb2010167a4374f3c8befe0498eb6a53d8ce0f2c6608"
       },
       {
         "check": "present",
@@ -556,7 +556,7 @@
         "role": "testbench",
         "path": "tests/test_diagnose_carrier_variation.py",
         "passed": true,
-        "content_hash": "sha256:aec40fc19e2d4fd36a255db6b1b382d275a35fd1a88dbd5742d2f553edb4e7f1"
+        "content_hash": "sha256:92e38862cb5848d79451238ba6b9651d6197303ad0909d4d5fda01987150fe50"
       },
       {
         "check": "present",
@@ -1060,7 +1060,7 @@
         "role": "testbench",
         "path": "tests/test_sxt028d.py",
         "passed": true,
-        "content_hash": "sha256:beea7c8f66728cce67060249194133868f07e101056d987e2d82f9fd12788d4b"
+        "content_hash": "sha256:d2572a756ceb7e706f3e784f791c65495171fa3692abc91756db2f61d9a99e55"
       },
       {
         "check": "present",
@@ -1095,7 +1095,7 @@
         "role": "testbench",
         "path": "tests/test_sxt028g.py",
         "passed": true,
-        "content_hash": "sha256:f137a7aba875154891d3acac8509918534a5d1ae9d4d4ccebc9891269cb3c7c4"
+        "content_hash": "sha256:19a1a5931d6ba375022c74d5de69c08b2982560b306ff538033af5aa60ac4c2e"
       },
       {
         "check": "present",

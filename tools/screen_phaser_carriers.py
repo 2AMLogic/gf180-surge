@@ -126,20 +126,6 @@ def select_replacement(candidates, original_path):
     return ranked, (ranked[0] if ranked else None)
 
 
-def original_eligibility(candidates, path):
-    rec = next((c for c in candidates if c["path"] == path), None)
-    if rec is None:
-        return {"drift_screen": "NOT_IN_DENOMINATOR", "render_eligible": False}
-    try:
-        cds.assert_drift_gate_passed(rec)
-    except AssertionError as e:
-        return {"drift_screen": "FAIL" if rec.get("screened") else "REFUSED",
-                "render_eligible": False, "reason": str(e)}
-    return {"drift_screen": "PASS",
-            "render_eligible": "NOT_ESTABLISHED (drift 0 is necessary, "
-                               "never sufficient)"}
-
-
 def _original_graph(path, graphs_path=None):
     with open(graphs_path or cds.GRAPHS, encoding="utf-8") as f:
         for line in f:
@@ -173,7 +159,8 @@ def screen_shape(shape, loader, **kw):
     cands = doc["candidates"]
     out["original_result"] = next(
         (c for c in cands if c["path"] == shape["path"]), None)
-    out["original_eligibility"] = original_eligibility(cands, shape["path"])
+    out["original_eligibility"] = cds.original_eligibility(
+        out["original_result"])
     ranked, selected = select_replacement(cands, shape["path"])
     out["selection"] = {
         "rule": SELECTION_RULE,

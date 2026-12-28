@@ -1,0 +1,20 @@
+[repo-script-submit] group rs-20261228T090251Z-4d9b7e43: uploading 1 shard(s) to s3://2am-batch-jobs-221082181346/jobs/
+[repo-script-submit] launching on the heavy image
+  image pin check: skipped (could not read PinDigest tag for ami-0acb2e711dd62cf72)
+launch job=rs-20261228T090251Z-4d9b7e43-s00 instances=1 capacity=spot image=ami-0acb2e711dd62cf72 template=eda-batch-runner@v19 boundary=shared
+  pool: 3 instance type(s) x 5 AZ(s) = 15 combinations
+  already running: 16 (cap 64), 272 vCPU (budget 1024, enforce)
+  in flight: 4 other reservation(s), 128 vCPU — counted against the budget until EC2 shows their instances (2am#9936)
+  finished jobs: 2 of those are durable request(s) of finished job(s) holding 64 vCPU — diagnostic only, counted until proven settled (2am#10251)
+  waiting: 3 other launch(es) holding 96 vCPU, still deciding or between checks — not counted against this one (2am#10172)
+  heavy slice: 0 of 64 vCPU (that profile's instances plus any untagged; the 272 above is every profile, against the shared 1024)
+  trace: run_id=42ce50d4-4683-4163-82d5-444686e82fb5 attempt=1 trace=703cecf2b253ff5ffb91bb3dce5507ed
+  record: s3://2am-batch-jobs-221082181346/_records/rs-20261228T090251Z-4d9b7e43-s00/start-2026-12-28T09:03:44Z.json
+  otlp: POST http://127.0.0.1:14439/v1/logs answered 000 — non-fatal by design, a telemetry outage never fails a job
+  attempt 1: 1 instance(s) — i-0f1aaf776b5798d85
+launched 1 instance(s) for job rs-20261228T090251Z-4d9b7e43-s00
+  record: s3://2am-batch-jobs-221082181346/_records/rs-20261228T090251Z-4d9b7e43-s00/start-2026-12-28T09:03:44Z.json
+  otlp: POST http://127.0.0.1:14439/v1/logs answered 000 — non-fatal by design, a telemetry outage never fails a job
+group rs-20261228T090251Z-4d9b7e43
+  rs-20261228T090251Z-4d9b7e43-s00
+[repo-script-submit] submitted; collect with: /home/ubuntu/GitHub/2am/infra/aws/repo-script-submit.py --collect rs-20261228T090251Z-4d9b7e43 --out <dir>

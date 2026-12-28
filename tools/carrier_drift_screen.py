@@ -39,7 +39,8 @@ Claims kept separate (never inferred from one another):
   * Drift gate PASS establishes only the drift screening condition. It is
     necessary, never sufficient, for render eligibility; downstream
     repeatability checks remain required. `assert_drift_gate_passed` is the
-    eligibility assertion consumers must use.
+    eligibility assertion consumers must use; `original_eligibility` is the
+    one report of it a screen writes for its original carrier.
 
 Nothing here seeds RNG, zeroes drift, widens a predicate, copies oracle DSP or
 assets, or parses raw .fxp. A record produced with an injected (non-live)
@@ -605,6 +606,25 @@ def assert_drift_gate_passed(candidate_record):
             f"{candidate_record['path']}: drift gate {gate.get('status')} "
             f"{gate.get('drift_per_voicing_scene')}")
     return True
+
+
+def original_eligibility(original_record):
+    """`original_eligibility` of a screen's original, from the candidate record
+    the screen stored as `original_result` (None when the original is absent
+    from the screened denominator). The one classifier shared by the per-leaf
+    screens; derived ONLY from `assert_drift_gate_passed`, so it covers the
+    drift screening condition and nothing more."""
+    if original_record is None:
+        return {"drift_screen": "NOT_IN_DENOMINATOR", "render_eligible": False}
+    try:
+        assert_drift_gate_passed(original_record)
+    except AssertionError as e:
+        return {"drift_screen":
+                "FAIL" if original_record.get("screened") else "REFUSED",
+                "render_eligible": False, "reason": str(e)}
+    return {"drift_screen": "PASS",
+            "render_eligible": "NOT_ESTABLISHED (drift 0 is necessary, "
+                               "never sufficient)"}
 
 
 def write_record(doc, out_path):
