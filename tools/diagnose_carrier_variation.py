@@ -23,7 +23,7 @@ route's job, and ``assemble`` classifies the returned shard files.
 Subcommands:
   plan          write the frozen manifest (variants, reps, job ids, outputs)
   check-plan    verify the frozen plan and list selected jobs in order
-  check-shard   validate a completed record and print its SHA-256
+  check-shard   require a record's observations and print its SHA-256
   probe         check oracle availability; exit 3 + BLOCKED record if absent
   render-shard  ORACLE HOST ONLY: one shard (variant x sequence | control)
   assemble      classify shard files into the transcript (never PASS on gaps)
@@ -342,6 +342,56 @@ def drift_error(row, original):
     return None
 
 
+def render_ids():
+    """(phase, bus, repetition) of every render a shard's observations rest on."""
+    return [(phase, bus, i + 1)
+            for phase, count in (("gate", GATE_REPS), ("stress", REPS))
+            for bus in ("wet", "dry") for i in range(count)]
+
+
+def readback_error(row, check):
+    """Apply ``check`` to the read-back of every render, not just the last one.
+
+    Identical read-backs are stored once with the renders that produced them.
+    A failure names the bus, phase and repetition.
+    """
+    entries = row.get("readbacks")
+    if not isinstance(entries, list) or not entries:
+        return "missing per-render read-backs"
+    covered, declared = [], None
+    for entry in entries:
+        try:
+            renders = [(r["phase"], r["bus"], r["rep"]) for r in entry["renders"]]
+            phase, bus, number = renders[0]
+            rb = entry["readback"]
+        except (KeyError, IndexError, TypeError):
+            return "malformed per-render read-backs"
+        reason = check({"readback": rb})
+        if not reason and declared is not None and rb["declared"] != declared:
+            reason = "declared read-back differs between renders"
+        if reason:
+            return f"{reason} ({bus} bus, {phase} repetition {number})"
+        declared = rb["declared"]
+        covered += renders
+    if len(covered) != len(render_ids()) or set(covered) != set(render_ids()):
+        return "per-render read-backs do not cover every render exactly once"
+    return None
+
+
+def intervention_error(row, original, kind):
+    """Why a variant row's read-backs cannot establish its intervention."""
+    def check(r):
+        if not valid_readback(r):
+            return "invalid read-back"
+        return drift_error(r, original) if kind == "drift" else None
+
+    if "readbacks" in row:
+        return readback_error(row, check) or check(row)
+    # Historical records hold the last read-back only.  They stay reportable,
+    # but cannot support a drift removal or a contributing-factor claim.
+    return check(row) or ("missing per-render read-backs" if kind == "drift" else None)
+
+
 def reference_error(row, directory, base):
     hashes = row["gate_3x"]["wet"]["hashes"] + row["wet"]["hashes_in_order"]
     refs = row.get("original_wet_references")
@@ -395,8 +445,11 @@ def evaluate(shards, plan_doc=None, base=REPO):
         error = observation_error(row)
         if error:
             return no_verdict(f"original:{seq}: {error}")
-        if not valid_readback(row, original=True):
-            return no_verdict(f"original:{seq}: missing or modified original read-back")
+        check = lambda r: (None if valid_readback(r, original=True)  # noqa: E731
+                           else "missing or modified original read-back")
+        error = (readback_error(row, check) if "readbacks" in row else None) or check(row)
+        if error:
+            return no_verdict(f"original:{seq}: {error}")
         error = reference_error(row, dirs.get(seq), base)
         if error:
             return no_verdict(f"original:{seq}: {error}")
@@ -413,18 +466,15 @@ def evaluate(shards, plan_doc=None, base=REPO):
         attempted = False
         for s in SEQUENCES:
             e = per.get(s)
-            error = observation_error(e)
-            if not error and not valid_readback(e):
-                error = "invalid read-back"
-            if not error and v["factors"][0]["kind"] == "drift":
-                error = drift_error(e, orig[s])
+            error = observation_error(e) or intervention_error(
+                e, orig[s], v["factors"][0]["kind"])
             if error:
                 complete = False
                 row["sequences"][s] = {"status": "NO_VERDICT" if e else "NOT_RUN",
                                        "reason": error}
                 if isinstance(e, dict):
                     # Retain the observations even when they cannot count as an intervention.
-                    for key in ("readback", "gate_3x", "dry", "wet"):
+                    for key in ("readback", "readbacks", "gate_3x", "dry", "wet"):
                         if key in e:
                             row["sequences"][s][key] = e[key]
                 continue
@@ -443,7 +493,11 @@ def evaluate(shards, plan_doc=None, base=REPO):
             ok = all(r["repeatable_dry"] and r["isolation"]["effective"]
                      for r in row["sequences"].values())
             row["verdict"] = "REPEATABLE_DRY" if ok else "STILL_UNSTABLE_OR_INEFFECTIVE"
-            if ok:
+            if ok and not all("readbacks" in r for s in SEQUENCES
+                              for r in (per[s], orig[s])):
+                incomplete.append(fid)
+                row.update(verdict="NO_VERDICT", reason="missing per-render read-backs")
+            elif ok:
                 identified.append(fid)
             if any(row["sequences"][s]["isolation"]["loader_dependent_changes"]
                    for s in SEQUENCES):
@@ -758,12 +812,13 @@ def _render_once(surgepy, rfx, preset_abs, seq, fx_off, factor):
 def render_observations(rec, render, perturb, destination=None, planned_dir=None):
     """Keep both gates and both stress runs even when a gate sees variation."""
     rec["gate_3x"] = {}
+    readbacks = []
     references = []
     names = iter(wet_filenames())
     for phase, count in (("gate", GATE_REPS), ("stress", REPS)):
         for bus in ("wet", "dry"):
             hashes = []
-            for _ in range(count):
+            for number in range(1, count + 1):
                 if phase == "stress":
                     perturb()
                 samples, rb = render(bus == "dry")
@@ -780,10 +835,18 @@ def render_observations(rec, render, perturb, destination=None, planned_dir=None
                     references.append({"path": os.path.join(planned_dir, name),
                                        "sha256": digest, "frames": samples.shape[1]})
                 rec["readback"] = rb
+                which = {"phase": phase, "bus": bus, "rep": number}
+                for entry in readbacks:
+                    if entry["readback"] == rb:
+                        entry["renders"].append(which)
+                        break
+                else:
+                    readbacks.append({"readback": rb, "renders": [which]})
             if phase == "gate":
                 rec["gate_3x"][bus] = {"hashes": hashes, "bit_identical": len(set(hashes)) == 1}
             else:
                 rec[bus] = dict(bus_summary(hashes), hashes_in_order=hashes)
+    rec["readbacks"] = readbacks
     if references:
         rec["original_wet_references"] = references
     rec["status"] = "PASS"  # the shard completed; the gates have their own outcomes
@@ -860,15 +923,65 @@ def read_shard(shard, base=REPO):
     return record, hashlib.sha256(data).hexdigest()
 
 
-def load_shards(plan_doc, base=REPO):
-    """Read shard files named by the plan; absent files stay absent."""
+def completion_error(shard, record, base=REPO):
+    """Why a record does not count as completed work (None == it does).
+
+    An unstable bus is a valid observation; a self-reported PASS with no
+    observations is not.
+    """
+    if record.get("status") != "PASS":
+        return f"shard status {record.get('status')}"
+    if shard["kind"] == "positive_control":
+        control = classify_positive_controls(record.get("rows"))
+        return None if control["status"] == "PASS" else control["reason"]
+    error = observation_error(record)
+    if not error and shard.get("original_wet_dir"):
+        error = reference_error(record, shard["original_wet_dir"], base)
+    return error
+
+
+def read_batch_log(plan_doc, base=REPO):
+    """The one batch run's logged output digests, and whether it ran this plan.
+
+    Returns (digests, error): digests is {job_id: (output, sha256)}, or None
+    when there is no readable log; error says why the run cannot support a
+    contributing-factor claim.
+    """
+    control = next(sh for sh in plan_doc["shards"] if sh["kind"] == "positive_control")
+    directory = Path(base, control["output"]).parent.parent
+    try:
+        log = json.loads((directory / "batch-shard-log.json").read_bytes())
+        digests = {e["job_id"]: (e["output"], e["output_sha256"])
+                   for e in log["shards"] if e["exit_code"] == 0}
+        plan_sha = log["inputs"]["plan_sha256"]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return None, f"batch shard log unavailable: {type(exc).__name__}: {exc}"
+    try:
+        data = (directory / "plan.json").read_bytes()
+        same = (hashlib.sha256(data).hexdigest() == plan_sha
+                and json.loads(data) == plan_doc)
+    except (OSError, ValueError):
+        same = False
+    return digests, None if same else "the batch run did not execute this plan"
+
+
+def load_shards(plan_doc, base=REPO, digests=None, rejected=None):
+    """Read shard files named by the plan; absent files stay absent.
+
+    With ``digests``, a file that is not the one the batch run logged is
+    rejected and its job id appended to ``rejected``.
+    """
     res = {"positive_control": None, "variants": {}, "flake_control": {}}
     for sh in plan_doc["shards"]:
         p = os.path.join(base, sh["output"])
         if not os.path.exists(p):
             continue
         try:
-            r, _ = read_shard(sh, base)
+            r, digest = read_shard(sh, base)
+            if digests is not None and digests.get(sh["job_id"]) != (sh["output"], digest):
+                if rejected is not None:
+                    rejected.append(sh["job_id"])
+                raise ValueError(f"not the batch run's logged output: {sh['job_id']}")
         except (OSError, ValueError) as exc:
             r = {"status": "NO_VERDICT", "reason": str(exc)}
         if sh["kind"] == "positive_control":
@@ -883,7 +996,9 @@ def load_shards(plan_doc, base=REPO):
 def assemble(plan_doc, base=REPO, probe=None):
     """Transcript from shard files.  Oracle unavailable AND no shards ->
     BLOCKED with the actual error (never PASS, never a local fallback)."""
-    shards = load_shards(plan_doc, base)
+    digests, log_error = read_batch_log(plan_doc, base)
+    rejected = []
+    shards = load_shards(plan_doc, base, digests, rejected)
     have_any = shards["positive_control"] is not None or shards["variants"] \
         or shards["flake_control"]
     if not have_any:
@@ -896,6 +1011,15 @@ def assemble(plan_doc, base=REPO, probe=None):
                "limits": []}
     else:
         res = evaluate(shards, plan_doc, base)
+        if rejected:
+            log_error = f"files differ from the batch run's logged outputs: {rejected}"
+        res["batch_binding"] = {"status": "NO_VERDICT" if log_error else "PASS",
+                                "reason": log_error or "plan and returned files "
+                                "match one batch run's log"}
+        if log_error and (rejected or res["status"] == "PASS"):
+            res.pop("contributing_factors", None)
+            res.update(status="NO_VERDICT", conclusion=None,
+                       reason="no same-run conclusion: " + log_error)
     res["plan_ref"] = {"issue": ISSUE, "reps_per_bus": plan_doc["reps_per_bus"],
                        "sequences": plan_doc["sequences"]}
     res["claim_scope"] = ("reference-vs-reference repeatability under the "
@@ -956,8 +1080,9 @@ def main(argv=None):
                 record, digest = read_shard(sh)
             except (OSError, ValueError) as exc:
                 ap.error(str(exc))
-            if record.get("status") != "PASS":
-                ap.error(f"{a.job_id}: shard status {record.get('status')}")
+            error = completion_error(sh, record)
+            if error:
+                ap.error(f"{a.job_id}: {error}")
             print(digest)
             return 0
         try:

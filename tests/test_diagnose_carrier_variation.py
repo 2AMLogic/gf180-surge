@@ -47,16 +47,23 @@ def gate(n):
     return {"hashes": hashes, "bit_identical": len(set(hashes)) == 1}
 
 
+def per_render(rb):
+    """The stored form of one read-back shared by every render."""
+    return [{"readback": rb, "renders": [{"phase": p, "bus": b, "rep": n}
+                                         for p, b, n in dcv.render_ids()]}]
+
+
 def entry(dry_n, wet_n=2, effective=True, dep=(), original=False):
     before = {"a": 1.0, "b": 2.0}
     after = {"a": 0.0 if effective and not original else 1.0, "b": 2.0}
     for d in dep:
         before[d], after[d] = 0.0, 1.0
     declared = {} if original else {"a": {"before": 1.0, "after": after["a"]}}
+    rb = {"declared": declared, "applied": not original,
+          "candidates_before": before, "candidates_after": after}
     return {"status": "PASS", "dry": bus(dry_n), "wet": bus(wet_n),
             "gate_3x": {"dry": gate(dry_n), "wet": gate(wet_n)},
-            "readback": {"declared": declared, "applied": not original,
-                         "candidates_before": before, "candidates_after": after}}
+            "readback": rb, "readbacks": per_render(rb)}
 
 
 def positive_rows():
@@ -614,9 +621,8 @@ def test_original_wet_reference_required_for_conclusion(tmp_path, defect):
     assert dcv.evaluate(shards, base=tmp_path)["status"] == "NO_VERDICT"
 
 
-def test_assemble_verifies_shard_identity_and_status(tmp_path):
-    pd = dcv.plan()
-    data = good_shards(tmp_path, "drift_all_osc")
+def write_run(base, pd, data):
+    """Shard files, the plan, and the log one batch run would return for them."""
     for sh in pd["shards"]:
         kind = sh["kind"]
         if kind == "positive_control":
@@ -625,8 +631,24 @@ def test_assemble_verifies_shard_identity_and_status(tmp_path):
             row = data[kind][sh["sequence"]]
         else:
             row = data["variants"][sh["variant"]][sh["sequence"]]
-        path = tmp_path / sh["output"]
-        dcv._write(path, dict(row, **{k: v for k, v in sh.items() if k != "output"}))
+        dcv._write(base / sh["output"],
+                   dict(row, **{k: v for k, v in sh.items() if k != "output"}))
+    write_log(base, pd)
+
+
+def write_log(base, pd):
+    directory = base / NOVUO
+    dcv._write(directory / "plan.json", pd)
+    dcv._write(directory / "batch-shard-log.json", {
+        "inputs": {"plan_sha256": dcv.sha256_file(directory / "plan.json")},
+        "shards": [{"job_id": sh["job_id"], "output": sh["output"], "exit_code": 0,
+                    "output_sha256": dcv.sha256_file(base / sh["output"])}
+                   for sh in pd["shards"]]})
+
+
+def test_assemble_verifies_shard_identity_and_status(tmp_path):
+    pd = dcv.plan()
+    write_run(tmp_path, pd, good_shards(tmp_path, "drift_all_osc"))
     assert dcv.assemble(pd, base=tmp_path)["status"] == "PASS"
     # The positive-control envelope can fail even with three intact rows inside.
     pc_path = tmp_path / pd["shards"][0]["output"]
@@ -636,6 +658,67 @@ def test_assemble_verifies_shard_identity_and_status(tmp_path):
         assert dcv.assemble(pd, base=tmp_path)["status"] == "NO_VERDICT"
     pc_path.write_text("{")
     assert dcv.assemble(pd, base=tmp_path)["status"] == "NO_VERDICT"
+
+
+@pytest.mark.parametrize("defect", ["copied_control", "other_plan", "no_log"])
+def test_a_contribution_needs_one_runs_logged_outputs_and_plan(tmp_path, defect):
+    pd = dcv.plan()
+    write_run(tmp_path, pd, good_shards(tmp_path, "drift_all_osc"))
+    log_path = tmp_path / NOVUO / "batch-shard-log.json"
+    if defect == "copied_control":
+        # A valid control record, but not the bytes this run logged.
+        path = tmp_path / pd["shards"][0]["output"]
+        dcv._write(path, dict(json.loads(path.read_text()), provenance="another run"))
+    elif defect == "other_plan":
+        log = json.loads(log_path.read_text())
+        log["inputs"]["plan_sha256"] = "0" * 64
+        dcv._write(log_path, log)
+    else:
+        log_path.unlink()
+    result = dcv.assemble(pd, base=tmp_path)
+    assert result["status"] == "NO_VERDICT" and result["conclusion"] is None
+    assert result["batch_binding"]["status"] == "NO_VERDICT"
+    assert "contributing_factors" not in result
+    if defect != "copied_control":
+        assert result["factors"]  # historical observations stay reported
+
+
+@pytest.mark.parametrize("unapplied", [1, 45])
+def test_drift_is_checked_on_every_render_not_only_the_last(tmp_path, unapplied):
+    shards = good_shards(tmp_path, "drift_all_osc")
+    good = drift_entry(1)["readback"]
+    bad = drift_entry(1, effective=False)["readback"]
+    calls = []
+
+    def render(off):
+        calls.append(off)
+        return audio(0), bad if len(calls) <= unapplied else good
+
+    for q in SEQS:
+        calls.clear()
+        rec = {"sequence": q}
+        dcv.render_observations(rec, render, lambda: None)
+        original = shards["variants"]["original"][q]["readback"]
+        for side in ("candidates_before", "candidates_after"):
+            original[side].update(good["candidates_before"])
+        assert rec["readback"] == good and len(rec["readbacks"]) == 2
+        shards["variants"]["drift_all_osc"][q] = rec
+    result = dcv.evaluate(shards, dcv.plan(), tmp_path)
+    assert result["status"] == "NO_VERDICT"
+    row = next(r for r in result["factors"] if r["factor"] == "drift_all_osc")
+    observed = row["sequences"][SEQS[0]]
+    assert "wet bus, gate repetition 1" in observed["reason"]
+    assert observed["readbacks"] and observed["dry"]
+
+
+@pytest.mark.parametrize("who", ["variant", "original"])
+def test_last_readback_alone_cannot_identify_a_factor(tmp_path, who):
+    fid = dcv.build_variants()[1]["id"]
+    shards = good_shards(tmp_path, fid)
+    name = fid if who == "variant" else "original"
+    del shards["variants"][name][SEQS[0]]["readbacks"]
+    result = dcv.evaluate(shards, dcv.plan(), tmp_path)
+    assert result["status"] == "NO_VERDICT" and fid in result["incomplete_factors"]
 
 
 # ---- batch job script (tools/diagnose_carrier_variation_batch.sh) ---------
@@ -679,6 +762,10 @@ def import_surgepy():
 
 FAKE_TOOL = """import json, os, sys
 import coordinator
+try:
+    import numpy as np
+except ImportError:  # the check-shard subcommands run under the system python
+    np = None
 
 
 def fake_render(shard, plan, out):
@@ -691,16 +778,40 @@ def fake_render(shard, plan, out):
         sys.exit(3)
     if defect == "silent":
         return
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    record = dict(shard, status="PASS")
+    os.makedirs(os.path.dirname(os.path.dirname(out)), exist_ok=True)
+    record = {k: v for k, v in shard.items() if k != "output"}
+
+    def samples(off):
+        return np.array([[0.5], [0.25]], dtype="<f4"), {}
+
+    original = "original_wet_dir" in shard
+    if shard["kind"] == "positive_control":
+        rows = []
+        for slug in coordinator.POSITIVE_CONTROLS:
+            seq = coordinator.POSITIVE_CONTROL_SEQ
+            with open(f"reports/SXT-028c/fixtures/{slug}__{seq}.json") as f:
+                sha = json.load(f)["wet"]["sha256"]
+            rows.append({"slug": slug, "sequence": seq, "gate_3x": "PASS",
+                         "committed_wet_sha256": sha, "rederived_wet_sha256": sha,
+                         "byte_identical": True})
+        record.update(status="PASS", rows=rows)
+    elif original:
+        coordinator.write_original_shard(record, shard, out, samples, lambda: None)
+    else:
+        coordinator.render_observations(record, samples, lambda: None)
     if defect == "wrong_job":
         record["job_id"] = "other"
     if defect == "wrong_sequence":
         record["sequence"] = "other"
     if defect == "failed":
         record["status"] = "FAIL"
+    if defect == "no_observations":
+        del record["gate_3x"], record["dry"], record["wet"]
+    os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w") as f:
         f.write("{" if defect == "malformed" else json.dumps(record))
+    if defect == "no_wet_reference":
+        os.remove(os.path.join(shard["original_wet_dir"], coordinator.wet_filenames()[0]))
 
 
 coordinator.render_shard = fake_render
@@ -723,6 +834,9 @@ def fake_job_tree(tmp_path):
     (root / "oracle/fetch-and-build.sh").write_text(FAKE_INSTALL)
     (root / "oracle/fetch-and-build.sh").chmod(0o755)
     (root / "oracle/oracle_common.py").write_text(FAKE_COMMON)
+    shutil.copytree(Path(REPO, "reports/SXT-028c/fixtures"),
+                    root / "reports/SXT-028c/fixtures",
+                    ignore=shutil.ignore_patterns("*.f32*", "*.wav"))
     shutil.copyfile(dcv.__file__, root / "tools/coordinator.py")
     (root / "tools/diagnose_carrier_variation.py").write_text(FAKE_TOOL)
     shutil.copyfile(BATCH, root / "tools/diagnose_carrier_variation_batch.sh")
@@ -830,7 +944,8 @@ def test_batch_job_is_blocked_before_any_render_when_the_oracle_is_unusable(tmp_
         assert "REFUSING: simulated" in log["oracle_install"]["log_tail"]
 
 
-@pytest.mark.parametrize("defect", ["silent", "wrong_job", "wrong_sequence", "malformed", "failed", "stale"])
+@pytest.mark.parametrize("defect", ["silent", "wrong_job", "wrong_sequence", "malformed", "failed", "stale",
+                                    "no_observations", "no_wet_reference"])
 def test_batch_requires_a_fresh_matching_record_even_on_exit_zero(tmp_path, defect):
     root, plan = fake_job_tree(tmp_path)
     shard = plan["shards"][2]
