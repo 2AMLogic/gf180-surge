@@ -7,11 +7,10 @@
 Called by oracle/build_tap_oracle.sh after the surgepy target built and
 smoke-imported. Everything is derived from the patched checkout, the
 committed generator and oracle/manifest.json at run time; nothing is typed
-in. It refuses (exit 2, writes nothing) unless the checkout is ONE clean
-commit on top of the pinned engine commit, on the variant's branch, whose
-diff is exactly the tap header plus the two edited engine files, whose header
-is the one the committed generator produces, and whose every submodule sits
-at the manifest pin. The written record is the `effect_tap` identity that
+in. It refuses (exit 2, writes nothing) unless the checkout is one clean
+commit on the pin, on the variant's branch, with the exact edits and header
+produced by the committed generator. Each manifest submodule must be
+initialized at its pinned HEAD. The written record is the `effect_tap` identity that
 tools/audit_effect_settle_boundaries.py (`oracle_identity`, `tap_availability`)
 re-derives live before any observation is accepted.
 
@@ -22,6 +21,7 @@ or licence conclusion.
 
 import argparse
 import hashlib
+import importlib
 import json
 import os
 import platform
@@ -29,6 +29,8 @@ import re
 import subprocess
 import sys
 import datetime
+import tempfile
+from pathlib import Path
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, REPO)
@@ -51,7 +53,7 @@ def sha256_file(path):
 def run(cmd, cwd=None, env=None):
     r = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True)
     if r.returncode != 0:
-        raise Refuse(f"{' '.join(cmd[:3])}... failed: {r.stderr.strip()[-300:]}")
+        raise Refuse(f"{' '.join(map(str, cmd[:3]))}... failed: {r.stderr.strip()[-300:]}")
     return r.stdout
 
 
@@ -59,25 +61,76 @@ def git(engine, *args):
     return run(["git", "-C", engine, *args]).strip()
 
 
-def submodules_sha256(engine):
-    """The manifest's `submodules` list with each commit replaced by the
-    checkout's actual HEAD, hashed exactly as the audit's
-    `manifest_submodules_sha256()` hashes the manifest list."""
-    live = [{"path": s["path"], "commit": git(os.path.join(engine, s["path"]),
-                                              "rev-parse", "HEAD")}
-            for s in MANIFEST["submodules"]]
-    return hashlib.sha256(json.dumps(live, sort_keys=True).encode()).hexdigest(), live
+def source_identity(engine):
+    """Reproduce the generator's edits from the pinned blobs. Both the writer
+    and the live audit use this evidence, independently of BUILDINFO."""
+    gen = importlib.import_module("oracle.sxt372-effect-tap.apply_tap_patch")
+    head = git(engine, "rev-parse", "HEAD")
+    parent = git(engine, "rev-parse", "HEAD^")
+    branch = git(engine, "branch", "--show-current")
+    count = git(engine, "rev-list", "--count", f"{PIN}..HEAD")
+    if parent != PIN or count != "1" or branch != gen.BRANCH:
+        raise Refuse(f"expected {gen.BRANCH} with one commit on the pin; "
+                     f"branch={branch}, parent={parent}, {count} commits on top of the pin")
+    if git(engine, "status", "--porcelain", "--untracked-files=no", "--ignore-submodules=none"):
+        raise Refuse("engine tree has modified tracked files")
+    changed = sorted(git(engine, "diff", "--name-only", PIN, "HEAD").splitlines())
+    if changed != sorted([gen.HEADER_REL, *gen.EDITED_FILES]):
+        raise Refuse(f"unexpected tap patch files: {changed}")
+
+    def blob(rev, rel):
+        return subprocess.run(["git", "-C", engine, "show", f"{rev}:{rel}"],
+                              capture_output=True, check=True).stdout
+
+    with tempfile.TemporaryDirectory(prefix="sxt372-verify-") as scratch:
+        for rel in gen.EDITED_FILES:
+            path = Path(scratch, rel)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(blob(PIN, rel))
+        gen.apply_edits(scratch)
+        Path(scratch, gen.HEADER_REL).write_bytes(gen.HEADER.encode())
+        for rel in changed:
+            if not git(engine, "ls-tree", "HEAD", "--", rel).startswith("100644 blob ") or (
+                Path(scratch, rel).read_bytes() != blob("HEAD", rel)
+            ):
+                raise Refuse(f"{rel} differs from the patch generated on the pin")
+
+    live = []
+    for sub in MANIFEST["submodules"]:
+        path = Path(engine, sub["path"]).resolve()
+        if not (path / ".git").exists() or Path(git(path, "rev-parse", "--show-toplevel")).resolve() != path:
+            raise Refuse(f"submodule {sub['path']} is not initialized")
+        commit = git(path, "rev-parse", "HEAD")
+        if commit != sub["commit"]:
+            raise Refuse(f"submodule {sub['path']} is at {commit}, expected {sub['commit']}")
+        live.append({"path": sub["path"], "commit": commit})
+    diff = subprocess.run(["git", "-C", engine, "diff", "--no-color", "--no-ext-diff",
+                           PIN, "HEAD"], capture_output=True, check=True).stdout
+    return {
+        "tap_branch": branch, "tap_commit": head, "parent_commit": parent,
+        "commits_on_top_of_pin": int(count), "tree_clean": True,
+        "patch_sha256": hashlib.sha256(diff).hexdigest(), "patch_files": changed,
+        "generator": os.path.relpath(gen.__file__, REPO),
+        "generator_sha256": sha256_file(gen.__file__),
+        "header_rel": gen.HEADER_REL,
+        "header_sha256": hashlib.sha256(gen.HEADER.encode()).hexdigest(),
+        "submodules": live,
+        "submodules_sha256": hashlib.sha256(json.dumps(live, sort_keys=True).encode()).hexdigest(),
+    }
 
 
 def engine_version(so_dir, python_bin):
     env = dict(os.environ)
     env["PYTHONPATH"] = so_dir + ":" + env.get("PYTHONPATH", "")
     out = run([python_bin, "-c",
-               "import surgepy, os; s = surgepy.createSurge(48000); "
-               "print(surgepy.getVersion()); print(os.path.basename(surgepy.__file__)); "
-               "print(s.getSampleRate()); print(s.getBlockSize()); s.allNotesOff()"], env=env)
-    lines = out.splitlines()
-    return lines[0], lines[1], float(lines[2]), int(lines[3])
+               "import json, os, surgepy; s = surgepy.createSurge(48000); "
+               "s.allNotesOff(); print('SXT372_ID=' + json.dumps([surgepy.getVersion(), "
+               "os.path.realpath(surgepy.__file__), s.getSampleRate(), s.getBlockSize()]))"], env=env)
+    records = [line.removeprefix("SXT372_ID=") for line in out.splitlines()
+               if line.startswith("SXT372_ID=")]
+    if len(records) != 1:
+        raise Refuse("engine probe did not return exactly one identity")
+    return json.loads(records[0])
 
 
 def main(argv=None):
@@ -93,43 +146,12 @@ def main(argv=None):
     try:
         engine = os.path.abspath(args.engine_dir)
         cfg = json.load(open(os.path.join(VDIR, "build.json")))
-        generator = os.path.join(VDIR, "apply_tap_patch.py")
         build_dir_rel = args.build_dir_rel or cfg["build_dir_rel"]
         build_dir = os.path.join(engine, build_dir_rel)
         so_dir = os.path.join(build_dir, "src", "surge-python")
 
-        # ---- the patch: one clean commit on the pin, right branch, right files
-        head = git(engine, "rev-parse", "HEAD")
-        branch = git(engine, "rev-parse", "--abbrev-ref", "HEAD")
-        parent = git(engine, "rev-parse", "HEAD~1")
-        n_commits = git(engine, "rev-list", "--count", f"{PIN}..HEAD")
-        dirty = git(engine, "status", "--porcelain", "--untracked-files=no")
-        if branch != cfg["branch"] or parent != PIN or n_commits != "1" or dirty:
-            raise Refuse(f"engine is not a clean single commit on the pin: branch={branch} "
-                         f"parent={parent} commits={n_commits} dirty={dirty!r}")
-        changed = sorted(git(engine, "diff", "--name-only", PIN, "HEAD").splitlines())
-        header_rel = cfg["header_rel"]
-        allowed = {header_rel, "src/common/dsp/Effect.cpp", "src/common/SurgeSynthesizer.cpp"}
-        if set(changed) != allowed:
-            raise Refuse(f"the tap commit touches {changed}, expected exactly {sorted(allowed)}")
-        header_sha = sha256_file(os.path.join(engine, header_rel))
-        want_header = run([sys.executable, generator, "--print-header-sha256"]).strip()
-        if header_sha != want_header:
-            raise Refuse(f"header {header_rel} sha256 {header_sha} != generator {want_header}")
-        diff = subprocess.run(["git", "-C", engine, "diff", "--no-color", "--no-ext-diff",
-                               PIN, "HEAD"], capture_output=True, check=True).stdout
-        patch_sha = hashlib.sha256(diff).hexdigest()
-
-        # ---- submodules at the manifest pins (the drift gate cannot run on the
-        # tap branch: it requires HEAD == pin, which the recipe checked before
-        # patching; this is the same pin set, re-derived from the live tree)
-        subm_sha, subm_live = submodules_sha256(engine)
-        want_subm = hashlib.sha256(json.dumps(MANIFEST["submodules"],
-                                              sort_keys=True).encode()).hexdigest()
-        if subm_sha != want_subm:
-            bad = [(a["path"], a["commit"], b["commit"])
-                   for a, b in zip(MANIFEST["submodules"], subm_live) if a != b]
-            raise Refuse(f"submodule drift against oracle/manifest.json: {bad}")
+        source = source_identity(engine)
+        head = source["tap_commit"]
 
         # ---- the built module and the engine's own version string
         so = [f for f in os.listdir(so_dir) if f.startswith("surgepy") and f.endswith(".so")] \
@@ -137,11 +159,14 @@ def main(argv=None):
         if len(so) != 1:
             raise Refuse(f"expected exactly one surgepy .so in {so_dir}, found {so}")
         so_path = os.path.join(so_dir, so[0])
-        version, so_name, sample_rate, block_size = engine_version(so_dir, args.python)
+        version, loaded_path, sample_rate, block_size = engine_version(so_dir, args.python)
+        if loaded_path != os.path.realpath(so_path):
+            raise Refuse(f"engine probe loaded {loaded_path}, expected {so_path}")
         want_prefix = f"1.4.{cfg['branch']}."
         if not version.startswith(want_prefix):
             raise Refuse(f"engine reports {version!r}, expected prefix {want_prefix!r}")
-        if not head.startswith(version.rsplit(".", 1)[-1]):
+        short = version.rsplit(".", 1)[-1]
+        if len(short) < 7 or not head.startswith(short):
             raise Refuse(f"engine version {version!r} names a commit that is not HEAD {head}")
         if sample_rate != 48000 or block_size != 32:
             raise Refuse(f"engine runtime is {sample_rate} Hz / block {block_size}, "
@@ -161,26 +186,13 @@ def main(argv=None):
             "platform": plat,
             "effect_tap": {
                 "schema": cfg["record_schema"],
-                "tap_branch": cfg["branch"],
-                "tap_commit": head,
-                "parent_commit": parent,
-                "commits_on_top_of_pin": 1,
-                "tree_clean": True,
-                "patch_sha256": patch_sha,
-                "patch_files": changed,
-                "generator": os.path.relpath(generator, REPO),
-                "generator_sha256": sha256_file(generator),
-                "header_rel": header_rel,
-                "header_sha256": header_sha,
-                "submodules_sha256": subm_sha,
-                "submodules": subm_live,
-                "surgepy_module": so_name,
+                **source,
+                "surgepy_module": so[0],
                 "surgepy_sha256": sha256_file(so_path),
                 "surgepy_bytes": os.path.getsize(so_path),
                 "version_string": version,
                 "build_dir_rel": build_dir_rel,
                 "tap_env_var": cfg["tap_env_var"],
-                "built": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "build_type": cache_val("CMAKE_BUILD_TYPE"),
                 "cmake_generator": cache_val("CMAKE_GENERATOR"),
                 "engine_sample_rate": sample_rate,
@@ -197,16 +209,21 @@ def main(argv=None):
         path = os.path.join(engine, "BUILDINFO.json")
         if args.check:
             got = json.load(open(path))
-            if got.get("effect_tap") != bi["effect_tap"] or got.get("engine_commit") != PIN:
+            recorded = got["effect_tap"]
+            datetime.datetime.strptime(recorded.pop("built"), "%Y-%m-%dT%H:%M:%SZ")
+            if not args.note:
+                bi["effect_tap"]["note"] = recorded.get("note")
+            if got != bi:
                 raise Refuse(f"{path} does not match the live tree and build")
             print(f"OK: {path} matches the live tree, build and engine version")
             return 0
+        bi["effect_tap"]["built"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         with open(path, "w", encoding="utf-8") as f:
             json.dump(bi, f, indent=2, sort_keys=True)
             f.write("\n")
-        print(f"wrote {path}: {version} patch={patch_sha[:12]} so={bi['effect_tap']['surgepy_sha256'][:12]}")
+        print(f"wrote {path}: {version} patch={source['patch_sha256'][:12]} so={bi['effect_tap']['surgepy_sha256'][:12]}")
         return 0
-    except Refuse as e:
+    except (Refuse, OSError, KeyError, ValueError, TypeError, subprocess.CalledProcessError) as e:
         print(f"REFUSING: {e}", file=sys.stderr)
         return 2
 

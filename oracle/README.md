@@ -14,7 +14,7 @@ is *not* part of this repository; only pins, harness scripts, and evidence are.
 | `run_load_report.py` | Loads all 3,561 census entries into the pinned engine at 48 kHz; writes `reports/sxt-010/load-report.csv` and `load-summary.json`. |
 | `capture_first_note.py` | Renders one note of a simple factory preset through the real engine; writes `reports/sxt-010/first-capture/`. |
 | `sxt028a-tap/`, `sxt028c-tap/` | The DR-0006 / DR-0007 tap instrumentation as **original generator scripts** (rebuilt under #565): `apply_tap_patch.py` patches a clean pinned checkout on a single-commit branch; `build.sh` / `build.json` rebuild it. |
-| `sxt372-effect-tap/` | The DR-0022 effect-input observation tap (leg E of the settle-boundary audit, #372/#444): `apply_tap_patch.py` (generator), `build_identity.py` (writes the checkout's `BUILDINFO.json`), `capture_effect_tap.py` (renders the audited `sxt372-effect-tap-v2` bundles and the neutrality record), `build.sh` / `build.json`. |
+| `sxt372-effect-tap/` | The DR-0022 effect-input observation tap (leg E of the settle-boundary audit, #372/#444): `apply_tap_patch.py` (generator), `build_identity.py` (writes the checkout's `BUILDINFO.json`), `capture_effect_tap.py` (renders the audited `sxt372-effect-tap-v3` bundles and the neutrality record), `build.sh` / `build.json`. |
 | `build_tap_oracle.sh` | Builds one tap oracle from pin + generator (SXT-307 method: Release, `-j2`, private sysroot, nothing host-wide). |
 | `tap_oracle_provenance.py`, `package_tap_prebuilt.py`, `fetch_tap_prebuilt.sh` | Record a tap build's identity, package its compiled output as a private prebuilt overlay, and install that overlay from the fleet artifact broker. |
 | `sxt565_equivalence_gate.py` | The #565 equivalence gate: a rebuilt tap oracle against the committed tap evidence, with its negative controls. |
@@ -195,12 +195,14 @@ export ORACLE_PYTHON=~/.cache/gf180-surge-oracle/<pin>/venv/bin/python
 export ORACLE_SYSROOT=<private dpkg -x sysroot with the X11/ALSA/curl -dev headers>
 oracle/sxt372-effect-tap/build.sh   # -> <engine>/BUILDINFO.json (kind effect-tap), version 1.4.sxt372-effect-tap.<commit>
 
-# 2. Capture (needs the vanilla prebuilt root for the patched-off vs unpatched leg)
-python3 oracle/sxt372-effect-tap/capture_effect_tap.py --out <dir> [--carrier slug__seq]   # pilot first
-python3 oracle/sxt372-effect-tap/capture_effect_tap.py --out <dir> --check               # audit's leg-E preview
+# 2. Capture. The unpatched leg uses the vanilla prebuilt by default.
+# --vanilla-dir also accepts a clean source checkout with a build-py311 on the same pin.
+"$ORACLE_PYTHON" oracle/sxt372-effect-tap/capture_effect_tap.py --out <dir> [--carrier slug__seq]   # pilot first
+"$ORACLE_PYTHON" oracle/sxt372-effect-tap/capture_effect_tap.py --out <dir> --check               # audit's leg-E preview
 
 # 3. The audit (tap OFF: SXT372_TAP_DIR unset) with the bundles as leg-E input
-python3 tools/audit_effect_settle_boundaries.py run --out <distinct dir> --tap-bundles <dir>
+unset SXT372_TAP_DIR
+"$ORACLE_PYTHON" tools/audit_effect_settle_boundaries.py run --out <distinct dir> --tap-bundles <dir>
 ```
 
 - `apply_tap_patch.py` refuses any tree not exactly at the pin with a clean

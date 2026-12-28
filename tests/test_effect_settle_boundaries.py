@@ -713,9 +713,11 @@ SIL = aud.TAP_SILENT_BLOCK_SHA256
 PATCH = _h("e")
 SUBM = aud.manifest_submodules_sha256()
 ENV = {"platform": "test-platform", "machine": "test-machine"}
-TAP = {"patch_sha256": PATCH}
+TAP = {"patch_sha256": PATCH, "tap_commit": "a" * 40,
+       "surgepy_sha256": _h("tap binary"), "version_string": "1.4.sxt372-effect-tap.aaaaaaa"}
 BUILD = {"engine_commit": aud.ENGINE_PIN, "patch_sha256": PATCH,
-         "submodules_sha256": SUBM}
+         "submodules_sha256": SUBM, "tap_commit": TAP["tap_commit"],
+         "surgepy_sha256": TAP["surgepy_sha256"], "engine_version_string": TAP["version_string"]}
 
 
 CAPTURE = {"carrier": "dexie", "sequence": "seq-notes-coverage-v1",
@@ -726,8 +728,7 @@ def _obs(settle, audio_in="a", audio_out="b", processed=False,
          silent=True, tail_out="t", tail_in=None, n_audio=3, n_tail=2,
          slot=0, **over):
     sid = aud.slot_identity(slot)
-    blocks = [{"block": 0, "phase": "init", "in_sha256": SIL,
-               "out_sha256": SIL, "processed": False, "in_silent": True}]
+    blocks = []
     for _ in range(settle):
         blocks.append({"phase": "settle",
                        "in_sha256": SIL if silent else _h("noise"),
@@ -744,7 +745,8 @@ def _obs(settle, audio_in="a", audio_out="b", processed=False,
                        "in_silent": tail_in is None})
     for i, b in enumerate(blocks):
         b["block"] = i
-    rec = {"schema": aud.TAP_SCHEMA,
+    rec = {"schema": aud.TAP_SCHEMA, "init_block": 0, "settle_blocks": settle,
+           "wet_sha256": _h("1"),
            "build": dict(BUILD, sample_rate=48000, tap_enabled=True),
            "environment": dict(ENV), "capture": dict(CAPTURE),
            "instance": {"slot": slot, "scene": sid[1], "effect_type": "delay",
@@ -908,7 +910,10 @@ def _mut(f):
     lambda o: o["blocks"][3].update(in_sha256="bad"),      # malformed hash
     lambda o: o["blocks"][3].pop("processed"),
     lambda o: o["blocks"][3].update(phase="bogus"),
-    lambda o: o["blocks"].pop(0),                          # no init
+    lambda o: o.pop("init_block"),
+    lambda o: o.update(init_block=1),
+    lambda o: o.update(settle_blocks=376),
+    lambda o: o.update(schema="sxt372-effect-tap-v2"),
     lambda o: o["instance"].update(slot=3),                # wrong slot
     lambda o: o["instance"].update(scene="B"),
     lambda o: o["instance"].update(effect_type="eq"),
@@ -1014,7 +1019,8 @@ def test_unparseable_or_inconsistent_inventory_is_refused(chain):
 CARRIER = DEXIE
 TAP_ORACLE = {"available": True, "identity": {"buildinfo": {
     "effect_tap": dict(TAP)}}}
-A0_OK = {"status": "MEASURED", "all_buses_repeatable": True}
+A0_OK = {"status": "MEASURED", "all_buses_repeatable": True,
+         "per_bus": {f"wet_{n}": {"sha256_all": [_h("1")] * 2} for n in (2, 375)}}
 
 
 def test_observe_without_tap_is_blocked_never_pass():
@@ -1262,6 +1268,50 @@ def test_observe_refuses_an_unreadable_bundle_path(tmp_path, text):
     assert r["status"] == "NO_VERDICT" and r["coverage"] == "refused"
 
 
+def test_unreadable_bundle_is_local_to_its_row(tmp_path):
+    denied = tmp_path / "denied"
+    denied.write_text("{}")
+    denied.chmod(0)
+    try:
+        if os.access(denied, os.R_OK):
+            # Root can read mode 000. Opening a directory still fails with OSError.
+            denied = tmp_path
+        result = aud.observe_effect_input(CARRIER, TAP_ORACLE, bundle_path=str(denied))
+        assert result["status"] == "NO_VERDICT" and result["coverage"] == "refused"
+        assert "cannot read" in result["reason"]
+        assert _observe(_bundle())["status"] == "MEASURED"
+    finally:
+        (tmp_path / "denied").chmod(0o600)
+
+
+@pytest.mark.parametrize("field,value", [
+    ("tap_commit", "c" * 40), ("surgepy_sha256", _h("another binary")),
+    ("engine_version_string", "1.4.HEAD.58914e59c")])
+def test_child_identity_must_match_a0_and_neutrality(field, value):
+    bundle = _bundle()
+    bundle["instances"]["0"]["2"]["build"][field] = value
+    refused = _observe(bundle)
+    assert refused["coverage"] == "refused" and field in refused["reason"]
+
+
+@pytest.mark.parametrize("n", [2, 375])
+def test_shifted_render_refused_even_with_correct_phase_counts(n):
+    b = _bundle()
+    b["instances"]["0"][str(n)]["wet_sha256"] = _h("one extra block")
+    if n == 375:
+        b["neutrality"].update(tap_on_sha256=_h("one extra block"), tap_off_sha256=_h("one extra block"))
+    r = _observe(b)
+    assert r["status"] == "NO_VERDICT" and f"A0 wet_{n}" in r["reason"]
+
+
+def test_tap_bundle_mode_requires_a_distinct_destination(tmp_path):
+    alias = tmp_path / "alias"
+    alias.symlink_to(aud.DEFAULT_OUT)
+    for extra in ([], ["--out", str(alias)], ["--out", str(alias / "subdir")]):
+        with pytest.raises(aud.AuditRefused, match="distinct --out"):
+            aud.main(["run", "--tap-bundles", str(tmp_path), *extra])
+
+
 def test_observe_refuses_a_bundle_given_twice(tmp_path):
     p = tmp_path / "b.json"
     p.write_text(json.dumps(_bundle()))
@@ -1352,17 +1402,17 @@ def test_leg_e_runner_verdict():
     assert aud.leg_e_runner_verdict(None, 375)["status"] == "NOT_RUN"
 
 
-def test_a_pass_moved_by_leg_e_is_routed_to_12_with_both_numbers():
-    # runner at 0: committed PASS at 0, FAIL at the leg-E boundary 375
+@pytest.mark.parametrize("runner", [0, 240])
+def test_a_pass_moved_by_leg_e_is_routed_to_12_with_both_numbers(runner):
     c = stub_c(chorus_baseline_metrics(), failing_copy(chorus_baseline_metrics()),
-               0, 375)
+               runner, 375)
     e = _e("MEASURED", "NONZERO", 375)
     esc = aud.escalation("NO_VERDICT", {"committed_verdict_class": "PASS"}, c,
-                         None, None, e=e, prod=0)
+                         None, aud.source_reconciliation(runner, 375), e=e, prod=runner)
     assert esc["route"].startswith("#12")
     assert esc["boundary_source"].startswith("leg E")
-    assert esc["declared_preroll_blocks"] == 375 and esc["runner_preroll_blocks"] == 0
-    assert esc["verdict_by_candidate_preroll"] == {"0": "PASS", "375": "FAIL"}
+    assert esc["declared_preroll_blocks"] == 375 and esc["runner_preroll_blocks"] == runner
+    assert esc["verdict_by_candidate_preroll"] == {str(runner): "PASS", "375": "FAIL"}
     assert esc["committed_verdict"] == "PASS"
     assert esc["correct_boundary_verdict"] == "FAIL"
     assert esc["committed_pass_moves"] is True
@@ -1386,7 +1436,7 @@ def test_leg_e_never_edits_the_ab_decision_or_row_verdict(monkeypatch):
     c = stub_c(base, failing_copy(base), 375, 0)     # C: 375 PASS, 0 FAIL
     monkeypatch.setattr(aud, "live_ab_factory", lambda *_a, **_k: {
         "source": "test",
-        "A0_repeatability": {"status": "MEASURED", "all_buses_repeatable": True},
+        "A0_repeatability": A0_OK,
         "A": {"status": "MEASURED", "byte_identical": False},
         "A_early": {"status": "MEASURED", "byte_identical": False,
                     "dry_diagnostic_byte_identical": False},
@@ -1430,6 +1480,9 @@ def test_leg_e_never_edits_the_ab_decision_or_row_verdict(monkeypatch):
     assert still["nc_c_control"]["wrong_boundary_verdicts"] == {"375": "PASS"}
     assert still["escalation"]["route"].startswith("#12")
     assert still["escalation"]["committed_pass_moves"] is True    # PASS -> FAIL at 0
+    refused = run({})
+    assert refused["E_effect_input_observation"]["coverage"] == "refused"
+    assert refused["coverage"] == "A,B,C"
     # no bundle: leg E NOT_RUN, NC-C NOT_RUN, nothing routed (as before #444)
     rowN = run(None)
     assert rowN["E_effect_input_observation"]["status"] == "NOT_RUN"
@@ -1452,40 +1505,46 @@ def _git(cwd, *a):
 
 
 def _tap_checkout(tmp_path, monkeypatch, commits_on_top=1):
-    """A stand-in effect-tap checkout: a 'pin' commit, then one clean commit
-    adding a tap header; ENGINE_PIN is pointed at the stand-in pin."""
-    import subprocess
+    """Build the real generator's edits on a synthetic pin with one submodule."""
+    import importlib
+    writer = importlib.import_module("oracle.sxt372-effect-tap.build_identity")
+    gen = importlib.import_module("oracle.sxt372-effect-tap.apply_tap_patch")
+    sub = tmp_path / "dependency"
+    sub.mkdir()
+    _git(sub, "init", "-q")
+    _git(sub, "commit", "--allow-empty", "-m", "dependency")
     eng = tmp_path / "surge"
     eng.mkdir()
-    (eng / "a.cpp").write_text("int a = 1;\n")
-    _git(eng, "init", "-q")
+    _git(eng, "init", "-q", "-b", gen.BRANCH)
+    _git(eng, "-c", "protocol.file.allow=always", "submodule", "add", "-q", str(sub), "libs/test")
+    for rel in gen.EDITED_FILES:
+        src = eng / rel
+        src.parent.mkdir(parents=True, exist_ok=True)
+        src.write_text("".join(anchor for path, anchor, _, _ in gen.EDITS if path == rel))
     _git(eng, "add", "-A")
     _git(eng, "commit", "-q", "-m", "pin")
     pin = _git(eng, "rev-parse", "HEAD")
-    (eng / "tap.h").write_text("tap\n")
-    (eng / "a.cpp").write_text("int a = 1; // tap\n")
+    monkeypatch.setattr(aud, "ENGINE_PIN", pin)
+    monkeypatch.setattr(writer, "PIN", pin)
+    monkeypatch.setitem(writer.MANIFEST, "submodules", [
+        {"path": "libs/test", "commit": _git(sub, "rev-parse", "HEAD")}])
+    gen.apply_edits(eng)
+    (eng / gen.HEADER_REL).write_text(gen.HEADER)
     _git(eng, "add", "-A")
     _git(eng, "commit", "-q", "-m", "tap")
+    cfg = committed("oracle/sxt372-effect-tap/build.json")
+    build_dir = eng / cfg["build_dir_rel"]
+    so_dir = build_dir / "src/surge-python"
+    so_dir.mkdir(parents=True)
+    (so_dir / "surgepy.so").write_bytes(b"synthetic binary probe")
+    (build_dir / "CMakeCache.txt").write_text("CMAKE_BUILD_TYPE:STRING=Release\n")
+    version = f"1.4.{gen.BRANCH}.{_git(eng, 'rev-parse', '--short', 'HEAD')}"
+    monkeypatch.setattr(writer, "engine_version", lambda *_: (version, str(so_dir / "surgepy.so"), 48000, 32))
+    assert writer.main(["--engine-dir", str(eng), "--python", sys.executable]) == 0
+    bi = json.loads((eng / "BUILDINFO.json").read_bytes())
     if commits_on_top > 1:
-        (eng / "b.txt").write_text("extra\n")
-        _git(eng, "add", "-A")
-        _git(eng, "commit", "-q", "-m", "second")
-    monkeypatch.setattr(aud, "ENGINE_PIN", pin)
-    monkeypatch.setattr(aud, "manifest_submodules_sha256", lambda: SUBM)
-    gen = os.path.join(REPO, "oracle", "sxt372-effect-tap", "apply_tap_patch.py")
-    diff = subprocess.run(["git", "-C", str(eng), "diff", "--no-color",
-                           "--no-ext-diff", pin, "HEAD"],
-                          capture_output=True, check=True).stdout
-    tap = {"tap_commit": _git(eng, "rev-parse", "HEAD"),
-           "parent_commit": pin, "patch_sha256": _sha(diff),
-           "submodules_sha256": SUBM, "generator":
-           "oracle/sxt372-effect-tap/apply_tap_patch.py",
-           "generator_sha256": aud.sha256_file(gen),
-           "header_rel": "tap.h", "header_sha256": aud.sha256_file(str(eng / "tap.h")),
-           "surgepy_sha256": _h("so")}
-    bi = {"kind": "effect-tap", "engine_commit": pin, "effect_tap": tap}
-    (eng / "BUILDINFO.json").write_text(json.dumps(bi))
-    return eng, bi, tap
+        _git(eng, "commit", "--allow-empty", "-m", "extra")
+    return eng, bi, bi["effect_tap"]
 
 
 def _sha(b):
@@ -1507,14 +1566,14 @@ def test_effect_tap_build_identity_is_rederived_live_and_accepted(
 @pytest.mark.parametrize("mutate,match", [
     (lambda eng, bi, tap: tap.update(parent_commit="0" * 40), "parent_commit"),
     (lambda eng, bi, tap: tap.update(tap_commit=bi["engine_commit"]), "tap_commit"),
-    (lambda eng, bi, tap: tap.update(patch_sha256=_h("other patch")), "does not hash"),
+    (lambda eng, bi, tap: tap.update(patch_sha256=_h("other patch")), "patch_sha256"),
     (lambda eng, bi, tap: tap.update(submodules_sha256=_h("x")), "submodule"),
     (lambda eng, bi, tap: tap.update(generator_sha256=_h("x")), "generator"),
     (lambda eng, bi, tap: tap.update(generator="../evil.py"), "generator"),
     (lambda eng, bi, tap: tap.update(header_sha256=_h("x")), "header"),
-    (lambda eng, bi, tap: tap.pop("patch_sha256"), "patch sha256"),
+    (lambda eng, bi, tap: tap.pop("patch_sha256"), "patch_sha256"),
     (lambda eng, bi, tap: bi.update(engine_commit="0" * 40), "engine_commit"),
-    (lambda eng, bi, tap: tap.update(tap_commit="1" * 40), "HEAD"),
+    (lambda eng, bi, tap: tap.update(tap_commit="1" * 40), "tap_commit"),
 ])
 def test_effect_tap_identity_refuses_a_build_that_does_not_match_its_tree(
         tmp_path, monkeypatch, mutate, match):
@@ -1529,10 +1588,56 @@ def test_effect_tap_identity_refuses_a_build_that_does_not_match_its_tree(
 def test_effect_tap_identity_refuses_a_tree_that_moved_after_the_build(
         tmp_path, monkeypatch):
     eng, bi, tap = _tap_checkout(tmp_path, monkeypatch)
-    (eng / "a.cpp").write_text("int a = 2;\n")              # modified tracked file
+    (eng / "src/common/SurgeSynthesizer.cpp").write_text("modified\n")              # modified tracked file
     idn = aud.oracle_identity(str(eng))
     assert not idn["matches_manifest"]
     assert any("modified tracked files" in m for m in idn["mismatches"])
+
+
+@pytest.mark.parametrize("defect", ["source", "uninitialized", "wrong submodule"])
+def test_writer_and_live_audit_refuse_unverified_source(tmp_path, monkeypatch, defect):
+    import importlib
+    writer = importlib.import_module("oracle.sxt372-effect-tap.build_identity")
+    eng, bi, tap = _tap_checkout(tmp_path, monkeypatch)
+    if defect == "source":
+        path = "src/common/dsp/Effect.cpp"
+        original = _git(eng, "show", f"HEAD^:{path}")
+        (eng / path).write_text(original + "\n// a different edit\n")
+        _git(eng, "add", path)
+        _git(eng, "commit", "--amend", "--no-edit")
+    elif defect == "uninitialized":
+        _git(eng, "submodule", "deinit", "-f", "libs/test")
+    else:
+        _git(eng / "libs/test", "commit", "--allow-empty", "-m", "other")
+    assert writer.main(["--engine-dir", str(eng), "--python", sys.executable]) == 2
+    assert not aud.oracle_identity(str(eng))["matches_manifest"]
+
+
+def test_engine_probe_accepts_native_diagnostics_beside_a_single_identity(monkeypatch):
+    import importlib
+    writer = importlib.import_module("oracle.sxt372-effect-tap.build_identity")
+    expected = ["1.4.sxt372-effect-tap.1234567", "/build/surgepy.so", 48000.0, 32]
+    marker = "SXT372_ID=" + json.dumps(expected)
+    monkeypatch.setattr(writer, "run", lambda *args, **kw: "engine diagnostic\n" + marker + "\n")
+    assert writer.engine_version("/build", sys.executable) == expected
+    monkeypatch.setattr(writer, "run", lambda *args, **kw: marker + "\n" + marker)
+    with pytest.raises(writer.Refuse, match="exactly one"):
+        writer.engine_version("/build", sys.executable)
+
+
+def test_buildinfo_check_preserves_historical_timestamp(tmp_path, monkeypatch):
+    import importlib
+    writer = importlib.import_module("oracle.sxt372-effect-tap.build_identity")
+    eng, bi, tap = _tap_checkout(tmp_path, monkeypatch)
+    tap["built"] = "2000-01-01T00:00:00Z"
+    tap["note"] = "historical build"
+    saved = json.dumps(bi)
+    (eng / "BUILDINFO.json").write_text(saved)
+    args = ["--engine-dir", str(eng), "--python", sys.executable, "--check"]
+    assert writer.main(args) == 0
+    assert (eng / "BUILDINFO.json").read_text() == saved
+    (eng / tap["build_dir_rel"] / "src/surge-python/surgepy.so").write_bytes(b"changed binary")
+    assert writer.main(args) == 2
 
 
 def test_effect_tap_identity_refuses_more_than_one_commit_on_the_pin(
@@ -1557,6 +1662,7 @@ def test_a_buildinfo_without_installed_sha_is_still_refused_as_a_prebuilt():
 
 def test_version_identity_for_a_tap_build_names_the_tap_commit():
     tap = {"tap_commit": "84cc3100bc52860504e9afcae9f0f505d4e1d183",
+           "version_string": "1.4.sxt372-effect-tap.84cc310",
            "surgepy_sha256": _h("so")}
     idn = {"buildinfo": {"effect_tap": tap}}
     assert aud.version_identity_mismatches("1.4.sxt372-effect-tap.84cc310", idn,
@@ -1651,16 +1757,17 @@ def test_capture_refuses_a_damaged_tap_stream(tmp_path, damage):
 
 def test_capture_labels_phases_and_refuses_a_gap(tmp_path):
     sil = bytes(64 * 4)
-    recs = [(b, 0, 1, True, sil, sil) for b in range(1 + 2 + 3 + 2)]
+    recs = [(b, 0, 1, True, sil, sil) for b in range(2 + 3 + 2)]
     got = cap.parse_tap_stream(_stream(recs, tmp_path / "t.bin"))
     blocks = cap.label_records(got[0], 2, 3, 2)
-    assert [b["phase"] for b in blocks] == ["init", "settle", "settle",
+    assert [b["phase"] for b in blocks] == ["settle", "settle",
                                             "audio", "audio", "audio", "tail", "tail"]
     assert all(b["block"] == i for i, b in enumerate(blocks))
     assert all(b["in_silent"] for b in blocks) and all(b["processed"] for b in blocks)
     # every record validates against the audit with the derived expectation
     exp = dict(EXP, settle_blocks=2, audio_blocks=3, tail_blocks=2)
-    rec = {"schema": aud.TAP_SCHEMA, "build": dict(BUILD, sample_rate=48000,
+    rec = {"schema": aud.TAP_SCHEMA, "init_block": 0, "settle_blocks": 2, "wet_sha256": _h("1"),
+           "build": dict(BUILD, sample_rate=48000,
                                                     tap_enabled=True),
            "environment": dict(ENV), "capture": dict(CAPTURE),
            "instance": {"slot": 0, "scene": "A", "chain_position": 0,
@@ -1675,15 +1782,44 @@ def test_capture_labels_phases_and_refuses_a_gap(tmp_path):
         cap.label_records(got[0], 2, 4, 2)          # wrong audio count
     d = cap.window_digest(blocks)
     assert d["audio"]["blocks"] == 3 and d["settle"]["processed_blocks"] == 2
-    assert d["init"]["input_sha256"] != d["audio"]["input_sha256"]
+    assert sum(v["blocks"] for v in d.values()) == 7
 
 
-def test_capture_settles_are_zero_early_and_fixture_with_one_init_block():
+def test_capture_settles_are_zero_early_and_fixture():
     assert cap.SETTLES == (0,) + aud.E_REQUIRED_SETTLES == (0, 2, 375)
-    assert cap.INIT_BLOCKS == 1
     assert cap.EFFECT_TYPE_CONSTS["chorus"] == "fxt_chorus4"
     assert set(cap.EFFECT_TYPE_CONSTS) == {
         "delay", "eq", "chorus", "reverb2", "phaser", "distortion"}
+
+
+@pytest.mark.parametrize("settle", [0, 2, 375])
+def test_first_audio_block_is_at_the_fixture_event_position(settle):
+    recs = [(i, 1, True, SIL, SIL) for i in range(settle + 4)]
+    blocks = cap.label_records(recs, settle, 2, 2)
+    assert blocks[0]["phase"] == ("settle" if settle else "audio")
+    assert next(b["block"] for b in blocks if b["phase"] == "audio") == settle
+    with pytest.raises(cap.Refuse):
+        cap.label_records(recs + [recs[-1]], settle, 2, 2)
+
+
+def test_explicit_unpatched_source_requires_the_public_pin(tmp_path):
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "commit", "--allow-empty", "-m", "different engine")
+    with pytest.raises(cap.Refuse, match="pin/clean-tree verification"):
+        cap.vanilla_dir(str(tmp_path))
+
+
+def test_render_checks_the_assigned_binary_for_both_roles():
+    vanilla_sha = _h("vanilla")
+    vanilla = {"engine_version": "1.4.HEAD." + aud.ENGINE_PIN[:9], "surgepy_sha256": vanilla_sha}
+    tapped = {"engine_version": TAP["version_string"], "surgepy_sha256": TAP["surgepy_sha256"]}
+    cap.verify_render_identity(tapped, TAP)
+    cap.verify_render_identity(vanilla, TAP, vanilla_sha)
+    for child, expected in [(vanilla, None), (tapped, vanilla_sha),
+                            (dict(tapped, surgepy_sha256=vanilla_sha), None),
+                            (dict(vanilla, surgepy_sha256=TAP["surgepy_sha256"]), vanilla_sha)]:
+        with pytest.raises(cap.Refuse, match="assigned build"):
+            cap.verify_render_identity(child, TAP, expected)
 
 
 def test_inventory_rows_are_the_fifteen_leg_e_rows():

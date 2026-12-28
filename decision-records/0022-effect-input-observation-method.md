@@ -1,9 +1,7 @@
 # 0022 — Effect-input paired observation method for the settle-boundary audit (#372)
 
 - **Status:** RECORDED — method, adapter and first live application (#444).
-  Live oracle runs: **PASS** for the tap build, neutrality and leg-E
-  coverage; per-row verdicts in [Evidence status](#evidence-status). No
-  contract revision, no budget change, nothing re-baselined.
+  See [Evidence status](#evidence-status) for the fixture-schedule measurements.
 - **Date:** 2026-10-11
 - **Applied:** 2026-12-28 (#444), first live application
 - **Issue:** [#372](https://github.com/2AMLogic/gf180-surge/issues/372)
@@ -26,11 +24,11 @@ a verdict.
 1. **Observe, per effect instance, the paired input/output.** An external,
    observation-only tap (DR-0005 class) records for every block from
    initialisation through settle, note sequence and tail: block index, phase
-   (`init|settle|audio|tail`), a hash of the effect input and of the effect
+   (`settle|audio|tail`), first observed process block at index zero, a hash of the effect input and of the effect
    output (both stereo channels), whether the effect's process call ran, and
    whether the input was bit-silent; plus build identity and instance
    identity (slot, scene, chain position, effect type, channels). Schema
-   `sxt372-effect-tap-v2`, validated by
+   `sxt372-effect-tap-v3`, validated by
    `tools/audit_effect_settle_boundaries.py` (`validate_tap_observation`).
 2. **Licence boundary.** The tap is a patch of the GPL pinned engine
    (`58914e59c608ed4384ba6002e44c3465c58b2e71`). Following DR-0005 it, its
@@ -47,7 +45,8 @@ a verdict.
    observation build (`tap_availability`). Every observation's build
    (`engine_commit`, `submodules_sha256` = the digest of
    `oracle/manifest.json` `submodules`, `patch_sha256`) must equal the
-   oracle's tap identity, so it is also equal across settle lengths;
+   oracle's tap identity, including the tap commit, module digest and engine
+   version used for A0 and neutrality;
    otherwise the bundle is refused.
 4. **Capture and instance identity.** Each observation and the neutrality
    record must include a `capture` object with the `carrier` slug, `sequence`
@@ -72,11 +71,11 @@ a verdict.
 5. **Neutrality.** Tap-on and tap-off outputs in the patched build must be
    bit-identical. Patched-off and unpatched outputs must also be bit-identical.
    The neutrality record and every observation must name the same row capture,
-   tap build and environment (platform and machine).
+   tap build and environment (platform, machine and hostname).
 6. **Repeatability source and its limit.** "Repeatable" is this audit's own
    A0 leg (wet-bus repeatability in fresh instances, measured on the
    tap-capable oracle that ran the audit); no bundle field supplies it. It
-   is accepted only for a capture whose environment (platform, machine)
+   is accepted only for a capture whose environment (platform, machine and hostname)
    equals the host that measured A0; otherwise NO_VERDICT (unverifiable).
    A0 is **not** a repeatability measurement of the tap capture itself;
    for the capture the method relies on neutrality (tap-on = tap-off) only.
@@ -136,7 +135,7 @@ a verdict.
       submodule digest, surgepy sha256, engine version string. The engine
       sources, the patched tree and the binary stay outside the repository.
     - *Identity gate, stated extension.* `oracle_identity` recognizes that
-      BUILDINFO kind and re-derives every field live from the checkout
+      BUILDINFO kind and re-derives the source identity from the checkout
       (`tap_build_identity`): HEAD is the recorded tap commit, one clean
       commit whose parent is the pin; the committed diff hashes to the
       recorded patch sha256 and the header to its sha256; every submodule is
@@ -146,50 +145,35 @@ a verdict.
       the pin) and the loaded module's sha256 to equal the record's. A
       prebuilt's `.installed-sha256` does not apply: nothing was installed.
       The prebuilt (#232) and source-build rules are unchanged.
-    - *Capture schedule.* `oracle/sxt372-effect-tap/capture_effect_tap.py`
-      renders every inventory row (the audit's own `inventory()` table) in a
-      fresh subprocess and engine instance per render, with the fixture
-      renderer's reset, ceil-quantized scheduling and tail policy: ONE
-      `init` block of silence (the block in which `loadFx` constructs every
-      instance and its `process()` first runs), then `settle_blocks` silent
-      blocks (0, 2, 375), then the scheduled audio and tail. The init block
-      is identical at every settle length so the zero-settle capture has
-      one; `settle_blocks` never counts it. The expected instance identity
-      and block counts are derived by the audit module from its inventory
-      and the committed sidecar, never from the tap; the engine's effect
-      type id is read from `surgepy.constants` in the render subprocess.
-    - *Neutrality record.* Four renders of the settle-375 schedule on the
-      A0 host: tap on (the observation render itself), tap off, tap off in a
-      second fresh instance (patched off), and the vanilla pinned prebuilt
-      (unpatched). A fixture-schedule render (no init block) of the vanilla
-      oracle is kept as a diagnostic against the committed fixture bytes.
+    - *Capture schedule.* The first processed block observes initialization.
+      At positive settle it is the first silent block. At zero it is the
+      first audio block. v3 records its index alongside the three
+      non-overlapping settle, audio and tail windows. The first event is
+      dispatched on the original fixture grid after exactly 0, 2 or 375
+      silent blocks. The engine tap and its binary stream are unchanged.
+    - *Neutrality and schedule check.* At 375 the tap-on, tap-off,
+      second patched-off and unpatched children run the fixture schedule.
+      Each child must load the binary assigned to its role. For each instance
+      the adapter checks the 2- and 375-block capture wet hashes against A0's
+      independently rendered wet buses, and the 375 hash against tap-on
+      neutrality. A v2 capture used an extra silent block and cannot identify
+      these fixture boundaries.
     - *Audit input.* `run --tap-bundles DIR` loads
       `DIR/<leaf>/<slug>__<seq>.json` per row and records its sha256; NC-C
       takes its boundary from a RESOLVED leg-E inference when A/B did not
       resolve one, and `escalation` routes a runner pre-roll that is not the
       leg-E boundary to #12 with both numbers. The A0/A/A_early/B decision,
       the row verdict, leg C's numbers and the committed table are untouched.
-    - *Scope limit (stated).* All captures share the init block, so a
-      ZERO_OUTPUT_ONLY verdict establishes "no evolution between the first
-      and the N-th silent block"; the `init()`-state-to-first-block
-      transition is inside the observed init block but is not compared
-      against a capture with no silent block at all. The declared pre-roll 0
-      is supported for an effect only as far as that.
 
 ## Evidence status
 
-Updated 2026-12-28 by the first live application (#444); the record of it is
-`reports/SXT-372/EVIDENCE.md`. Coverage and agreement are reported
-separately there (section 8).
+[The SXT-372 evidence record](../reports/SXT-372/EVIDENCE.md) gives the
+build identities, pilot, per-row fixture-schedule results and NC-C controls.
+The v2 application at `c20fe722` is STALE for runner agreement. Its 15
+rows measured 1, 3 and 376 processed blocks before the first event.
 
-| Item | Status |
-|---|---|
-| Unit tests of the rule and of the refusals they exercise (wrong/missing block, order, truncation, malformed hash, unknown phase, missing init, wrong slot/scene/effect/channels/chain position, wrong engine/rate/patch/submodule digest, tap disabled, missing environment, missing expectation key, self-attested `expect`/`repeatable`, missing or extra instance, wrong-tap observations, neutrality failure or build/environment mismatch, A0 absent/failed or from another environment, non-silent settle, `in_silent` contradicting its hash, audio- or tail-window input difference, early convergence before block 2, missing zero comparison, mixed capture identities across settles or instances, swapped Reverb 2 carriers, and mismatched neutrality capture; plus, from #444: the `--tap-bundles` input (missing, unreadable or doubly-given bundle), the leg-E-driven NC-C and escalation, the effect-tap identity gate (parent not the pin, tap commit not on the pin, patch / header / submodule / generator mismatch, tree moved after the build, more than one commit on the pin, version string not naming the tap commit, loaded module not the recorded one) and the capture tool's record layout, phase labelling and gap refusal) | PASS (`tests/test_effect_settle_boundaries.py`, 210 tests, synthetic fixtures + committed sidecars for row identity and inventory). Refusals not listed here are not claimed tested. |
-| External tap patch build + acquisition recipe + hashes | PASS — `oracle/sxt372-effect-tap/` (generator, build identity, capture), `reports/SXT-372/artifacts/tap-build-identity.json`; built from the public pinned checkout, one commit `84cc3100` on the pin, patch sha256 `7ebe0f25…cfc2ec6`, version `1.4.sxt372-effect-tap.84cc310` |
-| Tap-on/off and patched-off/unpatched neutrality, live | PASS — bit-identical on 15 / 15 rows on the A0 host (`reports/SXT-372/artifacts/capture-run.json`) |
-| Leg E on Delay dexie/metallic, EQ fm_bass_1, Chorus, Reverb 2 rows | coverage PASS (15 / 15 rows, 16 / 16 instances at settle 0, 2, 375); agreement: 6 rows RESOLVED `NONZERO` (375), 9 rows NO_VERDICT `INPUT_DIFFERS` (`reports/SXT-372/artifacts/audit/`) |
-| NC-C wrong-boundary controls on resolved sensitive rows | 4 PASS, 2 FAIL (`alienappears`: the comparator does not discriminate the boundary), 9 NOT_RUN (no resolved boundary) |
-| #12 routing of moved PASS | nothing moved (every resolved boundary is the runners' pre-roll); the route is exercised by unit test only |
-
-Unit tests establish rule and refusal behaviour only; they establish no
-boundary, fidelity or support claim.
+On the corrected schedule the four neutrality renders agree on 15/15 rows.
+Coverage is 48 observations across all 16 instances. The graded inputs differ
+at zero and 375 for every instance, giving 15 NO_VERDICT runner results and
+15 NOT_RUN NC-C controls. No committed PASS moved to #12. Private publication
+of the v3 raw bundles is BLOCKED on the artifact broker.

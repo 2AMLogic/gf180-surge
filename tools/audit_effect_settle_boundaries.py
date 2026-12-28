@@ -54,6 +54,7 @@ Original tool, Apache-2.0. Drives the GPL engine (live A/B only) through
 import argparse
 import ast
 import hashlib
+import importlib
 import json
 import os
 import platform
@@ -986,105 +987,22 @@ def _home(path):
         else path
 
 
-def _git_text(engine, *args):
-    p = subprocess.run(["git", "-C", engine, *args], capture_output=True, text=True)
-    return p.stdout if p.returncode == 0 else None
-
-
 def _is_git_sha(x):
     return isinstance(x, str) and len(x) == 40 and set(x) <= _HEX64
 
 
 def tap_build_identity(engine_dir, b, tap):
-    """Live identity of an EFFECT-TAP build (#372/#444); returns mismatches.
-
-    This is the stated extension of the identity gate for an observation
-    build: the pin plus ONE observation-only commit, built from source by
-    oracle/build_tap_oracle.sh (BUILDINFO written by
-    oracle/sxt372-effect-tap/build_identity.py). Its engine version string
-    names the tap commit, not the pin (that is checked in `oracle_status`,
-    against the BUILDINFO tap commit), and a prebuilt's `.installed-sha256`
-    does not apply because nothing was installed -- the loaded module is
-    checked by sha256 instead. A BUILDINFO.json is believed only as far as
-    the checkout re-derives it live:
-
-      * its base is the pin (both the top-level `engine_commit` and the
-        effect_tap `parent_commit`);
-      * the checkout's HEAD is the recorded tap commit, a single clean commit
-        whose parent is the pin;
-      * `git diff <pin> HEAD` hashes to the recorded patch sha256 and the tap
-        header in the tree to the recorded header sha256 (so a tree that moved
-        after the build, or another patch, is refused);
-      * every submodule sits at the manifest pin (digest of the live HEADs);
-      * the generator named by the record is a committed oracle/ script whose
-        bytes hash to the recorded generator sha256.
-    """
-    mism = []
-
-    def bad(msg):
-        mism.append(msg)
-    if b.get("engine_commit") != ENGINE_PIN:
-        bad("BUILDINFO engine_commit %r" % b.get("engine_commit"))
-    if tap.get("parent_commit") != ENGINE_PIN:
-        bad("effect_tap parent_commit %r is not the pin (a tap build must be "
-            "one commit ON TOP of the pin)" % tap.get("parent_commit"))
-    tc = tap.get("tap_commit")
-    if not _is_git_sha(tc) or tc == ENGINE_PIN:
-        bad("effect_tap tap_commit %r is not a commit on top of the pin" % tc)
-    if not _is_sha(tap.get("patch_sha256")):
-        bad("effect_tap carries no patch sha256")
-    if tap.get("submodules_sha256") != manifest_submodules_sha256():
-        bad("effect_tap submodules_sha256 %r is not the oracle/manifest.json "
-            "submodule pin" % tap.get("submodules_sha256"))
-    gen = tap.get("generator")
-    gen_path = os.path.join(REPO, gen) if isinstance(gen, str) \
-        and gen.startswith("oracle" + os.sep) and ".." not in gen.split(os.sep) \
-        else None
-    if gen_path is None or not os.path.isfile(gen_path):
-        bad("effect_tap generator %r is not a committed oracle/ script" % gen)
-    elif sha256_file(gen_path) != tap.get("generator_sha256"):
-        bad("effect_tap generator %s sha256 %s != committed generator %s "
-            "(the installed tap build was not made by this repository's "
-            "generator)" % (gen, tap.get("generator_sha256"),
-                            sha256_file(gen_path)))
-    head = _git_text(engine_dir, "rev-parse", "HEAD")
-    if head is None:
-        bad("cannot read the git identity of the engine checkout %s"
-            % _home(engine_dir))
-    else:
-        parent = _git_text(engine_dir, "rev-parse", "HEAD~1")
-        count = _git_text(engine_dir, "rev-list", "--count",
-                          "%s..HEAD" % ENGINE_PIN)
-        dirty = _git_text(engine_dir, "status", "--porcelain",
-                          "--untracked-files=no")
-        if head.strip() != tc:
-            bad("checkout HEAD %s != BUILDINFO tap_commit %s"
-                % (head.strip()[:12], str(tc)[:12]))
-        if parent is None or parent.strip() != ENGINE_PIN:
-            bad("checkout HEAD~1 %s is not the pin (the tap must be ONE "
-                "commit on top of the pin)" % (parent or "?").strip()[:12])
-        if count is None or count.strip() != "1":
-            bad("checkout is %s commits on top of the pin, expected 1"
-                % (count or "?").strip())
-        if dirty is None or dirty.strip():
-            bad("engine tree has modified tracked files:\n%s"
-                % (dirty or "?").strip())
-        diff = subprocess.run(["git", "-C", engine_dir, "diff", "--no-color",
-                               "--no-ext-diff", ENGINE_PIN, "HEAD"],
-                              capture_output=True)
-        if diff.returncode != 0 or hashlib.sha256(diff.stdout).hexdigest() \
-                != tap.get("patch_sha256"):
-            bad("the committed diff %s..HEAD does not hash to the BUILDINFO "
-                "effect_tap patch_sha256 %r (tree moved since the build, or "
-                "a different tap)" % (ENGINE_PIN[:9], tap.get("patch_sha256")))
-    hdr = tap.get("header_rel")
-    hp = os.path.join(engine_dir, hdr) if isinstance(hdr, str) and hdr else None
-    if hp is None or not os.path.isfile(hp):
-        bad("tap header %r is absent from the checkout" % hdr)
-    elif sha256_file(hp) != tap.get("header_sha256"):
-        bad("tap header %s sha256 %s != BUILDINFO header_sha256 %s"
-            % (hdr, sha256_file(hp), tap.get("header_sha256")))
-    return mism
+    """Compare the record to the exact generated source and live submodule HEADs."""
+    writer = importlib.import_module("oracle.sxt372-effect-tap.build_identity")
+    mismatches = []
+    if b.get("engine_commit") != ENGINE_PIN or b.get("kind") != "effect-tap":
+        mismatches.append("BUILDINFO kind or engine_commit differs from the effect-tap pin")
+    try:
+        source = writer.source_identity(engine_dir)
+    except (writer.Refuse, OSError, subprocess.CalledProcessError) as exc:
+        return mismatches + [str(exc)]
+    return mismatches + [f"BUILDINFO {key} differs from the verified checkout: {value}"
+                         for key, value in source.items() if tap.get(key) != value]
 
 
 def version_identity_mismatches(version, identity, module_sha256=None):
@@ -1099,7 +1017,8 @@ def version_identity_mismatches(version, identity, module_sha256=None):
     short = str(version).rsplit(".", 1)[-1]
     if isinstance(tap, dict):
         tc = tap.get("tap_commit")
-        if not (isinstance(tc, str) and len(short) >= 7 and tc.startswith(short)):
+        if (version != tap.get("version_string") or not isinstance(tc, str)
+                or len(short) < 7 or not tc.startswith(short)):
             out.append("surgepy version %r does not name the BUILDINFO tap "
                        "commit %r (an effect-tap build reports the tap "
                        "commit; its parent is verified to be the pin)"
@@ -1124,7 +1043,7 @@ def oracle_identity(engine_dir):
       sha256 verified before unpacking). Engine commit and artifact sha must
       equal the manifest's pins, or the oracle is treated as unavailable.
     * effect-tap build (#372): BUILDINFO.json carrying `effect_tap`, the pin
-      plus one observation-only commit; every field is re-derived live from
+      plus one observation-only commit; its source identity is derived from
       the checkout (`tap_build_identity`). The stated difference from the
       prebuilt rule: no `.installed-sha256` (nothing was installed; the
       loaded module is checked by sha256 in `oracle_status`) and the engine's
@@ -1905,7 +1824,7 @@ def audit_row(runner, carrier, work_root, oracle, surgepy=None,
                          ae.get("attribution", "n/a"))}
     row["status"] = vstat
     row["coverage"] = ("A,B,C" if ab_status == "MEASURED" else "C only")
-    if row["E_effect_input_observation"].get("coverage") not in (None, "none"):
+    if row["E_effect_input_observation"].get("validated_observations", 0):
         row["coverage"] += ", E"
     if row["D_settle_tracking"]["status"] == "MEASURED":
         row["coverage"] += " (+D diagnostic)"
@@ -2106,20 +2025,6 @@ def source_reconciliation(prod, fixture_settle):
 
 
 def escalation(vstat, baseline, c, declared, src=None, e=None, prod=None):
-    if vstat != "FAIL" and src is not None and src["status"] == "FAIL":
-        return {"route": "#12 (SXT-017)",
-                "trigger": "runner pre-roll matches neither candidate "
-                           "boundary (source reconciliation FAIL); the "
-                           "boundary itself is not measured",
-                "committed_verdict": baseline.get("committed_verdict_class"),
-                "verdict_by_candidate_preroll": {
-                    k: v["metrics"]["verdict_class"]
-                    for k, v in c["legs"].items()
-                    if int(k) in src["candidates"]},
-                "reason": "the committed numbers were produced at a "
-                          "boundary no measurement can declare; both "
-                          "candidate results are retained here and the "
-                          "committed record is NOT replaced by this audit"}
     if vstat != "FAIL":
         # leg E (#372): a RESOLVED effect-input observation can designate the
         # boundary the A0/A/A_early/B legs left UNRESOLVED. It never edits
@@ -2156,6 +2061,20 @@ def escalation(vstat, baseline, c, declared, src=None, e=None, prod=None):
                               "leg E; both numbers are retained here and "
                               "the committed record is NOT replaced by this "
                               "audit"}
+        if src is not None and src["status"] == "FAIL":
+            return {"route": "#12 (SXT-017)",
+                    "trigger": "runner pre-roll matches neither candidate "
+                               "boundary (source reconciliation FAIL); the "
+                               "boundary itself is not measured",
+                    "committed_verdict": baseline.get("committed_verdict_class"),
+                    "verdict_by_candidate_preroll": {
+                        k: v["metrics"]["verdict_class"]
+                        for k, v in c["legs"].items()
+                        if int(k) in src["candidates"]},
+                    "reason": "the committed numbers were produced at a "
+                              "boundary no measurement can declare; both "
+                              "candidate results are retained here and the "
+                              "committed record is NOT replaced by this audit"}
         return None
     right = c["legs"].get(str(declared))
     if right is None:
@@ -2220,8 +2139,8 @@ def escalation(vstat, baseline, c, declared, src=None, e=None, prod=None):
 #      Delay slots of `metallic`) is inferred separately; the row is only
 #      MEASURED when every instance is RESOLVED.
 
-TAP_SCHEMA = "sxt372-effect-tap-v2"
-TAP_PHASES = ("init", "settle", "audio", "tail")
+TAP_SCHEMA = "sxt372-effect-tap-v3"
+TAP_PHASES = ("settle", "audio", "tail")
 E_REQUIRED_SETTLES = (EARLY_SETTLE_BLOCKS, SETTLE_BLOCKS_FIXTURE)
 TAP_CHANNELS = 2
 # Schema definition of a block hash: sha256 over the block's effect input
@@ -2246,7 +2165,8 @@ LEAF_TAP_EFFECT = {"SXT-023 (fx:Delay)": "delay",
                    "SXT-028e-sse (fx:Distortion, SSE models)": "distortion"}
 TAP_EXPECT_KEYS = ("settle_blocks", "slot", "scene", "chain_position",
                    "effect_type", "channels", "audio_blocks", "tail_blocks", "capture")
-TAP_BUILD_KEYS = ("engine_commit", "submodules_sha256", "patch_sha256")
+TAP_BUILD_KEYS = ("engine_commit", "submodules_sha256", "patch_sha256",
+                  "tap_commit", "surgepy_sha256", "engine_version_string")
 # Bundle fields this audit derives itself and refuses to take on trust.
 TAP_SELF_ATTESTED = ("expect", "repeatable")
 _HEX64 = frozenset("0123456789abcdef")
@@ -2373,6 +2293,11 @@ def _check_build(b, tap_identity, what):
         raise AuditRefused("%s patch_sha256 %s != oracle BUILDINFO "
                            "effect_tap patch %r (wrong tap build)"
                            % (what, b["patch_sha256"], want))
+    for key, authoritative in (("tap_commit", "tap_commit"),
+                               ("surgepy_sha256", "surgepy_sha256"),
+                               ("engine_version_string", "version_string")):
+        if not tap_identity.get(authoritative) or b.get(key) != tap_identity[authoritative]:
+            raise AuditRefused(f"{what} {key} differs from the verified tap binary")
 
 
 def _check_env(env, what):
@@ -2472,9 +2397,12 @@ def validate_tap_observation(obs, expect, tap_identity):
                                   TAP_SILENT_BLOCK_SHA256))
     count = {ph: sum(1 for r in blocks if r["phase"] == ph)
              for ph in TAP_PHASES}
-    if count["init"] < 1:
-        raise AuditRefused("no init observation: zero and nonzero "
-                           "boundaries cannot be distinguished")
+    if (type(obs.get("init_block")) is not int or obs["init_block"] != 0
+            or type(obs.get("settle_blocks")) is not int
+            or obs["settle_blocks"] != expect["settle_blocks"]):
+        raise AuditRefused("missing block-zero initialization or inconsistent fixture settle")
+    if not _is_sha(obs.get("wet_sha256")):
+        raise AuditRefused("tap record lacks the render wet-bus sha256")
     for ph, key in (("settle", "settle_blocks"), ("audio", "audio_blocks"),
                     ("tail", "tail_blocks")):
         if count[ph] != expect[key]:
@@ -2571,7 +2499,7 @@ def infer_effect_boundary(observations, repeatable, neutrality):
 
 
 def host_environment():
-    return {"platform": platform.platform(), "machine": platform.machine()}
+    return {"platform": platform.platform(), "machine": platform.machine(), "hostname": platform.node()}
 
 
 def a0_repeatable(a0):
@@ -2604,18 +2532,22 @@ def observe_effect_input(carrier, oracle, bundle=None, runner=None,
         if bundle is not None:
             return dict(base, status="NO_VERDICT", coverage="refused",
                         reason="refused: bundle given twice (object and path)")
-        if not os.path.isfile(bundle_path):
-            return dict(base, status="NOT_RUN", coverage="none",
-                        reason="no capture bundle at %s for this carrier "
-                               "(--tap-bundles)" % rel(bundle_path))
+        base["bundle_path"] = rel(bundle_path)
         try:
-            bundle = json.load(open(bundle_path))
-        except ValueError as e:
+            with open(bundle_path, "rb") as f:
+                raw = f.read()
+        except FileNotFoundError:
+            return dict(base, status="NOT_RUN", coverage="none",
+                        reason=f"no capture bundle at {rel(bundle_path)} for this carrier (--tap-bundles)")
+        except OSError as exc:
             return dict(base, status="NO_VERDICT", coverage="refused",
-                        reason="refused: capture bundle %s is not JSON (%s)"
-                               % (rel(bundle_path), e))
-        base.update(bundle_path=rel(bundle_path),
-                    bundle_sha256=sha256_file(bundle_path))
+                        reason=f"cannot read capture bundle: {exc}")
+        base["bundle_sha256"] = hashlib.sha256(raw).hexdigest()
+        try:
+            bundle = json.loads(raw)
+        except (ValueError, RecursionError) as exc:
+            return dict(base, status="NO_VERDICT", coverage="refused",
+                        reason=f"refused: capture bundle is not JSON ({exc})")
         if bundle is None:
             return dict(base, status="NO_VERDICT", coverage="refused",
                         reason="refused: capture bundle %s holds no bundle "
@@ -2661,6 +2593,13 @@ def observe_effect_input(carrier, oracle, bundle=None, runner=None,
             for n, rec in (got[str(i["slot"])] or {}).items():
                 ex = dict(i, settle_blocks=int(n), capture=capture, **blocks)
                 per[int(n)] = validate_tap_observation(rec, ex, tap)
+                if int(n) == SETTLE_BLOCKS_FIXTURE and rec["wet_sha256"] != neutrality["sha256"]:
+                    raise AuditRefused("fixture observation differs from the tap-on neutrality render")
+                if a0_repeatable(a0) and int(n) in E_REQUIRED_SETTLES:
+                    wet = f"wet_{int(n)}"
+                    hashes = a0.get("per_bus", {}).get(wet, {}).get("sha256_all")
+                    if not hashes or any(h != rec["wet_sha256"] for h in hashes):
+                        raise AuditRefused(f"capture wet bus differs from A0 {wet} at the fixture event position")
             obs[i["slot"]] = per
     except (AuditRefused, KeyError, TypeError, ValueError,
             AttributeError) as e:
@@ -2688,10 +2627,12 @@ def observe_effect_input(carrier, oracle, bundle=None, runner=None,
            "declared_preroll_blocks": (
                max(v["declared_preroll_blocks"] for v in per.values())
                if st == "MEASURED" else None)}
+    measured_settles = sorted({n for o in obs.values() for n in o})
     return dict(base, neutrality=neutrality, inference=inf, status=st,
                 repeatability_source=rep_scope,
+                validated_observations=sum(len(o) for o in obs.values()),
                 coverage="E (instances %s; settle lengths %s)"
-                % (sorted(per), sorted({n for o in obs.values() for n in o})))
+                % (sorted(per), measured_settles) if measured_settles else "none")
 
 
 # --------------------------------------------------------------------------
@@ -2756,12 +2697,21 @@ def cmd_inventory(args):
 
 
 def cmd_run(args):
+    if args.tap_bundles:
+        historical = os.path.realpath(DEFAULT_OUT)
+        if os.path.commonpath([historical, os.path.realpath(args.out)]) == historical:
+            raise AuditRefused("--tap-bundles requires a distinct --out outside the historical audit directory")
     inventory()                       # refuses on an unaudited runner
     oracle = oracle_status()
     surgepy = None
     if oracle.get("available"):
         import oracle_common as oc  # noqa: PLC0415
         surgepy = oc.import_surgepy()
+        binding = oc.binding_provenance(surgepy)
+        mismatches = version_identity_mismatches(surgepy.getVersion(), oracle["identity"],
+                                                 binding["module_sha256"])
+        if mismatches:
+            raise AuditRefused(f"A0 binding differs from the verified oracle: {mismatches}")
         oc.apply_engine_env()
     env = environment()
     runners = [args.runner] if args.runner else list(RUNNERS)

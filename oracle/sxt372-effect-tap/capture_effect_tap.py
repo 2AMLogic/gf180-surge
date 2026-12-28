@@ -4,7 +4,7 @@
 
 Runs the externally built effect-tap oracle (``oracle/sxt372-effect-tap/
 build.sh``: the pinned engine plus ONE observation-only commit) and turns its
-binary stream into the audited ``sxt372-effect-tap-v2`` records that
+binary stream into the audited ``sxt372-effect-tap-v3`` records that
 ``tools/audit_effect_settle_boundaries.py run --tap-bundles`` validates.
 
 For every inventory row (``audit_effect_settle_boundaries.inventory()``, the
@@ -16,19 +16,14 @@ same table the audit grades) this tool produces one bundle::
   the leaf's effect in the carrier chain, e.g. BOTH Delay slots of
   ``metallic``) at settle lengths 0, 2 and 375 blocks, each rendered in a
   FRESH surgepy instance in a fresh subprocess with ``SXT372_TAP_DIR`` set.
-  Schedule of one capture: ONE ``init`` block of silence (the block in which
-  the engine's ``loadFx`` constructs every effect and each instance's
-  ``process()`` runs for the first time), then ``settle_blocks`` silent
-  blocks, then the fixture's own scheduled audio and tail (the SXT-012
-  renderer's reset / ceil-quantized scheduling / tail policy, unmodified).
-  The init block is rendered identically at every settle length so that the
-  zero-settle capture also has one; ``settle_blocks`` never counts it.
+  The first processed block is the initialization observation. It belongs to
+  the settle window at positive pre-roll and to the audio window at zero.
+  The note scheduler starts after exactly 0, 2 or 375 processed blocks.
 * ``neutrality`` -- four renders of the settle-375 schedule on this host:
   tap build with the tap on (the observation render itself), tap off, tap off
   in a second fresh instance ("patched off"), and the vanilla pinned oracle
   ("unpatched"). Both pairs must be bit-identical or the audit refuses every
-  observation of the row. A fixture-schedule render (no init block) of the
-  vanilla oracle is recorded as a diagnostic against the committed fixture.
+  observation of the row. The vanilla render also supplies the fixture-schedule diagnostic.
 
 The expected instance identity (slot, scene, chain position, effect type) and
 the audio/tail block counts are derived by the audit module from its own
@@ -40,12 +35,12 @@ equal the inventory's, or the capture refuses.
 Nothing here grades anything: the audit's ``run`` re-derives the identity,
 validates and infers. ``--check`` runs the audit's leg-E adapter on bundles
 that already exist (the pilot inspection) and reports what the audit would
-say with a stub A0 -- a preview only, never the recorded verdict.
+say with a fresh live A0 -- a preview only, never the recorded verdict.
 
 Usage (ORACLE_SURGE_DIR = the tap checkout, ORACLE_BUILD_DIR_REL =
 build-py311-sxt372-effect-tap, ORACLE_PYTHON = the pinned CPython):
 
-    python3 oracle/sxt372-effect-tap/capture_effect_tap.py --out DIR
+    "$ORACLE_PYTHON" oracle/sxt372-effect-tap/capture_effect_tap.py --out DIR
         [--carrier slug__seq ...] [--vanilla-dir DIR] [--check]
 """
 
@@ -54,6 +49,7 @@ import hashlib
 import json
 import os
 import platform
+from pathlib import Path
 import struct
 import subprocess
 import sys
@@ -74,9 +70,7 @@ TAP_ENV = "SXT372_TAP_DIR"
 TAP_STREAM = "effect_tap.bin"
 SR = 48000
 FX_SLOTS = 16
-# (init, settle 0), (init, settle 2), (init, settle 375)
 SETTLES = (0,) + aud.E_REQUIRED_SETTLES
-INIT_BLOCKS = 1
 # The tap's fixed-size record: see apply_tap_patch.py RECORD_LAYOUT.
 RECORD_HEAD = struct.Struct("<IHHIiiB3xII")
 MAGIC = 0x53333754
@@ -113,7 +107,7 @@ def render_main(argv):
     ap.add_argument("--preset", required=True)
     ap.add_argument("--seq", required=True)
     ap.add_argument("--pre-blocks", type=int, required=True,
-                    help="silent blocks before t=0 (init + settle)")
+                    help="silent blocks before t=0 (fixture settle)")
     ap.add_argument("--tap-dir", default="")
     ap.add_argument("--census-blob", default="")
     a = ap.parse_args(argv)
@@ -240,11 +234,11 @@ def parse_tap_stream(path):
 def label_records(recs, settle_blocks, audio_blocks, tail_blocks):
     """Audited block records of ONE instance at ONE settle length.
 
-    Phases: block 0 = init; 1..settle = settle; then audio; then tail. Every
+    Block 0 also observes initialization. The windows are settle, audio, tail. Every
     engine block must have exactly one record (a gap would mean the effect's
     entry point was not called in that block, which this schema cannot carry).
     """
-    want = INIT_BLOCKS + settle_blocks + audio_blocks + tail_blocks
+    want = settle_blocks + audio_blocks + tail_blocks
     if len(recs) != want or [r[0] for r in recs] != list(range(want)):
         raise Refuse("tap stream has %d records for this instance, expected "
                      "one per engine block 0..%d (gap or truncation)"
@@ -252,9 +246,8 @@ def label_records(recs, settle_blocks, audio_blocks, tail_blocks):
     sil = aud.TAP_SILENT_BLOCK_SHA256
     blocks = []
     for i, (_b, _t, processed, in_sha, out_sha) in enumerate(recs):
-        phase = ("init" if i < INIT_BLOCKS else
-                 "settle" if i < INIT_BLOCKS + settle_blocks else
-                 "audio" if i < INIT_BLOCKS + settle_blocks + audio_blocks
+        phase = ("settle" if i < settle_blocks else
+                 "audio" if i < settle_blocks + audio_blocks
                  else "tail")
         blocks.append({"block": i, "phase": phase, "in_sha256": in_sha,
                        "out_sha256": out_sha, "processed": processed,
@@ -302,19 +295,36 @@ def inventory_rows():
     return rows
 
 
+def selected_rows(selected):
+    rows = inventory_rows()
+    if not selected:
+        return rows
+    by_id = {f"{c['slug']}__{c['seq']}": (r, c, sc, path) for r, c, sc, path in rows}
+    missing = set(selected) - by_id.keys()
+    if missing:
+        raise Refuse(f"unknown inventory rows: {sorted(missing)}")
+    return [row for key, row in by_id.items() if key in selected]
+
+
 def vanilla_dir(explicit=None):
     d = explicit or os.environ.get("ORACLE_VANILLA_SURGE_DIR") or os.path.join(
         os.path.expanduser("~"), ".cache", "gf180-surge-oracle",
         aud.ENGINE_PIN, "%s-%s" % (platform.system().lower(),
                                    platform.machine()))
-    if not os.path.exists(os.path.join(d, ".installed-sha256")):
-        raise Refuse("no vanilla prebuilt install at %s (oracle/fetch-and-build."
-                     "sh --prebuilt); the patched-off vs unpatched neutrality "
-                     "leg needs it" % d)
     idn = aud.oracle_identity(d)
-    if not idn["matches_manifest"] or not idn["kind"].startswith("prebuilt"):
-        raise Refuse("vanilla oracle at %s is not the manifest prebuilt: %s"
-                     % (d, idn["mismatches"]))
+    if idn["kind"].startswith("source build") and explicit:
+        # A source comparison uses the same manifest pin, with the same
+        # pre-build drift gate. Refuse dirty or absent source checkouts.
+        p = subprocess.run([os.path.join(REPO, "oracle", "fetch-and-build.sh"), "--verify-only"],
+                           env=dict(os.environ, ORACLE_SURGE_DIR=d, ORACLE_PREBUILT="0",
+                                    ORACLE_MANIFEST=os.path.join(REPO, "oracle", "manifest.json")),
+                           capture_output=True, text=True)
+        if p.returncode or subprocess.check_output(
+                ["git", "-C", d, "status", "--porcelain", "--untracked-files=no",
+                 "--ignore-submodules=none"], text=True).strip():
+            raise Refuse(f"vanilla source checkout failed pin/clean-tree verification: {p.stderr}")
+    elif not idn["matches_manifest"] or not idn["kind"].startswith("prebuilt"):
+        raise Refuse(f"no manifest-verified vanilla oracle at {d}: {idn['mismatches']}")
     return d
 
 
@@ -326,13 +336,25 @@ def tap_identity(oracle):
     return tap
 
 
+def verify_render_identity(render, tap, vanilla_sha=None):
+    version = render["engine_version"]
+    if vanilla_sha is None:
+        valid = version == tap["version_string"] and render["surgepy_sha256"] == tap["surgepy_sha256"]
+    else:
+        short = version.rsplit(".", 1)[-1]
+        valid = (len(short) >= 7 and aud.ENGINE_PIN.startswith(short)
+                 and render["surgepy_sha256"] == vanilla_sha)
+    if not valid:
+        raise Refuse(f"render used a different binary than its assigned build: {version}")
+
+
 def capture_row(runner, carrier, sidecar, sc_path, oracle, out_dir, vdir,
                 env, environment, run_rec):
     slug, seq_id = carrier["slug"], carrier["seq"]
     tap = tap_identity(oracle)
-    build3 = {"engine_commit": aud.ENGINE_PIN,
-              "submodules_sha256": tap["submodules_sha256"],
-              "patch_sha256": tap["patch_sha256"]}
+    tap_build = {"engine_commit": aud.ENGINE_PIN, "submodules_sha256": tap["submodules_sha256"],
+                 "patch_sha256": tap["patch_sha256"], "tap_commit": tap["tap_commit"],
+                 "surgepy_sha256": tap["surgepy_sha256"], "engine_version_string": tap["version_string"]}
     capture = {"carrier": slug, "sequence": seq_id,
                "sidecar_sha256": sha256_file(sc_path)}
     preset = sidecar["preset"]["path"]
@@ -345,13 +367,16 @@ def capture_row(runner, carrier, sidecar, sc_path, oracle, out_dir, vdir,
                      "settle is %d" % (slug, settle_fix,
                                        aud.SETTLE_BLOCKS_FIXTURE))
     venv = dict(env, ORACLE_SURGE_DIR=vdir, ORACLE_BUILD_DIR_REL="build-py311")
-    pre_fix = settle_fix                       # fixture schedule: no init block
+    vanilla_modules = list(Path(vdir, "build-py311/src/surge-python").glob("surgepy*.so"))
+    if len(vanilla_modules) != 1:
+        raise Refuse(f"expected one vanilla surgepy module, found {vanilla_modules}")
+    vanilla_sha = sha256_file(vanilla_modules[0])
     row_dir = os.path.join(out_dir, aud.leaf_file(runner))
     os.makedirs(row_dir, exist_ok=True)
     reports = {}
 
-    def render(pre, tap_dir, which, e=env):
-        rr = run_render(preset, seq_id, pre, tap_dir, blob, e)
+    def render(pre, tap_dir, which, vanilla=False):
+        rr = run_render(preset, seq_id, pre, tap_dir, blob, venv if vanilla else env)
         reports[which] = rr
         if rr["sequence_sha256"] != sha256_file(os.path.join(
                 REPO, "fixtures", "sequences", seq_id + ".json")):
@@ -361,17 +386,16 @@ def capture_row(runner, carrier, sidecar, sc_path, oracle, out_dir, vdir,
             raise Refuse("%s: live render is %d frames, the committed fixture "
                          "declares %s" % (which, rr["frames"],
                                           sidecar["render"]["frames"]))
-        if rr["engine_version"].rsplit(".", 1)[-1] not in tap["tap_commit"] \
-                and rr["engine_version"].rsplit(".", 1)[-1] not in aud.ENGINE_PIN:
-            raise Refuse("%s: engine version %r names neither the tap commit "
-                         "nor the pin" % (which, rr["engine_version"]))
+        verify_render_identity(rr, tap, vanilla_sha if vanilla else None)
+        if rr["pre_blocks"] != pre:
+            raise Refuse(f"{which}: first event scheduled after the wrong pre-roll")
         return rr
 
     # ---- observations: every instance, every settle length, tap ON ---------
     instances, digests = {}, {}
     for n in SETTLES:
         with tempfile.TemporaryDirectory(prefix="sxt372-tap-") as td:
-            rr = render(INIT_BLOCKS + n, td, "settle-%d" % n)
+            rr = render(n, td, "settle-%d" % n)
             stream = parse_tap_stream(os.path.join(td, TAP_STREAM))
         for inst in insts:
             s = inst["slot"]
@@ -389,33 +413,30 @@ def capture_row(runner, carrier, sidecar, sc_path, oracle, out_dir, vdir,
             blocks = label_records(recs, n, counts["audio_blocks"],
                                    counts["tail_blocks"])
             rec = {"schema": aud.TAP_SCHEMA, "capture": dict(capture),
-                   "build": dict(build3, sample_rate=SR, tap_enabled=True,
+                   "build": dict(tap_build, sample_rate=SR, tap_enabled=True,
                                  engine_version_string=rr["engine_version"],
-                                 surgepy_sha256=rr["surgepy_sha256"],
-                                 tap_commit=tap["tap_commit"]),
+                                 surgepy_sha256=rr["surgepy_sha256"]),
                    "environment": dict(environment),
                    "instance": dict(inst),
-                   "settle_blocks": n, "blocks": blocks}
+                   "init_block": 0, "settle_blocks": n, "blocks": blocks,
+                   "wet_sha256": rr["wet_sha256"]}
             instances.setdefault(str(s), {})[str(n)] = rec
             digests.setdefault(str(s), {})[str(n)] = window_digest(blocks)
     tap_on = reports["settle-%d" % settle_fix]["wet_sha256"]
 
     # ---- neutrality: the same schedule, tap off / patched off / unpatched --
-    pre = INIT_BLOCKS + settle_fix
+    pre = settle_fix
     off1 = render(pre, "", "tap_off")
     off2 = render(pre, "", "patched_off")
-    unpatched = render(pre, "", "unpatched", venv)
-    if unpatched["engine_version"].rsplit(".", 1)[-1] not in aud.ENGINE_PIN:
-        raise Refuse("unpatched leg ran engine %r, not the pinned vanilla "
-                     "oracle" % unpatched["engine_version"])
+    unpatched = render(pre, "", "unpatched", vanilla=True)
     neutrality = {
         "tap_on_sha256": tap_on, "tap_off_sha256": off1["wet_sha256"],
         "patched_off_sha256": off2["wet_sha256"],
         "unpatched_sha256": unpatched["wet_sha256"],
-        "environment": dict(environment), "build": dict(build3),
+        "environment": dict(environment), "build": dict(tap_build),
         "capture": dict(capture),
         "definitions": {
-            "schedule": "init block + %d settle blocks + audio + tail (the "
+            "schedule": "%d settle blocks + audio + tail (the "
                         "settle-%d observation schedule)" % (settle_fix, settle_fix),
             "tap_on": "tap build, %s set (the settle-%d observation render)"
                       % (TAP_ENV, settle_fix),
@@ -434,20 +455,15 @@ def capture_row(runner, carrier, sidecar, sc_path, oracle, out_dir, vdir,
     }
     # fixture-schedule diagnostic: the vanilla oracle on this host must still
     # reproduce the committed fixture bytes (not graded by the audit)
-    try:
-        fix = render(pre_fix, "", "unpatched_fixture_schedule", venv)
-    except Refuse as e:  # recorded, never hidden
-        fix = {"error": str(e)}
     gate = (sidecar.get("determinism_gate") or {})
     committed = ((gate.get("wet_sha256_all") or [None])[0]
                  or (sidecar.get("wet") or {}).get("determinism_sha256_all",
                                                    [None])[0])
     neutrality["diagnostics"]["fixture_schedule"] = {
-        "unpatched_sha256": fix.get("wet_sha256"),
+        "unpatched_sha256": unpatched["wet_sha256"],
         "committed_wet_sha256": committed,
         "unpatched_reproduces_committed_fixture":
-            (fix.get("wet_sha256") == committed) if committed else None,
-        "error": fix.get("error"),
+            (unpatched["wet_sha256"] == committed) if committed else None,
     }
     bundle = {"schema": aud.TAP_SCHEMA, "capture": dict(capture),
               "neutrality": neutrality, "instances": instances}
@@ -480,38 +496,39 @@ def capture_row(runner, carrier, sidecar, sc_path, oracle, out_dir, vdir,
     return path
 
 
+def check_row(runner, carrier, sidecar, sc_path, oracle, bundle_dir):
+    """Validate a saved bundle against fresh live A0 on the assigned tap build."""
+    oc.apply_engine_env()
+    engine = oc.import_surgepy()
+    identity = aud.version_identity_mismatches(engine.getVersion(), oracle["identity"],
+                                               oc.binding_provenance(engine)["module_sha256"])
+    if identity:
+        raise Refuse(f"A0 used a different binary: {identity}")
+    with tempfile.TemporaryDirectory() as work:
+        ab = aud.live_ab_factory(engine, sidecar, carrier["seq"], work,
+                                 bypass_slots=sidecar.get("reverb2_slots") or ())
+    path = os.path.join(bundle_dir, aud.leaf_file(runner),
+                        f"{carrier['slug']}__{carrier['seq']}.json")
+    observation = aud.observe_effect_input(
+        carrier, oracle, runner=runner, sidecar=sidecar, bundle_path=path,
+        sidecar_sha256=sha256_file(sc_path), a0=ab["A0_repeatability"])
+    return ab, observation
+
+
 def cmd_check(args, oracle):
-    """Pilot inspection: what the audit's leg-E adapter says about bundles
-    that exist (stub A0; a preview, not the recorded verdict)."""
-    tap = tap_identity(oracle)
-    env = aud.host_environment()
-    for root, _d, files in os.walk(args.out):
-        for fn in sorted(files):
-            if not fn.endswith(".json") or fn == "capture-run.json":
-                continue
-            p = os.path.join(root, fn)
-            b = json.load(open(p))
-            cap = b.get("capture") or {}
-            rows = {(c["slug"], c["seq"]): (r, c) for r, c, _s, _p in
-                    inventory_rows()}
-            if (cap.get("carrier"), cap.get("sequence")) not in rows:
-                continue
-            runner, carrier = rows[(cap["carrier"], cap["sequence"])]
-            sc_path = os.path.join(REPO, aud.RUNNERS[runner]["report"], "fixtures",
-                                   "%s__%s.json" % (cap["carrier"], cap["sequence"]))
-            sidecar = json.load(open(sc_path))
-            r = aud.observe_effect_input(
-                carrier, oracle, b, runner=runner, sidecar=sidecar,
-                sidecar_sha256=sha256_file(sc_path),
-                a0={"status": "MEASURED", "all_buses_repeatable": True},
-                host_env=env)
-            per = (r.get("inference") or {}).get("per_instance") or {}
-            print("%s %s__%s -> %s %s" % (runner, cap["carrier"], cap["sequence"],
-                                           r["status"], r.get("reason", "")))
-            for s, v in sorted(per.items()):
-                print("    slot %s: %s %s %s" % (s, v["status"], v.get("boundary", ""),
-                                                 v.get("reason", "")))
-    return 0
+    """Inspect the selected inventory rows, including missing or refused bundles."""
+    tap_identity(oracle)
+    rows = selected_rows(args.carrier)
+    accepted = True
+    for runner, carrier, sidecar, sc_path in rows:
+        _, result = check_row(runner, carrier, sidecar, sc_path, oracle, args.out)
+        print(f"{runner} {carrier['slug']}__{carrier['seq']} -> "
+              f"{result['status']} {result.get('reason', '')}")
+        for slot, verdict in result.get("inference", {}).get("per_instance", {}).items():
+            print(f"    slot {slot}: {verdict['status']} {verdict.get('boundary', '')} "
+                  f"{verdict.get('reason', '')}")
+        accepted &= bool(result.get("validated_observations"))
+    return 0 if accepted else 2
 
 
 def main(argv=None):
@@ -525,7 +542,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", required=True)
     ap.add_argument("--carrier", action="append", help="slug__seq (repeatable)")
-    ap.add_argument("--vanilla-dir", help="the vanilla prebuilt install root")
+    ap.add_argument("--vanilla-dir", help="verified vanilla prebuilt root or clean source build on the manifest pin")
     ap.add_argument("--check", action="store_true",
                     help="run the audit's leg-E adapter on existing bundles")
     args = ap.parse_args(argv)
@@ -544,15 +561,10 @@ def main(argv=None):
             "hostname": platform.node(),
         }
         env = dict(os.environ)
-        rows = inventory_rows()
-        if args.carrier:
-            rows = [r for r in rows if "%s__%s" % (r[1]["slug"], r[1]["seq"])
-                    in args.carrier]
-            if not rows:
-                raise Refuse("no inventory row matches --carrier %s" % args.carrier)
+        rows = selected_rows(args.carrier)
         os.makedirs(args.out, exist_ok=True)
         run_rec = {
-            "schema": "sxt-372-capture-run/1", "issue": "#372 / #444",
+            "schema": "sxt-372-capture-run/2", "issue": "#372 / #444",
             "claim_scope": "observations and a neutrality measurement only; no "
                            "boundary, fidelity, support or quality claim is "
                            "made here (the audit's run grades them)",
@@ -569,9 +581,9 @@ def main(argv=None):
                 "available", "reason", "kind", "surgepy_module_sha256")},
             "vanilla_dir": aud._home(vdir),
             "vanilla_identity": aud.oracle_identity(vdir),
-            "schedule": {"init_blocks": INIT_BLOCKS, "settles": list(SETTLES),
-                         "note": "every capture renders one init block before "
-                                 "its settle blocks; the settle count excludes it"},
+            "unpatched_engine_commit": aud.ENGINE_PIN,
+            "schedule": {"init_block": 0, "settles": list(SETTLES),
+                         "note": "block 0 observes initialization within the first scheduled window"},
             "rows": [],
         }
         for runner, carrier, sidecar, sc_path in rows:

@@ -1,376 +1,81 @@
-# SXT-372 evidence record — effect-input observation (leg E) applied to the settle-boundary audit
+# SXT-372 effect-input observation on the fixture schedule
 
-Issue: [#444](https://github.com/2AMLogic/gf180-surge/issues/444) (applies
-[#372](https://github.com/2AMLogic/gf180-surge/issues/372) /
-[DR-0022](../../decision-records/0022-effect-input-observation-method.md);
-serves the [#318](https://github.com/2AMLogic/gf180-surge/issues/318) audit;
-routes to [#12](https://github.com/2AMLogic/gf180-surge/issues/12) (SXT-017))
-· Date: 2026-12-28 · Builder host: `loom-crew-7` (Ubuntu 24.04 dispatch
-worker, `Linux-6.8.0-151-generic-x86_64-with-glibc2.39`, g++ 13.3.0, cmake
-3.28.3, CPython 3.11.16 / numpy 1.26.4 per `oracle/manifest.json`).
+This record covers the effect-input settle audit for the 15 Delay, EQ, Chorus and Reverb 2 fixture rows in [#444](https://github.com/2AMLogic/gf180-surge/issues/444). Runner agreement concerns the number of silent blocks processed before the fixture events. The experiment measures output dependence under the pinned engine. Preset fidelity, musical quality, RTL agreement and hardware playback each require separate evidence.
 
-**Claim discipline.** This record advances one thing: the first real
-effect-input observations under DR-0022 — an external observation-only tap
-build of the pinned engine, its live neutrality, and a leg-E result for every
-Delay / EQ / Chorus / Reverb 2 row of the #318 audit, with the wrong-boundary
-(NC-C) controls that a resolved row designates. It is **neither** an
-RTL-vs-model claim **nor** a fidelity, preset-support, musical-quality,
-complete-wet, synthesis or hardware claim, and it makes **no**
-distribution-licence determination. A leg-E verdict says whether the
-engine's effect output depends on the silent settle; it does not say the
-model reproduces the engine, and nothing here is re-baselined or chosen by
-score. The A0/A/A_early/B decisions, the row verdicts, leg C's numbers and
-`reports/effect-settle-boundary-audit/` are byte-unchanged (section 6).
+## Fixture-schedule result, 2026-12-28
 
-## Headline results
+**Coverage was 15/15 rows, 16/16 instances and 48/48 observations. Runner agreement was NO_VERDICT on all 15 rows.** Every instance received different input in the audio window at 0 and 375 silent blocks. DR-0022 therefore withholds the effect-state boundary. All six earlier runner PASSes are withdrawn.
 
-| Claim | Status | Evidence |
+| Family | Rows | Instances | Neutrality PASS | Runner NO_VERDICT | NC-C NOT_RUN |
+|---|---:|---:|---:|---:|---:|
+| Delay | 2 | 3 | 2 | 2 | 2 |
+| EQ | 1 | 1 | 1 | 1 | 1 |
+| Chorus | 6 | 6 | 6 | 6 | 6 |
+| Reverb 2 | 6 | 6 | 6 | 6 | 6 |
+
+The dexie pilot ran first. At 375 its tap-on, two tap-off and vanilla renders all produced `f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9`. A fresh A0 reproduced that hash and the 2-block capture hash. The pilot observed the first audio block at index 0, 2 and 375 in the respective runs.
+
+The full capture gave the same four-way neutrality on 15/15 rows. All 30 required wet-bus joins (2 and 375 blocks on 15 rows) matched the repeatable A0 render. Both metallic Delay histories were observed separately. The checker found `INPUT_DIFFERS` on all 16 instances. No resolved boundary designated a wrong-boundary control or moved a committed model PASS to #12. The 240-block historical runner case is covered by a synthetic regression that routes its PASS and the resolved 375-block FAIL together.
+
+The focused rerun called the live A0/A/A_early/B and leg-E checks on each saved bundle, reran the model comparator for every leg-C candidate and evaluated NC-C and escalation from those records. The normal audit CLI also reran all legs including D for dexie. The corrected run’s 375-block model hashes match the historical #318 audit for 12/12 Chorus and Reverb 2 rows. Comparing against the shifted-v2 audit instead gives 10/12. The difference is the pair of alienappears model WAVs. Their committed leaf comparisons remain STALE.
+
+- [Capture record](artifacts/fixture-v3/capture-run.json) with child versions, module digests, actual schedules, raw bundle SHA-256 values and per-window digests.
+- [Fixture-schedule audit](artifacts/fixture-v3/audit.json) with the pilot, per-instance reasons, A0 wet-bus repeats, leg-C comparisons, NC-C and escalation.
+- [Full dexie audit](artifacts/fixture-v3/dexie-full-audit.json) through the supported `run --tap-bundles` entry point.
+
+**Private raw artifact publication is BLOCKED.** All 15 local bundle files (103,149,404 bytes) were read back and checked against the capture record. The writer refused because `KLT_ARTIFACT_BROKER` was unset. Upload and remote verification are NOT_RUN. The broker input in the Doctor worktree is `.evidence-scratch/sxt-372-captures-v3/`. There is no v3 store manifest.
+
+## Correction to the first application
+
+**STALE** for runner agreement at reviewed head `c20fe722`. In all 15 rows the old tap observed 1, 3 and 376 processed blocks before the first event. This invalidates all six reported runner PASSes and the NC-C designations derived from those boundaries. The four neutrality hashes agreed on the shifted schedule.
+
+The retained [capture run](artifacts/shifted-v2/capture-run.json) and [audit table](artifacts/shifted-v2/audit/audit-table.md) identify the original observation. Joining the records by carrier and sequence gives the following results.
+
+| Historical comparison | Matching rows |
+|---|---:|
+| Capture labeled 2 vs A0 wet_2 | 0/15 |
+| Capture labeled 375 vs A0 wet_375 | 1/15 |
+| Vanilla diagnostic with exactly 375 vs A0 wet_375 | 15/15 |
+| Model WAV at 375 vs the historical #318 model WAV, Chorus and Reverb 2 | 10/12 |
+
+The shifted pilot on dexie produced `2378dae0…` at 376 blocks and A0 produced `f3f37ec5…` at 375. Five of the six runner PASS rows have this wet-hash mismatch. The sixth still has the wrong event position. Nine shifted rows had unresolved instances, including metallic’s send Delay. Both alienappears sequences account for the two differing model hashes. The [original manifest](../../manifests/artifacts/sxt-372-captures-2026-12-28.manifest.json) identifies the old v2 bundles only.
+
+## Acquisition and grading
+
+The public engine pin is `58914e59c608ed4384ba6002e44c3465c58b2e71`. The capture runtime uses the Linux CPython 3.11.16 and NumPy 1.26.4 pins in [oracle/manifest.json](../../oracle/manifest.json). The original tap generator remains byte-frozen. The writer and audit replay its edits against the pinned C++ blobs and check each initialized submodule’s HEAD. BUILDINFO verification checks the measured binary and preserves the original build timestamp.
+
+The v3 observation assigns initialization to processed block zero. That block is part of the settle window at positive pre-roll and the audio window at zero. Each instance must have one record per scheduled block, including the full tail. Each child must match its assigned engine version and module digest. Every observation names the binary used for A0 and neutrality. The adapter checks the captured wet bus at 2 and 375 against A0 on the same host. A0 measures wet-bus repeatability. Per-instance block hashes and neutrality supply the evidence for leg E.
+
+### Builds used on 2026-12-28
+
+Both Release bindings were built on Linux x86-64 with GCC 13.3.0, CMake 3.28.3, Unix Makefiles and at most two build jobs. The source drift gate verified the engine pin, all 22 direct submodules and the five observed nested pins. Development headers came from packages extracted into a private sysroot.
+
+The private prebuilt location was unavailable. For the uninstrumented comparison, the builder compiled the surgepy target at the verified pin and saved the extension under `build-py311/src/surge-python` in a second clean checkout with the same pins. It then applied the committed generator to the first checkout, configured and rebuilt the same target with the original flags. Each unpatched child loaded the saved vanilla module. A private XDG documents directory held the engine’s user files.
+
+| Build | Engine version | Loaded module SHA-256 |
 |---|---|---|
-| Tap recipe committed (original generator + build + capture scripts; no Surge-derived patch text, source or binary in this repository); patch sha256, engine and submodule identity, toolchain and acquisition recipe recorded; built from the public pinned checkout | **PASS** | `oracle/sxt372-effect-tap/`, `oracle/build_tap_oracle.sh`, `artifacts/tap-build-identity.json` (BUILDINFO of the external checkout), `artifacts/tap-build.log`, section 1 |
-| Oracle identity gate extended, stated and tested for an effect-tap build (version string names the tap commit; every BUILDINFO field re-derived live; loaded module sha256) | **PASS** | `tap_build_identity` / `version_identity_mismatches` in `tools/audit_effect_settle_boundaries.py`; 16 unit cases in `tests/test_effect_settle_boundaries.py`; the live `oracle_status` of all three audit records (`effect-tap build`, no mismatch) |
-| Neutrality measured live on the A0 host: tap-on = tap-off and patched-off = unpatched, bit-identical, in the build and environment the observations name | **PASS** (15 / 15 rows) | section 2, `artifacts/capture-run.json` (`neutrality` per row; the audit re-validated each record and refused nothing) |
-| Pilot: one carrier captured, accepted by leg E, inspected before the rest | **PASS** | `dexie`: MEASURED, slot 0 RESOLVED; block structure and neutrality inspected before the 14 other rows were captured (section 3) |
-| Leg E recorded for all 15 rows, every effect instance observed (16 instances, including both `metallic` Delay slots) at settle 0, 2 and 375 | **PASS** (coverage) | section 3: 6 rows RESOLVED (`NONZERO`, boundary 375), 9 rows NO_VERDICT (`INPUT_DIFFERS`) |
-| Output to a distinct directory; `reports/effect-settle-boundary-audit/` byte-unchanged | **PASS** | `artifacts/audit/{fx,chorus,reverb2}.json`, `artifacts/audit/audit-table.md`; no diff under `reports/effect-settle-boundary-audit/` |
-| NC-C wrong-boundary controls on every leg-E-resolved, pre-roll-sensitive row; a control that does not fail its target is reported FAIL | **PASS** (4 rows: dexie, fm_bass_1, fmtwang2 x2) / **FAIL** (2 rows: alienappears x2) / NOT_RUN (9 rows: no resolved boundary) | section 4 |
-| Every committed PASS that moves is routed to #12 with both numbers; nothing re-baselined or chosen by score | **PASS** — nothing moved: every resolved boundary is 375, the runner's pre-roll | section 5 |
-| Evidence record states what remains unproved; coverage reported separately from agreement; DR-0022 evidence status updated | **PASS** | sections 7–8; `decision-records/0022-*.md` |
+| Vanilla | `1.4.HEAD.58914e59c` | `e1b89abf764f80eb7e1f876d26e4117f88603ba0b6c1e95fd59c0eaafb347bb0` |
+| Tap | `1.4.sxt372-effect-tap.fb8b20e` | `874e88c1e3b4928982ec2527c20e94fe5bb9c55beac81ab0df5c81d018432d65` |
 
-Unit tests establish rule and refusal behaviour only (`tests/test_effect_settle_boundaries.py`: 210 passed, 2 workers). The live acceptance is this record.
-
-## 1. Tap build
-
-The engine is the pin `58914e59c608ed4384ba6002e44c3465c58b2e71` plus ONE
-observation-only commit on branch `sxt372-effect-tap`, generated by the
-committed original script `oracle/sxt372-effect-tap/apply_tap_patch.py`
-(Apache-2.0, this repository's LICENSE; the #565 licence route). The
-commit's diff is exactly 158 added lines: the original header
-`src/common/sxt372_effect_tap.h` and six inserted call lines — one at the
-first statement of `SurgeSynthesizer::process()` (the engine block index)
-and three around the ring-out gate of `Effect::process_ringout`
-(`tap_input` before the gate; `tap_output(true)` after `process()`;
-`tap_output(false)` after `process_only_control()`), plus two `#include`
-lines. No engine line is modified; every inserted call only reads buffers
-that were already computed; with `SXT372_TAP_DIR` unset every entry point
-returns at once. The anchors are short functional locators quoted from the
-pinned sources (cited data, DR-0006 principle); no other Surge code is
-copied, and the patched tree and the binary stay outside the repository.
-
-Acquisition and build (nothing host-wide; the `-dev` headers JUCE's
-configure step probes were `apt-get download`ed and `dpkg -x`ed into a
-private sysroot):
-
-```sh
-git init <engine> && git -C <engine> fetch --depth 1 origin 58914e59c608ed4384ba6002e44c3465c58b2e71
-git -C <engine> checkout FETCH_HEAD && git -C <engine> submodule update --init --recursive --depth 1
-ORACLE_SURGE_DIR=<engine> oracle/fetch-and-build.sh --verify-only      # "engine identity verified: 58914e59c608 with all pinned submodules"
-ORACLE_SURGE_DIR=<engine> python3 oracle/sxt372-effect-tap/apply_tap_patch.py --commit
-ORACLE_PREBUILT_URL=<private store> oracle/fetch-and-build.sh --prebuilt  # CPython 3.11.16 + the vanilla root (unpatched leg)
-ORACLE_SURGE_DIR=<engine> ORACLE_PYTHON=<venv>/bin/python ORACLE_SYSROOT=<private sysroot> oracle/sxt372-effect-tap/build.sh
-python3 oracle/sxt372-effect-tap/build_identity.py --engine-dir <engine> --python <venv>/bin/python --check
-```
-
-Build: Release, Unix Makefiles, `surgepy` only, `-j2`, 2026-12-28
-07:33:13Z – 07:36:36Z wall (`artifacts/tap-build.log`). The build script's
-smoke import reported `1.4.sxt372-effect-tap.84cc310`, 48000 Hz, block 32.
-
-### Build identity
-
-| field | value |
-|---|---|
-| `tap_branch` | `sxt372-effect-tap` |
-| `tap_commit` | `84cc3100bc52860504e9afcae9f0f505d4e1d183` |
-| `parent_commit` | `58914e59c608ed4384ba6002e44c3465c58b2e71` |
-| `commits_on_top_of_pin` | `1` |
-| `patch_sha256` | `7ebe0f251cb73e93c4ef6a9de7317e47d1225527d0933962f9d541ff1cfc2ec6` |
-| `patch_files` | `src/common/SurgeSynthesizer.cpp, src/common/dsp/Effect.cpp, src/common/sxt372_effect_tap.h` |
-| `generator` | `oracle/sxt372-effect-tap/apply_tap_patch.py` |
-| `generator_sha256` | `a2e8cdc20f287c418d3d9540088057d5b7b7d1776a1d9e9b5a9bad982b130c34` |
-| `header_rel` | `src/common/sxt372_effect_tap.h` |
-| `header_sha256` | `3983dae4c467937ff8c623f16b9067e395538bc2c7a373338069d0a30a66740c` |
-| `submodules_sha256` | `61823b187e8751bc043541753f7eb35ea0977e16e20c8eda57dff1d94782a553` |
-| `surgepy_module` | `surgepy.cpython-311-x86_64-linux-gnu.so` |
-| `surgepy_sha256` | `4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6` |
-| `version_string` | `1.4.sxt372-effect-tap.84cc310` |
-| `build_type` | `Release` |
-| `cmake_generator` | `Unix Makefiles` |
-| `engine_sample_rate` | `48000.0` |
-| `engine_block_size` | `32` |
-| `built` | `2026-12-28T07:41:24Z` |
-| `engine_commit` (BUILDINFO base) | `58914e59c608ed4384ba6002e44c3465c58b2e71` |
-| manifest submodule digest (live == manifest) | `True` |
-
-### Neutrality and capture coverage (15 rows, 16 instances)
-
-| leaf | carrier / seq | instances | slots seen by the tap | tap-on = tap-off = patched-off = unpatched | wet sha256 | fixture-schedule vanilla render == committed fixture |
-|---|---|---|---|---|---|---|
-| fx | dexie / seq-notes-coverage-v1 | ['0'] | [0] | yes | `2378dae0f1c6c92b` | no (pre-existing, see 2) |
-| fx | metallic / seq-notes-coverage-v1 | ['0', '4'] | [0, 4] | yes | `28d8c2c3c25ba5e4` | no (pre-existing, see 2) |
-| fx | fm_bass_1 / seq-notes-coverage-v1 | ['0'] | [0] | yes | `fb500678146c9a48` | no (pre-existing, see 2) |
-| chorus | alienappears / seq-notes-coverage-v1 | ['7'] | [6, 7] | yes | `a5f3c36ab01f0842` | yes |
-| chorus | alienappears / seq-poly-8-v1 | ['7'] | [6, 7] | yes | `9480e027f8f0ed02` | yes |
-| chorus | fmcombo / seq-notes-coverage-v1 | ['1'] | [0, 1] | yes | `c0fc18b5d01e86b3` | yes |
-| chorus | fmcombo / seq-poly-8-v1 | ['1'] | [0, 1] | yes | `00f4fb68cb8eb75d` | yes |
-| chorus | fmtwang2 / seq-notes-coverage-v1 | ['0'] | [0] | yes | `d522e671883773fb` | yes |
-| chorus | fmtwang2 / seq-poly-8-v1 | ['0'] | [0] | yes | `af3b407c4df15090` | yes |
-| reverb2 | moire1 / seq-notes-coverage-v1 | ['7'] | [4, 5, 6, 7] | yes | `13c89fc641a463f6` | yes |
-| reverb2 | moire1 / seq-poly-8-v1 | ['7'] | [4, 5, 6, 7] | yes | `69d76b631d5df49f` | yes |
-| reverb2 | mystical / seq-notes-coverage-v1 | ['7'] | [4, 5, 6, 7] | yes | `456095a392b9e4bb` | yes |
-| reverb2 | mystical / seq-poly-8-v1 | ['7'] | [4, 5, 6, 7] | yes | `eb6de178745dfc2b` | yes |
-| reverb2 | tacobell / seq-notes-coverage-v1 | ['6'] | [0, 6] | yes | `85bc623d8f04f6d6` | yes |
-| reverb2 | tacobell / seq-poly-8-v1 | ['6'] | [0, 6] | yes | `ba858995a5bfae1e` | yes |
-
-### Leg E per row and instance
-
-| leaf | carrier / seq | A0 | A | A_early (attribution) | B | A/B boundary | row verdict (unchanged) | leg E | instance verdicts | E runner pre-roll | NC-C | escalation |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| fx | dexie / seq-notes-coverage-v1 | PASS | DIFFERS | DIFFERS (CONFOUNDED_SYNTH_SIDE) | DIFFERS | UNRESOLVED | NO_VERDICT | **MEASURED** | slot 0: **RESOLVED** NONZERO | PASS | PASS ({'0': 'FAIL'}) | none |
-| fx | metallic / seq-notes-coverage-v1 | PASS | DIFFERS | DIFFERS (CONFOUNDED_SYNTH_SIDE) | identical | UNRESOLVED | NO_VERDICT | **NO_VERDICT** | slot 0: **RESOLVED** NONZERO; slot 4: **NO_VERDICT** (INPUT_DIFFERS) | NO_VERDICT | NOT_RUN | none |
-| fx | fm_bass_1 / seq-notes-coverage-v1 | PASS | identical | DIFFERS (CONFOUNDED_SYNTH_SIDE) | identical | UNRESOLVED | NO_VERDICT | **MEASURED** | slot 0: **RESOLVED** NONZERO | PASS | PASS ({'0': 'FAIL'}) | none |
-| chorus | alienappears / seq-notes-coverage-v1 | PASS | DIFFERS | DIFFERS (CONFOUNDED_SYNTH_SIDE) | identical | UNRESOLVED | NO_VERDICT | **MEASURED** | slot 7: **RESOLVED** NONZERO | PASS | FAIL ({'0': 'PASS'}) | none |
-| chorus | alienappears / seq-poly-8-v1 | PASS | DIFFERS | DIFFERS (CONFOUNDED_SYNTH_SIDE) | identical | UNRESOLVED | NO_VERDICT | **MEASURED** | slot 7: **RESOLVED** NONZERO | PASS | FAIL ({'0': 'PASS'}) | none |
-| chorus | fmcombo / seq-notes-coverage-v1 | PASS | DIFFERS | DIFFERS (CONFOUNDED_SYNTH_SIDE) | identical | UNRESOLVED | NO_VERDICT | **NO_VERDICT** | slot 1: **NO_VERDICT** (INPUT_DIFFERS) | NO_VERDICT | NOT_RUN | none |
-| chorus | fmcombo / seq-poly-8-v1 | PASS | DIFFERS | DIFFERS (CONFOUNDED_SYNTH_SIDE) | identical | UNRESOLVED | NO_VERDICT | **NO_VERDICT** | slot 1: **NO_VERDICT** (INPUT_DIFFERS) | NO_VERDICT | NOT_RUN | none |
-| chorus | fmtwang2 / seq-notes-coverage-v1 | PASS | DIFFERS | DIFFERS (CONFOUNDED_SYNTH_SIDE) | identical | UNRESOLVED | NO_VERDICT | **MEASURED** | slot 0: **RESOLVED** NONZERO | PASS | PASS ({'0': 'FAIL'}) | none |
-| chorus | fmtwang2 / seq-poly-8-v1 | PASS | DIFFERS | DIFFERS (CONFOUNDED_SYNTH_SIDE) | identical | UNRESOLVED | NO_VERDICT | **MEASURED** | slot 0: **RESOLVED** NONZERO | PASS | PASS ({'0': 'FAIL'}) | none |
-| reverb2 | moire1 / seq-notes-coverage-v1 | PASS | DIFFERS | DIFFERS (CONFOUNDED_SYNTH_SIDE) | identical | UNRESOLVED | NO_VERDICT | **NO_VERDICT** | slot 7: **NO_VERDICT** (INPUT_DIFFERS) | NO_VERDICT | NOT_RUN | none |
-| reverb2 | moire1 / seq-poly-8-v1 | PASS | DIFFERS | DIFFERS (CONFOUNDED_SYNTH_SIDE) | identical | UNRESOLVED | NO_VERDICT | **NO_VERDICT** | slot 7: **NO_VERDICT** (INPUT_DIFFERS) | NO_VERDICT | NOT_RUN | none |
-| reverb2 | mystical / seq-notes-coverage-v1 | PASS | DIFFERS | DIFFERS (CONFOUNDED_SYNTH_SIDE) | identical | UNRESOLVED | NO_VERDICT | **NO_VERDICT** | slot 7: **NO_VERDICT** (INPUT_DIFFERS) | NO_VERDICT | NOT_RUN | none |
-| reverb2 | mystical / seq-poly-8-v1 | PASS | DIFFERS | DIFFERS (CONFOUNDED_SYNTH_SIDE) | identical | UNRESOLVED | NO_VERDICT | **NO_VERDICT** | slot 7: **NO_VERDICT** (INPUT_DIFFERS) | NO_VERDICT | NOT_RUN | none |
-| reverb2 | tacobell / seq-notes-coverage-v1 | PASS | DIFFERS | DIFFERS (CONFOUNDED_SYNTH_SIDE) | identical | UNRESOLVED | NO_VERDICT | **NO_VERDICT** | slot 6: **NO_VERDICT** (INPUT_DIFFERS) | NO_VERDICT | NOT_RUN | none |
-| reverb2 | tacobell / seq-poly-8-v1 | PASS | DIFFERS | DIFFERS (CONFOUNDED_SYNTH_SIDE) | identical | UNRESOLVED | NO_VERDICT | **NO_VERDICT** | slot 6: **NO_VERDICT** (INPUT_DIFFERS) | NO_VERDICT | NOT_RUN | none |
-
-### A/B/C unchanged against the committed audit
-
-| leaf | carrier / seq | live wet(375) sha256 == committed audit's | A_short == committed reference (old / new) | leg C verdicts (old / new) | committed-record status (old / new) | model wav @375 == committed audit's |
-|---|---|---|---|---|---|---|
-| fx | dexie / seq-notes-coverage-v1 | yes | False / False | {'0': 'FAIL', '240': 'FAIL', '375': 'PASS'} / {'0': 'FAIL', '375': 'PASS'} | PASS / PASS | no |
-| fx | metallic / seq-notes-coverage-v1 | yes | False / False | {'0': 'FAIL', '240': 'FAIL', '375': 'FAIL'} / {'0': 'FAIL', '375': 'PASS'} | PASS / PASS | no |
-| fx | fm_bass_1 / seq-notes-coverage-v1 | yes | False / False | {'0': 'FAIL', '240': 'PASS', '375': 'PASS'} / {'0': 'FAIL', '375': 'PASS'} | PASS / PASS | yes |
-| chorus | alienappears / seq-notes-coverage-v1 | yes | True / True | {'0': 'PASS', '375': 'PASS'} / {'0': 'PASS', '375': 'PASS'} | STALE / STALE | no |
-| chorus | alienappears / seq-poly-8-v1 | yes | True / True | {'0': 'PASS', '375': 'PASS'} / {'0': 'PASS', '375': 'PASS'} | STALE / STALE | no |
-| chorus | fmcombo / seq-notes-coverage-v1 | yes | True / True | {'0': 'FAIL', '375': 'PASS'} / {'0': 'FAIL', '375': 'PASS'} | PASS / PASS | yes |
-| chorus | fmcombo / seq-poly-8-v1 | yes | True / True | {'0': 'FAIL', '375': 'PASS'} / {'0': 'FAIL', '375': 'PASS'} | PASS / PASS | yes |
-| chorus | fmtwang2 / seq-notes-coverage-v1 | yes | True / True | {'0': 'FAIL', '375': 'PASS'} / {'0': 'FAIL', '375': 'PASS'} | PASS / PASS | yes |
-| chorus | fmtwang2 / seq-poly-8-v1 | yes | True / True | {'0': 'FAIL', '375': 'PASS'} / {'0': 'FAIL', '375': 'PASS'} | PASS / PASS | yes |
-| reverb2 | moire1 / seq-notes-coverage-v1 | yes | True / True | {'0': 'FAIL', '375': 'PASS'} / {'0': 'FAIL', '375': 'PASS'} | PASS / PASS | yes |
-| reverb2 | moire1 / seq-poly-8-v1 | yes | True / True | {'0': 'FAIL', '375': 'PASS'} / {'0': 'FAIL', '375': 'PASS'} | PASS / PASS | yes |
-| reverb2 | mystical / seq-notes-coverage-v1 | yes | True / True | {'0': 'FAIL', '375': 'PASS'} / {'0': 'FAIL', '375': 'PASS'} | PASS / PASS | yes |
-| reverb2 | mystical / seq-poly-8-v1 | yes | True / True | {'0': 'FAIL', '375': 'PASS'} / {'0': 'FAIL', '375': 'PASS'} | PASS / PASS | yes |
-| reverb2 | tacobell / seq-notes-coverage-v1 | yes | True / True | {'0': 'FAIL', '375': 'PASS'} / {'0': 'FAIL', '375': 'PASS'} | PASS / PASS | yes |
-| reverb2 | tacobell / seq-poly-8-v1 | yes | True / True | {'0': 'FAIL', '375': 'PASS'} / {'0': 'FAIL', '375': 'PASS'} | PASS / PASS | yes |
-
-### Record stamps
-
-| leaf | audit tool blob | comparator blob | runner blob | oracle version | oracle identity kind | source dirty |
-|---|---|---|---|---|---|---|
-| fx | `be2f1a402e9c` | `5a2a93aed31a` | `113095bdcacf` | `1.4.sxt372-effect-tap.84cc310` | effect-tap build | False |
-| chorus | `be2f1a402e9c` | `b1cdbdee9d08` | `82552d83b0ab` | `1.4.sxt372-effect-tap.84cc310` | effect-tap build | False |
-| reverb2 | `be2f1a402e9c` | `555b448902a4` | `05861d490efb` | `1.4.sxt372-effect-tap.84cc310` | effect-tap build | False |
-
-
-Record sha256: fx `ef9f7a9269b95946dd95ad756bee34e85f2b9ea3b8859c50e0b72af2f9903e5d
-` · chorus `d26588800e4f14f7bd4544783ed14a21b0cfd864ea1cd70c41c7b7c6a41d573b
-` · reverb2 `9ab5fdd346e435439290ca9e5957d622da342a67ccd91fe5c37664044e8c9f7d`
-
-
-The identity gate is the stated, tested extension of DR-0022: the engine's
-version string of a tap build names the **tap commit**, not the pin. The
-audit accepts that only when the checkout re-derives the BUILDINFO live
-(`tap_build_identity`: HEAD is the recorded tap commit, one clean commit
-whose parent is the pin; `git diff <pin> HEAD` hashes to the recorded patch
-sha256 and the header to its sha256; every submodule at the manifest pin;
-the generator is the committed script by sha256), the version string names
-that tap commit, and the **loaded** module's sha256 is the recorded one
-(`version_identity_mismatches`, applied in `oracle_status`). The prebuilt
-(#232) and source-build rules are unchanged; a plain `BUILDINFO.json`
-without `.installed-sha256` is still refused as a prebuilt (unit-tested).
-`oracle/manifest.json` is unchanged.
-
-## 2. Neutrality (live, on the host that measured A0)
-
-For every row the capture tool rendered the settle-375 observation schedule
-(init block + 375 settle blocks + audio + tail) four times in fresh
-subprocesses and engine instances: the tap build with `SXT372_TAP_DIR` set
-(the observation render itself), the tap build with it unset, the tap build
-with it unset in a second fresh instance ("patched off"), and the vanilla
-pinned prebuilt `1.4.HEAD.58914e59c` ("unpatched"). The sha256 of the
-stereo float32 output buffer is recorded per render in
-`artifacts/capture-run.json`; all four are bit-identical on all 15 rows.
-The audit's `validate_tap_neutrality` re-checked every record (15 / 15
-`PASS`) and `observe_effect_input` confirmed the capture environment equals
-the host that measured A0 (no environment refusal on any row). The tap
-oracle's live wet bus at the fixture settle is also **identical to the
-committed audit's live wet bus on all 12 Chorus / Reverb 2 rows** (section
-6) — the tap build reproduces the vanilla prebuilt's live output.
-
-A fifth render per row, the fixture schedule itself (no init block) on the
-vanilla oracle, reproduces the committed fixture bytes on the 12 Chorus /
-Reverb 2 rows and does **not** on the 3 Delay / EQ rows — which is
-pre-existing: the committed #318 audit already records
-`A_short_matches_committed_reference: False` for `dexie`, `metallic` and
-`fm_bass_1` on a Linux prebuilt. It is a diagnostic here, not graded.
-
-## 3. Leg E results
-
-Schedule of one capture: ONE `init` block (the engine block in which
-`loadFx` constructs every instance and each `process()` first runs), then
-`settle_blocks` silent blocks (0, 2, 375), then the fixture's scheduled
-audio (4800 blocks) and tail (3750 blocks) under the SXT-012 renderer's
-reset, ceil-quantized scheduling and tail policy. Expected instance identity
-(slot, scene, chain position, effect type, channels) and block counts come
-from the audit's inventory and the committed sidecar; the engine's effect
-type id was read from `surgepy.constants` in the render subprocess and
-equalled the inventory on every instance; every engine block produced
-exactly one record per instance (no gap, no truncation); every settle input
-was bit-silent.
-
-Per instance, DR-0022's rule (written before C is graded; it reads no score):
-
-* **RESOLVED `NONZERO` (boundary 375)** — 7 instances on 6 rows (all
-  instances of each): the
-  effect's input over audio and tail is identical at settle 0, 2 and 375,
-  the output differs, and the effect processed the settle. The effect
-  advances during the silent settle: Delay `dexie` (slot 0), Delay
-  `metallic` (slot 0), EQ `fm_bass_1` (slot 0), Chorus `alienappears`
-  (slot 7, both sequences), Chorus `fmtwang2` (slot 0, both sequences).
-* **NO_VERDICT `INPUT_DIFFERS`** — 9 instances on 9 rows (`metallic`
-  has one resolved and one unresolved instance, so its row is NO_VERDICT): the effect's input in the audio window
-  differs between settle 0 and 375, so the synth confound survives and the
-  boundary is unidentifiable by this method: Reverb 2 `moire1`, `mystical`
-  (slot 7), `tacobell` (slot 6), Chorus `fmcombo` (slot 1, behind the
-  scene-A EQ), and Delay `metallic` slot 4 (the send, fed by the scene
-  output after the advancing slot-0 Delay). The native path was not altered
-  to force equality.
-
-Row level: 6 rows `MEASURED` / inference `RESOLVED`, 9 rows `NO_VERDICT`.
-The runner's production pre-roll (375 on every row) equals the leg-E
-boundary on every resolved row (`leg_e_runner_verdict` PASS) and is
-`NO_VERDICT` where leg E is. No row is `ZERO_OUTPUT_ONLY`.
-
-Pilot (`dexie`, captured and inspected first): 8551 / 8553 / 8926 blocks at
-settle 0 / 2 / 375 (1 init + N settle + 4800 audio + 3750 tail), every
-block processed, init and settle inputs bit-silent, neutrality 4-way
-identical, leg E `MEASURED` with slot 0 `RESOLVED NONZERO`.
-
-## 4. NC-C wrong-boundary controls (leg-E-driven)
-
-NC-C asks the leg the control targets to FAIL: with a boundary designated
-by leg E, every leg-C candidate pre-roll that is not that boundary must
-FAIL the leaf's own comparator. The model output is pre-roll-sensitive on
-all 15 rows (byte-different renders at 0 and 375).
-
-| rows | leg E boundary | wrong leg | comparator | NC-C |
-|---|---|---|---|---|
-| `dexie`, `fm_bass_1`, `fmtwang2` x2 | 375 | 0 | FAIL | **PASS** |
-| `alienappears` x2 | 375 | 0 | **PASS** | **FAIL** — the Chorus comparator does not discriminate the boundary on this carrier |
-| `fmcombo` x2, `moire1` x2, `mystical` x2, `tacobell` x2, `metallic` | none (leg E NO_VERDICT) | — | — | NOT_RUN (reason recorded) |
-
-The `alienappears` FAIL is a bounded finding about the comparator's
-discriminating power (the committed record there was already `STALE` on
-this host, as in the committed audit): no committed number moves and no
-boundary is chosen by it. It is recorded for #318 / #12, not escalated.
-
-A leg-C adapter fix was needed to run C — and therefore NC-C — on the
-Delay / EQ rows at all: `run_fx_model.py`'s #16 guard
-(`check_settle_against_sidecar`) refuses any in-memory candidate pre-roll
-other than the fixture settle, so every Delay / EQ row was refused before
-leg E. The scratch `_leg` interpreter now substitutes a block-size-only
-check (the runner source is never written; the production leg still
-reproduces the committed model render, `baseline PASS` on all three rows).
-
-## 5. #12 routing
-
-Nothing moved. Every resolved leg-E boundary is the fixture settle (375),
-which is the runners' production pre-roll, so `escalation` is `None` on all
-15 rows and no committed PASS changed. The routing path is exercised by
-unit test only (`test_a_pass_moved_by_leg_e_is_routed_to_12_with_both_numbers`).
-
-## 6. The A/B decisions and committed numbers are unchanged
-
-Against `reports/effect-settle-boundary-audit/*.json` (the committed #318
-baseline, produced on the vanilla prebuilt): the tap oracle's live wet bus at
-the fixture settle has the **same sha256** and
-`A_short_matches_committed_reference` the same value on all 15 rows; leg C's
-comparator verdicts are the same values and the production model render the
-same bytes on the 12 Chorus / Reverb 2 rows; the committed leaf record's
-reproduction status (`baseline`) is the same on all 15 rows (`PASS`, except
-`alienappears` `STALE`, as committed — its Chorus production leg does not
-reproduce the committed model on this host). Row verdicts stay `NO_VERDICT`
-with `A_early` `CONFOUNDED_SYNTH_SIDE` on all 15 rows (`fm_bass_1`: A
-identical, A_early differs, as committed). Nothing under
-`reports/effect-settle-boundary-audit/` was written.
-
-Two columns of the table below differ from the baseline on the three
-Delay / EQ rows, for a reason that predates this work and is recorded in
-#444's verified state: that baseline predates #16, which moved the Delay/EQ
-runner's production pre-roll from 240 to 375 and changed the Delay model.
-So its leg C ran the candidates {0, 240, 375} with the pre-#16 model (hence
-its `375: FAIL` on `metallic` and its model bytes), while the present leg C
-runs {0, 375} with the committed model — which reproduces the committed
-**leaf** record (`baseline PASS`). The live A/B numbers, which do not
-involve the model, are identical on those rows too.
-
-## 7. What remains unproved
-
-* **Seven rows have no boundary** (`INPUT_DIFFERS`): Reverb 2 (6 rows),
-  Chorus `fmcombo` (2) and `metallic`'s send Delay. For them the A/A_early
-  confound is confirmed to reach the effect's own input; controlled replay
-  of a fixed input would be a separate diagnostic with its own equivalence
-  check (DR-0022), not done here.
-* **The init block.** All captures share one silent `init` block, so
-  `NONZERO` / `ZERO_OUTPUT_ONLY` compare the effect's state after the first
-  silent block with its state after the N-th. The `init()`-to-first-block
-  transition is inside the observed init block but is not compared with a
-  capture that has no silent block at all; a declared pre-roll of 0 is
-  supported only as far as that (no row resolved to 0 here).
-* **A0 is wet-bus repeatability** in fresh instances on the tap-capable
-  oracle, not a repeatability measurement of the tap capture itself (the
-  capture relies on neutrality only).
-* **The Chorus comparator on `alienappears` cannot discriminate the
-  boundary** (NC-C FAIL); what that means for the leaf's numbers is for
-  #318 / #12.
-* **Delay / EQ committed wet buses are not reproduced by the Linux
-  prebuilt** (pre-existing, section 2); the live legs on those rows compare
-  against live buses.
-* Nothing here establishes RTL-vs-model agreement, model-vs-reference
-  fidelity, preset support, musical quality, or anything on hardware; a
-  `PASS` above is a PASS of the named check only.
-
-## 8. Coverage and agreement, reported separately
-
-* **Coverage:** 15 / 15 inventory rows captured (Delay 2, EQ 1, Chorus 6,
-  Reverb 2 6); 16 / 16 inventory effect instances observed (both `metallic`
-  Delay slots); 3 settle lengths per instance; 15 / 15 neutrality records;
-  15 / 15 audit rows graded by leg E with the tap-capable oracle available.
-* **Agreement (leg E inference):** 6 rows / 7 instances RESOLVED, all
-  `NONZERO` (375); 9 rows / 9 instances NO_VERDICT (`INPUT_DIFFERS`). On the
-  6 resolved rows the runners' pre-roll agrees with the leg-E boundary.
-* **NC-C:** 4 PASS, 2 FAIL, 9 NOT_RUN.
-* **Routing:** 0 rows escalated; 0 committed numbers moved.
-
-## Artifacts
-
-| File | What it is |
-|---|---|
-| `artifacts/tap-build-identity.json` | BUILDINFO.json of the external tap checkout (hashes only; no engine content) |
-| `artifacts/tap-build.log` | configure/build transcript of `oracle/sxt372-effect-tap/build.sh` (progress lines removed) |
-| `artifacts/capture-run.json` | capture run: environment, tap identity, per-row neutrality (4 hashes), fixture-schedule diagnostic, per-instance window digests, bundle sha256 |
-| `artifacts/audit/{fx,chorus,reverb2}.json`, `artifacts/audit/audit-table.md` | the audit's per-leaf records with leg E, written to this distinct directory |
-| `manifests/artifacts/sxt-372-captures-2026-12-28.manifest.json` (+ `.summary.md`) | the 15 capture bundles (103 MB, `sxt372-effect-tap-v2` records: every block hash of every instance at every settle length), stored in the fleet artifact broker and named here by sha256; `klt artifact verify` 0 of 15 failed |
+The generated patch SHA-256 was `7ebe0f251cb73e93c4ef6a9de7317e47d1225527d0933962f9d541ff1cfc2ec6`. Both builds imported at 48 kHz and block size 32. The first identity writer mistook a native filesystem diagnostic for a sample rate. After the probe began reading a tagged JSON record, the writer and a separate read-only `--check` verified the built module. [Tap BUILDINFO](artifacts/fixture-v3/tap-build-identity.json)
 
 ## Reproduce
 
+The [oracle recipe](../../oracle/README.md#effect-input-observation-tap-sxt372-effect-tap-372444-dr-0022) describes acquiring the pin and building the tap. Capture, pilot inspection and full audit use the pinned interpreter.
+
 ```sh
-# sections 1–2 (see the commands above), then:
-ORACLE_SURGE_DIR=<engine> ORACLE_BUILD_DIR_REL=build-py311-sxt372-effect-tap \
-ORACLE_PYTHON=<venv>/bin/python python3 oracle/sxt372-effect-tap/capture_effect_tap.py \
-    --out <captures> --carrier dexie__seq-notes-coverage-v1          # pilot
-python3 oracle/sxt372-effect-tap/capture_effect_tap.py --out <captures>          # all 15 rows
-python3 oracle/sxt372-effect-tap/capture_effect_tap.py --out <captures> --check  # leg-E preview
-unset SXT372_TAP_DIR   # the audit runs the tap oracle with the tap OFF
-python3 tools/audit_effect_settle_boundaries.py run --out reports/SXT-372/artifacts/audit \
-    --tap-bundles <captures> [--runner run_fx_model.py]
-python3 tools/audit_effect_settle_boundaries.py table --out reports/SXT-372/artifacts/audit
-klt artifact verify manifests/artifacts/sxt-372-captures-2026-12-28.manifest.json
+unset SXT372_TAP_DIR
+"$ORACLE_PYTHON" oracle/sxt372-effect-tap/build_identity.py \
+    --engine-dir "$ORACLE_SURGE_DIR" --python "$ORACLE_PYTHON" --check
+"$ORACLE_PYTHON" oracle/sxt372-effect-tap/capture_effect_tap.py \
+    --vanilla-dir "$VANILLA_ROOT" --out "$CAPTURES" --carrier dexie__seq-notes-coverage-v1
+"$ORACLE_PYTHON" oracle/sxt372-effect-tap/capture_effect_tap.py \
+    --out "$CAPTURES" --check --carrier dexie__seq-notes-coverage-v1
+"$ORACLE_PYTHON" oracle/sxt372-effect-tap/capture_effect_tap.py \
+    --vanilla-dir "$VANILLA_ROOT" --out "$CAPTURES"
+for runner in run_fx_model.py run_chorus_model.py run_reverb2_model.py; do
+    "$ORACLE_PYTHON" tools/audit_effect_settle_boundaries.py run \
+        --runner "$runner" --tap-bundles "$CAPTURES" --out "$FRESH_AUDIT"
+done
+"$ORACLE_PYTHON" tools/audit_effect_settle_boundaries.py table --out "$FRESH_AUDIT"
 ```
