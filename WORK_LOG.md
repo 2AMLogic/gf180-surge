@@ -9,8 +9,21 @@ Recent merged pull requests and closed issues. Entries record forge events only;
 
 ## Entries
 
+### 2026-12-28
+
+- **PR #896**: test(byte-frozen): audit the Live pins count sentence against the registry (#887)
+- **PR #895**: tests: kt/mw $readmemh-on-STDOUT controls now require the stdout-scan entry
+- **Issue #887** (closed): Live-pins count sentence in docs/byte-frozen-sources.md is not audited against the registry
+- **Issue #885** (closed): tests: kt/mw $readmemh-on-STDOUT controls pass without mechanism 2
+
 ### 2026-12-27
 
+- **PR #894**: SXT-305 (#305): sxt028c-tap oracle reaches a fresh worker; transport refusals hold
+- **PR #893**: docs(t1-physical): record reverb1_core LVS/ERC attempt 2 as NOT_RUN (#554)
+- **PR #892**: Share the geometry probe launch between full routing trials and geometry reruns (#881)
+- **PR #890**: test(reports): guard against re-duplication under reports/ (#889)
+- **Issue #881** (closed): Share the geometry probe launch between full routing trials and geometry reruns
+- **Issue #889** (closed): Guard against re-duplication under reports/ with a committed check (follow-up to #172)
 - **PR #886**: chore(reports): dedup the 11 pinned report dirs via DEDUP-NOTES.md (#172)
 - **PR #884**: Record reverb1_core through the gf180mcu physical flow on the batch fleet (#554)
 - **PR #883**: SXT-565 (#565): rebuild the DR-0006/DR-0007 tap oracles, equivalence gate, private prebuilts
