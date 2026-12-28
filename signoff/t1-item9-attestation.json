@@ -458,7 +458,7 @@
         "role": "testbench",
         "path": "tests/test_byte_frozen_sources.py",
         "passed": true,
-        "content_hash": "sha256:4f9b56414bc56a9bf895c61826eb3d0747cc1dc9bd7bcb9e1ea3740b567b319c"
+        "content_hash": "sha256:740006c447338590e2c383f48df2137480af72a2602fc62555c4afe1750af854"
       },
       {
         "check": "present",

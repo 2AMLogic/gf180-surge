@@ -268,6 +268,11 @@ NUMBER_WORDS = {w: i for i, w in enumerate((
 # current_bytes_recorded is False/True. #269-scoped counts ("these eight",
 # "seven of the eight") are deliberately NOT listed: they describe #269's
 # ruling, not the registry as it stands.
+#
+# The `## Live pins` heading sentence (#887): `sites` = len(live_pins),
+# `files` = the distinct paths across those entries' `covers` lists. Until
+# #887 nothing re-derived it; at 0c80eefc it read "61 pin sites covering 64
+# files" against 62 entries covering 65 files, on a green suite.
 DOC_COUNT_PATTERNS = (
     (r"of the (?P<total>\w+) scripts below, \*\*(?P<false>\w+)\*\* have "
      r"current bytes"),
@@ -275,6 +280,7 @@ DOC_COUNT_PATTERNS = (
     r"The remaining (?P<false>\w+) stay `false`",
     (r"whole-registry counts at the top of\s+this section — (?P<total>\w+) "
      r"entries, (?P<false>\w+) `false`, (?P<true>\w+) exceptions?"),
+    r"(?P<sites>\w+) pin sites covering (?P<files>\w+) files",
 )
 NOTE_COUNT_PATTERNS = (
     r"(?P<false>\w+) of these (?P<total>\w+) scripts have drifted",
@@ -299,9 +305,11 @@ def doc_table_rows(doc):
 def audit_prose(reg, doc):
     """Findings where the registry's prose disagrees with its own data.
 
-    Counts: every whole-registry count word in the .md and in
-    `historical_provenance_note` must equal the number derived from
-    `historical_provenance`. Dispositions: every entry whose stamp is
+    Counts: every whole-registry count in the .md and in
+    `historical_provenance_note` must equal the number derived from the
+    JSON -- the provenance counts from `historical_provenance`, and the
+    `## Live pins` sentence's `sites`/`files` from `live_pins` (#887).
+    Dispositions: every entry whose stamp is
     resolvable (`current_bytes_recorded: true`) must carry the #126 cost
     caveat, and name a re-render, in both its JSON field and its .md row --
     the note claims "their per-entry dispositions record that".
@@ -309,7 +317,9 @@ def audit_prose(reg, doc):
     entries = provenance(reg)
     want = {"total": len(entries),
             "false": sum(not e["current_bytes_recorded"] for e in entries),
-            "true": sum(bool(e["current_bytes_recorded"]) for e in entries)}
+            "true": sum(bool(e["current_bytes_recorded"]) for e in entries),
+            "sites": len(live_pins(reg)),
+            "files": len(covered_files(reg))}
     findings = []
     for where, text, patterns in (
             ("md", doc, DOC_COUNT_PATTERNS),
@@ -322,7 +332,7 @@ def audit_prose(reg, doc):
                                 f"{len(hits)} times, expected exactly 1")
                 continue
             for key, word in hits[0].groupdict().items():
-                got = NUMBER_WORDS.get(word.lower())
+                got = as_number(word)
                 if got != want[key]:
                     findings.append(
                         f"{where}: {hits[0].group(0)!r} says {key}={word}, "
@@ -676,7 +686,11 @@ def read_doc():
 
 
 def test_the_prose_counts_and_dispositions_match_the_registry():
-    """#326: a renumbering or a missing cost caveat cannot drift silently."""
+    """#326: a renumbering or a missing cost caveat cannot drift silently.
+
+    #887: nor can the `## Live pins` count sentence -- its pin-site and
+    covered-file counts are held to what the JSON derives.
+    """
     assert audit_prose(registry(), read_doc()) == []
 
 
@@ -809,10 +823,17 @@ def test_control_a_straddling_live_pin_is_a_finding():
 
 @pytest.mark.parametrize("doctor", [
     "md_count_word", "note_count_word", "drop_md_caveat", "drop_json_caveat",
-    "drop_count_sentence", "flip_flag"])
+    "drop_count_sentence", "flip_flag", "live_pin_counts", "extra_live_pin"])
 def test_control_the_prose_audit_fires_on_a_doctored_copy(doctor):
-    """The #326 failure control, on in-memory copies only."""
+    """The #326 failure control, on in-memory copies only.
+
+    The last two doctors are #887's: the `## Live pins` sentence with a
+    wrong pair of counts, and a `live_pins` row the sentence never heard
+    about. Both are stated relative to the derived counts, and both must
+    be reported against those counts -- neither was before #887.
+    """
     reg, doc = copy.deepcopy(registry()), read_doc()
+    expect = ()
     # The resolvable-stamp entry: the disposition/caveat/flag controls below
     # must bite on an entry whose stamp CURRENTLY resolves. #671 spent the
     # slfo stamp, so that is fixtures/render_fixture.py now.
@@ -838,12 +859,37 @@ def test_control_the_prose_audit_fires_on_a_doctored_copy(doctor):
         mutant = re.sub(r"The remaining \w+ stay `false`\.", "", doc)
         assert mutant != doc, "the mutant did not apply"
         doc = mutant
+    elif doctor == "live_pin_counts":
+        sites, files = len(live_pins(reg)), len(covered_files(reg))
+        sentence = f"{sites} pin sites covering {files} files"
+        mutant = doc.replace(
+            sentence, f"{sites + 1} pin sites covering {files + 1} files")
+        assert mutant != doc, "the mutant did not apply"
+        doc = mutant
+        expect = (f"says sites={sites + 1}, the registry has {sites}",
+                  f"says files={files + 1}, the registry has {files}")
+    elif doctor == "extra_live_pin":
+        sites, files = len(live_pins(reg)), len(covered_files(reg))
+        # A distinct covered path, so the entry count and the file count
+        # both move; the sentence stays as committed.
+        reg["live_pins"].append({
+            "pin": "reports/SXT-ZZZ/artifacts/zz.json::zz", "leaf": "ZZZ",
+            "mechanism": "manifest_entry",
+            "covers": ["model/zz_extra_live_pin.py"], "sha256": "0" * 64,
+            "recorded_in": [],
+            "freshness_test": "tests/test_byte_frozen_sources.py"})
+        assert (len(live_pins(reg)), len(covered_files(reg))) == \
+            (sites + 1, files + 1)
+        expect = (f"says sites={sites}, the registry has {sites + 1}",
+                  f"says files={files}, the registry has {files + 1}")
     else:
         # A flag flip moves the derived counts; the unchanged prose must
         # then disagree with them.
         resolvable["current_bytes_recorded"] = False
     findings = audit_prose(reg, doc)
     assert findings, f"the {doctor} prose leg did not fire"
+    for text in expect:
+        assert any(text in f for f in findings), (text, findings)
 
 
 @pytest.mark.parametrize("rel", ["AGENTS.md", "CLAUDE.md"])
