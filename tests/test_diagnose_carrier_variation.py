@@ -11,8 +11,14 @@ NOT_RUN / BLOCKED until a batch run returns shard files; synthetic inputs
 here establish classifier behaviour only.
 """
 import copy
+import hashlib
 import importlib.util
+import json
 import os
+from pathlib import Path
+
+import numpy as np
+import pytest
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _spec = importlib.util.spec_from_file_location(
@@ -23,29 +29,64 @@ _spec.loader.exec_module(dcv)
 SEQS = dcv.SEQUENCES
 
 
+def audio(i):
+    return np.array([[i, 0.25], [0.5, -i]], dtype="<f4")
+
+
+def digest(i):
+    return hashlib.sha256(audio(i).tobytes()).hexdigest()
+
+
 def bus(n):
-    hs = [f"h{i % n}" for i in range(dcv.REPS)]
-    return dcv.bus_summary(hs)
+    hs = [digest(i % n) for i in range(dcv.REPS)]
+    return dict(dcv.bus_summary(hs), hashes_in_order=hs)
 
 
-def entry(dry_n, wet_n=2, effective=True, dep=()):
+def gate(n):
+    hashes = [digest(i % n) for i in range(dcv.GATE_REPS)]
+    return {"hashes": hashes, "bit_identical": len(set(hashes)) == 1}
+
+
+def entry(dry_n, wet_n=2, effective=True, dep=(), original=False):
     before = {"a": 1.0, "b": 2.0}
-    after = {"a": 0.0 if effective else 1.0, "b": 2.0}
+    after = {"a": 0.0 if effective and not original else 1.0, "b": 2.0}
     for d in dep:
         before[d], after[d] = 0.0, 1.0
-    return {"dry": bus(dry_n), "wet": bus(wet_n),
-            "readback": {"declared": {"a": {"before": 1.0,
-                                            "after": after["a"]}},
-                         "candidates_before": before,
-                         "candidates_after": after}}
+    declared = {} if original else {"a": {"before": 1.0, "after": after["a"]}}
+    return {"status": "PASS", "dry": bus(dry_n), "wet": bus(wet_n),
+            "gate_3x": {"dry": gate(dry_n), "wet": gate(wet_n)},
+            "readback": {"declared": declared, "applied": not original,
+                         "candidates_before": before, "candidates_after": after}}
 
 
-def good_shards(stable_factor=None):
-    s = {"positive_control": [
-            {"slug": k, "gate_3x": "PASS", "byte_identical": True}
-            for k in dcv.POSITIVE_CONTROLS],
-         "flake_control": {q: {"dry": bus(1), "wet": bus(2)} for q in SEQS},
-         "variants": {"original": {q: entry(5) for q in SEQS}}}
+def positive_rows():
+    rows = []
+    for slug in dcv.POSITIVE_CONTROLS:
+        seq = dcv.POSITIVE_CONTROL_SEQ
+        sidecar = Path(REPO, "reports/SXT-028c/fixtures", f"{slug}__{seq}.json")
+        expected = json.loads(sidecar.read_text())["wet"]["sha256"]
+        rows.append({"slug": slug, "sequence": seq, "gate_3x": "PASS",
+                     "committed_wet_sha256": expected, "rederived_wet_sha256": expected,
+                     "byte_identical": True})
+    return rows
+
+
+def good_shards(base, stable_factor=None):
+    s = {"positive_control": positive_rows(),
+         "flake_control": {q: dict(entry(1), sequence=q) for q in SEQS},
+         "variants": {"original": {q: entry(5, original=True) for q in SEQS}}}
+    for sh in dcv.plan()["shards"]:
+        if "original_wet_dir" not in sh:
+            continue
+        refs = []
+        for name in dcv.wet_filenames():
+            i = (int(name.split("-")[1][:2]) - 1) % 2
+            rel = Path(sh["original_wet_dir"], name)
+            dest = base / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(audio(i).tobytes())
+            refs.append({"path": str(rel), "sha256": digest(i), "frames": 2})
+        s["variants"]["original"][sh["sequence"]]["original_wet_references"] = refs
     for v in dcv.build_variants()[1:]:
         n = 1 if v["id"] == stable_factor else 4
         s["variants"][v["id"]] = {q: entry(n) for q in SEQS}
@@ -178,91 +219,91 @@ def test_loader_dependent_change_is_disclosed():
     assert iso["loader_dependent_changes"] == ["s0.o0.p0"]
 
 
-def test_loader_dependent_surfaces_in_limits():
-    s = good_shards("drift_all_osc")
+def test_loader_dependent_surfaces_in_limits(tmp_path):
+    s = good_shards(tmp_path, "drift_all_osc")
     s["variants"]["unison_voices_s0_o0"] = {
         q: entry(4, dep=("x",)) for q in SEQS}
-    r = dcv.evaluate(s)
+    r = dcv.evaluate(s, base=tmp_path)
     assert any("unison_voices_s0_o0" in m and "not isolated" in m
                for m in r["limits"])
 
 
 # ---- classification and controls ---------------------------------------
 
-def test_identifies_contributing_factor_when_isolated_removal_is_stable():
-    r = dcv.evaluate(good_shards("drift_all_osc"))
+def test_identifies_contributing_factor_when_isolated_removal_is_stable(tmp_path):
+    r = dcv.evaluate(good_shards(tmp_path, "drift_all_osc"), base=tmp_path)
     assert r["status"] == "PASS"
     assert r["contributing_factors"] == ["drift_all_osc"]
     assert "not a determinism claim" in r["conclusion"]
     assert set(r["factors_tried"]) == {f["id"] for f in dcv.FACTORS}
 
 
-def test_no_stable_factor_is_bounded_no_verdict_listing_all_tried():
-    r = dcv.evaluate(good_shards(None))
+def test_no_stable_factor_is_bounded_no_verdict_listing_all_tried(tmp_path):
+    r = dcv.evaluate(good_shards(tmp_path), base=tmp_path)
     assert r["status"] == "NO_VERDICT" and r["conclusion"] is None
     for f in dcv.FACTORS:
         assert f["id"] in r["reason"]
 
 
-def test_stable_on_only_one_sequence_is_not_identified():
-    s = good_shards(None)
+def test_stable_on_only_one_sequence_is_not_identified(tmp_path):
+    s = good_shards(tmp_path, None)
     s["variants"]["drift_all_osc"][SEQS[0]] = entry(1)
-    assert dcv.evaluate(s)["status"] == "NO_VERDICT"
+    assert dcv.evaluate(s, base=tmp_path)["status"] == "NO_VERDICT"
 
 
-def test_ineffective_intervention_cannot_be_identified():
-    s = good_shards(None)
+def test_ineffective_intervention_cannot_be_identified(tmp_path):
+    s = good_shards(tmp_path, None)
     s["variants"]["drift_all_osc"] = {
         q: entry(1, effective=False) for q in SEQS}
-    assert dcv.evaluate(s)["status"] == "NO_VERDICT"
+    assert dcv.evaluate(s, base=tmp_path)["status"] == "NO_VERDICT"
 
 
-def test_NEG_stable_original_dry_bus_is_no_verdict():
-    s = good_shards("drift_all_osc")
-    s["variants"]["original"] = {q: entry(1) for q in SEQS}
-    r = dcv.evaluate(s)
+def test_NEG_stable_original_dry_bus_is_no_verdict(tmp_path):
+    s = good_shards(tmp_path, "drift_all_osc")
+    s["variants"]["original"][SEQS[0]]["dry"] = bus(1)
+    r = dcv.evaluate(s, base=tmp_path)
     assert r["status"] == "NO_VERDICT" and "F-028f-3" in r["reason"]
 
 
-def test_NEG_failed_positive_control_is_no_verdict():
+def test_NEG_failed_positive_control_is_no_verdict(tmp_path):
     for mutate in (lambda r: r.update(byte_identical=False),
                    lambda r: r.update(gate_3x="FAIL")):
-        s = good_shards("drift_all_osc")
+        s = good_shards(tmp_path, "drift_all_osc")
         mutate(s["positive_control"][1])
-        r = dcv.evaluate(s)
+        r = dcv.evaluate(s, base=tmp_path)
         assert r["status"] == "NO_VERDICT"
         assert "positive-control" in r["reason"]
-    s = good_shards("drift_all_osc")
+    s = good_shards(tmp_path, "drift_all_osc")
     s["positive_control"].pop()
-    assert dcv.evaluate(s)["status"] == "NO_VERDICT"
+    assert dcv.evaluate(s, base=tmp_path)["status"] == "NO_VERDICT"
     s["positive_control"] = None
-    assert dcv.evaluate(s)["status"] == "NO_VERDICT"
+    assert dcv.evaluate(s, base=tmp_path)["status"] == "NO_VERDICT"
 
 
 def test_NEG_always_stable_classifier_fails_lap_harp_control():
-    rows = [{"sequence": q, "dry": bus(1), "wet": bus(2)} for q in SEQS]
+    rows = [dict(entry(1), sequence=q) for q in SEQS]
     always = lambda row: True  # noqa: E731
     assert dcv.classify_control(rows, always)["status"] == "FAIL"
     assert dcv.classify_control(rows)["status"] == "PASS"
     assert dcv.classify_control([])["status"] == "NO_VERDICT"
 
 
-def test_NEG_lap_harp_reported_stable_blocks_the_verdict():
-    s = good_shards("drift_all_osc")
-    s["flake_control"] = {q: {"dry": bus(1), "wet": bus(1)} for q in SEQS}
-    r = dcv.evaluate(s)
+def test_NEG_lap_harp_reported_stable_blocks_the_verdict(tmp_path):
+    s = good_shards(tmp_path, "drift_all_osc")
+    s["flake_control"] = {q: dict(entry(1, 1), sequence=q) for q in SEQS}
+    r = dcv.evaluate(s, base=tmp_path)
     assert r["status"] == "NO_VERDICT" and "Lap Harp" in r["reason"]
 
 
-def test_missing_observations_never_become_pass():
-    s = good_shards("drift_all_osc")
+def test_missing_observations_never_become_pass(tmp_path):
+    s = good_shards(tmp_path, "drift_all_osc")
     del s["variants"]["noise_level_s1"][SEQS[1]]
-    r = dcv.evaluate(s)
+    r = dcv.evaluate(s, base=tmp_path)
     assert r["status"] == "NO_VERDICT"
     assert "noise_level_s1" in r["incomplete_factors"]
-    s = good_shards("drift_all_osc")
+    s = good_shards(tmp_path, "drift_all_osc")
     del s["variants"]["original"]
-    assert dcv.evaluate(s)["status"] == "NO_VERDICT"
+    assert dcv.evaluate(s, base=tmp_path)["status"] == "NO_VERDICT"
     assert not dcv.bus_stable(None) and not dcv.bus_stable({})
     assert not dcv.bus_stable(dcv.bus_summary([]))
 
@@ -298,3 +339,129 @@ def test_render_shard_refuses_when_oracle_absent(tmp_path, monkeypatch):
     else:
         raise AssertionError("expected Blocked")
     assert not (tmp_path / "x.json").exists()
+
+
+@pytest.mark.parametrize("defect", [
+    "missing_control_sequence", "empty_original", "absent_wet", "one_dry_repeat",
+    "failed_variant", "blocked_control", "bad_histogram", "reordered_counts",
+    "malformed_hash", "missing_gate", "dishonest_gate", "missing_readback",
+    "duplicate_positive", "wrong_positive_digest",
+])
+def test_incomplete_evidence_blocks_an_otherwise_passing_matrix(tmp_path, defect):
+    s = good_shards(tmp_path, "drift_all_osc")
+    other = s["variants"]["noise_level_s1"][SEQS[1]]
+    if defect == "missing_control_sequence":
+        del s["flake_control"][SEQS[1]]
+    elif defect == "empty_original":
+        s["variants"]["original"][SEQS[1]] = {}
+    elif defect == "absent_wet":
+        del other["wet"]
+    elif defect == "one_dry_repeat":
+        hs = [digest(0)]
+        other["dry"] = dict(dcv.bus_summary(hs), hashes_in_order=hs)
+    elif defect == "failed_variant":
+        other["status"] = "FAIL"
+    elif defect == "blocked_control":
+        s["flake_control"][SEQS[0]]["status"] = "BLOCKED"
+    elif defect == "bad_histogram":
+        other["dry"]["distinct_buffers"] = 1
+    elif defect == "reordered_counts":
+        other["wet"]["hashes_in_order"] = [digest(0)] * dcv.REPS
+    elif defect == "malformed_hash":
+        other["wet"]["hashes_in_order"][0] = {}
+    elif defect == "missing_gate":
+        del other["gate_3x"]["dry"]
+    elif defect == "dishonest_gate":
+        other["gate_3x"]["dry"]["bit_identical"] = True
+    elif defect == "missing_readback":
+        del other["readback"]
+    elif defect == "duplicate_positive":
+        s["positive_control"][1] = s["positive_control"][0]
+    else:
+        s["positive_control"][0]["rederived_wet_sha256"] = digest(0)
+    result = dcv.evaluate(s, base=tmp_path)
+    assert result["status"] == "NO_VERDICT" and result["conclusion"] is None
+
+
+@pytest.mark.parametrize("hashes", [[digest(0), digest(1), digest(2)], [digest(1)] * 3])
+def test_stable_stress_cannot_override_dry_gate(tmp_path, hashes):
+    shards = good_shards(tmp_path, "drift_all_osc")
+    row = shards["variants"]["drift_all_osc"][SEQS[1]]
+    row["gate_3x"]["dry"] = {"hashes": hashes, "bit_identical": len(set(hashes)) == 1}
+    r = dcv.evaluate(shards, base=tmp_path)
+    assert r["status"] == "NO_VERDICT"
+    factor = next(f for f in r["factors"] if f["factor"] == "drift_all_osc")
+    seq = factor["sequences"][SEQS[1]]
+    assert seq["dry_stable"] and not seq["repeatable_dry"]
+    assert seq["gate_3x"]["dry"]["hashes"] == hashes
+
+
+def test_original_retains_each_stereo_buffer_and_refuses_overwrite(tmp_path):
+    sh = next(sh for sh in dcv.plan()["shards"] if "original_wet_dir" in sh)
+    path = tmp_path / sh["output"]
+    wet = []
+
+    def render(off):
+        if off:
+            return audio(100), {}
+        samples = audio(len(wet))
+        wet.append(samples.tobytes())
+        return samples, {}
+
+    def fail():
+        raise RuntimeError("interrupted")
+
+    with pytest.raises(RuntimeError, match="interrupted"):
+        dcv.write_original_shard({}, sh, path, render, fail)
+    assert not path.parent.exists()
+    wet.clear()
+    dcv.write_original_shard({}, sh, path, render, lambda: None)
+    rec = json.loads(path.read_text())
+    refs = rec["original_wet_references"]
+    assert [Path(ref["path"]).name for ref in refs] == dcv.plan()["original_wet_files"]
+    assert len(refs) == len(wet) == dcv.GATE_REPS + dcv.REPS
+    assert dcv.reference_error(rec, sh["original_wet_dir"], tmp_path) is None
+    with pytest.raises(FileExistsError):
+        dcv.write_original_shard({}, sh, path, render, lambda: None)
+    assert [(tmp_path / ref["path"]).read_bytes() for ref in refs] == wet
+
+
+@pytest.mark.parametrize("defect", ["missing", "changed", "wrong_path", "hash_only"])
+def test_original_wet_reference_required_for_conclusion(tmp_path, defect):
+    shards = good_shards(tmp_path, "drift_all_osc")
+    row = shards["variants"]["original"][SEQS[1]]
+    ref = row["original_wet_references"][-1]
+    path = tmp_path / ref["path"]
+    if defect == "missing":
+        path.unlink()
+    elif defect == "changed":
+        path.write_bytes(audio(22).tobytes())
+    elif defect == "wrong_path":
+        ref["path"] = row["original_wet_references"][0]["path"]
+    else:
+        del row["original_wet_references"]
+    assert dcv.evaluate(shards, base=tmp_path)["status"] == "NO_VERDICT"
+
+
+def test_assemble_verifies_shard_identity_and_status(tmp_path):
+    pd = dcv.plan()
+    data = good_shards(tmp_path, "drift_all_osc")
+    for sh in pd["shards"]:
+        kind = sh["kind"]
+        if kind == "positive_control":
+            row = {"rows": data[kind], "status": "PASS"}
+        elif kind == "flake_control":
+            row = data[kind][sh["sequence"]]
+        else:
+            row = data["variants"][sh["variant"]][sh["sequence"]]
+        path = tmp_path / sh["output"]
+        dcv._write(path, dict(row, **{k: v for k, v in sh.items() if k != "output"}))
+    assert dcv.assemble(pd, base=tmp_path)["status"] == "PASS"
+    # The positive-control envelope can fail even with three intact rows inside.
+    pc_path = tmp_path / pd["shards"][-1]["output"]
+    pc = json.loads(pc_path.read_text())
+    for change in ({"status": "BLOCKED"}, {"job_id": "another-job"}):
+        dcv._write(pc_path, dict(pc, **change))
+        assert dcv.assemble(pd, base=tmp_path)["status"] == "NO_VERDICT"
+    pc_path.write_text("{")
+    assert dcv.assemble(pd, base=tmp_path)["status"] == "NO_VERDICT"

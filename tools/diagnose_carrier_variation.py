@@ -13,7 +13,7 @@ the owner / SXT-017, not applied).  The original wet reference is never
 overwritten.
 
 STRUCTURE.  Everything that decides a status (variant matrix, isolation,
-read-back accounting, controls, classification) is pure Python with no oracle
+read-back accounting, controls, classification) is Python with no oracle
 dependency, so it is unit-testable.  Oracle work (``render-shard``) imports the
 pinned engine lazily and refuses (BLOCKED) when it is unavailable.  This tool
 never launches render grids itself: ``render-shard`` renders exactly one
@@ -34,6 +34,9 @@ import argparse
 import hashlib
 import json
 import os
+from pathlib import Path
+import re
+import tempfile
 import subprocess
 import sys
 
@@ -139,7 +142,16 @@ def validate_matrix(variants):
     return bad
 
 
+def wet_filenames():
+    """Plan order is the separate gate followed by the interleaved stress run."""
+    return [f"{phase}-{i + 1:02d}.f32le"
+            for phase, count in (("gate", GATE_REPS), ("stress", REPS))
+            for i in range(count)]
+
+
 def plan(variants=None, reps=REPS, out_dir=None):
+    if reps != REPS:
+        raise ValueError(f"the stress run requires {REPS} repetitions per bus")
     variants = build_variants() if variants is None else variants
     bad = validate_matrix(variants)
     if bad:
@@ -152,6 +164,9 @@ def plan(variants=None, reps=REPS, out_dir=None):
                            "kind": "variant", "variant": v["id"],
                            "sequence": seq,
                            "output": f"{out_dir}/shards/{v['id']}__{seq}.json"})
+            if v["id"] == "original":
+                directory = f"{out_dir}/original-wet/{seq}"
+                shards[-1].update(original_wet_dir=directory, output=f"{directory}/shard.json")
     for seq in SEQUENCES:
         shards.append({"job_id": f"{CONTROL_SLUG}:original:{seq}",
                        "kind": "flake_control", "variant": "original",
@@ -159,9 +174,11 @@ def plan(variants=None, reps=REPS, out_dir=None):
                        "output": f"{out_dir}/shards/{CONTROL_SLUG}__{seq}.json"})
     shards.append({"job_id": "positive-controls", "kind": "positive_control",
                    "output": f"{out_dir}/shards/positive-controls.json"})
-    return {"schema_version": 1, "issue": ISSUE, "carrier": CARRIER,
+    return {"schema_version": 2, "issue": ISSUE, "carrier": CARRIER,
             "carrier_slug": CARRIER_SLUG, "control": CONTROL,
-            "sequences": SEQUENCES, "reps_per_bus": reps,
+            "sequences": SEQUENCES, "reps_per_bus": REPS,
+            "original_wet_files": wet_filenames(),
+            "original_wet_format": "planar stereo float32 little-endian, left then right",
             "gate_reps": GATE_REPS, "sample_rate": SR, "block_size": BLOCK,
             "perturbing_preset": PERTURBER, "variants": variants,
             "shards": shards,
@@ -178,10 +195,46 @@ def bus_summary(hashes):
             "buffer_counts": dict(sorted(counts.items()))}
 
 
+def valid_hash(value):
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
+
+
+def valid_hashes(values, count):
+    return isinstance(values, list) and len(values) == count and all(map(valid_hash, values))
+
+
+def valid_stress(obs):
+    if not isinstance(obs, dict) or not valid_hashes(obs.get("hashes_in_order"), REPS):
+        return False
+    expected = bus_summary(obs["hashes_in_order"])
+    counts = obs.get("buffer_counts")
+    return (type(obs.get("repeats")) is int and type(obs.get("distinct_buffers")) is int
+            and isinstance(counts, dict) and all(type(n) is int for n in counts.values())
+            and all(obs.get(k) == v for k, v in expected.items()))
+
+
+def valid_gate(gate):
+    if not isinstance(gate, dict) or not valid_hashes(gate.get("hashes"), GATE_REPS):
+        return False
+    return gate.get("bit_identical") is (len(set(gate["hashes"])) == 1)
+
+
+def observation_error(row):
+    if not isinstance(row, dict):
+        return "missing shard"
+    if row.get("status") != "PASS":
+        return row.get("reason") or f"shard status: {row.get('status', 'missing')}"
+    gates = row.get("gate_3x")
+    for bus in ("dry", "wet"):
+        if not valid_stress(row.get(bus)):
+            return f"incomplete or inconsistent {bus} stress observations"
+        if not isinstance(gates, dict) or not valid_gate(gates.get(bus)):
+            return f"incomplete or inconsistent {bus} gate"
+    return None
+
+
 def bus_stable(obs):
-    """A bus is stable only if it has observations and exactly one buffer."""
-    return bool(obs) and obs.get("repeats", 0) > 0 \
-        and obs.get("distinct_buffers") == 1
+    return valid_stress(obs) and obs["distinct_buffers"] == 1
 
 
 def stress_stable(row):
@@ -194,8 +247,9 @@ def classify_control(rows, classify=stress_stable):
     ``classify`` is injectable so a deliberately broken always-stable
     classifier can be shown to fail this control.
     """
-    if not rows:
-        return {"status": "NO_VERDICT", "reason": "no Lap Harp observations"}
+    if (len(rows) != len(SEQUENCES) or any(observation_error(r) for r in rows)
+            or {r.get("sequence") for r in rows} != set(SEQUENCES)):
+        return {"status": "NO_VERDICT", "reason": "incomplete Lap Harp observations"}
     stable = [r["sequence"] for r in rows if classify(r)]
     if stable:
         return {"status": "FAIL",
@@ -205,17 +259,22 @@ def classify_control(rows, classify=stress_stable):
 
 
 def classify_positive_controls(rows):
-    want = set(POSITIVE_CONTROLS)
-    got = {r.get("slug") for r in rows or []}
-    if want - got:
-        return {"status": "NO_VERDICT",
-                "reason": f"missing re-derivations: {sorted(want - got)}"}
-    badrows = [r["slug"] for r in rows
-               if r.get("gate_3x") != "PASS" or r.get("byte_identical") is not True]
-    if badrows:
-        return {"status": "NO_VERDICT",
-                "reason": f"positive-control re-derivation failed: {badrows}"}
-    return {"status": "PASS", "reason": "all three wet sha256 re-derived"}
+    if (not isinstance(rows, list) or len(rows) != len(POSITIVE_CONTROLS)
+            or not all(isinstance(r, dict) and isinstance(r.get("slug"), str) for r in rows)
+            or {r["slug"] for r in rows} != set(POSITIVE_CONTROLS)):
+        return {"status": "NO_VERDICT", "reason": "missing or duplicate re-derivations"}
+    for r in rows:
+        slug = r["slug"]
+        sidecar = Path(REPO, "reports", "SXT-028c", "fixtures",
+                       f"{slug}__{POSITIVE_CONTROL_SEQ}.json")
+        expected = json.loads(sidecar.read_text())["wet"]["sha256"]
+        if (r.get("status", "PASS") != "PASS"
+                or r.get("gate_3x") != "PASS" or r.get("byte_identical") is not True
+                or r.get("sequence") != POSITIVE_CONTROL_SEQ
+                or r.get("committed_wet_sha256") != expected
+                or r.get("rederived_wet_sha256") != expected):
+            return {"status": "NO_VERDICT", "reason": f"failed re-derivation: {slug}"}
+    return {"status": "PASS", "reason": "all three wet sha256 re-derived", "rows": rows}
 
 
 def isolation_audit(readback):
@@ -238,80 +297,116 @@ def isolation_audit(readback):
             "loader_dependent_changes": dep}
 
 
-def evaluate(shards, matrix_variants=None):
-    """Classify a complete set of shard results into the transcript verdict.
+def valid_readback(row, original=False):
+    rb = row.get("readback")
+    if not isinstance(rb, dict):
+        return False
+    declared, before, after = (rb.get(k) for k in
+                               ("declared", "candidates_before", "candidates_after"))
+    if not all(isinstance(d, dict) for d in (declared, before, after)):
+        return False
+    if original:
+        return rb.get("applied") is False and not declared and bool(before) and before == after
+    if not declared:
+        return rb.get("applied") is False and bool(rb.get("limit"))
+    return rb.get("applied") is True and all(
+        isinstance(pair, dict) and name in before and name in after
+        and type(pair.get("before")) in (float, int) and pair["before"] == before[name]
+        and type(pair.get("after")) in (float, int) and pair["after"] == after[name]
+        for name, pair in declared.items())
 
-    shards: {"positive_control": [...rows], "variants": {vid: {seq: {...}}},
-             "flake_control": {seq: {...}}}
-    where each variant/seq entry is {"gate_3x": {...}, "dry": bus_summary,
-    "wet": bus_summary, "readback": {...}, "status": optional}.
-    Never returns PASS on a missing observation.
-    """
-    variants = matrix_variants or build_variants()
+
+def reference_error(row, directory, base):
+    hashes = row["gate_3x"]["wet"]["hashes"] + row["wet"]["hashes_in_order"]
+    refs = row.get("original_wet_references")
+    if not isinstance(directory, str) or not isinstance(refs, list) or len(refs) != len(hashes):
+        return "missing planned original wet references"
+    for name, digest, ref in zip(wet_filenames(), hashes, refs):
+        path = os.path.join(directory, name)
+        if not isinstance(ref, dict) or ref.get("path") != path or ref.get("sha256") != digest:
+            return f"incorrect original wet reference record for {path}"
+        artifact = Path(base, path)
+        frames = ref.get("frames")
+        try:
+            if (type(frames) is not int or frames <= 0 or artifact.stat().st_size != 8 * frames
+                    or sha256_file(artifact) != digest):
+                return f"original wet reference differs: {path}"
+        except OSError as e:
+            return f"original wet reference unavailable: {e}"
+    return None
+
+
+def evaluate(shards, plan_doc=None, base=REPO):
+    """Classify returned observations and verify original wet bytes against the plan."""
+    pd = plan() if plan_doc is None else plan_doc
+    variants = pd["variants"]
     pc = classify_positive_controls(shards.get("positive_control"))
     out = {"positive_control": pc, "factors": [], "limits": []}
 
-    if pc["status"] != "PASS":
-        out.update(status="NO_VERDICT", conclusion=None,
-                   reason="positive-control: " + pc["reason"])
-        return out
+    def no_verdict(reason):
+        return dict(out, status="NO_VERDICT", conclusion=None, reason=reason)
 
-    fl_rows = []
-    for seq in SEQUENCES:
-        e = (shards.get("flake_control") or {}).get(seq)
-        if e:
-            fl_rows.append({"sequence": seq, "dry": e.get("dry"),
-                            "wet": e.get("wet")})
-    ctl = classify_control(fl_rows)
-    out["lap_harp_control"] = ctl
+    if (pd.get("reps_per_bus") != REPS or pd.get("gate_reps") != GATE_REPS
+            or pd.get("sequences") != SEQUENCES or pd.get("original_wet_files") != wet_filenames()
+            or variants != build_variants()):
+        return no_verdict("plan differs from the frozen diagnostic")
+    if pc["status"] != "PASS":
+        return no_verdict("positive-control: " + pc["reason"])
+
+    controls = shards.get("flake_control") or {}
+    ctl = classify_control([controls.get(seq) for seq in SEQUENCES])
+    out["lap_harp_control"] = dict(ctl, observations=controls)
     if ctl["status"] != "PASS":
-        out.update(status="NO_VERDICT", conclusion=None,
-                   reason="Lap Harp control: " + ctl["reason"])
-        return out
+        return no_verdict("Lap Harp control: " + ctl["reason"])
 
     vres = shards.get("variants") or {}
     orig = vres.get("original", {})
-    missing = [f"original:{s}" for s in SEQUENCES if s not in orig]
-    if missing:
-        out.update(status="NO_VERDICT", conclusion=None,
-                   reason=f"missing original observations: {missing}")
-        return out
-    stable_orig = [s for s in SEQUENCES if bus_stable(orig[s].get("dry"))]
-    if stable_orig:
-        out.update(status="NO_VERDICT", conclusion=None,
-                   reason="original ALL-OFF dry bus stable on "
-                          f"{stable_orig}: environment does not reproduce "
-                          "F-028f-3")
-        return out
+    out["original"] = orig
+    dirs = {sh["sequence"]: sh.get("original_wet_dir") for sh in pd["shards"]
+            if sh["kind"] == "variant" and sh["variant"] == "original"}
+    for seq in SEQUENCES:
+        row = orig.get(seq)
+        error = observation_error(row)
+        if error:
+            return no_verdict(f"original:{seq}: {error}")
+        if not valid_readback(row, original=True):
+            return no_verdict(f"original:{seq}: missing or modified original read-back")
+        error = reference_error(row, dirs.get(seq), base)
+        if error:
+            return no_verdict(f"original:{seq}: {error}")
+        if bus_stable(row["dry"]):
+            return no_verdict(f"original ALL-OFF dry bus stable on {seq}: "
+                              "environment does not reproduce F-028f-3")
 
     tried, identified, incomplete = [], [], []
     for v in variants[1:]:
         fid = v["id"]
         per = vres.get(fid, {})
         row = {"factor": fid, "sequences": {}}
-        complete = all(s in per for s in SEQUENCES)
+        complete = True
+        attempted = False
         for s in SEQUENCES:
             e = per.get(s)
-            if not e:
-                row["sequences"][s] = {"status": "NOT_RUN"}
+            attempted |= e is not None
+            error = observation_error(e)
+            if error or not valid_readback(e):
+                complete = False
+                row["sequences"][s] = {"status": "NO_VERDICT" if e else "NOT_RUN",
+                                       "reason": error or "invalid read-back"}
                 continue
-            iso = isolation_audit(e.get("readback", {}))
+            gate = e["gate_3x"]["dry"]
             row["sequences"][s] = {
-                "status": e.get("status", "OBSERVED"),
-                "distinct_dry_buffers":
-                    (e.get("dry") or {}).get("distinct_buffers"),
-                "distinct_wet_buffers":
-                    (e.get("wet") or {}).get("distinct_buffers"),
-                "dry_stable": bus_stable(e.get("dry")),
-                "isolation": iso}
+                "status": "PASS", "gate_3x": e["gate_3x"], "dry": e["dry"], "wet": e["wet"],
+                "dry_stable": bus_stable(e["dry"]),
+                "repeatable_dry": (gate["bit_identical"] and bus_stable(e["dry"])
+                                   and gate["hashes"][0] in e["dry"]["buffer_counts"]),
+                "readback": e["readback"], "isolation": isolation_audit(e["readback"])}
         if not complete:
             incomplete.append(fid)
-            row["verdict"] = "NOT_RUN"
+            row["verdict"] = "NO_VERDICT"
         else:
-            ok = all(row["sequences"][s]["dry_stable"]
-                     and row["sequences"][s]["isolation"]["effective"]
-                     and not row["sequences"][s]["isolation"]["not_exposed"]
-                     for s in SEQUENCES)
+            ok = all(r["repeatable_dry"] and r["isolation"]["effective"]
+                     for r in row["sequences"].values())
             row["verdict"] = "REPEATABLE_DRY" if ok else "STILL_UNSTABLE_OR_INEFFECTIVE"
             if ok:
                 identified.append(fid)
@@ -320,14 +415,15 @@ def evaluate(shards, matrix_variants=None):
                 out["limits"].append(
                     f"{fid}: loader-dependent parameter changes recorded; "
                     "cause not isolated to a scalar")
-        tried.append(fid)
+        if attempted:
+            tried.append(fid)
         out["factors"].append(row)
 
     out["factors_tried"] = tried
     out["incomplete_factors"] = incomplete
     if incomplete:
         out.update(status="NO_VERDICT", conclusion=None,
-                   reason=f"partial results; no observation for {incomplete}")
+                   reason=f"partial results; incomplete observation for {incomplete}")
         return out
     if identified:
         out.update(status="PASS", contributing_factors=identified,
@@ -393,7 +489,10 @@ def probe_oracle():
         import oracle_common as oc
         eng = oc.engine_dir()
         if not os.path.isdir(eng):
-            return False, f"engine checkout not found: {eng}"
+            location = Path(eng)
+            if location.is_relative_to(REPO):
+                location = location.relative_to(REPO)
+            return False, f"engine checkout not found: {location}"
         oc.import_surgepy()
     except Exception as e:  # noqa: BLE001
         return False, f"{type(e).__name__}: {e}"
@@ -538,9 +637,58 @@ def _render_once(surgepy, rfx, preset_abs, seq, fx_off, factor):
                    else max(quant(events[nxt]["t"]), b + 1))
             s.processMultiBlock(buf, b, seg - b)
             b, done = seg, nxt
-        return rfx.sha256_buf(np.asarray(buf, dtype=np.float32)), rb
+        return np.array(buf, dtype="<f4", order="C", copy=True), rb
     finally:
         del s
+
+
+def render_observations(rec, render, perturb, destination=None, planned_dir=None):
+    """Keep both gates and both stress runs even when a gate sees variation."""
+    rec["gate_3x"] = {}
+    references = []
+    names = iter(wet_filenames())
+    for phase, count in (("gate", GATE_REPS), ("stress", REPS)):
+        for bus in ("wet", "dry"):
+            hashes = []
+            for _ in range(count):
+                if phase == "stress":
+                    perturb()
+                samples, rb = render(bus == "dry")
+                if (samples.ndim != 2 or samples.shape[0] != 2 or samples.shape[1] == 0
+                        or samples.dtype.str != "<f4"):
+                    raise ValueError("expected planar stereo float32 samples")
+                data = samples.tobytes(order="C")
+                digest = hashlib.sha256(data).hexdigest()
+                hashes.append(digest)
+                if bus == "wet" and destination is not None:
+                    name = next(names)
+                    with (destination / name).open("xb") as f:
+                        f.write(data)
+                    references.append({"path": os.path.join(planned_dir, name),
+                                       "sha256": digest, "frames": samples.shape[1]})
+                rec["readback"] = rb
+            if phase == "gate":
+                rec["gate_3x"][bus] = {"hashes": hashes, "bit_identical": len(set(hashes)) == 1}
+            else:
+                rec[bus] = dict(bus_summary(hashes), hashes_in_order=hashes)
+    if references:
+        rec["original_wet_references"] = references
+    rec["status"] = "PASS"  # the shard completed; the gates have their own outcomes
+
+
+def write_original_shard(rec, shard, out_path, render, perturb):
+    """Publish the shard and its original buffers together, exactly once."""
+    directory = Path(out_path).parent
+    if directory.exists():
+        raise FileExistsError(f"original wet reference destination exists: {directory}")
+    directory.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=directory.parent) as temp:
+        staging = Path(temp) / "original"
+        staging.mkdir()
+        render_observations(rec, render, perturb, staging, shard["original_wet_dir"])
+        _write(staging / Path(out_path).name, rec)
+        # A concurrent winner has a nonempty directory. rename refuses to replace it.
+        staging.rename(directory)
 
 
 def render_shard(shard, plan_doc, out_path):
@@ -555,12 +703,15 @@ def render_shard(shard, plan_doc, out_path):
     import render_fx_fixtures as rfx
     surgepy = oc.import_surgepy()
     oc.apply_engine_env()
-    reps = plan_doc["reps_per_bus"]
+    if (plan_doc.get("reps_per_bus") != REPS or plan_doc.get("gate_reps") != GATE_REPS
+            or plan_doc.get("original_wet_files") != wet_filenames()):
+        raise ValueError("render-shard requires the frozen repeat counts and original wet destinations")
     rec = {"job_id": shard["job_id"], "kind": shard["kind"],
            "provenance": provenance()}
     if shard["kind"] == "positive_control":
         import render_reverb2_fixtures as rr2
         rec["rows"] = rr2.positive_control(surgepy)
+        rec["status"] = "PASS"
     else:
         seq, _p, seq_sha = rfx.rf.load_sequence(shard["sequence"])
         path = CARRIER if shard["kind"] == "variant" else CONTROL
@@ -570,33 +721,18 @@ def render_shard(shard, plan_doc, out_path):
         factor = var["factors"][0] if var["factors"] else None
         rec.update(sequence=shard["sequence"], sequence_sha256=seq_sha,
                    preset=path, variant=shard["variant"])
-        # 3x gate (separate from the stress observations), per bus
-        gate = {}
-        readback = None
-        for bus, off in (("wet", False), ("dry", True)):
-            hs = []
-            for _ in range(GATE_REPS):
-                h, readback = _render_once(surgepy, rfx, abs_path, seq, off, factor)
-                hs.append(h)
-            gate[bus] = {"hashes": hs, "bit_identical": len(set(hs)) == 1}
-        rec["gate_3x"] = gate
-        # interleaved stress: perturber render precedes every repeat
-        for bus, off in (("wet", False), ("dry", True)):
-            hs = []
-            for _ in range(reps):
-                try:
-                    _render_once(surgepy, rfx, perturb, seq, False, None)
-                except rfx.Refuse:
-                    pass
-                h, readback = _render_once(surgepy, rfx, abs_path, seq, off, factor)
-                hs.append(h)
-            rec[bus] = bus_summary(hs)
-            rec[bus]["hashes_in_order"] = hs
-        rec["readback"] = readback
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(rec, f, indent=2, sort_keys=True)
-        f.write("\n")
+
+        def render(off):
+            return _render_once(surgepy, rfx, abs_path, seq, off, factor)
+
+        def perturb_once():
+            _render_once(surgepy, rfx, perturb, seq, False, None)
+
+        if shard["kind"] == "variant" and shard["variant"] == "original":
+            write_original_shard(rec, shard, out_path, render, perturb_once)
+            return rec
+        render_observations(rec, render, perturb_once)
+    _write(out_path, rec)
     return rec
 
 
@@ -607,10 +743,17 @@ def load_shards(plan_doc, base=REPO):
         p = os.path.join(base, sh["output"])
         if not os.path.exists(p):
             continue
-        with open(p, encoding="utf-8") as f:
-            r = json.load(f)
+        try:
+            with open(p, encoding="utf-8") as f:
+                r = json.load(f)
+        except (OSError, ValueError) as exc:
+            r = {"status": "NO_VERDICT", "reason": str(exc)}
+        identity = ("kind", "job_id") if sh["kind"] == "positive_control" else (
+            "kind", "job_id", "sequence", "variant")
+        if not isinstance(r, dict) or any(r.get(k) != sh[k] for k in identity):
+            r = {"status": "NO_VERDICT", "reason": "invalid or mismatched shard"}
         if sh["kind"] == "positive_control":
-            res["positive_control"] = r.get("rows")
+            res["positive_control"] = r.get("rows", []) if r.get("status") == "PASS" else []
         elif sh["kind"] == "flake_control":
             res["flake_control"][sh["sequence"]] = r
         else:
@@ -622,7 +765,7 @@ def assemble(plan_doc, base=REPO, probe=None):
     """Transcript from shard files.  Oracle unavailable AND no shards ->
     BLOCKED with the actual error (never PASS, never a local fallback)."""
     shards = load_shards(plan_doc, base)
-    have_any = shards["positive_control"] or shards["variants"] \
+    have_any = shards["positive_control"] is not None or shards["variants"] \
         or shards["flake_control"]
     if not have_any:
         ok, err = (probe or probe_oracle)()
@@ -633,7 +776,7 @@ def assemble(plan_doc, base=REPO, probe=None):
                "positive_control": {"status": "NOT_RUN"}, "factors": [],
                "limits": []}
     else:
-        res = evaluate(shards, plan_doc["variants"])
+        res = evaluate(shards, plan_doc, base)
     res["plan_ref"] = {"issue": ISSUE, "reps_per_bus": plan_doc["reps_per_bus"],
                        "sequences": plan_doc["sequences"]}
     res["claim_scope"] = ("reference-vs-reference repeatability under the "

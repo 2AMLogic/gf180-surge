@@ -89,7 +89,7 @@ byte-frozen file touched). Frozen plan and transcript:
 
 - **Diagnostic result: BLOCKED** (live experiment NOT_RUN). The dispatch host
   has no pinned oracle checkout (`engine checkout not found:
-  /Users/joseph/dev/surge-xt-oracle/surge`) and no oracle batch submit route is
+  oracle/build/surge`, relative to the checkout) and no oracle batch submit route is
   available from it. Per the issue and host rules nothing was run locally. No
   factor is identified, none is excluded, and no positive-control hash was
   re-derived in this change.
@@ -109,11 +109,16 @@ byte-frozen file touched). Frozen plan and transcript:
   count x6, noise level x2, noise colour x2, drift, random LFO shapes x2), 20
   interleaved stress repeats per bus, a separate 3x gate record, the Lap Harp
   control, and the three SXT-028c wet-hash positive controls.
-- What the unit tests (`tests/test_diagnose_carrier_variation.py`) pin: variant
-  isolation, read-back accounting, and status routing (stable original dry bus,
-  failed positive control or an always-stable classifier against Lap Harp ->
-  NO_VERDICT/FAIL; missing oracle -> BLOCKED; missing shards never PASS). They
-  use synthetic inputs and establish classifier behaviour only.
+- Each original shard reserves 23 planar stereo float32 files at 48 kHz under
+  `original-wet/<sequence>/`, one per wet gate and stress repeat. The shard
+  records their paths, frame counts and buffer hashes. Assembly checks the
+  files against the ordered wet observations. An existing reference directory
+  is preserved on rerun.
+- Synthetic tests cover missing, failed and inconsistent shards, both
+  sequences of Lap Harp, the three positive controls, and the original dry
+  instability check. A contributing factor requires one dry hash across all
+  three gate and all 20 stress renders on each sequence. Wet variation may
+  remain. Tests also check stereo byte retention and overwrite refusal.
 - Unverified until the live run: the surgepy parameter names/slots used for the
   factors (for example unison voices at oscillator slot `p[7]`); a name that
   does not resolve is recorded `not_exposed`, not skipped. Oscillator
