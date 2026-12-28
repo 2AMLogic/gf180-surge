@@ -81,10 +81,18 @@ def row_key(runner, carrier, sequence):
     return "%s|%s|%s" % (leaf_file(runner), carrier, sequence)
 
 
+def add_unique(out, key, row, what):
+    """Index ``row`` under ``key``; a second row would hide the first."""
+    if key in out:
+        raise SystemExit("duplicate %s %s" % (what, key))
+    out[key] = row
+
+
 def audit_rows_focused(doc):
     out = {}
     for r in doc["rows"]:
-        out[row_key(r["runner"], r["carrier"], r["sequence"])] = r
+        add_unique(out, row_key(r["runner"], r["carrier"], r["sequence"]), r,
+                   "original audit row")
     return out
 
 
@@ -99,19 +107,15 @@ def audit_rows_cli(paths):
                                      "reason": r.get("reason")})
                 continue
             k = row_key(r["runner"], r.get("carrier"), r.get("sequence"))
-            if k in out:
-                raise SystemExit("duplicate audit row %s in %s" % (k, p))
-            out[k] = r
+            add_unique(out, k, r, "recapture audit row (%s)" % p)
     return out, not_compared
 
 
 def capture_rows(doc):
     out = {}
     for r in doc["rows"]:
-        k = row_key(r["runner"], r["carrier"], r["sequence"])
-        if k in out:
-            raise SystemExit("duplicate capture row %s" % k)
-        out[k] = r
+        add_unique(out, row_key(r["runner"], r["carrier"], r["sequence"]), r,
+                   "capture row")
     return out
 
 

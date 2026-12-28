@@ -1959,6 +1959,35 @@ def test_summary_comparison_refuses_unbound_audit_row(tmp_path, source, binding)
     assert not out.exists()
 
 
+@pytest.mark.parametrize("source", ["original", "recapture"])
+@pytest.mark.parametrize("order", ["before", "after"])
+def test_summary_comparison_refuses_duplicate_audit_row(tmp_path, source, order):
+    compare, option, audit = _summary_inputs(source)
+    _, _, other = _summary_inputs(
+        "recapture" if source == "original" else "original")
+    index, row = next((i, r) for i, r in enumerate(audit["rows"])
+                      if r["carrier"].startswith("dexie"))
+    # the other capture's dexie row: a last-wins index hides it when it
+    # comes first, so the bundle binding never sees it
+    extra = next(r for r in other["rows"]
+                 if r["carrier"] == row["carrier"]
+                 and r["sequence"] == row["sequence"]
+                 and compare.leaf_file(r["runner"])
+                 == compare.leaf_file(row["runner"]))
+    audit["rows"].insert(index + (order == "after"), extra)
+    modified = tmp_path / "audit.json"
+    modified.write_text(json.dumps(audit))
+    paths = [str(modified)]
+    if source == "recapture":
+        paths += [os.path.join(compare.RECAPTURE, "replay", f"{leaf}.json")
+                  for leaf in ("chorus", "reverb2")]
+    out = tmp_path / "comparison.json"
+    with pytest.raises(SystemExit,
+                       match=f"duplicate {source} audit row.*{row['carrier']}"):
+        compare.main([option, *paths, "--out", str(out)])
+    assert not out.exists()
+
+
 @pytest.mark.parametrize("decision", ["runner_boundary_verdict",
                                       "leg_e_runner_verdict"])
 def test_summary_comparison_reports_each_runner_decision(tmp_path, decision):
