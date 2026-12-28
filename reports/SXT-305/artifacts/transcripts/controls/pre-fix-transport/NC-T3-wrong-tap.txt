@@ -1,0 +1,26 @@
+# SXT-305 live control: NC-T3-wrong-tap
+# target: /tmp/sxt305/prefix/oracle/fetch_tap_prebuilt.sh sxt028c-tap  (script sha256 57b77910f18d6e3652f872e20455a67aeef3b6747745644a2c23ec15177cdcd1)
+# host: loom-crew-8 | Linux 7.0.0-44-generic x86_64 | Ubuntu 24.04.5 LTS | 2026-12-27T23:10:26Z
+# isolated via ORACLE_MANIFEST=$CTL/manifest.json ORACLE_PREBUILT_ROOT=$CTL/root (venv and CPython symlinked from the real per-user install; vanilla build-py311/ and resources/ not linked)
+## manifest pins used (prebuilt_tap.sxt028c-tap.linux-x86_64)
+{"artifact":"ctl-t3.tar.gz","sha256":"19db84659b668eaf0a0969c9009703a88cfa2cbaed487189c8912f64bfe3eb6a","bytes":3882052,"uri":"artifact:evidence/SXT-305-CONTROL/not-in-any-store","tap_branch_commit":"dae1aee08e8292bc1f879a75915ce0e379437499","tap_version_string":"1.4.sxt028c-tap.dae1aee0","surgepy_sha256":"bb5ca185da0c27a8baa895998f21b9b47fccb870f0fc671f23c415187adb2ac6","build_dir_rel":"build-py311-sxt028c-tap"}
+## pre-placed tarball sha256
+19db84659b668eaf0a0969c9009703a88cfa2cbaed487189c8912f64bfe3eb6a    ctl-t3.tar.gz
+## command output
+```
+fetch_tap_prebuilt: ok  tap prebuilt sha256 19db84659b66 matches the manifest
+fetch_tap_prebuilt: smoke: importing the tap surgepy with /tmp/sxt305/ctl/NC-T3-wrong-tap/root/58914e59c608ed4384ba6002e44c3465c58b2e71/venv/bin/python
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+AssertionError: engine reports '1.4.sxt028a-tap.bc7f8695', manifest records '1.4.sxt028c-tap.dae1aee0'
+fetch_tap_prebuilt: REFUSING: tap prebuilt identity check failed (not installed as the oracle)
+```
+## exit status: 2
+## non-symlink files under the scratch install root afterwards
+  ctl-t3.tar.gz
+  linux-x86_64/BUILDINFO-sxt028c-tap.json
+  linux-x86_64/build-py311-sxt028c-tap/src/surge-python/surgepy.cpython-311-x86_64-linux-gnu.so
+  linux-x86_64/.installed-sha256
+## identity of what is left under build-py311-sxt028c-tap (what a later ORACLE_BUILD_DIR_REL=build-py311-sxt028c-tap would load)
+    LOADABLE: 1.4.sxt028a-tap.bc7f8695 sha256 03426d99f2b36fcfbdfe032b54a0a954c32f199a9ef8013fd9d71bffb75f17c2
+## finding (pre-#305 transport): refused, but the refused overlay was left installed and LOADABLE as 1.4.sxt028a-tap.bc7f8695 under ORACLE_BUILD_DIR_REL=build-py311-sxt028c-tap; the message '(not installed as the oracle)' was false

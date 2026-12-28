@@ -1,6 +1,6 @@
 # 0007: Chorus constant inventory — no opaque designed constants (SXT-028c)
 
-- **Status:** PROPOSED — pending owner ratification
+- **Status:** ratified 2026-10-29 by the operator under the #25 GPL-boundary principle (short functional constants quoted as cited data)
 - **Date:** 2026-09-23
 - **Decided by:** Loom builder agent implementing leaf #55 (SXT-028c),
   under the governance authority of issue [#25](https://github.com/2AMLogic/gf180-surge/issues/25)
@@ -74,3 +74,26 @@ construction formula). Every constant is either:
 - This record establishes no fidelity, preset-support, musical-quality, or
   distribution-license conclusion; it is a repository-content boundary
   decision only.
+
+## Amendment 2026-12-27 — the `sxt028c-tap` build named above was lost and has been rebuilt (issue #565)
+
+- **Status:** PROPOSED — appended by the #565 Builder; the ratified text
+  above is not rewritten.
+
+The `sxt028c-tap` build the Consequences section cites (single commit
+`21056f915` on the pin, tap header sha256 `556581c6…`) existed only in a
+departed maintainer's local checkout and was not recovered. Under #565 the
+tap is re-derived as an original generator script,
+`oracle/sxt028c-tap/apply_tap_patch.py` (sha256 `5c19a981…`), which writes
+`src/common/sxt028c_tap.h` (sha256 `090be70c…`) and instruments
+`ChorusEffect.h` / `ChorusEffectImpl.h`; the rebuilt single commit on the
+pin is `dae1aee08e8292bc1f879a75915ce0e379437499`, version
+`1.4.sxt028c-tap.dae1aee0`. Method and licence route are those of the
+DR-0006 amendment of the same date. The equivalence gate is **PASS**: the six
+committed SXT-028c fixtures re-render bit-exactly on the rebuilt build, taps
+on and taps off, and on the vanilla prebuilt
+(`reports/SXT-565/EVIDENCE.md`). The unverified "fresh re-render on the
+`sxt028c-tap` build" noted in `reports/SXT-028c/EVIDENCE.md` section 3 is
+closed for the rebuilt build only. No new instrumentation policy, constant
+or provenance row is created, and no fidelity, support or licence conclusion
+is drawn.

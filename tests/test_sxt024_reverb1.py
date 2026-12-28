@@ -14,11 +14,13 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))), "model", "effects", "reverb1"))
 
 import reverb1_fixed as rf  # noqa: E402
 import coefficient_plane as cp  # noqa: E402
+from evidence_scan import scanned  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SXT = os.path.join(REPO, "reports", "sxt-024")
@@ -212,7 +214,8 @@ def test_committed_records_carry_the_pinned_send_gain():
         seen.add(rec["send_gain"])
     # the four records that report send_gain today; a regression that stopped
     # writing the field would otherwise make this test vacuously pass
-    assert len(graded) >= 4, graded
+    graded = scanned(graded, what="committed sxt-024 records reporting "
+                                  "send_gain", at_least=4)
     assert seen == {PINNED_SEND_GAIN_F32}, seen
 
 
@@ -220,9 +223,10 @@ def test_committed_evidence_files_are_coherent():
     # comparison records: every committed case's checks all true (or the
     # case carries an explicit status/finding)
     comp = os.path.join(SXT, "comparison")
-    for fn in os.listdir(comp):
-        if not fn.endswith(".json"):
-            continue
+    for fn in scanned(
+            (name for name in sorted(os.listdir(comp))
+             if name.endswith(".json")),
+            what="sxt-024 comparison records", where=comp, at_least=1):
         d = json.load(open(os.path.join(comp, fn)))
         records = d if isinstance(d, list) else [d]
         for rec in records:
@@ -238,15 +242,33 @@ def test_committed_evidence_files_are_coherent():
                                        and k == "tail_rms_rel"):
                     raise AssertionError(f"{fn}: check {k} is False without "
                                          f"a recorded finding")
-                if v is None and not fn.startswith("sweep-t60"):
-                    # sweep-t60 records NOT_RUN fits as None by design
-                    # (documented in the comparison module docstring)
-                    raise AssertionError(f"{fn}: check {k} is None (NOT_RUN "
-                                         f"must be recorded as a finding, "
-                                         f"not in checks)")
-    # negative controls: all must be CONTROL-OK
-    for fn in os.listdir(os.path.join(SXT, "negative-controls")):
-        d = json.load(open(os.path.join(SXT, "negative-controls", fn)))
+                if v is None:
+                    if fn.startswith("sweep-t60"):
+                        # sweep-t60 records NOT_RUN fits as None by design
+                        # (documented in the comparison module docstring);
+                        # since #456 each such entry must carry its reason
+                        assert rec.get("t60_note"), \
+                            f"{fn}: check {k} is None without a recorded reason"
+                    else:
+                        raise AssertionError(
+                            f"{fn}: check {k} is None (NOT_RUN must be "
+                            f"recorded as a finding, not in checks)")
+    # the committed decay-sweep record must cover the DECLARED required case
+    # set exactly (issue #456): an absent sweep set can no longer masquerade
+    # as coverage, and the committed evidence is held to the same declared set
+    cm = _comparator()
+    sweep = json.load(open(os.path.join(comp, "sweep-t60.json")))
+    assert isinstance(sweep, list) and sweep
+    assert sorted(r["trace"] for r in sweep) == \
+        sorted(cm.REQUIRED_SWEEP_CASES), "committed sweep-t60.json does not " \
+        "cover the declared required case set"
+    # negative controls: all must be CONTROL-OK (same #456 rule: an absent
+    # control set can no longer masquerade as coverage)
+    nc = os.path.join(SXT, "negative-controls")
+    for fn in scanned(sorted(os.listdir(nc)),
+                      what="sxt-024 negative-control records", where=nc,
+                      at_least=1):
+        d = json.load(open(os.path.join(nc, fn)))
         assert "CONTROL-OK" in d.get("verdict", ""), fn
     # RTL exactness record: status PASS and mutant failed
     rtl = json.load(open(os.path.join(SXT, "rtl-exactness.json")))

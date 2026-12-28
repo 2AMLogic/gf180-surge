@@ -1,0 +1,34 @@
+# baseline oracle path preserved after the overlay install
+# host: loom-crew-8 | Linux 7.0.0-44-generic x86_64 | Ubuntu 24.04.5 LTS | 2026-12-27T23:10:32Z
+# repo: 0b0bd5464b41ccdbbfcfef062a053067d8a8b0ba + working tree; oracle/fetch_tap_prebuilt.sh sha256 003a798aea1cbb30666267389c6500956f8e76e9e01fd83d5912eca79220a133
+# cmd: git diff --quiet origin/main -- <baseline files>; oracle/fetch-and-build.sh --prebuilt (idempotent re-run); oracle_common.import_surgepy() with and without ORACLE_BUILD_DIR_REL
+
+## files this change touches under oracle/
+ oracle/fetch_tap_prebuilt.sh | 67 +++++++++++++++++++++++++++++++++++---------
+ 1 file changed, 54 insertions(+), 13 deletions(-)
+## baseline files byte-identical to origin/main:
+  oracle/fetch-and-build.sh: identical
+  oracle/manifest.json: identical
+  oracle/oracle_common.py: identical
+
+## baseline installer re-run (idempotent)
+  fetch-and-build: prebuilt oracle already installed at /home/ubuntu/.cache/gf180-surge-oracle/58914e59c608ed4384ba6002e44c3465c58b2e71/linux-x86_64 (sha256 d2cc702913c4)
+  fetch-and-build: smoke: importing the prebuilt surgepy with /home/ubuntu/.cache/gf180-surge-oracle/58914e59c608ed4384ba6002e44c3465c58b2e71/venv/bin/python
+  engine version: 1.4.HEAD.58914e59c
+  sr: 48000.0 block: 32
+  fetch-and-build: OK: prebuilt pinned oracle installed. Export these to use it:
+  exit=0
+
+## vanilla module sha256 after the overlay (pre-overlay value in 03: 55c216e6…)
+55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9    build-py311/src/surge-python/surgepy.cpython-311-x86_64-linux-gnu.so
+
+## oracle_common.import_surgepy() with ORACLE_BUILD_DIR_REL='<unset: default build-py311>'
+  version: 1.4.sxt028c-tap.dae1aee0
+  build_dir: build-py311-sxt028c-tap
+  module_sha256: bb5ca185da0c27a8baa895998f21b9b47fccb870f0fc671f23c415187adb2ac6
+
+## oracle_common.import_surgepy() with ORACLE_BUILD_DIR_REL='build-py311-sxt028c-tap'
+  version: 1.4.sxt028c-tap.dae1aee0
+  build_dir: build-py311-sxt028c-tap
+  module_sha256: bb5ca185da0c27a8baa895998f21b9b47fccb870f0fc671f23c415187adb2ac6
+
