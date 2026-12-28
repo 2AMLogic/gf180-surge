@@ -89,18 +89,23 @@ batch job records and retained shard observations:
 `batch-shard-log.json`, `shards/`, `original-wet/`, `batch/job-1/`,
 `batch/job-2/`).
 
-- **Diagnostic result: NO_VERDICT (bounded).** No single named factor, removed
-  alone from the freshly loaded original, makes the ALL-OFF dry bus repeatable
-  on either tested sequence. Every one of the 19 factors was attempted and
-  observed on both sequences (38/38 variant shards complete;
-  `incomplete_factors: []`), so the transcript's own rule applies: *"no single
-  factor makes the dry bus repeatable"*, with each tried factor listed. This is
-  **not** a determinism claim, not an identified engine root cause, and not
-  original-preset support or coverage.
-- **What was tried, as the engine reported it back.** Every intervention's
-  normalized before/after read-back is in its shard record
-  (`readback.declared`), resolved through the engine's own parameter metadata
-  (`getParamInfo` / `getParamDisplay`), never a slot index assumed here.
+- **Diagnostic result, NO_VERDICT.** The corrected coordinator reassembled
+  the retained observations and flagged `drift_all_osc` as incomplete. The
+  previous run looked for drift on each oscillator. The native binding places
+  drift on each scene. Both drift shards recorded `applied: false` and an
+  empty declaration. Their 3x gates and 20-repeat hashes remain in the
+  transcript as observations of the unmodified parameter state.
+- **Live rerun, BLOCKED.** The coordinator's probe returned
+  `engine checkout not found: oracle/build/surge`. This worker lacked
+  `ORACLE_PREBUILT_URL` and the fleet's `repo-script-submit.py`. The corrected
+  drift intervention is NOT_RUN on both sequences. The [SXT-028h native
+  screen](../SXT-028h/artifacts/carrier-drift-screen.json) recorded Novuo
+  scene A at 0.01 and scene B at 0.0. Those values come from a separate
+  screen. The next batch must read both scenes on each fresh instance,
+  zero both as one factor, and record the actual before/after values.
+- **Observed interventions in job 2.** Each shard records the normalized
+  read-back in `readback.declared`. The coordinator used the engine's
+  parameter metadata for unison voices and LFO shapes.
   - **9 effective interventions, dry bus still 20/20 distinct and the 3x gate
     still refusing on both sequences:** `osc_type_s0_o0` and `osc_type_s0_o1`
     (Window -> Sine), `osc_type_s1_o0` (Audio In -> Sine),
@@ -114,15 +119,9 @@ batch job records and retained shard observations:
     `noise_level_s0` (already -inf dB), `noise_colour_s1` (already 0 %),
     `unison_voices_s0_o2`, `unison_voices_s1_o1`, `unison_voices_s1_o2`
     (already 1 voice). They were tried and could not have had an effect.
-  - **2 not exposed by the binding at the pin (recorded limits, with what the
-    engine does name on the targeted oscillator):** `drift_all_osc` -- no
-    parameter named `Drift` exists on any of the six oscillators (`p` holds
-    seven slots; on this carrier they are each type's own controls, Low Cut,
-    High Cut, Unison Detune and Unison Voices, and the Audio In oscillator's
-    seven are its channel/gain/mix and filter controls); `unison_voices_s1_o0`
-    -- the Audio In oscillator has
-    no `Unison Voices` parameter. **Native drift was therefore not intervened
-    on.**
+  - **One unavailable parameter.** The Audio In oscillator has no
+    `Unison Voices` parameter (`unison_voices_s1_o0`). Its shard records
+    the exposed oscillator controls.
 - **Controls.** The unmodified original is unstable on the ALL-OFF dry bus in
   the same run on both sequences (3x gate: 3 distinct dry hashes; stress: 20/20
   distinct dry and 20/20 distinct wet buffers), so the environment reproduces
@@ -135,14 +134,13 @@ batch job records and retained shard observations:
   instances), but its wet bus shows 2 distinct buffers per run and fails its
   own wet 3x gate. That is a wet-only bimodality under this harness; it is an
   observation about the control, not a finding about the carrier.
-- **Coverage and agreement, reported separately.** Coverage: 1 carrier
-  (`A.Liv/Leads/Novuo.fxp`), 2 sequences, 19 factors x 2 sequences observed,
-  the original x 2, Lap Harp x 2, 3 positive controls; 20 interleaved stress
-  repetitions per bus plus a separate 3x gate record per shard. Agreement:
-  0 of 19 factors made the dry bus repeatable; nothing is claimed about any
-  factor not in the frozen plan (retrigger, unison detune, unison phase, voice
-  allocation order, the window oscillator's internal state and the FX RNG
-  streams were not factors here and remain untested).
+- **Coverage.** Job 2 returned 38 variant shards across two sequences,
+  including 34 with setter calls for 17 factors, two with missing unison
+  controls and two with the failed drift lookup. It also returned two
+  original shards, two Lap Harp shards and one positive-control shard.
+  The positive controls ran last, as recorded in the instance log.
+- **Agreement.** All nine effective interventions left the dry bus unstable
+  on both sequences. The effect of zeroing scene drift is unknown.
 - **Route.** Rendered on the Spot batch fleet through the `repo-script` job
   kind (2am#6381), never on a dispatch worker: `tools/diagnose_carrier_variation_stage.sh`
   cuts the committed harness subset plus the manifest-pinned prebuilt oracle
@@ -153,11 +151,12 @@ batch job records and retained shard observations:
   43 shards were not fanned out to 43 instances: each renders in ~19 s, so one
   instance for ~13 min was the bounded choice; the plan's `job_id` per shard
   is the shard identity, independent of the batch job id.
-  - Job of record `rs-20261228T093055Z-24b4a8b4` (source commit `24b4a8b4`,
+  - Historical job 2 `rs-20261228T093055Z-24b4a8b4` (source commit `24b4a8b4`,
     tarball sha256 `2575ae09c93a…`): `m6i.4xlarge` Spot, `us-east-1`,
     image `ami-0acb2e711dd62cf72`, 795 s wall, 43/43 shards exit 0. Records:
     `batch/job-2/` (`group.json`, `run.json`, `status.json`, `harness.log`,
-    the submitter log) and `batch-shard-log.json` (per-shard exit code, wall,
+    the submitter log and the original `plan.json`) and `batch-shard-log.json`
+    (per-shard exit code, wall,
     output sha256; oracle identity: surgepy `55c216e6…`, engine
     `1.4.HEAD.58914e59c`, 48 kHz, block 32). Every collected shard file and
     all 46 original wet buffers were re-hashed on the dispatch worker against
@@ -170,11 +169,14 @@ batch job records and retained shard observations:
     run is **superseded**, retained under `batch/job-1/` (its 37 shard records
     and batch log; its original-wet buffers are identified by hash in
     `original-wet-shard-*.json`, bytes not committed). Its positive-control
-    rows and Lap Harp dry hashes are identical to the job of record's; no
-    Novuo dry or wet hash recurs between the two jobs. The fix that followed
-    resolves factors by the engine's own parameter names; `plan.json` moved
-    only in the two `lfo_random` descriptors (target, random sources), with
-    variants, job ids, repeat counts and destinations unchanged.
+    rows and Lap Harp dry hashes are identical to job 2's. No
+    Novuo dry or wet hash recurs between the two jobs.
+  - The revised `plan.json` puts the three positive controls first and keeps
+    the historical `drift_all_osc` job ID for the two scene controls. Staging
+    validates the selected commit's coordinator, plan and prebuilt artifact.
+    The batch wrapper requires a fresh, matching record and a logged SHA-256
+    for each job. The next run needs a fresh staged tree to preserve both
+    original wet references and the historical observations.
 - **Provenance of the shard records.** Each shard's `provenance.repo_commit`
   is the batch runner's synthetic local commit of the job tree (2am#6911), by
   design of the route; the submitted commits are `source.repo_commit` in each
@@ -184,15 +186,13 @@ batch job records and retained shard observations:
   describes the macOS arm64 build of record; the oracle that actually rendered
   is the manifest's `prebuilt.linux-x86_64` artifact (`d2cc7029…`), identified
   in `batch-shard-log.json`. `script_sha256` is a one-shot historical stamp of
-  the coordinator's bytes at assembly time (docs/byte-frozen-sources.md), not a
-  live pin.
-- **Escalation (the issue's stop condition, recorded and not applied here).**
-  The outcome suggests that no one-factor voice-path removal will satisfy the
-  3x gate for this carrier; a seed or drift control (decision record 0019
-  option B) or a statistical contract (option C) is a policy choice for the
-  owner / SXT-017 (#12) via #310. The gate was not widened or softened, and no
-  variant was promoted to a fixture or to original-preset coverage.
-
+  the coordinator's bytes at reassembly time (docs/byte-frozen-sources.md).
+  The instance log and shard records identify the earlier rendering code.
+- **Open dependency.** #382 requires a new batch with the positive controls
+  first, the original and Lap Harp controls, and the corrected variants on
+  both sequences. The 3x gate and the 20-repeat stress run remain separate.
+  Any policy decision about a seed, drift control or statistical contract
+  belongs to the owner or SXT-017 (#12) via #310.
 
 ## Licensing / provenance
 

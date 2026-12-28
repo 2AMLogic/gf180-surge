@@ -22,6 +22,8 @@ route's job, and ``assemble`` classifies the returned shard files.
 
 Subcommands:
   plan          write the frozen manifest (variants, reps, job ids, outputs)
+  check-plan    verify the frozen plan and list selected jobs in order
+  check-shard   validate a completed record and print its SHA-256
   probe         check oracle availability; exit 3 + BLOCKED record if absent
   render-shard  ORACLE HOST ONLY: one shard (variant x sequence | control)
   assemble      classify shard files into the transcript (never PASS on gaps)
@@ -74,7 +76,7 @@ OSCS = (0, 1, 2)
 # time (surgepy getParamInfo / getParamDisplay), never through a slot index
 # or a constant name assumed here: surgepy.constants at the pin carries no
 # LFO-shape names, and an oscillator's p-slots differ by oscillator type.
-NATIVE_NAMES = {"unison": "Unison Voices", "drift": "Drift"}
+UNISON_NAME = "Unison Voices"
 LFO_REPLACEMENT = "Sine"
 RANDOM_LFO_SHAPES = ("Noise", "Sample & Hold", "S&H", "Sample and Hold")
 
@@ -98,9 +100,10 @@ def _factors():
                     "scene": sc, "target": 0.0,
                     "note": "colour has no effect if level is nonzero-free; "
                             "recorded as tried"})
+    # Keep the historical job id so the prior observations remain addressable.
     out.append({"id": "drift_all_osc", "kind": "drift", "target": 0.0,
-                "note": "normalized read-back first, then set to 0 on every "
-                        "oscillator (a single named native factor)"})
+                "note": "read both native scene drift controls before setting "
+                        "both to zero as one factor"})
     for sc in SCENES:
         out.append({"id": f"lfo_random_s{sc}", "kind": "lfo_random",
                     "scene": sc, "target": LFO_REPLACEMENT,
@@ -167,7 +170,8 @@ def plan(variants=None, reps=REPS, out_dir=None):
     if bad:
         raise ValueError("; ".join(bad))
     out_dir = out_dir or os.path.relpath(DEFAULT_OUT, REPO)
-    shards = []
+    shards = [{"job_id": "positive-controls", "kind": "positive_control",
+               "output": f"{out_dir}/shards/positive-controls.json"}]
     for v in variants:
         for seq in SEQUENCES:
             shards.append({"job_id": f"{CARRIER_SLUG}:{v['id']}:{seq}",
@@ -182,8 +186,6 @@ def plan(variants=None, reps=REPS, out_dir=None):
                        "kind": "flake_control", "variant": "original",
                        "sequence": seq,
                        "output": f"{out_dir}/shards/{CONTROL_SLUG}__{seq}.json"})
-    shards.append({"job_id": "positive-controls", "kind": "positive_control",
-                   "output": f"{out_dir}/shards/positive-controls.json"})
     return {"schema_version": 2, "issue": ISSUE, "carrier": CARRIER,
             "carrier_slug": CARRIER_SLUG, "control": CONTROL,
             "sequences": SEQUENCES, "reps_per_bus": REPS,
@@ -326,6 +328,20 @@ def valid_readback(row, original=False):
         for name, pair in declared.items())
 
 
+def drift_error(row, original):
+    """A legacy oscillator lookup or a partial setter cannot establish removal."""
+    rb = row["readback"]
+    names = {f"s{sc}.drift" for sc in SCENES}
+    if set(rb["declared"]) != names:
+        return "both scene drift read-backs required"
+    baseline = original["readback"]["candidates_before"]
+    if any(rb["declared"][name]["before"] != baseline.get(name) for name in names):
+        return "scene drift differs from the original or original read-back missing"
+    if any(rb["declared"][name]["after"] != 0.0 for name in names):
+        return "scene drift did not read back as zero in both scenes"
+    return None
+
+
 def reference_error(row, directory, base):
     hashes = row["gate_3x"]["wet"]["hashes"] + row["wet"]["hashes_in_order"]
     refs = row.get("original_wet_references")
@@ -397,13 +413,22 @@ def evaluate(shards, plan_doc=None, base=REPO):
         attempted = False
         for s in SEQUENCES:
             e = per.get(s)
-            attempted |= e is not None
             error = observation_error(e)
-            if error or not valid_readback(e):
+            if not error and not valid_readback(e):
+                error = "invalid read-back"
+            if not error and v["factors"][0]["kind"] == "drift":
+                error = drift_error(e, orig[s])
+            if error:
                 complete = False
                 row["sequences"][s] = {"status": "NO_VERDICT" if e else "NOT_RUN",
-                                       "reason": error or "invalid read-back"}
+                                       "reason": error}
+                if isinstance(e, dict):
+                    # Retain the observations even when they cannot count as an intervention.
+                    for key in ("readback", "gate_3x", "dry", "wet"):
+                        if key in e:
+                            row["sequences"][s][key] = e[key]
                 continue
+            attempted |= e["readback"]["applied"]
             gate = e["gate_3x"]["dry"]
             row["sequences"][s] = {
                 "status": "PASS", "gate_3x": e["gate_3x"], "dry": e["dry"], "wet": e["wet"],
@@ -545,50 +570,46 @@ def _resolve(s, patch, f):
     kind = f["kind"]
     handles = {}
     try:
-        if kind == "osc_type":
-            osc = patch["scene"][f["scene"]]["osc"][f["osc"]]
-            handles[f"s{f['scene']}.o{f['osc']}.type"] = osc["type"]
-        elif kind in NATIVE_NAMES:
-            want = NATIVE_NAMES[kind]
-            targets = ([(sc, o) for sc in SCENES for o in OSCS] if kind == "drift"
-                       else [(f["scene"], f["osc"])])
-            for sc, o in targets:
-                osc = patch["scene"][sc]["osc"][o]
-                found = None
-                if kind == "drift" and "drift" in osc:
-                    # a binding that exposes drift as its own key (none at the pin)
-                    found = (f"s{sc}.o{o}.drift", osc["drift"])
-                else:
-                    found = _named_slot(s, osc, sc, o, want)
+        if kind == "drift":
+            return {f"s{sc}.drift": patch["scene"][sc]["drift"] for sc in SCENES
+                    if "drift" in patch["scene"][sc]}
+        sc = f["scene"]
+        scene = patch["scene"][sc]
+        if kind in ("osc_type", "unison"):
+            o = f["osc"]
+            osc = scene["osc"][o]
+            if kind == "osc_type":
+                handles[f"s{sc}.o{o}.type"] = osc["type"]
+            else:
+                found = _named_slot(s, osc, sc, o, UNISON_NAME)
                 if found is not None:
                     handles[found[0]] = found[1]
-        elif kind == "noise_level":
-            handles[f"s{f['scene']}.level_noise"] = \
-                patch["scene"][f["scene"]]["level_noise"]
-        elif kind == "noise_colour":
-            handles[f"s{f['scene']}.noise_colour"] = \
-                patch["scene"][f["scene"]]["noise_colour"]
+        elif kind in ("noise_level", "noise_colour"):
+            key = "level_noise" if kind == "noise_level" else "noise_colour"
+            handles[f"s{sc}.{key}"] = scene[key]
         elif kind == "lfo_random":
-            for i, lfo in enumerate(patch["scene"][f["scene"]]["lfo"]):
-                handles[f"s{f['scene']}.lfo{i}.shape"] = lfo["shape"]
+            return {f"s{sc}.lfo{i}.shape": lfo["shape"]
+                    for i, lfo in enumerate(scene["lfo"])}
     except (KeyError, IndexError, TypeError):
         return {}
     return handles
 
 
 def _exposed_names(s, patch, f):
-    """What the engine does name on the factor's oscillator(s) (for the limit)."""
-    kind = f["kind"]
-    targets = ([(sc, o) for sc in SCENES for o in OSCS] if kind == "drift"
-               else [(f["scene"], f["osc"])])
+    """Describe the available controls at the factor's scope."""
     out = []
-    for sc, o in targets:
+    for sc in SCENES if f["kind"] == "drift" else (f["scene"],):
         try:
-            osc = patch["scene"][sc]["osc"][o]
+            scene = patch["scene"][sc]
+            if "osc" in f:
+                o = f["osc"]
+                osc = scene["osc"][o]
+                names = [_param_name(s, h) or "?" for h in osc.get("p", [])]
+                out.append(f"s{sc}.o{o}: " + ", ".join(names))
+            else:
+                out.append(f"s{sc}: " + ", ".join(sorted(scene)))
         except (KeyError, IndexError, TypeError):
             continue
-        names = [_param_name(s, h) for h in osc.get("p", [])]
-        out.append(f"s{sc}.o{o}: " + ", ".join(n or "?" for n in names))
     return out
 
 
@@ -603,8 +624,8 @@ def _replacement_value(s, patch, f):
     """Value of the shape the engine displays as f['target'] (any scene's
     LFO), else the minimum of the first targeted handle."""
     for sc in SCENES:
-        for lfo in patch["scene"][sc]["lfo"]:
-            if _param_display(s, lfo["shape"]) == f["target"]:
+        for lfo in patch["scene"][sc].get("lfo", []):
+            if "shape" in lfo and _param_display(s, lfo["shape"]) == f["target"]:
                 return float(s.getParamVal(lfo["shape"]))
     h = _resolve(s, patch, f)
     if not h:
@@ -652,10 +673,16 @@ def apply_factor(s, constants, f):
     patch = s.getPatch()
     handles = _resolve(s, patch, f)
     declared = {}
-    if not handles:
-        limit = (f"no parameter the engine names '{NATIVE_NAMES[f['kind']]}' on "
-                 f"the targeted oscillator(s)" if f["kind"] in NATIVE_NAMES
-                 else "parameter not exposed by the binding")
+    incomplete_drift = f["kind"] == "drift" and (
+        len(handles) != len(SCENES) or
+        any(type(before.get(name)) not in (int, float) for name in handles))
+    if not handles or incomplete_drift:
+        if f["kind"] == "unison":
+            limit = f"no parameter the engine names '{UNISON_NAME}' on the targeted oscillator(s)"
+        elif f["kind"] == "drift":
+            limit = "drift requires a readable handle in both scenes"
+        else:
+            limit = f"{f['kind']} not exposed by the binding in scene {f['scene']}"
         return {"declared": {}, "candidates_before": before,
                 "candidates_after": before, "applied": False,
                 "limit": limit, "exposed": _exposed_names(s, patch, f)}
@@ -797,7 +824,7 @@ def render_shard(shard, plan_doc, out_path):
     if shard["kind"] == "positive_control":
         import render_reverb2_fixtures as rr2
         rec["rows"] = rr2.positive_control(surgepy)
-        rec["status"] = "PASS"
+        rec["status"] = classify_positive_controls(rec["rows"])["status"]
     else:
         seq, _p, seq_sha = rfx.rf.load_sequence(shard["sequence"])
         path = CARRIER if shard["kind"] == "variant" else CONTROL
@@ -822,6 +849,17 @@ def render_shard(shard, plan_doc, out_path):
     return rec
 
 
+def read_shard(shard, base=REPO):
+    """Validate the identity and hash the exact bytes that were parsed."""
+    data = Path(base, shard["output"]).read_bytes()
+    record = json.loads(data)
+    identity = ("kind", "job_id") if shard["kind"] == "positive_control" else (
+        "kind", "job_id", "sequence", "variant")
+    if not isinstance(record, dict) or any(record.get(k) != shard[k] for k in identity):
+        raise ValueError(f"invalid or mismatched shard: {shard['job_id']}")
+    return record, hashlib.sha256(data).hexdigest()
+
+
 def load_shards(plan_doc, base=REPO):
     """Read shard files named by the plan; absent files stay absent."""
     res = {"positive_control": None, "variants": {}, "flake_control": {}}
@@ -830,14 +868,9 @@ def load_shards(plan_doc, base=REPO):
         if not os.path.exists(p):
             continue
         try:
-            with open(p, encoding="utf-8") as f:
-                r = json.load(f)
+            r, _ = read_shard(sh, base)
         except (OSError, ValueError) as exc:
             r = {"status": "NO_VERDICT", "reason": str(exc)}
-        identity = ("kind", "job_id") if sh["kind"] == "positive_control" else (
-            "kind", "job_id", "sequence", "variant")
-        if not isinstance(r, dict) or any(r.get(k) != sh[k] for k in identity):
-            r = {"status": "NO_VERDICT", "reason": "invalid or mismatched shard"}
         if sh["kind"] == "positive_control":
             res["positive_control"] = r.get("rows", []) if r.get("status") == "PASS" else []
         elif sh["kind"] == "flake_control":
@@ -883,10 +916,12 @@ def _write(path, doc):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for n in ("plan", "probe", "assemble", "render-shard"):
+    for n in ("plan", "probe", "assemble", "render-shard", "check-plan", "check-shard"):
         p = sub.add_parser(n)
         p.add_argument("--out-dir", default=DEFAULT_OUT)
-        if n == "render-shard":
+        if n == "check-plan":
+            p.add_argument("jobs", nargs="*")
+        if n in ("render-shard", "check-shard"):
             p.add_argument("--job-id", required=True)
     a = ap.parse_args(argv)
     plan_path = os.path.join(a.out_dir, "plan.json")
@@ -898,10 +933,33 @@ def main(argv=None):
         ok, err = probe_oracle()
         print("oracle available" if ok else f"BLOCKED: {err}")
         return 0 if ok else 3
-    with open(plan_path, encoding="utf-8") as f:
-        pd = json.load(f)
-    if a.cmd == "render-shard":
-        sh = next(s for s in pd["shards"] if s["job_id"] == a.job_id)
+    try:
+        with open(plan_path, encoding="utf-8") as f:
+            pd = json.load(f)
+    except (OSError, ValueError) as exc:
+        ap.error(f"cannot read {plan_path}: {exc}")
+    if a.cmd == "check-plan":
+        if pd != plan(out_dir=os.path.relpath(a.out_dir, REPO)):
+            ap.error("committed plan.json differs from plan() of the committed coordinator")
+        jobs = [s for s in pd["shards"] if not a.jobs or s["job_id"] in a.jobs]
+        if not jobs or (a.jobs and len(jobs) != len(a.jobs)):
+            ap.error("empty, duplicate or unknown job id selection")
+        for sh in jobs:
+            print(sh["job_id"], sh["output"], sep="\t")
+        return 0
+    if a.cmd in ("render-shard", "check-shard"):
+        sh = next((s for s in pd["shards"] if s["job_id"] == a.job_id), None)
+        if sh is None:
+            ap.error(f"unknown job id: {a.job_id}")
+        if a.cmd == "check-shard":
+            try:
+                record, digest = read_shard(sh)
+            except (OSError, ValueError) as exc:
+                ap.error(str(exc))
+            if record.get("status") != "PASS":
+                ap.error(f"{a.job_id}: shard status {record.get('status')}")
+            print(digest)
+            return 0
         try:
             render_shard(sh, pd, os.path.join(REPO, sh["output"]))
         except Blocked as e:

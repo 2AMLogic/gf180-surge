@@ -29,7 +29,7 @@
 # Intended for a reduced local dry run of the staged job; the live run passes none.
 #
 # Original script, Apache-2.0.  No Surge source, tables or presets are copied.
-set -uo pipefail
+set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 NOVUO="reports/sxt-012/diagnostics/novuo"
@@ -84,15 +84,23 @@ jq -n \
 [ "$PB_SHA" = "$(sha "$STAGED/$PB_ART")" ] \
   || fail "staged prebuilt sha256 differs from the manifest"
 
+# Check the entire frozen plan and the selection before installing or rendering.
+# Capture the producer's exit status before reading any job ids.
+selected="$(python3 "$TOOL" check-plan -- "$@")" || fail "invalid plan or job selection"
+[ -n "$selected" ] || fail "empty job selection"
+mapfile -t JOBS <<< "$selected"
+
 mkdir -p "$ORACLE_ROOT"
 INSTALL_LOG="$WORK/oracle-install.log"
-ORACLE_PREBUILT_URL="$STAGED" ORACLE_PREBUILT_ROOT="$ORACLE_ROOT" \
-  oracle/fetch-and-build.sh --prebuilt > "$INSTALL_LOG" 2>&1
-INSTALL_RC=$?
-if [ "$INSTALL_RC" -ne 0 ]; then
+if ORACLE_PREBUILT_URL="$STAGED" ORACLE_PREBUILT_ROOT="$ORACLE_ROOT" \
+  oracle/fetch-and-build.sh --prebuilt > "$INSTALL_LOG" 2>&1; then
+  :
+else
+  INSTALL_RC=$?
   jq --arg rc "$INSTALL_RC" --arg log "$(tail -c 4000 "$INSTALL_LOG")" \
      '.oracle_install={status:"BLOCKED", exit_code:($rc|tonumber), log_tail:$log}' \
-     "$LOG" > "$LOG.tmp" && mv -f "$LOG.tmp" "$LOG"
+     "$LOG" > "$LOG.tmp"
+  mv -f "$LOG.tmp" "$LOG"
   fail "oracle/fetch-and-build.sh --prebuilt failed (exit $INSTALL_RC); see oracle_install.log_tail"
 fi
 # The three exports the installer prints are the only way to address the install.
@@ -115,33 +123,39 @@ jq --arg dir "$ORACLE_SURGE_DIR" --arg so "$SO_SHA" --arg py "$PY_VER" \
    --arg exports "$EXPORTS" \
    '.oracle_install={status:"PASS", install_root:$dir, surgepy_sha256:$so,
                      python:$py, numpy:$numpy, engine_version:$engine, exports:$exports}' \
-   "$LOG" > "$LOG.tmp" && mv -f "$LOG.tmp" "$LOG"
-
-# Shards in plan order; the arguments, when given, select a subset (still plan order).
-mapfile -t ALL < <(jq -r '.shards[].job_id' "$PLAN")
-JOBS=()
-if [ "$#" -gt 0 ]; then
-  for j in "${ALL[@]}"; do for a in "$@"; do [ "$a" = "$j" ] && JOBS+=("$j"); done; done
-  [ "${#JOBS[@]}" -eq "$#" ] || { echo "unknown job id among: $*" >&2; exit 2; }
-else
-  JOBS=("${ALL[@]}")
-fi
+   "$LOG" > "$LOG.tmp"
+mv -f "$LOG.tmp" "$LOG"
 
 FAILED=0
-for job in "${JOBS[@]}"; do
-  out="$(jq -r --arg j "$job" '.shards[] | select(.job_id==$j) | .output' "$PLAN")"
+for item in "${JOBS[@]}"; do
+  IFS=$'\t' read -r job out <<< "$item"
   t0=$(date +%s.%N)
-  "$ORACLE_PYTHON" "$TOOL" render-shard --job-id "$job" > "$WORK/shard.log" 2>&1
-  rc=$?
+  rc=0
+  out_sha=null
+  if [ -e "$out" ] || [ -L "$out" ]; then
+    echo "refusing pre-existing shard: $out" > "$WORK/shard.log"
+    rc=1
+  else
+    "$ORACLE_PYTHON" "$TOOL" render-shard --job-id "$job" > "$WORK/shard.log" 2>&1 || rc=$?
+    if [ "$rc" -eq 0 ]; then
+      if digest="$(python3 "$TOOL" check-shard --job-id "$job" 2>> "$WORK/shard.log")" \
+        && [[ "$digest" =~ ^[0-9a-f]{64}$ ]]; then
+        out_sha="$digest"
+      else
+        echo "missing or invalid shard record: $out" >> "$WORK/shard.log"
+        rc=1
+      fi
+    fi
+  fi
   wall="$(awk -v a="$t0" -v b="$(date +%s.%N)" 'BEGIN{printf "%.2f", b-a}')"
-  out_sha="$( [ -f "$out" ] && sha "$out" || echo null )"
   jq --arg job "$job" --argjson rc "$rc" --argjson wall "$wall" \
      --arg out "$out" --arg out_sha "$out_sha" --arg log "$(tail -c 4000 "$WORK/shard.log")" \
      --arg at "$(now)" \
      '.shards += [{job_id:$job, exit_code:$rc, wall_seconds:$wall,
                    output:$out, output_sha256:(if $out_sha=="null" then null else $out_sha end),
                    finished_at:$at, log_tail:$log}]' \
-     "$LOG" > "$LOG.tmp" && mv -f "$LOG.tmp" "$LOG"
+     "$LOG" > "$LOG.tmp"
+  mv -f "$LOG.tmp" "$LOG"
   [ "$rc" -eq 0 ] || FAILED=$((FAILED + 1))
 done
 
@@ -150,6 +164,7 @@ jq --argjson failed "$FAILED" --argjson total "${#JOBS[@]}" --arg at "$(now)" \
     | .summary={shards_attempted:$total, shards_failed:$failed,
                 status:(if $failed==0 then "PASS" else "FAIL" end)}
     | .status=.summary.status' \
-   "$LOG" > "$LOG.tmp" && mv -f "$LOG.tmp" "$LOG"
+   "$LOG" > "$LOG.tmp"
+mv -f "$LOG.tmp" "$LOG"
 [ "$FAILED" -eq 0 ] || { echo "diagnose-carrier-variation-batch: $FAILED of ${#JOBS[@]} shard(s) failed" >&2; exit 1; }
 echo "diagnose-carrier-variation-batch: ${#JOBS[@]} shard(s) rendered"

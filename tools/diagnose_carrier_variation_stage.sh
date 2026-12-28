@@ -16,16 +16,15 @@
 # oracle/manifest.json before anything is unpacked.
 #
 # Environment: ORACLE_PREBUILT_URL (the private store, as for
-# oracle/fetch-and-build.sh --prebuilt); COMMIT overrides the tree to cut.
-# The tree must be clean at COMMIT for the listed paths (a dirty harness would
-# make the submitted bytes differ from the recorded commit), and the frozen
-# plan must equal what the committed coordinator writes.
+# oracle/fetch-and-build.sh --prebuilt); --commit overrides the tree to cut.
+# The checkout must be clean for the listed paths. The staged plan must equal
+# what the coordinator from the selected commit writes.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="${1:?usage: diagnose_carrier_variation_stage.sh <out.tar.gz> [--commit <sha>]}"
 shift
-COMMIT="$(git -C "$REPO" rev-parse HEAD)"
+COMMIT=HEAD
 SUBMIT="${REPO_SCRIPT_SUBMIT:-$HOME/GitHub/2am/infra/aws/repo-script-submit.py}"
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -33,6 +32,7 @@ while [ "$#" -gt 0 ]; do
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
+COMMIT="$(git -C "$REPO" rev-parse --verify --end-of-options "$COMMIT^{commit}")"
 OUT_DIR="$(cd "$(dirname "$OUT")" && pwd)"
 
 NOVUO="reports/sxt-012/diagnostics/novuo"
@@ -47,14 +47,6 @@ PATHS=(
   reports/SXT-028c/fixtures/alienappears__seq-poly-8-v1.json
   "$NOVUO/plan.json"
 )
-ART="$(jq -r '.prebuilt["linux-x86_64"].artifact' "$REPO/oracle/manifest.json")"
-ART_SHA="$(jq -r '.prebuilt["linux-x86_64"].sha256' "$REPO/oracle/manifest.json")"
-STORE="${ORACLE_PREBUILT_URL:?ORACLE_PREBUILT_URL is unset: the private store holding $ART}"
-SRC="$( [ -d "$STORE" ] && echo "$STORE/$ART" || echo "$STORE" )"
-[ -f "$SRC" ] || { echo "prebuilt oracle not found: $SRC" >&2; exit 2; }
-[ "$(sha256sum -- "$SRC" | cut -d' ' -f1)" = "$ART_SHA" ] \
-  || { echo "prebuilt sha256 mismatch against oracle/manifest.json: $SRC" >&2; exit 2; }
-
 # A dirty harness path would ship bytes the recorded commit does not hold.
 DIRTY="$(git -C "$REPO" status --porcelain -- "${PATHS[@]}")"
 [ -z "$DIRTY" ] || { echo "refusing: harness paths differ from the working tree commit:" >&2; echo "$DIRTY" >&2; exit 2; }
@@ -62,25 +54,31 @@ for p in "${PATHS[@]}"; do
   git -C "$REPO" cat-file -e "$COMMIT:$p" 2>/dev/null || { echo "not in $COMMIT: $p" >&2; exit 2; }
 done
 
-STAGE="$(mktemp -d)"
+STAGE="$(mktemp -d "$OUT_DIR/.novuo-stage.XXXXXXXX")"
 trap 'rm -rf "$STAGE"' EXIT
-git -C "$REPO" archive --format=tar "$COMMIT" -- "${PATHS[@]}" | tar -x -C "$STAGE"
-mkdir -p "$STAGE/oracle/build/prebuilt"
-cp -- "$SRC" "$STAGE/oracle/build/prebuilt/$ART"
-tar -czf "$OUT" -C "$STAGE" .
-tar -tzf "$OUT" | sed 's#^\./##' | grep -qx "oracle/build/prebuilt/$ART" \
-  || { echo "staged tarball lacks oracle/build/prebuilt/$ART" >&2; exit 2; }
+TREE="$STAGE/tree"
+mkdir "$TREE"
+git -C "$REPO" archive --format=tar "$COMMIT" -- "${PATHS[@]}" | tar -x -C "$TREE"
 
-# The frozen plan must be what the committed coordinator derives (no silent drift).
-( cd "$REPO" && python3 - "$NOVUO/plan.json" <<'PY'
-import json, sys
-sys.path.insert(0, "tools")
-import diagnose_carrier_variation as d
-committed = json.load(open(sys.argv[1], encoding="utf-8"))
-sys.exit(0 if d.plan() == committed else
-         sys.exit("committed plan.json differs from plan() of the committed coordinator"))
-PY
-)
+# Check the archived coordinator and plan together, even for a historical commit.
+(cd "$TREE" && python3 -B tools/diagnose_carrier_variation.py check-plan >/dev/null)
+MANIFEST="$TREE/oracle/manifest.json"
+ART="$(jq -er '.prebuilt["linux-x86_64"].artifact | select(test("^[a-zA-Z0-9][a-zA-Z0-9._-]*$"))' "$MANIFEST")"
+ART_SHA="$(jq -er '.prebuilt["linux-x86_64"].sha256 | select(test("^[0-9a-f]{64}$"))' "$MANIFEST")"
+STORE="${ORACLE_PREBUILT_URL:?ORACLE_PREBUILT_URL is unset: the private store holding $ART}"
+SRC="$STORE"
+if [ -d "$STORE" ]; then
+  SRC="$STORE/$ART"
+fi
+[ -f "$SRC" ] || { echo "prebuilt oracle not found: $SRC" >&2; exit 2; }
+mkdir -p "$TREE/oracle/build/prebuilt"
+STAGED="$TREE/oracle/build/prebuilt/$ART"
+cp -- "$SRC" "$STAGED"
+[ "$(sha256sum -- "$STAGED" | cut -d' ' -f1)" = "$ART_SHA" ] \
+  || { echo "prebuilt sha256 mismatch against oracle/manifest.json: $SRC" >&2; exit 2; }
+
+tar -czf "$STAGE/source.tar.gz" -C "$TREE" .
+mv -f -- "$STAGE/source.tar.gz" "$OUT"
 
 echo "commit:            $COMMIT"
 echo "tarball:           $OUT  ($(stat -c %s "$OUT") bytes)"

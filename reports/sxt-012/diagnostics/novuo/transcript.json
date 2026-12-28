@@ -27828,7 +27828,6 @@
             ],
             "repeats": 20
           },
-          "dry_stable": false,
           "gate_3x": {
             "dry": {
               "bit_identical": false,
@@ -27846,11 +27845,6 @@
                 "df607411668614cb18f4e4895ecdee2cf4f158e3c78e32ef889e766b9142c73d"
               ]
             }
-          },
-          "isolation": {
-            "effective": false,
-            "loader_dependent_changes": [],
-            "not_exposed": true
           },
           "readback": {
             "applied": false,
@@ -28597,8 +28591,8 @@
             ],
             "limit": "no parameter the engine names 'Drift' on the targeted oscillator(s)"
           },
-          "repeatable_dry": false,
-          "status": "PASS",
+          "reason": "both scene drift read-backs required",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "011bbb48f2a4ab3ebd30f31853aa352c2a133affb3ff181c62a980613e3e629b": 1,
@@ -28697,7 +28691,6 @@
             ],
             "repeats": 20
           },
-          "dry_stable": false,
           "gate_3x": {
             "dry": {
               "bit_identical": false,
@@ -28715,11 +28708,6 @@
                 "03a5fabddb35afef3d58eae004436b13af8a6304fd95bdc99ff1fe040c15db58"
               ]
             }
-          },
-          "isolation": {
-            "effective": false,
-            "loader_dependent_changes": [],
-            "not_exposed": true
           },
           "readback": {
             "applied": false,
@@ -29466,8 +29454,8 @@
             ],
             "limit": "no parameter the engine names 'Drift' on the targeted oscillator(s)"
           },
-          "repeatable_dry": false,
-          "status": "PASS",
+          "reason": "both scene drift read-backs required",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "16dac40f3c4a1cf202b75e8c289ae0b1dd5a92b4a40bbe4cca69f24ed83544a2": 1,
@@ -29518,7 +29506,7 @@
           }
         }
       },
-      "verdict": "STILL_UNSTABLE_OR_INEFFECTIVE"
+      "verdict": "NO_VERDICT"
     },
     {
       "factor": "lfo_random_s0",
@@ -33271,16 +33259,16 @@
     "osc_type_s1_o0",
     "osc_type_s1_o1",
     "osc_type_s1_o2",
-    "unison_voices_s1_o0",
     "unison_voices_s1_o1",
     "unison_voices_s1_o2",
     "noise_level_s1",
     "noise_colour_s1",
-    "drift_all_osc",
     "lfo_random_s0",
     "lfo_random_s1"
   ],
-  "incomplete_factors": [],
+  "incomplete_factors": [
+    "drift_all_osc"
+  ],
   "lap_harp_control": {
     "observations": {
       "seq-notes-coverage-v1": {
@@ -37485,7 +37473,7 @@
       "xcode": "26.6 (Build 17F113)"
     },
     "provenance_note": "engine_commit, submodules, runtime and environment are copied verbatim from oracle/manifest.json: they describe the pinned oracle build, not the host that wrote this file, and were not re-derived here. They are run evidence only when the transcript also carries returned shard results; a BLOCKED or NOT_RUN transcript used no oracle build at all. script_sha256 is a one-shot historical provenance stamp of this tool's bytes at write time (docs/byte-frozen-sources.md), not a live pin.",
-    "repo_commit": "24b4a8b431f388d7aa59360fa1576ab36ab39fbe",
+    "repo_commit": "a14807c24aa4bb80b1ec9eb8f0935fc4faa6917d",
     "runtime": {
       "block_size_note": "SURGE_COMPILE_BLOCK_SIZE default 32 (src/CMakeLists.txt); process scheduling is per-multiblock via surgepy.processMultiBlock",
       "block_size_samples": 32,
@@ -37515,7 +37503,7 @@
     },
     "sample_rate": 48000,
     "script": "tools/diagnose_carrier_variation.py",
-    "script_sha256": "3830aa54cd9ec1da5413a9f8ea85f2ae9d75840d57d2b1624d68ac0922dacfbc",
+    "script_sha256": "7a84ce7449935c688ccda51ceb89bedb9da378e0c41b6a3c2186ecdb3cb3cd13",
     "submodules": [
       {
         "commit": "a8c7c714c7564b9248749e1e8cefcc5ef2b6f0cc",
@@ -37607,6 +37595,6 @@
       }
     ]
   },
-  "reason": "no single factor makes the dry bus repeatable; factors tried: osc_type_s0_o0, osc_type_s0_o1, osc_type_s0_o2, unison_voices_s0_o0, unison_voices_s0_o1, unison_voices_s0_o2, noise_level_s0, noise_colour_s0, osc_type_s1_o0, osc_type_s1_o1, osc_type_s1_o2, unison_voices_s1_o0, unison_voices_s1_o1, unison_voices_s1_o2, noise_level_s1, noise_colour_s1, drift_all_osc, lfo_random_s0, lfo_random_s1",
+  "reason": "partial results; incomplete observation for ['drift_all_osc']",
   "status": "NO_VERDICT"
 }

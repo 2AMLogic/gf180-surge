@@ -71,6 +71,16 @@ def positive_rows():
     return rows
 
 
+def drift_entry(dry_n, effective=True):
+    row = entry(dry_n)
+    before = {"s0.drift": 0.01, "s1.drift": 0.0}
+    after = dict.fromkeys(before, 0.0) if effective else before.copy()
+    row["readback"].update(
+        candidates_before=before, candidates_after=after,
+        declared={k: {"before": before[k], "after": after[k]} for k in before})
+    return row
+
+
 def good_shards(base, stable_factor=None):
     s = {"positive_control": positive_rows(),
          "flake_control": {q: dict(entry(1), sequence=q) for q in SEQS},
@@ -89,7 +99,13 @@ def good_shards(base, stable_factor=None):
         s["variants"]["original"][sh["sequence"]]["original_wet_references"] = refs
     for v in dcv.build_variants()[1:]:
         n = 1 if v["id"] == stable_factor else 4
-        s["variants"][v["id"]] = {q: entry(n) for q in SEQS}
+        make_entry = drift_entry if v["id"] == "drift_all_osc" else entry
+        s["variants"][v["id"]] = {q: make_entry(n) for q in SEQS}
+    for q in SEQS:
+        original = s["variants"]["original"][q]["readback"]
+        baseline = s["variants"]["drift_all_osc"][q]["readback"]["candidates_before"]
+        original["candidates_before"].update(baseline)
+        original["candidates_after"].update(baseline)
     return s
 
 
@@ -126,7 +142,7 @@ def test_plan_freezes_reps_jobs_and_covers_both_sequences():
     for v in p["variants"]:
         for q in SEQS:
             assert f"novuo:{v['id']}:{q}" in ids
-    assert "positive-controls" in ids
+    assert ids[0] == "positive-controls"
     assert all(s["output"].startswith("reports/sxt-012/diagnostics/novuo/")
                for s in p["shards"])
     assert p["status"] == "NOT_RUN"
@@ -148,10 +164,9 @@ class FakeSurge:
         self.audio_input = audio_input
         scene = []
         for sc in range(2):
-            oscs = [{"type": ("t", sc, o), "drift": ("d", sc, o),
-                     "p": [("p", sc, o, i) for i in range(12)]}
+            oscs = [{"type": ("t", sc, o), "p": [("p", sc, o, i) for i in range(12)]}
                     for o in range(3)]
-            scene.append({"osc": oscs, "level_noise": ("n", sc),
+            scene.append({"osc": oscs, "drift": ("d", sc), "level_noise": ("n", sc),
                           "noise_colour": ("nc", sc),
                           "lfo": [{"shape": ("lfo", sc, i)} for i in range(6)]})
         self.patch = {"scene": scene}
@@ -182,7 +197,7 @@ class FakeSurge:
                 else f"Param {h[3]}"
             return f"Parameter name: {'AB'[h[1]]} Osc {h[2] + 1} {name}\nParameter value type: int\n"
         if h[0] == "d":
-            return f"Parameter name: {'AB'[h[1]]} Osc {h[2] + 1} Drift\n"
+            return f"Parameter name: {'AB'[h[1]]} Drift\n"
         return "Parameter name: X\n"
 
     def getParamDisplay(self, h):
@@ -267,21 +282,55 @@ def test_unison_resolves_by_the_engines_own_parameter_name():
     assert dcv.isolation_audit(rb)["not_exposed"]
 
 
-def test_drift_absent_from_the_binding_is_a_limit_naming_what_is_exposed():
-    class NoDrift(FakeSurge):
-        def getPatch(self):
-            patch = super().getPatch()
-            for sc in range(2):
-                for o in range(3):
-                    patch["scene"][sc]["osc"][o].pop("drift", None)
-            return patch
+def test_drift_reads_both_scenes_before_zeroing_only_those_handles():
+    s = FakeSurge()
+    s.vals["d", 0], s.vals["d", 1] = 0.01, 0.0
+    original = s.vals.copy()
+    writes, reads = [], []
+    get_value = s.getParamVal
 
-    f = next(x for x in dcv.FACTORS if x["id"] == "drift_all_osc")
-    rb = dcv.apply_factor(NoDrift(), Consts, f)
-    assert rb["applied"] is False and rb["candidates_before"] == rb["candidates_after"]
-    assert rb["limit"] == "no parameter the engine names 'Drift' on the targeted oscillator(s)"
-    assert len(rb["exposed"]) == 6 and rb["exposed"][0].startswith("s0.o0: ")
-    # a binding without any metadata is the same limit, not a crash
+    def record_read(handle):
+        reads.append(handle)
+        return get_value(handle)
+
+    def record_write(handle, value):
+        assert ("d", 0) in reads and ("d", 1) in reads
+        writes.append((handle, value))
+        s.vals[handle] = value
+
+    s.getParamVal = record_read
+    s.setParamVal = record_write
+    f = next(x for x in dcv.FACTORS if x["kind"] == "drift")
+    rb = dcv.apply_factor(s, Consts, f)
+    assert rb["applied"] and rb["declared"] == {
+        "s0.drift": {"before": 0.01, "after": 0.0},
+        "s1.drift": {"before": 0.0, "after": 0.0}}
+    assert writes == [(("d", 0), 0.0), (("d", 1), 0.0)]
+    assert s.vals == {**original, ("d", 0): 0.0, ("d", 1): 0.0}
+    assert dcv.isolation_audit(rb)["effective"]
+
+
+@pytest.mark.parametrize("kind,key", [
+    ("drift", "drift"), ("noise_level", "level_noise"),
+    ("noise_colour", "noise_colour"), ("lfo_random", "lfo"),
+])
+def test_missing_scene_handle_is_a_limit_without_partial_mutation(kind, key):
+    s = FakeSurge()
+    del s.patch["scene"][0][key]
+    original = s.vals.copy()
+    f = next(x for x in dcv.FACTORS if x["kind"] == kind)
+    rb = dcv.apply_factor(s, Consts, f)
+    assert rb["applied"] is False and rb["declared"] == {}
+    assert rb["candidates_before"] == rb["candidates_after"]
+    assert kind in rb["limit"] and rb["exposed"][0].startswith("s0: ")
+    if kind == "drift":
+        assert rb["candidates_before"]["s1.drift"] == original["d", 1]
+    assert s.vals == original
+
+
+def test_resolution_without_metadata():
+    f = next(x for x in dcv.FACTORS if x["kind"] == "drift")
+
     class Blind(FakeSurge):
         def getParamInfo(self, h):
             raise TypeError("no metadata")
@@ -347,15 +396,37 @@ def test_no_stable_factor_is_bounded_no_verdict_listing_all_tried(tmp_path):
 
 def test_stable_on_only_one_sequence_is_not_identified(tmp_path):
     s = good_shards(tmp_path, None)
-    s["variants"]["drift_all_osc"][SEQS[0]] = entry(1)
+    s["variants"]["drift_all_osc"][SEQS[0]] = drift_entry(1)
     assert dcv.evaluate(s, base=tmp_path)["status"] == "NO_VERDICT"
 
 
 def test_ineffective_intervention_cannot_be_identified(tmp_path):
     s = good_shards(tmp_path, None)
     s["variants"]["drift_all_osc"] = {
-        q: entry(1, effective=False) for q in SEQS}
+        q: drift_entry(1, effective=False) for q in SEQS}
     assert dcv.evaluate(s, base=tmp_path)["status"] == "NO_VERDICT"
+
+
+@pytest.mark.parametrize("defect", ["legacy", "partial", "nonzero", "wrong_baseline"])
+def test_incomplete_scene_drift_cannot_establish_a_contribution(tmp_path, defect):
+    shards = good_shards(tmp_path, "drift_all_osc")
+    rb = shards["variants"]["drift_all_osc"][SEQS[0]]["readback"]
+    if defect == "legacy":
+        rb.update(applied=False, declared={}, limit="oscillator lookup")
+    elif defect == "partial":
+        del rb["declared"]["s1.drift"]
+    elif defect == "nonzero":
+        rb["declared"]["s1.drift"]["after"] = rb["candidates_after"]["s1.drift"] = 0.1
+    else:
+        rb["declared"]["s0.drift"]["before"] = rb["candidates_before"]["s0.drift"] = 0.2
+    result = dcv.evaluate(shards, base=tmp_path)
+    assert result["status"] == "NO_VERDICT" and result["conclusion"] is None
+    assert result["incomplete_factors"] == ["drift_all_osc"]
+    factor = next(row for row in result["factors"] if row["factor"] == "drift_all_osc")
+    observed = factor["sequences"][SEQS[0]]
+    assert observed["status"] == "NO_VERDICT" and observed["readback"] == rb
+    assert len(observed["gate_3x"]["dry"]["hashes"]) == 3
+    assert len(observed["dry"]["hashes_in_order"]) == 20
 
 
 def test_NEG_stable_original_dry_bus_is_no_verdict(tmp_path):
@@ -558,7 +629,7 @@ def test_assemble_verifies_shard_identity_and_status(tmp_path):
         dcv._write(path, dict(row, **{k: v for k, v in sh.items() if k != "output"}))
     assert dcv.assemble(pd, base=tmp_path)["status"] == "PASS"
     # The positive-control envelope can fail even with three intact rows inside.
-    pc_path = tmp_path / pd["shards"][-1]["output"]
+    pc_path = tmp_path / pd["shards"][0]["output"]
     pc = json.loads(pc_path.read_text())
     for change in ({"status": "BLOCKED"}, {"job_id": "another-job"}):
         dcv._write(pc_path, dict(pc, **change))
@@ -607,18 +678,33 @@ def import_surgepy():
 """
 
 FAKE_TOOL = """import json, os, sys
-job = sys.argv[sys.argv.index("--job-id") + 1]
-with open("reports/sxt-012/diagnostics/novuo/plan.json") as f:
-    plan = json.load(f)
-out = next(s["output"] for s in plan["shards"] if s["job_id"] == job)
-with open("reports/sxt-012/diagnostics/novuo/calls.txt", "a") as f:
-    f.write(job + "\\n")
-if job == "novuo:explodes:seq-poly-8-v1" and os.environ.get("FAKE_EXPLODE") == "1":
-    print("simulated shard failure", file=sys.stderr)
-    sys.exit(3)
-os.makedirs(os.path.dirname(out), exist_ok=True)
-with open(out, "w") as f:
-    json.dump({"job_id": job, "status": "PASS"}, f)
+import coordinator
+
+
+def fake_render(shard, plan, out):
+    job = shard["job_id"]
+    with open("reports/sxt-012/diagnostics/novuo/calls.txt", "a") as f:
+        f.write(job + "\\n")
+    defect = os.environ.get("FAKE_DEFECT") if job == "novuo:original:seq-poly-8-v1" else None
+    if defect == "crash":
+        print("simulated shard failure", file=sys.stderr)
+        sys.exit(3)
+    if defect == "silent":
+        return
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    record = dict(shard, status="PASS")
+    if defect == "wrong_job":
+        record["job_id"] = "other"
+    if defect == "wrong_sequence":
+        record["sequence"] = "other"
+    if defect == "failed":
+        record["status"] = "FAIL"
+    with open(out, "w") as f:
+        f.write("{" if defect == "malformed" else json.dumps(record))
+
+
+coordinator.render_shard = fake_render
+sys.exit(coordinator.main())
 """
 
 
@@ -637,6 +723,7 @@ def fake_job_tree(tmp_path):
     (root / "oracle/fetch-and-build.sh").write_text(FAKE_INSTALL)
     (root / "oracle/fetch-and-build.sh").chmod(0o755)
     (root / "oracle/oracle_common.py").write_text(FAKE_COMMON)
+    shutil.copyfile(dcv.__file__, root / "tools/coordinator.py")
     (root / "tools/diagnose_carrier_variation.py").write_text(FAKE_TOOL)
     shutil.copyfile(BATCH, root / "tools/diagnose_carrier_variation_batch.sh")
     (root / "tools/diagnose_carrier_variation_batch.sh").chmod(0o755)
@@ -645,24 +732,17 @@ def fake_job_tree(tmp_path):
     subprocess.run(["git", "init", "-q", str(root)], check=True)
     subprocess.run(git + ["add", "-A"], check=True)
     subprocess.run(git + ["commit", "-q", "-m", "fake job tree"], check=True)
-    plan = {"shards": [
-        {"job_id": "novuo:original:seq-notes-coverage-v1", "kind": "variant",
-         "output": f"{NOVUO}/original-wet/seq-notes-coverage-v1/shard.json"},
-        {"job_id": "positive-controls", "kind": "positive_control",
-         "output": f"{NOVUO}/shards/positive-controls.json"},
-        {"job_id": "novuo:explodes:seq-poly-8-v1", "kind": "variant",
-         "output": f"{NOVUO}/shards/explodes__seq-poly-8-v1.json"},
-    ]}
+    plan = dcv.plan()
     (root / NOVUO / "plan.json").write_text(json.dumps(plan))
     return root, plan
 
 
-def run_batch(root, *args, env=None, explode=False):
+def run_batch(root, *args, env=None, defect=""):
     import subprocess
     import sys
     e = dict(os.environ, EDA_JOB_DIR=str(root.parent / "work"),
              RS_COMMIT="c0ffee", RS_SRC_SHA256="ab" * 32, RS_SYNTHETIC_HEAD="1",
-             FAKE_PYTHON=sys.executable, FAKE_EXPLODE="1" if explode else "0")
+             FAKE_PYTHON=sys.executable, FAKE_DEFECT=defect)
     e.update(env or {})
     e.pop("ORACLE_SURGE_DIR", None)
     e.pop("ORACLE_PYTHON", None)
@@ -678,7 +758,7 @@ def test_batch_job_renders_every_plan_shard_and_logs_each(tmp_path):
     p, log = run_batch(root)
     assert p.returncode == 0, p.stderr
     assert log["status"] == log["summary"]["status"] == "PASS"
-    assert log["summary"] == {"shards_attempted": 3, "shards_failed": 0, "status": "PASS"}
+    assert log["summary"] == {"shards_attempted": 43, "shards_failed": 0, "status": "PASS"}
     assert [s["job_id"] for s in log["shards"]] == [s["job_id"] for s in plan["shards"]]
     for row in log["shards"]:
         out = root / row["output"]
@@ -702,18 +782,19 @@ def test_batch_job_renders_every_plan_shard_and_logs_each(tmp_path):
 
 
 def test_batch_job_retains_partial_results_when_a_shard_fails(tmp_path):
-    root, _ = fake_job_tree(tmp_path)
-    p, log = run_batch(root, explode=True)
+    root, plan = fake_job_tree(tmp_path)
+    jobs = [sh["job_id"] for sh in plan["shards"][:3]]
+    p, log = run_batch(root, *jobs, defect="crash")
     assert p.returncode == 1 and "1 of 3 shard(s) failed" in p.stderr
     assert log["status"] == "FAIL"
     assert log["summary"] == {"shards_attempted": 3, "shards_failed": 1, "status": "FAIL"}
     rows = {s["job_id"]: s for s in log["shards"]}
-    bad = rows["novuo:explodes:seq-poly-8-v1"]
+    bad = rows["novuo:original:seq-poly-8-v1"]
     assert bad["exit_code"] == 3 and bad["output_sha256"] is None
     assert "simulated shard failure" in bad["log_tail"]
     # every other shard still ran and still published its output
     assert len(log["shards"]) == 3
-    assert all(rows[j]["exit_code"] == 0 for j in rows if j != "novuo:explodes:seq-poly-8-v1")
+    assert all(row["exit_code"] == 0 for row in rows.values() if row is not bad)
     assert (root / NOVUO / "shards/positive-controls.json").is_file()
 
 
@@ -749,15 +830,48 @@ def test_batch_job_is_blocked_before_any_render_when_the_oracle_is_unusable(tmp_
         assert "REFUSING: simulated" in log["oracle_install"]["log_tail"]
 
 
+@pytest.mark.parametrize("defect", ["silent", "wrong_job", "wrong_sequence", "malformed", "failed", "stale"])
+def test_batch_requires_a_fresh_matching_record_even_on_exit_zero(tmp_path, defect):
+    root, plan = fake_job_tree(tmp_path)
+    shard = plan["shards"][2]
+    path = root / shard["output"]
+    if defect == "stale":
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps(dict(shard, status="PASS")))
+        original = path.read_bytes()
+    p, log = run_batch(root, shard["job_id"], "positive-controls", defect=defect)
+    assert p.returncode == 1 and log["status"] == "FAIL"
+    control, bad = log["shards"]
+    assert control["output_sha256"] and bad["output_sha256"] is None
+    assert bad["exit_code"] != 0 and log["summary"]["shards_failed"] == 1
+    if defect == "stale":
+        assert path.read_bytes() == original
+        assert "pre-existing" in bad["log_tail"]
+
+
+@pytest.mark.parametrize("defect", ["malformed", "empty", "truncated", "duplicate"])
+def test_batch_refuses_invalid_plan_before_install_or_render(tmp_path, defect):
+    root, plan = fake_job_tree(tmp_path)
+    path = root / NOVUO / "plan.json"
+    plan["shards"] = {"empty": [], "truncated": plan["shards"][:-1],
+                      "duplicate": plan["shards"] * 2}.get(defect)
+    path.write_text("{" if defect == "malformed" else json.dumps(plan))
+    p, log = run_batch(root)
+    assert p.returncode != 0 and log["status"] == "BLOCKED"
+    assert log["shards"] == [] and log["oracle_install"] is None
+    assert not (root / NOVUO / "calls.txt").exists()
+
+
 def test_batch_job_argument_selects_a_plan_subset_in_plan_order(tmp_path):
     root, plan = fake_job_tree(tmp_path)
-    p, log = run_batch(root, plan["shards"][2]["job_id"], plan["shards"][0]["job_id"], explode=True)
-    assert p.returncode == 1  # the subset includes the exploding shard
-    assert [s["job_id"] for s in log["shards"]] == [plan["shards"][0]["job_id"], plan["shards"][2]["job_id"]]
-    p, log = run_batch(root, "positive-controls", plan["shards"][0]["job_id"])
-    assert p.returncode == 0 and log["summary"] == {"shards_attempted": 2, "shards_failed": 0, "status": "PASS"}
-    p, _ = run_batch(root, "positive-controls", "novuo:not-in-plan:x")
-    assert p.returncode == 2 and "unknown job id" in p.stderr
+    first, second = (sh["job_id"] for sh in plan["shards"][:2])
+    p, log = run_batch(root, second, first)
+    assert p.returncode == 0 and log["summary"]["shards_attempted"] == 2
+    assert [s["job_id"] for s in log["shards"]] == [first, second]
+    for args in (("novuo:not-in-plan:x",), (first, first)):
+        p, log = run_batch(root, *args)
+        assert p.returncode != 0 and log["status"] == "BLOCKED"
+        assert log["shards"] == []
 
 
 def test_stage_script_refuses_a_missing_or_mismatched_prebuilt_store(tmp_path):
@@ -773,3 +887,76 @@ def test_stage_script_refuses_a_missing_or_mismatched_prebuilt_store(tmp_path):
     p = subprocess.run(cmd, env=env, capture_output=True, text=True, check=False)
     assert p.returncode == 2 and "prebuilt sha256 mismatch" in p.stderr
     assert not (tmp_path / "out.tar.gz").exists()
+
+
+def test_stage_validates_the_selected_commit_before_publishing(tmp_path):
+    import shutil
+    import subprocess
+    import tarfile
+
+    root = tmp_path / "repo"
+    root.mkdir()
+    files = [
+        ".gitignore", "refusal.py", "tools/diagnose_carrier_variation.py",
+        "tools/diagnose_carrier_variation_batch.sh", "tools/diagnose_carrier_variation_stage.sh",
+        "tools/render_fx_fixtures.py", "tools/render_reverb2_fixtures.py",
+        "oracle/manifest.json", "oracle/oracle_common.py", "oracle/fetch-and-build.sh",
+        "fixtures/render_fixture.py", "fixtures/sequences/seq-poly-8-v1.json",
+        *(f"reports/SXT-028c/fixtures/{slug}__seq-poly-8-v1.json"
+          for slug in dcv.POSITIVE_CONTROLS),
+    ]
+    for rel in files:
+        dest = root / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(Path(REPO, rel), dest)
+
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=root, text=True).strip()
+
+    def commit(message):
+        git("add", "-f", ".")
+        git("-c", "user.name=t", "-c", "user.email=t@x", "commit", "-qm", message)
+        return git("rev-parse", "HEAD")
+
+    git("init", "-q")
+    plan_path = root / NOVUO / "plan.json"
+    plan_path.parent.mkdir(parents=True)
+    manifest_path = root / "oracle/manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    pin = manifest["prebuilt"]["linux-x86_64"]
+    store = tmp_path / "store"
+    store.mkdir()
+    artifact = b"historical prebuilt"
+    pin.update(artifact="historical.tar.gz", sha256=hashlib.sha256(artifact).hexdigest())
+    (store / pin["artifact"]).write_bytes(artifact)
+    manifest_path.write_text(json.dumps(manifest))
+    plan_path.write_text(json.dumps(dict(dcv.plan(), shards=[])))
+    broken = commit("empty plan")
+    plan_path.write_text(json.dumps(dcv.plan()))
+    valid = commit("complete plan")
+    pin.update(artifact="current.tar.gz", sha256="0" * 64)
+    manifest_path.write_text(json.dumps(manifest))
+    commit("new pin")
+
+    output = tmp_path / "archive.tar.gz"
+
+    def stage(revision):
+        return subprocess.run([root / "tools" / Path(STAGE).name, output, "--commit", revision],
+                              env=dict(os.environ, ORACLE_PREBUILT_URL=str(store)),
+                              capture_output=True, text=True)
+
+    result = stage(broken)
+    assert result.returncode != 0 and "differs from plan()" in result.stderr
+    assert not output.exists() and "Submit" not in result.stdout
+    result = stage(valid[:12])
+    assert result.returncode == 0 and valid in result.stdout, result.stderr
+    with tarfile.open(output) as archive:
+        assert archive.extractfile("./oracle/build/prebuilt/historical.tar.gz").read() == artifact
+        staged = json.load(archive.extractfile("./oracle/manifest.json"))
+        assert staged["prebuilt"]["linux-x86_64"]["artifact"] == "historical.tar.gz"
+        assert json.load(archive.extractfile(f"./{NOVUO}/plan.json")) == dcv.plan()
+    before = output.read_bytes()
+    (store / "historical.tar.gz").write_bytes(b"wrong artifact")
+    result = stage(valid)
+    assert result.returncode != 0 and "sha256 mismatch" in result.stderr
+    assert output.read_bytes() == before and "Submit" not in result.stdout
