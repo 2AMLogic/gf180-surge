@@ -2269,10 +2269,10 @@ def klt(*args, cwd=ROOT):
 class T1PhysicalKltLaunch(unittest.TestCase):
     """#907: the real entry points -- regen.py (a local regeneration, the
     batch submit and attach), open_pin_probe.py (standalone, succeeding and
-    failing) and trial.py (a full trial, then --rerun-geometry) -- run from a
-    scratch tree holding the committed ext_mem_instr request, packed stream
-    and P&R report, the pinned requirements and the PDK identity input, with
-    `subprocess.run` stubbed to answer each tool the way it writes its
+    failing) and trial.py (a full trial and a separate geometry repair) --
+    run from a scratch tree holding the committed ext_mem_instr request,
+    packed stream and P&R report, the pinned requirements and the PDK identity
+    input, with `subprocess.run` stubbed to answer each tool the way it writes its
     outputs: relative to the directory it is started in. Checks every launch's
     argv, klt version, working directory, environment, output capture and
     text mode, and the retained records, against the launches stated above
@@ -2305,6 +2305,7 @@ class T1PhysicalKltLaunch(unittest.TestCase):
         self.environ = None
         self.extract_rc = 0
         self.extract_stderr = ""
+        self.geometry_error = ""
         self.stream = None
 
     def fake_run(self, cmd, **kwargs):
@@ -2319,6 +2320,8 @@ class T1PhysicalKltLaunch(unittest.TestCase):
         cwd = pathlib.Path(kwargs["cwd"])
         self.launches.append((cmd, kwargs))
         if cmd[0] == sys.executable:
+            if self.geometry_error:
+                return subprocess.CompletedProcess(cmd, 1, "", self.geometry_error)
             (cwd / "pin_geometry_probe.json").write_text(json.dumps(
                 {"summary": {"masters_with_isolated_inputs": []}}))
             return subprocess.CompletedProcess(cmd, 0, "", "")
@@ -2393,8 +2396,16 @@ class T1PhysicalKltLaunch(unittest.TestCase):
         launches were made (the trial's geometry probe) and nothing else."""
         self.assertEqual(launch_problems(self.klt_launches(), expected,
                                          self.root, self.environ), [])
-        self.assertEqual(len(self.launches), len(expected) + python_launches,
-                         self.launches)
+        # The recorded kwargs include the inherited environment.
+        self.assertEqual(len(self.launches), len(expected) + python_launches)
+
+    def test_extra_geometry_launch_reports_only_counts(self):
+        cmd = [sys.executable, str(self.base / PROBE_SCRIPT), *GEOMETRY_ARGV]
+        options = {"cwd": self.tdir, "env": {"TEST_SENTINEL": "private-value"}}
+        self.launches = [(cmd, options), (cmd, options)]
+        with self.assertRaises(AssertionError) as failure:
+            self.assert_launches([], python_launches=1)
+        self.assertEqual(str(failure.exception), "2 != 1")
 
     def assert_geometry_launch(self):
         """The one Python launch is the geometry probe under relative names
@@ -2513,7 +2524,7 @@ class T1PhysicalKltLaunch(unittest.TestCase):
         self.assertEqual(files_under(d),
                          sorted([*GROUP_INPUTS, "open_pin_probe.json"]))
 
-    def test_full_trial_then_geometry_rerun(self):
+    def test_full_trial(self):
         d = self.base / TRIAL_GROUP
         self.invoke(self.base / "trial.py", TRIAL_GROUP, KLT_SLUG,
                     "--set", "seed=2")
@@ -2539,16 +2550,31 @@ class T1PhysicalKltLaunch(unittest.TestCase):
                                "open_input_pins": [], "input_pins_examined": 0},
             "pin-geometry-probe": {"exit": 0, "isolated_input_masters": []},
         })
-        # the geometry-only rerun: one launch, the geometry probe, and no klt
+
+    def test_geometry_rerun_preserves_failed_first_attempt(self):
+        # Reproduce the missing unpacked stream that prompted --rerun-geometry.
+        self.geometry_error = f"FileNotFoundError: {TRIAL_GROUP}.gds"
+        self.invoke(self.base / "trial.py", TRIAL_GROUP, KLT_SLUG,
+                    "--set", "seed=2")
+        self.assert_launches(TRIAL_LAUNCHES, python_launches=1)
+        self.assert_geometry_launch()
+        run_path = self.tdir / "run.json"
+        original = json.loads(run_path.read_text())
+        first = original["commands"][-1]
+        self.assertEqual((first["step"], first["exit"]), ("pin-geometry-probe", 1))
+        self.assertNotIn("pin-geometry-probe", original["steps"])
+        self.assertFalse((self.tdir / "pin_geometry_probe.json").exists())
+
+        self.geometry_error = ""
         self.invoke(self.base / "trial.py", TRIAL_GROUP, KLT_SLUG,
                     "--set", "seed=2", "--rerun-geometry")
         self.assert_launches([], python_launches=1)
         self.assert_geometry_launch()
-        run = json.loads((self.tdir / "run.json").read_text())
-        self.assertEqual([c["step"] for c in run["commands"]], [
-            "place-and-route", "drc", "lvs", "open-pin-probe",
-            "pin-geometry-probe", "pin-geometry-probe"])
-        self.assertIn("note", run["commands"][-1])
+        run = json.loads(run_path.read_text())
+        self.assertEqual(run["commands"][:-1], original["commands"])
+        repair = run["commands"][-1]
+        self.assertEqual((repair["step"], repair["exit"]), ("pin-geometry-probe", 0))
+        self.assertIn("FileNotFoundError", repair["note"])
         self.assertEqual(run["steps"]["pin-geometry-probe"], {
             "exit": 0, "isolated_input_masters": [],
             "first_attempt": "exit 1 (FileNotFoundError; see commands)"})
