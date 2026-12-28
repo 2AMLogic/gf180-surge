@@ -351,6 +351,11 @@ def verify_render_identity(render, tap, vanilla_sha=None):
 def capture_row(runner, carrier, sidecar, sc_path, oracle, out_dir, vdir,
                 env, environment, run_rec):
     slug, seq_id = carrier["slug"], carrier["seq"]
+    try:
+        aud.check_runtime(environment, "capture")
+        sequence = aud.check_fixture_sequence(sidecar, seq_id)
+    except aud.AuditRefused as e:
+        raise Refuse(str(e))
     tap = tap_identity(oracle)
     tap_build = {"engine_commit": aud.ENGINE_PIN, "submodules_sha256": tap["submodules_sha256"],
                  "patch_sha256": tap["patch_sha256"], "tap_commit": tap["tap_commit"],
@@ -378,10 +383,9 @@ def capture_row(runner, carrier, sidecar, sc_path, oracle, out_dir, vdir,
     def render(pre, tap_dir, which, vanilla=False):
         rr = run_render(preset, seq_id, pre, tap_dir, blob, venv if vanilla else env)
         reports[which] = rr
-        if rr["sequence_sha256"] != sha256_file(os.path.join(
-                REPO, "fixtures", "sequences", seq_id + ".json")):
+        if rr["sequence_sha256"] != sequence["sha256"]:
             raise Refuse("sequence %s rendered from other bytes than the "
-                         "committed file" % seq_id)
+                         "fixture sidecar declares" % seq_id)
         if rr["frames"] != int(sidecar["render"]["frames"]):
             raise Refuse("%s: live render is %d frames, the committed fixture "
                          "declares %s" % (which, rr["frames"],
@@ -466,6 +470,7 @@ def capture_row(runner, carrier, sidecar, sc_path, oracle, out_dir, vdir,
             (unpatched["wet_sha256"] == committed) if committed else None,
     }
     bundle = {"schema": aud.TAP_SCHEMA, "capture": dict(capture),
+              "settles": list(SETTLES),
               "neutrality": neutrality, "instances": instances}
     path = os.path.join(row_dir, "%s__%s.json" % (slug, seq_id))
     with open(path, "w", encoding="utf-8") as f:
@@ -527,7 +532,10 @@ def cmd_check(args, oracle):
         for slot, verdict in result.get("inference", {}).get("per_instance", {}).items():
             print(f"    slot {slot}: {verdict['status']} {verdict.get('boundary', '')} "
                   f"{verdict.get('reason', '')}")
-        accepted &= bool(result.get("validated_observations"))
+        # pilot acceptance needs every instance at every collector settle;
+        # an explicitly partial bundle is readable but not accepted
+        want = len(aud.expected_tap_instances(runner, carrier, sidecar)) * len(SETTLES)
+        accepted &= result.get("validated_observations") == want
     return 0 if accepted else 2
 
 
@@ -547,6 +555,12 @@ def main(argv=None):
                     help="run the audit's leg-E adapter on existing bundles")
     args = ap.parse_args(argv)
     try:
+        import numpy as np
+        try:
+            aud.check_runtime({"python": platform.python_version(),
+                               "numpy": np.__version__}, "this interpreter's")
+        except aud.AuditRefused as e:
+            raise Refuse(str(e))
         oracle = aud.oracle_status()
         if args.check:
             return cmd_check(args, oracle)
@@ -554,7 +568,6 @@ def main(argv=None):
             raise Refuse("tap oracle unavailable: %s" % oracle.get("reason"))
         tap = tap_identity(oracle)
         vdir = vanilla_dir(args.vanilla_dir)
-        import numpy as np
         environment = {
             "platform": platform.platform(), "machine": platform.machine(),
             "python": platform.python_version(), "numpy": np.__version__,

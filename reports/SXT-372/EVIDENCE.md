@@ -25,6 +25,12 @@ The focused rerun called the live A0/A/A_early/B and leg-E checks on each saved 
 
 **Private raw artifact publication is BLOCKED.** All 15 local bundle files (103,149,404 bytes) were read back and checked against the capture record. The writer refused because `KLT_ARTIFACT_BROKER` was unset. Upload and remote verification are NOT_RUN. The broker input in the Doctor worktree is `.evidence-scratch/sxt-372-captures-v3/`. There is no v3 store manifest.
 
+### Replay acceptance tightened after the capture
+
+The audit and collector now refuse undeclared incomplete schedules, require all four neutrality hashes to agree (else BLOCKED), bind each capture to the sidecar's sequence and the pinned CPython and NumPy, and hold NC-C to both boundaries when A/B and leg E disagree. BUILDINFO now records the compiler, CPython and NumPy. These are covered by synthetic regressions in `tests/test_effect_settle_boundaries.py`.
+
+The capture and audit records above were produced by the tool revision at `9f682f6f` and were not regenerated. Against the committed summaries, all 15 rows have four equal neutrality hashes, name the pinned runtime, and have sidecars matching the loaded sequence. Replaying the raw bundles under the new gates is **NOT_RUN**: they are not on the host that made this change. The committed tap BUILDINFO predates the compiler and runtime fields; the compiler named above is from the build notes, and `--check` on that record needs a rebuild of BUILDINFO. Publication of the v3 bundles remains **BLOCKED** for the same reason, so a fresh checkout cannot regrade the run.
+
 ## Correction to the first application
 
 **STALE** for runner agreement at reviewed head `c20fe722`. In all 15 rows the old tap observed 1, 3 and 376 processed blocks before the first event. This invalidates all six reported runner PASSes and the NC-C designations derived from those boundaries. The four neutrality hashes agreed on the shifted schedule.

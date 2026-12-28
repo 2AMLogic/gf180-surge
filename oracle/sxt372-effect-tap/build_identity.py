@@ -124,8 +124,10 @@ def engine_version(so_dir, python_bin):
     env["PYTHONPATH"] = so_dir + ":" + env.get("PYTHONPATH", "")
     out = run([python_bin, "-c",
                "import json, os, surgepy; s = surgepy.createSurge(48000); "
-               "s.allNotesOff(); print('SXT372_ID=' + json.dumps([surgepy.getVersion(), "
-               "os.path.realpath(surgepy.__file__), s.getSampleRate(), s.getBlockSize()]))"], env=env)
+               "s.allNotesOff(); import platform, numpy; "
+               "print('SXT372_ID=' + json.dumps([surgepy.getVersion(), "
+               "os.path.realpath(surgepy.__file__), s.getSampleRate(), s.getBlockSize(), "
+               "platform.python_version(), numpy.__version__]))"], env=env)
     records = [line.removeprefix("SXT372_ID=") for line in out.splitlines()
                if line.startswith("SXT372_ID=")]
     if len(records) != 1:
@@ -159,7 +161,8 @@ def main(argv=None):
         if len(so) != 1:
             raise Refuse(f"expected exactly one surgepy .so in {so_dir}, found {so}")
         so_path = os.path.join(so_dir, so[0])
-        version, loaded_path, sample_rate, block_size = engine_version(so_dir, args.python)
+        version, loaded_path, sample_rate, block_size, py_version, np_version = \
+            engine_version(so_dir, args.python)
         if loaded_path != os.path.realpath(so_path):
             raise Refuse(f"engine probe loaded {loaded_path}, expected {so_path}")
         want_prefix = f"1.4.{cfg['branch']}."
@@ -172,12 +175,24 @@ def main(argv=None):
             raise Refuse(f"engine runtime is {sample_rate} Hz / block {block_size}, "
                          "pinned 48000 / 32")
 
+        pin_rt = MANIFEST["prebuilt"]["linux-x86_64"]
+        if (py_version, np_version) != (pin_rt["python"]["version"], pin_rt["numpy"]):
+            raise Refuse(f"runtime is CPython {py_version} / NumPy {np_version}, "
+                         "not the oracle/manifest.json pin")
+
         cache = open(os.path.join(build_dir, "CMakeCache.txt"), encoding="utf-8",
                      errors="replace").read()
 
         def cache_val(key):
             m = re.search(rf"^{re.escape(key)}:(.*?)=(.*)$", cache, re.M)
             return m.group(2) if m else None
+
+        cxx = cache_val("CMAKE_CXX_COMPILER")
+        if not cxx:
+            raise Refuse("CMakeCache.txt names no CMAKE_CXX_COMPILER")
+        compiler = (run([cxx, "--version"]).strip().splitlines() or [""])[0]
+        if not compiler:
+            raise Refuse(f"{cxx} --version reported nothing")
 
         plat = f"{platform.system()}-{platform.machine()}".lower()
         bi = {
@@ -195,6 +210,9 @@ def main(argv=None):
                 "tap_env_var": cfg["tap_env_var"],
                 "build_type": cache_val("CMAKE_BUILD_TYPE"),
                 "cmake_generator": cache_val("CMAKE_GENERATOR"),
+                "compiler": compiler,
+                "python_version": py_version,
+                "numpy_version": np_version,
                 "engine_sample_rate": sample_rate,
                 "engine_block_size": block_size,
                 "note": args.note,

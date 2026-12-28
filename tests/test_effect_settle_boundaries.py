@@ -17,6 +17,7 @@ What this pins, and what it does NOT:
     live acceptance of #318.
 """
 
+import argparse
 import json
 import os
 import struct
@@ -712,7 +713,8 @@ def _h(c):
 SIL = aud.TAP_SILENT_BLOCK_SHA256
 PATCH = _h("e")
 SUBM = aud.manifest_submodules_sha256()
-ENV = {"platform": "test-platform", "machine": "test-machine"}
+ENV = {"platform": "test-platform", "machine": "test-machine",
+       **aud.manifest_runtime()}
 TAP = {"patch_sha256": PATCH, "tap_commit": "a" * 40,
        "surgepy_sha256": _h("tap binary"), "version_string": "1.4.sxt372-effect-tap.aaaaaaa"}
 BUILD = {"engine_commit": aud.ENGINE_PIN, "patch_sha256": PATCH,
@@ -759,7 +761,7 @@ def _obs(settle, audio_in="a", audio_out="b", processed=False,
 EXP = {"slot": 0, "scene": "A", "chain_position": 0, "effect_type": "delay",
        "channels": 2, "audio_blocks": 3, "tail_blocks": 2, "capture": CAPTURE}
 NEUTRAL = {"tap_on_sha256": _h("1"), "tap_off_sha256": _h("1"),
-           "patched_off_sha256": _h("2"), "unpatched_sha256": _h("2"),
+           "patched_off_sha256": _h("1"), "unpatched_sha256": _h("1"),
            "environment": dict(ENV), "build": dict(BUILD), "capture": CAPTURE}
 
 
@@ -982,7 +984,9 @@ DEXIE = aud.RUNNERS[FX]["carriers"][0]
 METALLIC = aud.RUNNERS[FX]["carriers"][1]
 # A synthetic sidecar render with 3 audio + 2 tail blocks (the audit derives
 # the counts from it exactly as from a committed one).
-SMALL_SC = {"render": {"sample_rate": 48000, "block_size": 32,
+SMALL_SC = {"sequence": {"id": "seq-notes-coverage-v1", "sha256": aud.sha256_file(
+    os.path.join(REPO, "fixtures", "sequences", "seq-notes-coverage-v1.json"))},
+            "render": {"sample_rate": 48000, "block_size": 32,
                        "frames": 5 * 32, "tail_s": 64 / 48000.0}}
 
 
@@ -1054,7 +1058,7 @@ def test_observe_valid_bundle_is_measured_and_refusals_are_no_verdict():
         r["repeatability_source"]
     bad = _bundle(neutrality=dict(NEUTRAL, tap_off_sha256=_h("9")))
     r = _observe(bad)
-    assert r["status"] == "NO_VERDICT" and "neutrality" in r["reason"]
+    assert r["status"] == "BLOCKED" and "neutrality" in r["reason"]
     trunc = _bundle()
     trunc["instances"]["0"]["375"]["blocks"].pop()
     assert _observe(trunc)["status"] == "NO_VERDICT"
@@ -1299,7 +1303,7 @@ def test_shifted_render_refused_even_with_correct_phase_counts(n):
     b = _bundle()
     b["instances"]["0"][str(n)]["wet_sha256"] = _h("one extra block")
     if n == 375:
-        b["neutrality"].update(tap_on_sha256=_h("one extra block"), tap_off_sha256=_h("one extra block"))
+        b["neutrality"].update({k: _h("one extra block") for k in ("tap_on_sha256", "tap_off_sha256", "patched_off_sha256", "unpatched_sha256")})
     r = _observe(b)
     assert r["status"] == "NO_VERDICT" and f"A0 wet_{n}" in r["reason"]
 
@@ -1537,9 +1541,10 @@ def _tap_checkout(tmp_path, monkeypatch, commits_on_top=1):
     so_dir = build_dir / "src/surge-python"
     so_dir.mkdir(parents=True)
     (so_dir / "surgepy.so").write_bytes(b"synthetic binary probe")
-    (build_dir / "CMakeCache.txt").write_text("CMAKE_BUILD_TYPE:STRING=Release\n")
+    (build_dir / "CMakeCache.txt").write_text(f"CMAKE_BUILD_TYPE:STRING=Release\nCMAKE_CXX_COMPILER:FILEPATH={sys.executable}\n")
     version = f"1.4.{gen.BRANCH}.{_git(eng, 'rev-parse', '--short', 'HEAD')}"
-    monkeypatch.setattr(writer, "engine_version", lambda *_: (version, str(so_dir / "surgepy.so"), 48000, 32))
+    monkeypatch.setattr(writer, "engine_version", lambda *_: (version, str(so_dir / "surgepy.so"), 48000, 32,
+                                                             *aud.manifest_runtime().values()))
     assert writer.main(["--engine-dir", str(eng), "--python", sys.executable]) == 0
     bi = json.loads((eng / "BUILDINFO.json").read_bytes())
     if commits_on_top > 1:
@@ -1850,3 +1855,80 @@ def test_committed_generator_is_the_evidence_build_generator():
     assert cfg["tap_env_var"] == cap.TAP_ENV and cfg["branch"] == "sxt372-effect-tap"
     assert aud._is_sha(ident["patch_sha256"]) and aud._is_git_sha(ident["tap_commit"])
     assert cfg["buildinfo_kind"] == "effect-tap"
+
+
+# --- replay acceptance: completeness, neutrality, controls, binding -------
+@pytest.mark.parametrize("missing", ["0", "375"])
+def test_incomplete_undeclared_capture_is_refused(missing):
+    b = _bundle()
+    del b["instances"]["0"][missing]
+    r = _observe(b)
+    assert r["status"] == "NO_VERDICT" and "incomplete" in r["reason"]
+    assert not r.get("validated_observations")
+
+
+def test_explicitly_partial_capture_is_read_but_not_pilot_accepted(monkeypatch):
+    b = _bundle(settles=[2, 375])
+    del b["instances"]["0"]["0"]
+    r = _observe(b)
+    assert r["validated_observations"] == 2
+    monkeypatch.setattr(cap, "tap_identity", lambda _o: TAP)
+    monkeypatch.setattr(cap, "selected_rows",
+                        lambda _s: [(FX, CARRIER, SMALL_SC, "unused")])
+    monkeypatch.setattr(aud, "expected_tap_instances", lambda *_: [{"slot": 0}])
+    args = argparse.Namespace(carrier=None, out="unused")
+    for count, code in ((2, 2), (3, 0)):
+        monkeypatch.setattr(cap, "check_row", lambda *_: (None, {
+            "status": "MEASURED", "validated_observations": count}))
+        assert cap.cmd_check(args, {}) == code
+
+
+def test_another_host_is_refused_even_when_the_input_differs_first():
+    b = _bundle()
+    b["instances"]["0"]["0"] = _obs(0, audio_in="other")
+    b["instances"]["0"]["375"]["environment"] = dict(ENV, platform="elsewhere")
+    r = _observe(b)
+    assert r["coverage"] == "refused" and "environment" in r["reason"]
+
+
+def test_two_internally_equal_neutrality_pairs_that_differ_are_blocked():
+    b = _bundle()
+    b["neutrality"].update(patched_off_sha256=_h("2"), unpatched_sha256=_h("2"))
+    r = _observe(b)
+    assert r["status"] == "BLOCKED" and "tap-on differs from unpatched" in r["reason"]
+
+
+@pytest.mark.parametrize("field", ["python", "numpy"])
+def test_capture_from_an_unpinned_runtime_is_refused(field):
+    b = _bundle()
+    env = dict(ENV, **{field: "0.0.0"})
+    for record in [b["neutrality"], *b["instances"]["0"].values()]:
+        record["environment"] = env
+    r = _observe(b)
+    assert r["status"] == "NO_VERDICT" and "runtime" in r["reason"]
+
+
+@pytest.mark.parametrize("field,value", [
+    ("id", "seq-poly-8-v1"), ("sha256", "0" * 64)])
+def test_sidecar_sequence_must_match_the_loaded_sequence(field, value):
+    sidecar = dict(SMALL_SC, sequence=dict(SMALL_SC["sequence"], **{field: value}))
+    r = _observe(_bundle(), sidecar=sidecar)
+    assert r["status"] == "NO_VERDICT" and "sequence" in r["reason"]
+    with pytest.raises(cap.Refuse, match="sequence"):
+        cap.capture_row(FX, CARRIER, sidecar, "unused", {}, "unused", "unused",
+                        {}, ENV, {})
+
+
+@pytest.mark.parametrize("ab,e", [(0, 375), (375, 0)])
+def test_nc_c_does_not_pass_when_ab_and_leg_e_disagree(ab, e):
+    # 0 PASSes and 375 FAILs the comparator: only one designation can hold
+    base = chorus_baseline_metrics()
+    c = stub_c(base, failing_copy(base), 0, 375)
+    r = aud.nc_c_control("RESOLVED", ab, 375, c, _e(
+        "MEASURED", "NONZERO" if e else "ZERO_OUTPUT_ONLY", e))
+    assert r["status"] == "FAIL"
+    assert r["declared_preroll_blocks"] == ab
+    assert r["leg_e_control"]["declared_preroll_blocks"] == e
+    assert {r["leg_e_control"]["status"], "FAIL" if ab else "PASS"} >= {"PASS", "FAIL"}
+    assert r["boundary_disagreement"] == {"ab_preroll_blocks": ab,
+                                          "leg_e_preroll_blocks": e}

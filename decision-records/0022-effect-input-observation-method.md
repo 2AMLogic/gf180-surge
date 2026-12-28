@@ -68,8 +68,8 @@ a verdict.
    [Slot enum in SurgeStorage.h](https://github.com/surge-synthesizer/surge/blob/58914e59c608ed4384ba6002e44c3465c58b2e71/src/common/SurgeStorage.h#L335-L352),
    [send indices](https://github.com/surge-synthesizer/surge/blob/58914e59c608ed4384ba6002e44c3465c58b2e71/src/common/SurgeSynthesizer.cpp#L4856-L4864),
    [processing loops in SurgeSynthesizer.cpp](https://github.com/surge-synthesizer/surge/blob/58914e59c608ed4384ba6002e44c3465c58b2e71/src/common/SurgeSynthesizer.cpp#L5102-L5178).
-5. **Neutrality.** Tap-on and tap-off outputs in the patched build must be
-   bit-identical. Patched-off and unpatched outputs must also be bit-identical.
+5. **Neutrality.** Tap-on, tap-off, patched-off and unpatched outputs of the
+   one schedule must all be bit-identical. A mismatch makes leg E **BLOCKED**.
    The neutrality record and every observation must name the same row capture,
    tap build and environment (platform, machine and hostname).
 6. **Repeatability source and its limit.** "Repeatable" is this audit's own
@@ -104,6 +104,17 @@ a verdict.
      Differing output without observed settle processing also gives
      **NO_VERDICT**.
    - Missing either the 2- or 375-block observation gives NOT_MEASURED.
+     This applies to explicitly partial data: a bundle declares its `settles`
+     and every instance holds exactly those. An undeclared bundle claims the
+     collector's full 0/2/375 schedule. A record outside the declaration, or
+     missing from it, refuses the bundle. Pilot acceptance needs the full
+     schedule. Identity is checked for every record before any inference.
+   - The capture and neutrality environment must name the CPython and NumPy
+     pins of `oracle/manifest.json`, and the fixture sidecar's sequence ID and
+     digest must match the loaded sequence.
+   - NC-C keeps the A/B-designated control when A/B resolved. If a resolved
+     leg-E boundary differs, the leg-E control is recorded beside it with the
+     disagreement, and NC-C is PASS only if both controls pass.
 8. **Leg separation.** Leg E is recorded beside A0/A/A_early/B/C
    (`row["E_effect_input_observation"]`); it never edits the legacy decision,
    old C numbers or comparator definitions. New results go to a distinct

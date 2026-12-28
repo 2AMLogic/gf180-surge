@@ -1938,12 +1938,32 @@ def nc_c_control(bstat, declared, prod, c, e_inference=None):
                 "under C so the control is designated, not re-run, once a "
                 "boundary resolves" % (bstat, leg_e_status(e_inference)))}
         declared, src = e, "leg E (#372 effect-input observation)"
+    out = dict(_wrong_boundary_control(declared, c), boundary_source=src)
+    e = leg_e_boundary(e_inference)
+    if bstat == "RESOLVED" and e is not None and e != declared:
+        # keep the A/B record; a control that holds for only one of two
+        # disagreeing boundaries has not discriminated anything
+        other = _wrong_boundary_control(e, c)
+        out["leg_e_control"] = dict(
+            other, boundary_source="leg E (#372 effect-input observation)")
+        out["boundary_disagreement"] = {"ab_preroll_blocks": declared,
+                                        "leg_e_preroll_blocks": e}
+        ab_status = out["status"]
+        if other["status"] != "PASS":
+            out["status"] = other["status"]
+        out["reason"] = (
+            "A/B boundary %d and leg-E boundary %d disagree: control under "
+            "A/B is %s, under leg E is %s; PASS needs both"
+            % (declared, e, ab_status, other["status"]))
+    return out
+
+
+def _wrong_boundary_control(declared, c):
     wrong = [k for k, leg in c["legs"].items()
              if leg["silent_preroll_blocks"] != declared]
     res = {k: c["legs"][k]["metrics"]["verdict_class"] for k in wrong}
     ok = bool(wrong) and all(v == "FAIL" for v in res.values())
     return {"status": "PASS" if ok else "FAIL",
-            "boundary_source": src,
             "declared_preroll_blocks": declared,
             "wrong_boundary_verdicts": res,
             "reason": ("every wrong-boundary leg FAILs the declared "
@@ -2300,11 +2320,39 @@ def _check_build(b, tap_identity, what):
             raise AuditRefused(f"{what} {key} differs from the verified tap binary")
 
 
+def manifest_runtime():
+    """The pinned evidence runtime of oracle/manifest.json."""
+    with open(os.path.join(REPO, "oracle", "manifest.json")) as f:
+        pre = json.load(f)["prebuilt"]["linux-x86_64"]
+    return {"python": pre["python"]["version"], "numpy": pre["numpy"]}
+
+
+def check_runtime(env, what):
+    want = manifest_runtime()
+    got = {k: env.get(k) for k in want}
+    if got != want:
+        raise AuditRefused("%s runtime %s is not the oracle/manifest.json "
+                           "pin %s" % (what, got, want))
+
+
+def check_fixture_sequence(sidecar, seq_id):
+    """The sidecar, the row and the committed sequence file must name the
+    same event sequence bytes."""
+    path = os.path.join(REPO, "fixtures", "sequences", seq_id + ".json")
+    want = {"id": seq_id, "sha256": sha256_file(path)}
+    got = sidecar.get("sequence") or {}
+    if {k: got.get(k) for k in want} != want:
+        raise AuditRefused("fixture sidecar sequence %r differs from the "
+                           "loaded sequence %r" % (got, want))
+    return want
+
+
 def _check_env(env, what):
     if not isinstance(env, dict) or not env.get("platform") \
             or not env.get("machine"):
         raise AuditRefused("%s names no environment (platform, machine)"
                            % what)
+    check_runtime(env, what)
 
 
 def _check_capture(record, expected, what):
@@ -2313,10 +2361,13 @@ def _check_capture(record, expected, what):
                            % (what, record.get("capture"), expected))
 
 
+class NeutralityFailed(AuditRefused):
+    """A measured neutrality mismatch: the leg is BLOCKED (#444)."""
+
+
 def validate_tap_neutrality(n, tap_identity, capture):
-    """Both neutrality comparisons must be bit-identical in ONE environment
-    and ONE build: tap-on vs tap-off in the patched build, and patched-off
-    vs unpatched. The record must name the build (the oracle's tap identity)
+    """All four renders of the one schedule must be bit-identical in ONE
+    environment and ONE build: tap-on, tap-off, patched-off and unpatched. The record must name the build (the oracle's tap identity)
     and environment it was measured in."""
     keys = ("tap_on_sha256", "tap_off_sha256", "patched_off_sha256",
             "unpatched_sha256", "environment", "build")
@@ -2329,10 +2380,13 @@ def validate_tap_neutrality(n, tap_identity, capture):
     _check_env(n["environment"], "neutrality record")
     _check_build(n["build"], tap_identity, "neutrality record")
     if n["tap_on_sha256"] != n["tap_off_sha256"]:
-        raise AuditRefused("neutrality FAILED: tap-on differs from tap-off")
+        raise NeutralityFailed("neutrality FAILED: tap-on differs from tap-off")
     if n["patched_off_sha256"] != n["unpatched_sha256"]:
-        raise AuditRefused("neutrality FAILED: patched-off differs from "
-                           "unpatched")
+        raise NeutralityFailed("neutrality FAILED: patched-off differs from "
+                               "unpatched")
+    if n["tap_on_sha256"] != n["unpatched_sha256"]:
+        raise NeutralityFailed("neutrality FAILED: tap-on differs from "
+                               "unpatched")
     return {"status": "PASS", "capture": dict(capture),
             "environment": dict(n["environment"]),
             "build": {k: n["build"][k] for k in TAP_BUILD_KEYS},
@@ -2455,6 +2509,7 @@ def infer_effect_boundary(observations, repeatable, neutrality):
         if o.get("environment") != neutrality.get("environment"):
             return nv("settle %d: observation environment differs from the "
                       "neutrality record's environment" % n)
+    for n, o in sorted(observations.items()):
         if not all(r["in_sha256"] == TAP_SILENT_BLOCK_SHA256
                    for r in o["blocks"] if r["phase"] == "settle"):
             return nv("settle %d: the effect input is not bit-silent during "
@@ -2572,6 +2627,7 @@ def observe_effect_input(carrier, oracle, bundle=None, runner=None,
                    "sidecar_sha256": sidecar_sha256}
         insts = expected_tap_instances(runner, carrier, sidecar)
         blocks = expected_tap_blocks(sidecar)
+        check_fixture_sequence(sidecar, carrier["seq"])
         if not isinstance(bundle, dict):
             raise AuditRefused("capture bundle is not an object")
         for k in TAP_SELF_ATTESTED:
@@ -2587,12 +2643,31 @@ def observe_effect_input(carrier, oracle, bundle=None, runner=None,
             raise AuditRefused("bundle instances %s != inventory slots %s "
                                "(missing or extra effect instance)"
                                % (sorted(got), sorted(want)))
+        # an undeclared bundle claims the collector's full schedule; partial
+        # data (DR-0022) has to say so
+        full = (0,) + E_REQUIRED_SETTLES
+        declared = bundle.get("settles", list(full))
+        if not isinstance(declared, list) or not declared \
+                or any(type(n) is not int or n not in full for n in declared) \
+                or len(set(declared)) != len(declared):
+            raise AuditRefused("bundle declares an invalid settle schedule %r"
+                               % (declared,))
         obs = {}
         for i in insts:
             per = {}
-            for n, rec in (got[str(i["slot"])] or {}).items():
+            records = got[str(i["slot"])] or {}
+            if set(records) != {str(n) for n in declared}:
+                raise AuditRefused("slot %s has settle observations %s, the "
+                                   "declared schedule is %s (incomplete or "
+                                   "undeclared capture)"
+                                   % (i["slot"], sorted(records), declared))
+            for n, rec in records.items():
                 ex = dict(i, settle_blocks=int(n), capture=capture, **blocks)
                 per[int(n)] = validate_tap_observation(rec, ex, tap)
+                if rec["environment"] != bundle["neutrality"]["environment"]:
+                    raise AuditRefused("settle %s: observation environment "
+                                       "differs from the neutrality record's "
+                                       "environment" % n)
                 if int(n) == SETTLE_BLOCKS_FIXTURE and rec["wet_sha256"] != neutrality["sha256"]:
                     raise AuditRefused("fixture observation differs from the tap-on neutrality render")
                 if a0_repeatable(a0) and int(n) in E_REQUIRED_SETTLES:
@@ -2601,8 +2676,11 @@ def observe_effect_input(carrier, oracle, bundle=None, runner=None,
                     if not hashes or any(h != rec["wet_sha256"] for h in hashes):
                         raise AuditRefused(f"capture wet bus differs from A0 {wet} at the fixture event position")
             obs[i["slot"]] = per
+    except NeutralityFailed as e:
+        return dict(base, status="BLOCKED", coverage="refused",
+                    reason="refused: %s" % e)
     except (AuditRefused, KeyError, TypeError, ValueError,
-            AttributeError) as e:
+            AttributeError, OSError) as e:
         return dict(base, status="NO_VERDICT", coverage="refused",
                     reason="refused: %s" % e)
     rep = a0_repeatable(a0)
@@ -2702,6 +2780,8 @@ def cmd_run(args):
         if os.path.commonpath([historical, os.path.realpath(args.out)]) == historical:
             raise AuditRefused("--tap-bundles requires a distinct --out outside the historical audit directory")
     inventory()                       # refuses on an unaudited runner
+    if args.tap_bundles:
+        check_runtime(environment(), "this audit's")
     oracle = oracle_status()
     surgepy = None
     if oracle.get("available"):
