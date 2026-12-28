@@ -1,4 +1,8 @@
 {
+  "batch_binding": {
+    "reason": "the batch run did not execute this plan",
+    "status": "NO_VERDICT"
+  },
   "claim_scope": "reference-vs-reference repeatability under the recorded environment; not a determinism claim, not original-preset support; variants are adapted diagnostic input only",
   "conclusion": null,
   "factors": [
@@ -37473,7 +37477,7 @@
       "xcode": "26.6 (Build 17F113)"
     },
     "provenance_note": "engine_commit, submodules, runtime and environment are copied verbatim from oracle/manifest.json: they describe the pinned oracle build, not the host that wrote this file, and were not re-derived here. They are run evidence only when the transcript also carries returned shard results; a BLOCKED or NOT_RUN transcript used no oracle build at all. script_sha256 is a one-shot historical provenance stamp of this tool's bytes at write time (docs/byte-frozen-sources.md), not a live pin.",
-    "repo_commit": "a14807c24aa4bb80b1ec9eb8f0935fc4faa6917d",
+    "repo_commit": "a51d1b5ebeeaaf94c4d95d98ce1edbfd4d3b15a0",
     "runtime": {
       "block_size_note": "SURGE_COMPILE_BLOCK_SIZE default 32 (src/CMakeLists.txt); process scheduling is per-multiblock via surgepy.processMultiBlock",
       "block_size_samples": 32,
@@ -37503,7 +37507,7 @@
     },
     "sample_rate": 48000,
     "script": "tools/diagnose_carrier_variation.py",
-    "script_sha256": "7a84ce7449935c688ccda51ceb89bedb9da378e0c41b6a3c2186ecdb3cb3cd13",
+    "script_sha256": "cb19ed0e8238d63153280d3cdda3b21c63162ac40ed9441c38cd019ad08aeda5",
     "submodules": [
       {
         "commit": "a8c7c714c7564b9248749e1e8cefcc5ef2b6f0cc",

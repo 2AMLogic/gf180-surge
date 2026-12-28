@@ -175,8 +175,14 @@ batch job records and retained shard observations:
     the historical `drift_all_osc` job ID for the two scene controls. Staging
     validates the selected commit's coordinator, plan and prebuilt artifact.
     The batch wrapper requires a fresh, matching record and a logged SHA-256
-    for each job. The next run needs a fresh staged tree to preserve both
-    original wet references and the historical observations.
+    for each job, and a shard counts as completed only when it holds its
+    control rows or gate/stress observations (and, for the original, its wet
+    references). The coordinator now records the read-back of every render.
+    `assemble` allows a contributing-factor claim only when the plan and every
+    returned file match one batch log. The historical records hold the last
+    read-back only and ran the earlier plan, so `transcript.json` carries
+    `batch_binding: NO_VERDICT`. The next run needs a fresh staged tree to
+    preserve both original wet references and the historical observations.
 - **Provenance of the shard records.** Each shard's `provenance.repo_commit`
   is the batch runner's synthetic local commit of the job tree (2am#6911), by
   design of the route; the submitted commits are `source.repo_commit` in each

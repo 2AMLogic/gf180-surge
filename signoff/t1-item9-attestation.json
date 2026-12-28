@@ -556,7 +556,7 @@
         "role": "testbench",
         "path": "tests/test_diagnose_carrier_variation.py",
         "passed": true,
-        "content_hash": "sha256:aa1ac3fcec12ac713c249684c0e27c1ae1e41c6e1569b334a186515d66727ce6"
+        "content_hash": "sha256:4fad2d0841258e9464586f970019443ff4b85ba950f39a87897e0a98d4172d51"
       },
       {
         "check": "present",
