@@ -138,9 +138,11 @@ def scan_stdout_for_load_failures(stdout, limit=10):
 
     Matched NARROWLY, on both the `$readmem` token and `Unable to open`,
     deliberately NOT on a bare `ERROR:` prefix -- copied from
-    `compare_wt_rtl_model.py`'s measured matcher (issue #188). Reporting a run
-    that did not fail as failed would be a worse defect than the lost reason
-    this matcher exists to recover, so this stays narrow rather than greedy.
+    `compare_wt_rtl_model.py`'s measured matcher (issue #188), which since
+    issue #903 imports this one instead of carrying its own copy. Reporting a
+    run that did not fail as failed would be a worse defect than the lost
+    reason this matcher exists to recover, so this stays narrow rather than
+    greedy.
     """
     hits = []
     for line in _as_text(stdout).splitlines():
