@@ -1,0 +1,3238 @@
+{
+ "environment": {
+  "original": {
+   "hostname": "c5e7cd5eaa53",
+   "machine": "x86_64",
+   "numpy": "1.26.4",
+   "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+   "python": "3.11.16"
+  },
+  "recapture": {
+   "hostname": "loom-crew-1",
+   "machine": "x86_64",
+   "numpy": "1.26.4",
+   "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+   "python": "3.11.16"
+  }
+ },
+ "inputs_sha256": {
+  "artifacts/fixture-v3-recapture/capture-run.json": "d96a85a798f69df1ee0aed321ddc054952d160bda6346288a73fa1256a04c9fb",
+  "artifacts/fixture-v3-recapture/replay/chorus.json": "ed3b17bdca88295e0c4ac379fd16560001d7e4d5707cd5456afbf501e5fd363b",
+  "artifacts/fixture-v3-recapture/replay/fx.json": "9246ab011adb2aca9edccb3b00cf550d6c384e020ab5a62ad420f365a6b15823",
+  "artifacts/fixture-v3-recapture/replay/reverb2.json": "b21933f04c04a3136f4b81d8eeaf8176a893146caaacd4aa38b61b01178f7dcc",
+  "artifacts/fixture-v3/audit.json": "f6e579b2ded4f1a493856f95c79fc471603340b0f6b7c8db4aa95aac7752e02c",
+  "artifacts/fixture-v3/capture-run.json": "88d4714c2fcd23254df59fb31457aed138b1695a0b19c13084089d94083275fb"
+ },
+ "issue": "#908 (retaining and replaying the fixture-v3 effect-tap capture)",
+ "replay_rows_not_compared": [
+  {
+   "carrier": "melon",
+   "leaf": "SXT-028c (fx:Chorus)",
+   "reason": "no committed fixture: the pinned-engine render was REFUSED by its 3x determinism gate (reports/SXT-028c/artifacts/render-refusals.txt)",
+   "status": "NOT_RUN"
+  },
+  {
+   "carrier": "grant_me",
+   "leaf": "SXT-028f (fx:Reverb 2)",
+   "reason": "no committed fixture: the pinned-engine render was REFUSED by its 3x determinism gate (reports/SXT-028f/artifacts/render-refusals.txt)",
+   "status": "NOT_RUN"
+  },
+  {
+   "carrier": "harp",
+   "leaf": "SXT-028f (fx:Reverb 2)",
+   "reason": "no committed fixture: the pinned-engine render was REFUSED by its 3x determinism gate (reports/SXT-028f/artifacts/render-refusals.txt)",
+   "status": "NOT_RUN"
+  },
+  {
+   "carrier": "novuo",
+   "leaf": "SXT-028f (fx:Reverb 2)",
+   "reason": "no committed fixture: the pinned-engine render was REFUSED by its 3x determinism gate (reports/SXT-028f/artifacts/render-refusals.txt)",
+   "status": "NOT_RUN"
+  }
+ ],
+ "rows": {
+  "chorus|alienappears|seq-notes-coverage-v1": {
+   "audit": {
+    "all_compared_fields_same": true,
+    "baseline": {
+     "original": {
+      "committed_verdict_class": "PASS",
+      "state": "STALE"
+     },
+     "recapture": {
+      "committed_verdict_class": "PASS",
+      "state": "STALE"
+     },
+     "same": true
+    },
+    "comparator": {
+     "original": {
+      "by_preroll": {
+       "0": "PASS",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "recapture": {
+      "by_preroll": {
+       "0": "PASS",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "same": true
+    },
+    "coverage": {
+     "original": {
+      "instances": 1,
+      "validated_observations": 3
+     },
+     "recapture": "A,B,C, E (+D diagnostic)"
+    },
+    "escalation": {
+     "original": null,
+     "recapture": null,
+     "routed_to_12": false,
+     "same": true
+    },
+    "invariance": {
+     "original": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "recapture": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "same": true
+    },
+    "leg_e": {
+     "instances_original": 1,
+     "instances_recapture": 1,
+     "instances_same": 1,
+     "per_instance": {
+      "7": {
+       "original": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "reason_same": true,
+       "recapture": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "same": true
+      }
+     },
+     "reasons_same": 1,
+     "same_slots": true
+    },
+    "row_status_recapture": "NO_VERDICT",
+    "statuses": {
+     "boundary": {
+      "original": "UNRESOLVED",
+      "recapture": "UNRESOLVED",
+      "same": true
+     },
+     "leg_e_runner_verdict": {
+      "original": "NO_VERDICT",
+      "recapture": "NO_VERDICT",
+      "same": true
+     },
+     "nc_c_control": {
+      "original": "NOT_RUN",
+      "recapture": "NOT_RUN",
+      "same": true
+     }
+    }
+   },
+   "capture": {
+    "bundle": {
+     "original": {
+      "bytes": 7409430,
+      "sha256": "776d67bf303c15a9f78a51af90a555df8c6e1efc4e5f0247d6c46b0fec19a443"
+     },
+     "recapture": {
+      "bytes": 7409460,
+      "sha256": "14468d8d68fa14b85b53d30f38b5289903f40667f1e8ae55bed1dd9d41354442"
+     },
+     "sha256_same": false
+    },
+    "engine_fx_slots_seen": {
+     "original": [
+      6,
+      7
+     ],
+     "recapture": [
+      6,
+      7
+     ]
+    },
+    "fixture_schedule_diagnostic": {
+     "original": {
+      "committed_wet_sha256": "3bfbc5f1546e52ed2c3e1922e537f0fcfd1157001b964611ecb0a89e14899ab6",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "3bfbc5f1546e52ed2c3e1922e537f0fcfd1157001b964611ecb0a89e14899ab6"
+     },
+     "recapture": {
+      "committed_wet_sha256": "3bfbc5f1546e52ed2c3e1922e537f0fcfd1157001b964611ecb0a89e14899ab6",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "3bfbc5f1546e52ed2c3e1922e537f0fcfd1157001b964611ecb0a89e14899ab6"
+     },
+     "same": true
+    },
+    "instance_identity_same": true,
+    "neutrality": {
+     "four_way_equal_original": true,
+     "four_way_equal_recapture": true,
+     "original": {
+      "patched_off_sha256": "3bfbc5f1546e52ed2c3e1922e537f0fcfd1157001b964611ecb0a89e14899ab6",
+      "tap_off_sha256": "3bfbc5f1546e52ed2c3e1922e537f0fcfd1157001b964611ecb0a89e14899ab6",
+      "tap_on_sha256": "3bfbc5f1546e52ed2c3e1922e537f0fcfd1157001b964611ecb0a89e14899ab6",
+      "unpatched_sha256": "3bfbc5f1546e52ed2c3e1922e537f0fcfd1157001b964611ecb0a89e14899ab6"
+     },
+     "recapture": {
+      "patched_off_sha256": "3bfbc5f1546e52ed2c3e1922e537f0fcfd1157001b964611ecb0a89e14899ab6",
+      "tap_off_sha256": "3bfbc5f1546e52ed2c3e1922e537f0fcfd1157001b964611ecb0a89e14899ab6",
+      "tap_on_sha256": "3bfbc5f1546e52ed2c3e1922e537f0fcfd1157001b964611ecb0a89e14899ab6",
+      "unpatched_sha256": "3bfbc5f1546e52ed2c3e1922e537f0fcfd1157001b964611ecb0a89e14899ab6"
+     },
+     "same": true
+    },
+    "observations": {
+     "differing": [],
+     "original": 3,
+     "recapture": 3,
+     "same": 3
+    },
+    "sidecar_sha256": {
+     "original": "87cab60cb2da549967b2b7d9155e81f46feb8932abd5d1df63f57fd44e646a00",
+     "recapture": "87cab60cb2da549967b2b7d9155e81f46feb8932abd5d1df63f57fd44e646a00",
+     "same": true
+    }
+   },
+   "present": {
+    "original_audit": true,
+    "original_capture": true,
+    "recapture_audit": true,
+    "recapture_capture": true
+   }
+  },
+  "chorus|alienappears|seq-poly-8-v1": {
+   "audit": {
+    "all_compared_fields_same": true,
+    "baseline": {
+     "original": {
+      "committed_verdict_class": "PASS",
+      "state": "STALE"
+     },
+     "recapture": {
+      "committed_verdict_class": "PASS",
+      "state": "STALE"
+     },
+     "same": true
+    },
+    "comparator": {
+     "original": {
+      "by_preroll": {
+       "0": "PASS",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "recapture": {
+      "by_preroll": {
+       "0": "PASS",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "same": true
+    },
+    "coverage": {
+     "original": {
+      "instances": 1,
+      "validated_observations": 3
+     },
+     "recapture": "A,B,C, E (+D diagnostic)"
+    },
+    "escalation": {
+     "original": null,
+     "recapture": null,
+     "routed_to_12": false,
+     "same": true
+    },
+    "invariance": {
+     "original": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "recapture": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "same": true
+    },
+    "leg_e": {
+     "instances_original": 1,
+     "instances_recapture": 1,
+     "instances_same": 1,
+     "per_instance": {
+      "7": {
+       "original": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "reason_same": true,
+       "recapture": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "same": true
+      }
+     },
+     "reasons_same": 1,
+     "same_slots": true
+    },
+    "row_status_recapture": "NO_VERDICT",
+    "statuses": {
+     "boundary": {
+      "original": "UNRESOLVED",
+      "recapture": "UNRESOLVED",
+      "same": true
+     },
+     "leg_e_runner_verdict": {
+      "original": "NO_VERDICT",
+      "recapture": "NO_VERDICT",
+      "same": true
+     },
+     "nc_c_control": {
+      "original": "NOT_RUN",
+      "recapture": "NOT_RUN",
+      "same": true
+     }
+    }
+   },
+   "capture": {
+    "bundle": {
+     "original": {
+      "bytes": 4844390,
+      "sha256": "f2702f57534112d85a19ece66bb15b3509e62da963860b50b684e2c05bed78bf"
+     },
+     "recapture": {
+      "bytes": 4844420,
+      "sha256": "0314b16cb6881acb76708a7cb1c764b12397c257bb4df535b61a94f55fd8ddd6"
+     },
+     "sha256_same": false
+    },
+    "engine_fx_slots_seen": {
+     "original": [
+      6,
+      7
+     ],
+     "recapture": [
+      6,
+      7
+     ]
+    },
+    "fixture_schedule_diagnostic": {
+     "original": {
+      "committed_wet_sha256": "bb5a40759315561ee690ef15a722dd50fbdcdae019959bc0486e7ef84f96541f",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "bb5a40759315561ee690ef15a722dd50fbdcdae019959bc0486e7ef84f96541f"
+     },
+     "recapture": {
+      "committed_wet_sha256": "bb5a40759315561ee690ef15a722dd50fbdcdae019959bc0486e7ef84f96541f",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "bb5a40759315561ee690ef15a722dd50fbdcdae019959bc0486e7ef84f96541f"
+     },
+     "same": true
+    },
+    "instance_identity_same": true,
+    "neutrality": {
+     "four_way_equal_original": true,
+     "four_way_equal_recapture": true,
+     "original": {
+      "patched_off_sha256": "bb5a40759315561ee690ef15a722dd50fbdcdae019959bc0486e7ef84f96541f",
+      "tap_off_sha256": "bb5a40759315561ee690ef15a722dd50fbdcdae019959bc0486e7ef84f96541f",
+      "tap_on_sha256": "bb5a40759315561ee690ef15a722dd50fbdcdae019959bc0486e7ef84f96541f",
+      "unpatched_sha256": "bb5a40759315561ee690ef15a722dd50fbdcdae019959bc0486e7ef84f96541f"
+     },
+     "recapture": {
+      "patched_off_sha256": "bb5a40759315561ee690ef15a722dd50fbdcdae019959bc0486e7ef84f96541f",
+      "tap_off_sha256": "bb5a40759315561ee690ef15a722dd50fbdcdae019959bc0486e7ef84f96541f",
+      "tap_on_sha256": "bb5a40759315561ee690ef15a722dd50fbdcdae019959bc0486e7ef84f96541f",
+      "unpatched_sha256": "bb5a40759315561ee690ef15a722dd50fbdcdae019959bc0486e7ef84f96541f"
+     },
+     "same": true
+    },
+    "observations": {
+     "differing": [],
+     "original": 3,
+     "recapture": 3,
+     "same": 3
+    },
+    "sidecar_sha256": {
+     "original": "8d6d413ee83d0308ad30ea0e01540500af87c39d65912dbfb728bfc915e2fbb4",
+     "recapture": "8d6d413ee83d0308ad30ea0e01540500af87c39d65912dbfb728bfc915e2fbb4",
+     "same": true
+    }
+   },
+   "present": {
+    "original_audit": true,
+    "original_capture": true,
+    "recapture_audit": true,
+    "recapture_capture": true
+   }
+  },
+  "chorus|fmcombo|seq-notes-coverage-v1": {
+   "audit": {
+    "all_compared_fields_same": true,
+    "baseline": {
+     "original": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "recapture": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "same": true
+    },
+    "comparator": {
+     "original": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "recapture": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "same": true
+    },
+    "coverage": {
+     "original": {
+      "instances": 1,
+      "validated_observations": 3
+     },
+     "recapture": "A,B,C, E (+D diagnostic)"
+    },
+    "escalation": {
+     "original": null,
+     "recapture": null,
+     "routed_to_12": false,
+     "same": true
+    },
+    "invariance": {
+     "original": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "recapture": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "same": true
+    },
+    "leg_e": {
+     "instances_original": 1,
+     "instances_recapture": 1,
+     "instances_same": 1,
+     "per_instance": {
+      "1": {
+       "original": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "reason_same": true,
+       "recapture": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "same": true
+      }
+     },
+     "reasons_same": 1,
+     "same_slots": true
+    },
+    "row_status_recapture": "NO_VERDICT",
+    "statuses": {
+     "boundary": {
+      "original": "UNRESOLVED",
+      "recapture": "UNRESOLVED",
+      "same": true
+     },
+     "leg_e_runner_verdict": {
+      "original": "NO_VERDICT",
+      "recapture": "NO_VERDICT",
+      "same": true
+     },
+     "nc_c_control": {
+      "original": "NOT_RUN",
+      "recapture": "NOT_RUN",
+      "same": true
+     }
+    }
+   },
+   "capture": {
+    "bundle": {
+     "original": {
+      "bytes": 7409390,
+      "sha256": "2417b785a9972fc1944a1624907ce44daacdb0828fd3b53ebc724706a9c56849"
+     },
+     "recapture": {
+      "bytes": 7409420,
+      "sha256": "ca7059809d7cd0cfae2278a28dfd2fcab6bad2ba3ccbec9de2e4f53392a901fe"
+     },
+     "sha256_same": false
+    },
+    "engine_fx_slots_seen": {
+     "original": [
+      0,
+      1
+     ],
+     "recapture": [
+      0,
+      1
+     ]
+    },
+    "fixture_schedule_diagnostic": {
+     "original": {
+      "committed_wet_sha256": "db77a80a0ddaba21494974cb9d3c71ecd19b3f9ccc674f196c24b1d93a1f5c78",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "db77a80a0ddaba21494974cb9d3c71ecd19b3f9ccc674f196c24b1d93a1f5c78"
+     },
+     "recapture": {
+      "committed_wet_sha256": "db77a80a0ddaba21494974cb9d3c71ecd19b3f9ccc674f196c24b1d93a1f5c78",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "db77a80a0ddaba21494974cb9d3c71ecd19b3f9ccc674f196c24b1d93a1f5c78"
+     },
+     "same": true
+    },
+    "instance_identity_same": true,
+    "neutrality": {
+     "four_way_equal_original": true,
+     "four_way_equal_recapture": true,
+     "original": {
+      "patched_off_sha256": "db77a80a0ddaba21494974cb9d3c71ecd19b3f9ccc674f196c24b1d93a1f5c78",
+      "tap_off_sha256": "db77a80a0ddaba21494974cb9d3c71ecd19b3f9ccc674f196c24b1d93a1f5c78",
+      "tap_on_sha256": "db77a80a0ddaba21494974cb9d3c71ecd19b3f9ccc674f196c24b1d93a1f5c78",
+      "unpatched_sha256": "db77a80a0ddaba21494974cb9d3c71ecd19b3f9ccc674f196c24b1d93a1f5c78"
+     },
+     "recapture": {
+      "patched_off_sha256": "db77a80a0ddaba21494974cb9d3c71ecd19b3f9ccc674f196c24b1d93a1f5c78",
+      "tap_off_sha256": "db77a80a0ddaba21494974cb9d3c71ecd19b3f9ccc674f196c24b1d93a1f5c78",
+      "tap_on_sha256": "db77a80a0ddaba21494974cb9d3c71ecd19b3f9ccc674f196c24b1d93a1f5c78",
+      "unpatched_sha256": "db77a80a0ddaba21494974cb9d3c71ecd19b3f9ccc674f196c24b1d93a1f5c78"
+     },
+     "same": true
+    },
+    "observations": {
+     "differing": [],
+     "original": 3,
+     "recapture": 3,
+     "same": 3
+    },
+    "sidecar_sha256": {
+     "original": "f1efb45e0fbfa0a6675de9671752e51581322d4f3fade5f6e842ea7c6ff879b2",
+     "recapture": "f1efb45e0fbfa0a6675de9671752e51581322d4f3fade5f6e842ea7c6ff879b2",
+     "same": true
+    }
+   },
+   "present": {
+    "original_audit": true,
+    "original_capture": true,
+    "recapture_audit": true,
+    "recapture_capture": true
+   }
+  },
+  "chorus|fmcombo|seq-poly-8-v1": {
+   "audit": {
+    "all_compared_fields_same": true,
+    "baseline": {
+     "original": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "recapture": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "same": true
+    },
+    "comparator": {
+     "original": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "recapture": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "same": true
+    },
+    "coverage": {
+     "original": {
+      "instances": 1,
+      "validated_observations": 3
+     },
+     "recapture": "A,B,C, E (+D diagnostic)"
+    },
+    "escalation": {
+     "original": null,
+     "recapture": null,
+     "routed_to_12": false,
+     "same": true
+    },
+    "invariance": {
+     "original": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "recapture": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "same": true
+    },
+    "leg_e": {
+     "instances_original": 1,
+     "instances_recapture": 1,
+     "instances_same": 1,
+     "per_instance": {
+      "1": {
+       "original": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "reason_same": true,
+       "recapture": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "same": true
+      }
+     },
+     "reasons_same": 1,
+     "same_slots": true
+    },
+    "row_status_recapture": "NO_VERDICT",
+    "statuses": {
+     "boundary": {
+      "original": "UNRESOLVED",
+      "recapture": "UNRESOLVED",
+      "same": true
+     },
+     "leg_e_runner_verdict": {
+      "original": "NO_VERDICT",
+      "recapture": "NO_VERDICT",
+      "same": true
+     },
+     "nc_c_control": {
+      "original": "NOT_RUN",
+      "recapture": "NOT_RUN",
+      "same": true
+     }
+    }
+   },
+   "capture": {
+    "bundle": {
+     "original": {
+      "bytes": 4844350,
+      "sha256": "76134ff294d195ed33c90e26c8268d5196520369aa906416e5c0264c2ebbd79b"
+     },
+     "recapture": {
+      "bytes": 4844380,
+      "sha256": "3c66138081f0e3928d502cf1f3057200d86325bfe97d0d02e7ea795e69e616b0"
+     },
+     "sha256_same": false
+    },
+    "engine_fx_slots_seen": {
+     "original": [
+      0,
+      1
+     ],
+     "recapture": [
+      0,
+      1
+     ]
+    },
+    "fixture_schedule_diagnostic": {
+     "original": {
+      "committed_wet_sha256": "44c673ea0c5c1f5f503cc9805bff30f6589ed98d9e08084df50cda145648c7bb",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "44c673ea0c5c1f5f503cc9805bff30f6589ed98d9e08084df50cda145648c7bb"
+     },
+     "recapture": {
+      "committed_wet_sha256": "44c673ea0c5c1f5f503cc9805bff30f6589ed98d9e08084df50cda145648c7bb",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "44c673ea0c5c1f5f503cc9805bff30f6589ed98d9e08084df50cda145648c7bb"
+     },
+     "same": true
+    },
+    "instance_identity_same": true,
+    "neutrality": {
+     "four_way_equal_original": true,
+     "four_way_equal_recapture": true,
+     "original": {
+      "patched_off_sha256": "44c673ea0c5c1f5f503cc9805bff30f6589ed98d9e08084df50cda145648c7bb",
+      "tap_off_sha256": "44c673ea0c5c1f5f503cc9805bff30f6589ed98d9e08084df50cda145648c7bb",
+      "tap_on_sha256": "44c673ea0c5c1f5f503cc9805bff30f6589ed98d9e08084df50cda145648c7bb",
+      "unpatched_sha256": "44c673ea0c5c1f5f503cc9805bff30f6589ed98d9e08084df50cda145648c7bb"
+     },
+     "recapture": {
+      "patched_off_sha256": "44c673ea0c5c1f5f503cc9805bff30f6589ed98d9e08084df50cda145648c7bb",
+      "tap_off_sha256": "44c673ea0c5c1f5f503cc9805bff30f6589ed98d9e08084df50cda145648c7bb",
+      "tap_on_sha256": "44c673ea0c5c1f5f503cc9805bff30f6589ed98d9e08084df50cda145648c7bb",
+      "unpatched_sha256": "44c673ea0c5c1f5f503cc9805bff30f6589ed98d9e08084df50cda145648c7bb"
+     },
+     "same": true
+    },
+    "observations": {
+     "differing": [],
+     "original": 3,
+     "recapture": 3,
+     "same": 3
+    },
+    "sidecar_sha256": {
+     "original": "3f764d7768b1353c561025b931c6bc3c80df220b13e08689aa4328bc6dc844f7",
+     "recapture": "3f764d7768b1353c561025b931c6bc3c80df220b13e08689aa4328bc6dc844f7",
+     "same": true
+    }
+   },
+   "present": {
+    "original_audit": true,
+    "original_capture": true,
+    "recapture_audit": true,
+    "recapture_capture": true
+   }
+  },
+  "chorus|fmtwang2|seq-notes-coverage-v1": {
+   "audit": {
+    "all_compared_fields_same": true,
+    "baseline": {
+     "original": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "recapture": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "same": true
+    },
+    "comparator": {
+     "original": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "recapture": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "same": true
+    },
+    "coverage": {
+     "original": {
+      "instances": 1,
+      "validated_observations": 3
+     },
+     "recapture": "A,B,C, E (+D diagnostic)"
+    },
+    "escalation": {
+     "original": null,
+     "recapture": null,
+     "routed_to_12": false,
+     "same": true
+    },
+    "invariance": {
+     "original": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "recapture": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "same": true
+    },
+    "leg_e": {
+     "instances_original": 1,
+     "instances_recapture": 1,
+     "instances_same": 1,
+     "per_instance": {
+      "0": {
+       "original": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "reason_same": true,
+       "recapture": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "same": true
+      }
+     },
+     "reasons_same": 1,
+     "same_slots": true
+    },
+    "row_status_recapture": "NO_VERDICT",
+    "statuses": {
+     "boundary": {
+      "original": "UNRESOLVED",
+      "recapture": "UNRESOLVED",
+      "same": true
+     },
+     "leg_e_runner_verdict": {
+      "original": "NO_VERDICT",
+      "recapture": "NO_VERDICT",
+      "same": true
+     },
+     "nc_c_control": {
+      "original": "NOT_RUN",
+      "recapture": "NOT_RUN",
+      "same": true
+     }
+    }
+   },
+   "capture": {
+    "bundle": {
+     "original": {
+      "bytes": 7409350,
+      "sha256": "cc90c81e0737b83bf9cf83e96bf6462e8f154a5a979026cf15a4c5989692e2a1"
+     },
+     "recapture": {
+      "bytes": 7409380,
+      "sha256": "074e30bb84ea31110643aefe5d1a24887bff37845cf822ce71fadfbe8b04a6c0"
+     },
+     "sha256_same": false
+    },
+    "engine_fx_slots_seen": {
+     "original": [
+      0
+     ],
+     "recapture": [
+      0
+     ]
+    },
+    "fixture_schedule_diagnostic": {
+     "original": {
+      "committed_wet_sha256": "e39b8ed93aa0a49fef3a9c6c7b52d588852a3d1308f0da7a76cfb567b5722868",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "e39b8ed93aa0a49fef3a9c6c7b52d588852a3d1308f0da7a76cfb567b5722868"
+     },
+     "recapture": {
+      "committed_wet_sha256": "e39b8ed93aa0a49fef3a9c6c7b52d588852a3d1308f0da7a76cfb567b5722868",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "e39b8ed93aa0a49fef3a9c6c7b52d588852a3d1308f0da7a76cfb567b5722868"
+     },
+     "same": true
+    },
+    "instance_identity_same": true,
+    "neutrality": {
+     "four_way_equal_original": true,
+     "four_way_equal_recapture": true,
+     "original": {
+      "patched_off_sha256": "e39b8ed93aa0a49fef3a9c6c7b52d588852a3d1308f0da7a76cfb567b5722868",
+      "tap_off_sha256": "e39b8ed93aa0a49fef3a9c6c7b52d588852a3d1308f0da7a76cfb567b5722868",
+      "tap_on_sha256": "e39b8ed93aa0a49fef3a9c6c7b52d588852a3d1308f0da7a76cfb567b5722868",
+      "unpatched_sha256": "e39b8ed93aa0a49fef3a9c6c7b52d588852a3d1308f0da7a76cfb567b5722868"
+     },
+     "recapture": {
+      "patched_off_sha256": "e39b8ed93aa0a49fef3a9c6c7b52d588852a3d1308f0da7a76cfb567b5722868",
+      "tap_off_sha256": "e39b8ed93aa0a49fef3a9c6c7b52d588852a3d1308f0da7a76cfb567b5722868",
+      "tap_on_sha256": "e39b8ed93aa0a49fef3a9c6c7b52d588852a3d1308f0da7a76cfb567b5722868",
+      "unpatched_sha256": "e39b8ed93aa0a49fef3a9c6c7b52d588852a3d1308f0da7a76cfb567b5722868"
+     },
+     "same": true
+    },
+    "observations": {
+     "differing": [],
+     "original": 3,
+     "recapture": 3,
+     "same": 3
+    },
+    "sidecar_sha256": {
+     "original": "0596e7de3caa3bfdc0d3bced9b4bbf2f287ff0135803250565b5ed8ef5e49b3a",
+     "recapture": "0596e7de3caa3bfdc0d3bced9b4bbf2f287ff0135803250565b5ed8ef5e49b3a",
+     "same": true
+    }
+   },
+   "present": {
+    "original_audit": true,
+    "original_capture": true,
+    "recapture_audit": true,
+    "recapture_capture": true
+   }
+  },
+  "chorus|fmtwang2|seq-poly-8-v1": {
+   "audit": {
+    "all_compared_fields_same": true,
+    "baseline": {
+     "original": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "recapture": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "same": true
+    },
+    "comparator": {
+     "original": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "recapture": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "same": true
+    },
+    "coverage": {
+     "original": {
+      "instances": 1,
+      "validated_observations": 3
+     },
+     "recapture": "A,B,C, E (+D diagnostic)"
+    },
+    "escalation": {
+     "original": null,
+     "recapture": null,
+     "routed_to_12": false,
+     "same": true
+    },
+    "invariance": {
+     "original": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "recapture": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "same": true
+    },
+    "leg_e": {
+     "instances_original": 1,
+     "instances_recapture": 1,
+     "instances_same": 1,
+     "per_instance": {
+      "0": {
+       "original": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "reason_same": true,
+       "recapture": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "same": true
+      }
+     },
+     "reasons_same": 1,
+     "same_slots": true
+    },
+    "row_status_recapture": "NO_VERDICT",
+    "statuses": {
+     "boundary": {
+      "original": "UNRESOLVED",
+      "recapture": "UNRESOLVED",
+      "same": true
+     },
+     "leg_e_runner_verdict": {
+      "original": "NO_VERDICT",
+      "recapture": "NO_VERDICT",
+      "same": true
+     },
+     "nc_c_control": {
+      "original": "NOT_RUN",
+      "recapture": "NOT_RUN",
+      "same": true
+     }
+    }
+   },
+   "capture": {
+    "bundle": {
+     "original": {
+      "bytes": 4844352,
+      "sha256": "995d4bb64149e997f87c21ae245f10b67b762afd7cbbf0d45ab7e1968a7ffabc"
+     },
+     "recapture": {
+      "bytes": 4844382,
+      "sha256": "e0823b95acfba8b0290f79cda16ee90dc44759e84e5456d16ac8ba8c423cd8d4"
+     },
+     "sha256_same": false
+    },
+    "engine_fx_slots_seen": {
+     "original": [
+      0
+     ],
+     "recapture": [
+      0
+     ]
+    },
+    "fixture_schedule_diagnostic": {
+     "original": {
+      "committed_wet_sha256": "06b45d06d17f8054dfc766ac437b447340ac5b734ad5e05fd1ccbb22ee8ed568",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "06b45d06d17f8054dfc766ac437b447340ac5b734ad5e05fd1ccbb22ee8ed568"
+     },
+     "recapture": {
+      "committed_wet_sha256": "06b45d06d17f8054dfc766ac437b447340ac5b734ad5e05fd1ccbb22ee8ed568",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "06b45d06d17f8054dfc766ac437b447340ac5b734ad5e05fd1ccbb22ee8ed568"
+     },
+     "same": true
+    },
+    "instance_identity_same": true,
+    "neutrality": {
+     "four_way_equal_original": true,
+     "four_way_equal_recapture": true,
+     "original": {
+      "patched_off_sha256": "06b45d06d17f8054dfc766ac437b447340ac5b734ad5e05fd1ccbb22ee8ed568",
+      "tap_off_sha256": "06b45d06d17f8054dfc766ac437b447340ac5b734ad5e05fd1ccbb22ee8ed568",
+      "tap_on_sha256": "06b45d06d17f8054dfc766ac437b447340ac5b734ad5e05fd1ccbb22ee8ed568",
+      "unpatched_sha256": "06b45d06d17f8054dfc766ac437b447340ac5b734ad5e05fd1ccbb22ee8ed568"
+     },
+     "recapture": {
+      "patched_off_sha256": "06b45d06d17f8054dfc766ac437b447340ac5b734ad5e05fd1ccbb22ee8ed568",
+      "tap_off_sha256": "06b45d06d17f8054dfc766ac437b447340ac5b734ad5e05fd1ccbb22ee8ed568",
+      "tap_on_sha256": "06b45d06d17f8054dfc766ac437b447340ac5b734ad5e05fd1ccbb22ee8ed568",
+      "unpatched_sha256": "06b45d06d17f8054dfc766ac437b447340ac5b734ad5e05fd1ccbb22ee8ed568"
+     },
+     "same": true
+    },
+    "observations": {
+     "differing": [],
+     "original": 3,
+     "recapture": 3,
+     "same": 3
+    },
+    "sidecar_sha256": {
+     "original": "618e73cfe36205f7fa0fd0e7b23504158f2eaeab1f0cc128626bbcbd0f75c063",
+     "recapture": "618e73cfe36205f7fa0fd0e7b23504158f2eaeab1f0cc128626bbcbd0f75c063",
+     "same": true
+    }
+   },
+   "present": {
+    "original_audit": true,
+    "original_capture": true,
+    "recapture_audit": true,
+    "recapture_capture": true
+   }
+  },
+  "fx|dexie|seq-notes-coverage-v1": {
+   "audit": {
+    "all_compared_fields_same": true,
+    "baseline": {
+     "original": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "recapture": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "same": true
+    },
+    "comparator": {
+     "original": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "recapture": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "same": true
+    },
+    "coverage": {
+     "original": {
+      "instances": 1,
+      "validated_observations": 3
+     },
+     "recapture": "A,B,C, E (+D diagnostic)"
+    },
+    "escalation": {
+     "original": null,
+     "recapture": null,
+     "routed_to_12": false,
+     "same": true
+    },
+    "invariance": {
+     "original": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      }
+     },
+     "recapture": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      }
+     },
+     "same": true
+    },
+    "leg_e": {
+     "instances_original": 1,
+     "instances_recapture": 1,
+     "instances_same": 1,
+     "per_instance": {
+      "0": {
+       "original": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "reason_same": true,
+       "recapture": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "same": true
+      }
+     },
+     "reasons_same": 1,
+     "same_slots": true
+    },
+    "row_status_recapture": "NO_VERDICT",
+    "statuses": {
+     "boundary": {
+      "original": "UNRESOLVED",
+      "recapture": "UNRESOLVED",
+      "same": true
+     },
+     "leg_e_runner_verdict": {
+      "original": "NO_VERDICT",
+      "recapture": "NO_VERDICT",
+      "same": true
+     },
+     "nc_c_control": {
+      "original": "NOT_RUN",
+      "recapture": "NOT_RUN",
+      "same": true
+     }
+    }
+   },
+   "capture": {
+    "bundle": {
+     "original": {
+      "bytes": 7409378,
+      "sha256": "10f31283d869d4ebe0a9e5a50ac6d065405142b94dcd41baa6502ee13710ccd6"
+     },
+     "recapture": {
+      "bytes": 7409408,
+      "sha256": "b505ddfccb07b8de3e8f66a7c278a1aeaad828584c5fe1db8231ccb63df6d064"
+     },
+     "sha256_same": false
+    },
+    "engine_fx_slots_seen": {
+     "original": [
+      0
+     ],
+     "recapture": [
+      0
+     ]
+    },
+    "fixture_schedule_diagnostic": {
+     "original": {
+      "committed_wet_sha256": "948025c23e4b114798f46d53a041f2697b7d13f032eca192df423452971d4a61",
+      "unpatched_reproduces_committed_fixture": false,
+      "unpatched_sha256": "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9"
+     },
+     "recapture": {
+      "committed_wet_sha256": "948025c23e4b114798f46d53a041f2697b7d13f032eca192df423452971d4a61",
+      "unpatched_reproduces_committed_fixture": false,
+      "unpatched_sha256": "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9"
+     },
+     "same": true
+    },
+    "instance_identity_same": true,
+    "neutrality": {
+     "four_way_equal_original": true,
+     "four_way_equal_recapture": true,
+     "original": {
+      "patched_off_sha256": "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9",
+      "tap_off_sha256": "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9",
+      "tap_on_sha256": "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9",
+      "unpatched_sha256": "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9"
+     },
+     "recapture": {
+      "patched_off_sha256": "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9",
+      "tap_off_sha256": "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9",
+      "tap_on_sha256": "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9",
+      "unpatched_sha256": "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9"
+     },
+     "same": true
+    },
+    "observations": {
+     "differing": [],
+     "original": 3,
+     "recapture": 3,
+     "same": 3
+    },
+    "sidecar_sha256": {
+     "original": "46e2d944600b707ca16e73e087f6b21ad3f54cb19f64541daade145083bd893c",
+     "recapture": "46e2d944600b707ca16e73e087f6b21ad3f54cb19f64541daade145083bd893c",
+     "same": true
+    }
+   },
+   "present": {
+    "original_audit": true,
+    "original_capture": true,
+    "recapture_audit": true,
+    "recapture_capture": true
+   }
+  },
+  "fx|fm_bass_1|seq-notes-coverage-v1": {
+   "audit": {
+    "all_compared_fields_same": true,
+    "baseline": {
+     "original": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "recapture": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "same": true
+    },
+    "comparator": {
+     "original": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "recapture": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "same": true
+    },
+    "coverage": {
+     "original": {
+      "instances": 1,
+      "validated_observations": 3
+     },
+     "recapture": "A,B,C, E (+D diagnostic)"
+    },
+    "escalation": {
+     "original": null,
+     "recapture": null,
+     "routed_to_12": false,
+     "same": true
+    },
+    "invariance": {
+     "original": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "recapture": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "same": true
+    },
+    "leg_e": {
+     "instances_original": 1,
+     "instances_recapture": 1,
+     "instances_same": 1,
+     "per_instance": {
+      "0": {
+       "original": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "reason_same": true,
+       "recapture": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "same": true
+      }
+     },
+     "reasons_same": 1,
+     "same_slots": true
+    },
+    "row_status_recapture": "NO_VERDICT",
+    "statuses": {
+     "boundary": {
+      "original": "UNRESOLVED",
+      "recapture": "UNRESOLVED",
+      "same": true
+     },
+     "leg_e_runner_verdict": {
+      "original": "NO_VERDICT",
+      "recapture": "NO_VERDICT",
+      "same": true
+     },
+     "nc_c_control": {
+      "original": "NOT_RUN",
+      "recapture": "NOT_RUN",
+      "same": true
+     }
+    }
+   },
+   "capture": {
+    "bundle": {
+     "original": {
+      "bytes": 7400713,
+      "sha256": "8849ec3439a13294e6099959293a64eba3fb47d3ef526208ed2eb64dc0791af4"
+     },
+     "recapture": {
+      "bytes": 7400743,
+      "sha256": "4fe70178369e73e95e150eaca8d3ec0dcd3b7ce7951adbd8dca249ead6d55aba"
+     },
+     "sha256_same": false
+    },
+    "engine_fx_slots_seen": {
+     "original": [
+      0
+     ],
+     "recapture": [
+      0
+     ]
+    },
+    "fixture_schedule_diagnostic": {
+     "original": {
+      "committed_wet_sha256": "05ef64aff22f1798224f77d423deba157d1c54aa21bca5dac7515195fdfb5ca2",
+      "unpatched_reproduces_committed_fixture": false,
+      "unpatched_sha256": "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa"
+     },
+     "recapture": {
+      "committed_wet_sha256": "05ef64aff22f1798224f77d423deba157d1c54aa21bca5dac7515195fdfb5ca2",
+      "unpatched_reproduces_committed_fixture": false,
+      "unpatched_sha256": "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa"
+     },
+     "same": true
+    },
+    "instance_identity_same": true,
+    "neutrality": {
+     "four_way_equal_original": true,
+     "four_way_equal_recapture": true,
+     "original": {
+      "patched_off_sha256": "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa",
+      "tap_off_sha256": "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa",
+      "tap_on_sha256": "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa",
+      "unpatched_sha256": "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa"
+     },
+     "recapture": {
+      "patched_off_sha256": "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa",
+      "tap_off_sha256": "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa",
+      "tap_on_sha256": "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa",
+      "unpatched_sha256": "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa"
+     },
+     "same": true
+    },
+    "observations": {
+     "differing": [],
+     "original": 3,
+     "recapture": 3,
+     "same": 3
+    },
+    "sidecar_sha256": {
+     "original": "a563a94fb7606d0f315cc0c645925a95678dac1d2c7fb5df1163d2c162561c4b",
+     "recapture": "a563a94fb7606d0f315cc0c645925a95678dac1d2c7fb5df1163d2c162561c4b",
+     "same": true
+    }
+   },
+   "present": {
+    "original_audit": true,
+    "original_capture": true,
+    "recapture_audit": true,
+    "recapture_capture": true
+   }
+  },
+  "fx|metallic|seq-notes-coverage-v1": {
+   "audit": {
+    "all_compared_fields_same": true,
+    "baseline": {
+     "original": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "recapture": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "same": true
+    },
+    "comparator": {
+     "original": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "recapture": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "same": true
+    },
+    "coverage": {
+     "original": {
+      "instances": 2,
+      "validated_observations": 6
+     },
+     "recapture": "A,B,C, E (+D diagnostic)"
+    },
+    "escalation": {
+     "original": null,
+     "recapture": null,
+     "routed_to_12": false,
+     "same": true
+    },
+    "invariance": {
+     "original": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "recapture": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "same": true
+    },
+    "leg_e": {
+     "instances_original": 2,
+     "instances_recapture": 2,
+     "instances_same": 2,
+     "per_instance": {
+      "0": {
+       "original": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "reason_same": true,
+       "recapture": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "same": true
+      },
+      "4": {
+       "original": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "reason_same": true,
+       "recapture": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "same": true
+      }
+     },
+     "reasons_same": 2,
+     "same_slots": true
+    },
+    "row_status_recapture": "NO_VERDICT",
+    "statuses": {
+     "boundary": {
+      "original": "UNRESOLVED",
+      "recapture": "UNRESOLVED",
+      "same": true
+     },
+     "leg_e_runner_verdict": {
+      "original": "NO_VERDICT",
+      "recapture": "NO_VERDICT",
+      "same": true
+     },
+     "nc_c_control": {
+      "original": "NOT_RUN",
+      "recapture": "NOT_RUN",
+      "same": true
+     }
+    }
+   },
+   "capture": {
+    "bundle": {
+     "original": {
+      "bytes": 14816329,
+      "sha256": "732360cafe651c2dc527174477a89f9762ecbbffcafc77eb2d707e34696680cb"
+     },
+     "recapture": {
+      "bytes": 14816356,
+      "sha256": "e1ea62229760620277419861dedfb1ad80d2f4ffff9b9a8ee3762adb1145540f"
+     },
+     "sha256_same": false
+    },
+    "engine_fx_slots_seen": {
+     "original": [
+      0,
+      4
+     ],
+     "recapture": [
+      0,
+      4
+     ]
+    },
+    "fixture_schedule_diagnostic": {
+     "original": {
+      "committed_wet_sha256": "dcd2f21e7f4f3a8ef9447f31a9dd4597f1f1555da2f56930657063e9d25def2b",
+      "unpatched_reproduces_committed_fixture": false,
+      "unpatched_sha256": "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92"
+     },
+     "recapture": {
+      "committed_wet_sha256": "dcd2f21e7f4f3a8ef9447f31a9dd4597f1f1555da2f56930657063e9d25def2b",
+      "unpatched_reproduces_committed_fixture": false,
+      "unpatched_sha256": "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92"
+     },
+     "same": true
+    },
+    "instance_identity_same": true,
+    "neutrality": {
+     "four_way_equal_original": true,
+     "four_way_equal_recapture": true,
+     "original": {
+      "patched_off_sha256": "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92",
+      "tap_off_sha256": "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92",
+      "tap_on_sha256": "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92",
+      "unpatched_sha256": "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92"
+     },
+     "recapture": {
+      "patched_off_sha256": "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92",
+      "tap_off_sha256": "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92",
+      "tap_on_sha256": "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92",
+      "unpatched_sha256": "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92"
+     },
+     "same": true
+    },
+    "observations": {
+     "differing": [],
+     "original": 6,
+     "recapture": 6,
+     "same": 6
+    },
+    "sidecar_sha256": {
+     "original": "819fee8881e330c80a9597840a3aac80e453e295d4c9e37171665c342da36fda",
+     "recapture": "819fee8881e330c80a9597840a3aac80e453e295d4c9e37171665c342da36fda",
+     "same": true
+    }
+   },
+   "present": {
+    "original_audit": true,
+    "original_capture": true,
+    "recapture_audit": true,
+    "recapture_capture": true
+   }
+  },
+  "reverb2|moire1|seq-notes-coverage-v1": {
+   "audit": {
+    "all_compared_fields_same": true,
+    "baseline": {
+     "original": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "recapture": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "same": true
+    },
+    "comparator": {
+     "original": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "recapture": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "same": true
+    },
+    "coverage": {
+     "original": {
+      "instances": 1,
+      "validated_observations": 3
+     },
+     "recapture": "A,B,C, E (+D diagnostic)"
+    },
+    "escalation": {
+     "original": null,
+     "recapture": null,
+     "routed_to_12": false,
+     "same": true
+    },
+    "invariance": {
+     "original": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "recapture": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "same": true
+    },
+    "leg_e": {
+     "instances_original": 1,
+     "instances_recapture": 1,
+     "instances_same": 1,
+     "per_instance": {
+      "7": {
+       "original": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "reason_same": true,
+       "recapture": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "same": true
+      }
+     },
+     "reasons_same": 1,
+     "same_slots": true
+    },
+    "row_status_recapture": "NO_VERDICT",
+    "statuses": {
+     "boundary": {
+      "original": "UNRESOLVED",
+      "recapture": "UNRESOLVED",
+      "same": true
+     },
+     "leg_e_runner_verdict": {
+      "original": "NO_VERDICT",
+      "recapture": "NO_VERDICT",
+      "same": true
+     },
+     "nc_c_control": {
+      "original": "NOT_RUN",
+      "recapture": "NOT_RUN",
+      "same": true
+     }
+    }
+   },
+   "capture": {
+    "bundle": {
+     "original": {
+      "bytes": 7409595,
+      "sha256": "7775042e23ae548a719bfc1d637ef163119830595da9baf6afa88b5121f96a8d"
+     },
+     "recapture": {
+      "bytes": 7409625,
+      "sha256": "334b8ffbb87f8f1ba2858486f0d8f5be8ae2ad5a761e1327d0545dea40deb08d"
+     },
+     "sha256_same": false
+    },
+    "engine_fx_slots_seen": {
+     "original": [
+      4,
+      5,
+      6,
+      7
+     ],
+     "recapture": [
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    "fixture_schedule_diagnostic": {
+     "original": {
+      "committed_wet_sha256": "583653c2bd3a306e8033ee0bbe927167ebcefa009fd3a446ad4c29731c8c0fa4",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "583653c2bd3a306e8033ee0bbe927167ebcefa009fd3a446ad4c29731c8c0fa4"
+     },
+     "recapture": {
+      "committed_wet_sha256": "583653c2bd3a306e8033ee0bbe927167ebcefa009fd3a446ad4c29731c8c0fa4",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "583653c2bd3a306e8033ee0bbe927167ebcefa009fd3a446ad4c29731c8c0fa4"
+     },
+     "same": true
+    },
+    "instance_identity_same": true,
+    "neutrality": {
+     "four_way_equal_original": true,
+     "four_way_equal_recapture": true,
+     "original": {
+      "patched_off_sha256": "583653c2bd3a306e8033ee0bbe927167ebcefa009fd3a446ad4c29731c8c0fa4",
+      "tap_off_sha256": "583653c2bd3a306e8033ee0bbe927167ebcefa009fd3a446ad4c29731c8c0fa4",
+      "tap_on_sha256": "583653c2bd3a306e8033ee0bbe927167ebcefa009fd3a446ad4c29731c8c0fa4",
+      "unpatched_sha256": "583653c2bd3a306e8033ee0bbe927167ebcefa009fd3a446ad4c29731c8c0fa4"
+     },
+     "recapture": {
+      "patched_off_sha256": "583653c2bd3a306e8033ee0bbe927167ebcefa009fd3a446ad4c29731c8c0fa4",
+      "tap_off_sha256": "583653c2bd3a306e8033ee0bbe927167ebcefa009fd3a446ad4c29731c8c0fa4",
+      "tap_on_sha256": "583653c2bd3a306e8033ee0bbe927167ebcefa009fd3a446ad4c29731c8c0fa4",
+      "unpatched_sha256": "583653c2bd3a306e8033ee0bbe927167ebcefa009fd3a446ad4c29731c8c0fa4"
+     },
+     "same": true
+    },
+    "observations": {
+     "differing": [],
+     "original": 3,
+     "recapture": 3,
+     "same": 3
+    },
+    "sidecar_sha256": {
+     "original": "2ad087782d37aa74622be61a7ad057bb5ef5630929751ec7706751a084b2fa7d",
+     "recapture": "2ad087782d37aa74622be61a7ad057bb5ef5630929751ec7706751a084b2fa7d",
+     "same": true
+    }
+   },
+   "present": {
+    "original_audit": true,
+    "original_capture": true,
+    "recapture_audit": true,
+    "recapture_capture": true
+   }
+  },
+  "reverb2|moire1|seq-poly-8-v1": {
+   "audit": {
+    "all_compared_fields_same": true,
+    "baseline": {
+     "original": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "recapture": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "same": true
+    },
+    "comparator": {
+     "original": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "recapture": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "same": true
+    },
+    "coverage": {
+     "original": {
+      "instances": 1,
+      "validated_observations": 3
+     },
+     "recapture": "A,B,C, E (+D diagnostic)"
+    },
+    "escalation": {
+     "original": null,
+     "recapture": null,
+     "routed_to_12": false,
+     "same": true
+    },
+    "invariance": {
+     "original": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "recapture": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "same": true
+    },
+    "leg_e": {
+     "instances_original": 1,
+     "instances_recapture": 1,
+     "instances_same": 1,
+     "per_instance": {
+      "7": {
+       "original": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "reason_same": true,
+       "recapture": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "same": true
+      }
+     },
+     "reasons_same": 1,
+     "same_slots": true
+    },
+    "row_status_recapture": "NO_VERDICT",
+    "statuses": {
+     "boundary": {
+      "original": "UNRESOLVED",
+      "recapture": "UNRESOLVED",
+      "same": true
+     },
+     "leg_e_runner_verdict": {
+      "original": "NO_VERDICT",
+      "recapture": "NO_VERDICT",
+      "same": true
+     },
+     "nc_c_control": {
+      "original": "NOT_RUN",
+      "recapture": "NOT_RUN",
+      "same": true
+     }
+    }
+   },
+   "capture": {
+    "bundle": {
+     "original": {
+      "bytes": 4844555,
+      "sha256": "f5459aca4c9750ffe97b8ab7f45b4b4010518d0bdff59ccd3d1a946b47bb1eab"
+     },
+     "recapture": {
+      "bytes": 4844585,
+      "sha256": "33fd16d9db14efe81a9671756f466fa3e01dc4f8aaaca8dd601bdb710db5eb8b"
+     },
+     "sha256_same": false
+    },
+    "engine_fx_slots_seen": {
+     "original": [
+      4,
+      5,
+      6,
+      7
+     ],
+     "recapture": [
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    "fixture_schedule_diagnostic": {
+     "original": {
+      "committed_wet_sha256": "e1a14383e9429b3ba60ef862d9f0b5d411265598f0a771c0b3700638c66e053d",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "e1a14383e9429b3ba60ef862d9f0b5d411265598f0a771c0b3700638c66e053d"
+     },
+     "recapture": {
+      "committed_wet_sha256": "e1a14383e9429b3ba60ef862d9f0b5d411265598f0a771c0b3700638c66e053d",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "e1a14383e9429b3ba60ef862d9f0b5d411265598f0a771c0b3700638c66e053d"
+     },
+     "same": true
+    },
+    "instance_identity_same": true,
+    "neutrality": {
+     "four_way_equal_original": true,
+     "four_way_equal_recapture": true,
+     "original": {
+      "patched_off_sha256": "e1a14383e9429b3ba60ef862d9f0b5d411265598f0a771c0b3700638c66e053d",
+      "tap_off_sha256": "e1a14383e9429b3ba60ef862d9f0b5d411265598f0a771c0b3700638c66e053d",
+      "tap_on_sha256": "e1a14383e9429b3ba60ef862d9f0b5d411265598f0a771c0b3700638c66e053d",
+      "unpatched_sha256": "e1a14383e9429b3ba60ef862d9f0b5d411265598f0a771c0b3700638c66e053d"
+     },
+     "recapture": {
+      "patched_off_sha256": "e1a14383e9429b3ba60ef862d9f0b5d411265598f0a771c0b3700638c66e053d",
+      "tap_off_sha256": "e1a14383e9429b3ba60ef862d9f0b5d411265598f0a771c0b3700638c66e053d",
+      "tap_on_sha256": "e1a14383e9429b3ba60ef862d9f0b5d411265598f0a771c0b3700638c66e053d",
+      "unpatched_sha256": "e1a14383e9429b3ba60ef862d9f0b5d411265598f0a771c0b3700638c66e053d"
+     },
+     "same": true
+    },
+    "observations": {
+     "differing": [],
+     "original": 3,
+     "recapture": 3,
+     "same": 3
+    },
+    "sidecar_sha256": {
+     "original": "74ae5953b3b50f54bdf38fb88f5fad19acfad9e7de929bed98e691c3fa3702e9",
+     "recapture": "74ae5953b3b50f54bdf38fb88f5fad19acfad9e7de929bed98e691c3fa3702e9",
+     "same": true
+    }
+   },
+   "present": {
+    "original_audit": true,
+    "original_capture": true,
+    "recapture_audit": true,
+    "recapture_capture": true
+   }
+  },
+  "reverb2|mystical|seq-notes-coverage-v1": {
+   "audit": {
+    "all_compared_fields_same": true,
+    "baseline": {
+     "original": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "recapture": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "same": true
+    },
+    "comparator": {
+     "original": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "recapture": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "same": true
+    },
+    "coverage": {
+     "original": {
+      "instances": 1,
+      "validated_observations": 3
+     },
+     "recapture": "A,B,C, E (+D diagnostic)"
+    },
+    "escalation": {
+     "original": null,
+     "recapture": null,
+     "routed_to_12": false,
+     "same": true
+    },
+    "invariance": {
+     "original": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "recapture": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "same": true
+    },
+    "leg_e": {
+     "instances_original": 1,
+     "instances_recapture": 1,
+     "instances_same": 1,
+     "per_instance": {
+      "7": {
+       "original": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "reason_same": true,
+       "recapture": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "same": true
+      }
+     },
+     "reasons_same": 1,
+     "same_slots": true
+    },
+    "row_status_recapture": "NO_VERDICT",
+    "statuses": {
+     "boundary": {
+      "original": "UNRESOLVED",
+      "recapture": "UNRESOLVED",
+      "same": true
+     },
+     "leg_e_runner_verdict": {
+      "original": "NO_VERDICT",
+      "recapture": "NO_VERDICT",
+      "same": true
+     },
+     "nc_c_control": {
+      "original": "NOT_RUN",
+      "recapture": "NOT_RUN",
+      "same": true
+     }
+    }
+   },
+   "capture": {
+    "bundle": {
+     "original": {
+      "bytes": 7409413,
+      "sha256": "d143d1a55ea94656f532fa3cdc90290bf2ca04d6ed6aae317687c9ab0069dff2"
+     },
+     "recapture": {
+      "bytes": 7409443,
+      "sha256": "6ead4ca16606e5e0f4a7f589933601ecfbc60445e5995dab4ad3e2289007b356"
+     },
+     "sha256_same": false
+    },
+    "engine_fx_slots_seen": {
+     "original": [
+      4,
+      5,
+      6,
+      7
+     ],
+     "recapture": [
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    "fixture_schedule_diagnostic": {
+     "original": {
+      "committed_wet_sha256": "6f1aa0b3c253a2503a236855d150d3776c59d522e38dce699c0e06563c3c8748",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "6f1aa0b3c253a2503a236855d150d3776c59d522e38dce699c0e06563c3c8748"
+     },
+     "recapture": {
+      "committed_wet_sha256": "6f1aa0b3c253a2503a236855d150d3776c59d522e38dce699c0e06563c3c8748",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "6f1aa0b3c253a2503a236855d150d3776c59d522e38dce699c0e06563c3c8748"
+     },
+     "same": true
+    },
+    "instance_identity_same": true,
+    "neutrality": {
+     "four_way_equal_original": true,
+     "four_way_equal_recapture": true,
+     "original": {
+      "patched_off_sha256": "6f1aa0b3c253a2503a236855d150d3776c59d522e38dce699c0e06563c3c8748",
+      "tap_off_sha256": "6f1aa0b3c253a2503a236855d150d3776c59d522e38dce699c0e06563c3c8748",
+      "tap_on_sha256": "6f1aa0b3c253a2503a236855d150d3776c59d522e38dce699c0e06563c3c8748",
+      "unpatched_sha256": "6f1aa0b3c253a2503a236855d150d3776c59d522e38dce699c0e06563c3c8748"
+     },
+     "recapture": {
+      "patched_off_sha256": "6f1aa0b3c253a2503a236855d150d3776c59d522e38dce699c0e06563c3c8748",
+      "tap_off_sha256": "6f1aa0b3c253a2503a236855d150d3776c59d522e38dce699c0e06563c3c8748",
+      "tap_on_sha256": "6f1aa0b3c253a2503a236855d150d3776c59d522e38dce699c0e06563c3c8748",
+      "unpatched_sha256": "6f1aa0b3c253a2503a236855d150d3776c59d522e38dce699c0e06563c3c8748"
+     },
+     "same": true
+    },
+    "observations": {
+     "differing": [],
+     "original": 3,
+     "recapture": 3,
+     "same": 3
+    },
+    "sidecar_sha256": {
+     "original": "9006ab4e2b42e4e4e4ceb0e83f3ef948f6c1e86e16680281c40820a2d2019390",
+     "recapture": "9006ab4e2b42e4e4e4ceb0e83f3ef948f6c1e86e16680281c40820a2d2019390",
+     "same": true
+    }
+   },
+   "present": {
+    "original_audit": true,
+    "original_capture": true,
+    "recapture_audit": true,
+    "recapture_capture": true
+   }
+  },
+  "reverb2|mystical|seq-poly-8-v1": {
+   "audit": {
+    "all_compared_fields_same": true,
+    "baseline": {
+     "original": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "recapture": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "same": true
+    },
+    "comparator": {
+     "original": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "recapture": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "same": true
+    },
+    "coverage": {
+     "original": {
+      "instances": 1,
+      "validated_observations": 3
+     },
+     "recapture": "A,B,C, E (+D diagnostic)"
+    },
+    "escalation": {
+     "original": null,
+     "recapture": null,
+     "routed_to_12": false,
+     "same": true
+    },
+    "invariance": {
+     "original": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "recapture": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "same": true
+    },
+    "leg_e": {
+     "instances_original": 1,
+     "instances_recapture": 1,
+     "instances_same": 1,
+     "per_instance": {
+      "7": {
+       "original": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "reason_same": true,
+       "recapture": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "same": true
+      }
+     },
+     "reasons_same": 1,
+     "same_slots": true
+    },
+    "row_status_recapture": "NO_VERDICT",
+    "statuses": {
+     "boundary": {
+      "original": "UNRESOLVED",
+      "recapture": "UNRESOLVED",
+      "same": true
+     },
+     "leg_e_runner_verdict": {
+      "original": "NO_VERDICT",
+      "recapture": "NO_VERDICT",
+      "same": true
+     },
+     "nc_c_control": {
+      "original": "NOT_RUN",
+      "recapture": "NOT_RUN",
+      "same": true
+     }
+    }
+   },
+   "capture": {
+    "bundle": {
+     "original": {
+      "bytes": 4844373,
+      "sha256": "0a2aece3790dccb2efd207e5357912a54c07bb9a2f0da84b584bdf9b73be957a"
+     },
+     "recapture": {
+      "bytes": 4844403,
+      "sha256": "572efe2170a8f3dd267c932d7ad9e3647296661d75041fb4862abc928e89f7ef"
+     },
+     "sha256_same": false
+    },
+    "engine_fx_slots_seen": {
+     "original": [
+      4,
+      5,
+      6,
+      7
+     ],
+     "recapture": [
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    "fixture_schedule_diagnostic": {
+     "original": {
+      "committed_wet_sha256": "2098bfcecb4da3d48b1b18d10bb9a5cd76832ba76f6d23cacb512fa3c924ada6",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "2098bfcecb4da3d48b1b18d10bb9a5cd76832ba76f6d23cacb512fa3c924ada6"
+     },
+     "recapture": {
+      "committed_wet_sha256": "2098bfcecb4da3d48b1b18d10bb9a5cd76832ba76f6d23cacb512fa3c924ada6",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "2098bfcecb4da3d48b1b18d10bb9a5cd76832ba76f6d23cacb512fa3c924ada6"
+     },
+     "same": true
+    },
+    "instance_identity_same": true,
+    "neutrality": {
+     "four_way_equal_original": true,
+     "four_way_equal_recapture": true,
+     "original": {
+      "patched_off_sha256": "2098bfcecb4da3d48b1b18d10bb9a5cd76832ba76f6d23cacb512fa3c924ada6",
+      "tap_off_sha256": "2098bfcecb4da3d48b1b18d10bb9a5cd76832ba76f6d23cacb512fa3c924ada6",
+      "tap_on_sha256": "2098bfcecb4da3d48b1b18d10bb9a5cd76832ba76f6d23cacb512fa3c924ada6",
+      "unpatched_sha256": "2098bfcecb4da3d48b1b18d10bb9a5cd76832ba76f6d23cacb512fa3c924ada6"
+     },
+     "recapture": {
+      "patched_off_sha256": "2098bfcecb4da3d48b1b18d10bb9a5cd76832ba76f6d23cacb512fa3c924ada6",
+      "tap_off_sha256": "2098bfcecb4da3d48b1b18d10bb9a5cd76832ba76f6d23cacb512fa3c924ada6",
+      "tap_on_sha256": "2098bfcecb4da3d48b1b18d10bb9a5cd76832ba76f6d23cacb512fa3c924ada6",
+      "unpatched_sha256": "2098bfcecb4da3d48b1b18d10bb9a5cd76832ba76f6d23cacb512fa3c924ada6"
+     },
+     "same": true
+    },
+    "observations": {
+     "differing": [],
+     "original": 3,
+     "recapture": 3,
+     "same": 3
+    },
+    "sidecar_sha256": {
+     "original": "d2656b892ca71ec88c081a621491bcd8df60db066d4dad475d9540f4e859af86",
+     "recapture": "d2656b892ca71ec88c081a621491bcd8df60db066d4dad475d9540f4e859af86",
+     "same": true
+    }
+   },
+   "present": {
+    "original_audit": true,
+    "original_capture": true,
+    "recapture_audit": true,
+    "recapture_capture": true
+   }
+  },
+  "reverb2|tacobell|seq-notes-coverage-v1": {
+   "audit": {
+    "all_compared_fields_same": true,
+    "baseline": {
+     "original": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "recapture": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "same": true
+    },
+    "comparator": {
+     "original": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "recapture": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "same": true
+    },
+    "coverage": {
+     "original": {
+      "instances": 1,
+      "validated_observations": 3
+     },
+     "recapture": "A,B,C, E (+D diagnostic)"
+    },
+    "escalation": {
+     "original": null,
+     "recapture": null,
+     "routed_to_12": false,
+     "same": true
+    },
+    "invariance": {
+     "original": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "recapture": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "same": true
+    },
+    "leg_e": {
+     "instances_original": 1,
+     "instances_recapture": 1,
+     "instances_same": 1,
+     "per_instance": {
+      "6": {
+       "original": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "reason_same": true,
+       "recapture": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "same": true
+      }
+     },
+     "reasons_same": 1,
+     "same_slots": true
+    },
+    "row_status_recapture": "NO_VERDICT",
+    "statuses": {
+     "boundary": {
+      "original": "UNRESOLVED",
+      "recapture": "UNRESOLVED",
+      "same": true
+     },
+     "leg_e_runner_verdict": {
+      "original": "NO_VERDICT",
+      "recapture": "NO_VERDICT",
+      "same": true
+     },
+     "nc_c_control": {
+      "original": "NOT_RUN",
+      "recapture": "NOT_RUN",
+      "same": true
+     }
+    }
+   },
+   "capture": {
+    "bundle": {
+     "original": {
+      "bytes": 7409413,
+      "sha256": "e0211d34d09626f6dcf761d0220b9e6ce62607a3eea5acac4d1608404ca198f2"
+     },
+     "recapture": {
+      "bytes": 7409443,
+      "sha256": "6cc8d0fb1f87963c763eaf15229a0811d7f5372cc8e2f7774f111c1dada4f908"
+     },
+     "sha256_same": false
+    },
+    "engine_fx_slots_seen": {
+     "original": [
+      0,
+      6
+     ],
+     "recapture": [
+      0,
+      6
+     ]
+    },
+    "fixture_schedule_diagnostic": {
+     "original": {
+      "committed_wet_sha256": "63be231d9585a31c30a46d4ddccbafa37e021d934d3c31ae5483da8811581d1c",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "63be231d9585a31c30a46d4ddccbafa37e021d934d3c31ae5483da8811581d1c"
+     },
+     "recapture": {
+      "committed_wet_sha256": "63be231d9585a31c30a46d4ddccbafa37e021d934d3c31ae5483da8811581d1c",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "63be231d9585a31c30a46d4ddccbafa37e021d934d3c31ae5483da8811581d1c"
+     },
+     "same": true
+    },
+    "instance_identity_same": true,
+    "neutrality": {
+     "four_way_equal_original": true,
+     "four_way_equal_recapture": true,
+     "original": {
+      "patched_off_sha256": "63be231d9585a31c30a46d4ddccbafa37e021d934d3c31ae5483da8811581d1c",
+      "tap_off_sha256": "63be231d9585a31c30a46d4ddccbafa37e021d934d3c31ae5483da8811581d1c",
+      "tap_on_sha256": "63be231d9585a31c30a46d4ddccbafa37e021d934d3c31ae5483da8811581d1c",
+      "unpatched_sha256": "63be231d9585a31c30a46d4ddccbafa37e021d934d3c31ae5483da8811581d1c"
+     },
+     "recapture": {
+      "patched_off_sha256": "63be231d9585a31c30a46d4ddccbafa37e021d934d3c31ae5483da8811581d1c",
+      "tap_off_sha256": "63be231d9585a31c30a46d4ddccbafa37e021d934d3c31ae5483da8811581d1c",
+      "tap_on_sha256": "63be231d9585a31c30a46d4ddccbafa37e021d934d3c31ae5483da8811581d1c",
+      "unpatched_sha256": "63be231d9585a31c30a46d4ddccbafa37e021d934d3c31ae5483da8811581d1c"
+     },
+     "same": true
+    },
+    "observations": {
+     "differing": [],
+     "original": 3,
+     "recapture": 3,
+     "same": 3
+    },
+    "sidecar_sha256": {
+     "original": "d8a0f957a9589254ff1db51e34982386a5dd6c4526a0becc6c4645b2e9d7d759",
+     "recapture": "d8a0f957a9589254ff1db51e34982386a5dd6c4526a0becc6c4645b2e9d7d759",
+     "same": true
+    }
+   },
+   "present": {
+    "original_audit": true,
+    "original_capture": true,
+    "recapture_audit": true,
+    "recapture_capture": true
+   }
+  },
+  "reverb2|tacobell|seq-poly-8-v1": {
+   "audit": {
+    "all_compared_fields_same": true,
+    "baseline": {
+     "original": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "recapture": {
+      "committed_verdict_class": "PASS",
+      "state": "PASS"
+     },
+     "same": true
+    },
+    "comparator": {
+     "original": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "recapture": {
+      "by_preroll": {
+       "0": "FAIL",
+       "375": "PASS"
+      },
+      "model_output_preroll_sensitive": true
+     },
+     "same": true
+    },
+    "coverage": {
+     "original": {
+      "instances": 1,
+      "validated_observations": 3
+     },
+     "recapture": "A,B,C, E (+D diagnostic)"
+    },
+    "escalation": {
+     "original": null,
+     "recapture": null,
+     "routed_to_12": false,
+     "same": true
+    },
+    "invariance": {
+     "original": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "recapture": {
+      "A": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "A0": {
+       "all_buses_repeatable": true,
+       "byte_identical": null,
+       "state": "MEASURED"
+      },
+      "A_early": {
+       "all_buses_repeatable": null,
+       "byte_identical": false,
+       "state": "MEASURED"
+      },
+      "B": {
+       "all_buses_repeatable": null,
+       "byte_identical": true,
+       "state": "MEASURED"
+      }
+     },
+     "same": true
+    },
+    "leg_e": {
+     "instances_original": 1,
+     "instances_recapture": 1,
+     "instances_same": 1,
+     "per_instance": {
+      "6": {
+       "original": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "reason_same": true,
+       "recapture": {
+        "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+        "state": "NO_VERDICT"
+       },
+       "same": true
+      }
+     },
+     "reasons_same": 1,
+     "same_slots": true
+    },
+    "row_status_recapture": "NO_VERDICT",
+    "statuses": {
+     "boundary": {
+      "original": "UNRESOLVED",
+      "recapture": "UNRESOLVED",
+      "same": true
+     },
+     "leg_e_runner_verdict": {
+      "original": "NO_VERDICT",
+      "recapture": "NO_VERDICT",
+      "same": true
+     },
+     "nc_c_control": {
+      "original": "NOT_RUN",
+      "recapture": "NOT_RUN",
+      "same": true
+     }
+    }
+   },
+   "capture": {
+    "bundle": {
+     "original": {
+      "bytes": 4844373,
+      "sha256": "2a37c4aecf1ede4b49588399bef5e345e7618e4d3437215197df904524c8d7ed"
+     },
+     "recapture": {
+      "bytes": 4844403,
+      "sha256": "43ca4cabc880f896d5ab64a534232cd0e0bf21476fa872b6b85fbcd4e6c13809"
+     },
+     "sha256_same": false
+    },
+    "engine_fx_slots_seen": {
+     "original": [
+      0,
+      6
+     ],
+     "recapture": [
+      0,
+      6
+     ]
+    },
+    "fixture_schedule_diagnostic": {
+     "original": {
+      "committed_wet_sha256": "4fc275b8f880bcef196a3deea98ed28912e86b7720c40f17a7bce6c542536602",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "4fc275b8f880bcef196a3deea98ed28912e86b7720c40f17a7bce6c542536602"
+     },
+     "recapture": {
+      "committed_wet_sha256": "4fc275b8f880bcef196a3deea98ed28912e86b7720c40f17a7bce6c542536602",
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "4fc275b8f880bcef196a3deea98ed28912e86b7720c40f17a7bce6c542536602"
+     },
+     "same": true
+    },
+    "instance_identity_same": true,
+    "neutrality": {
+     "four_way_equal_original": true,
+     "four_way_equal_recapture": true,
+     "original": {
+      "patched_off_sha256": "4fc275b8f880bcef196a3deea98ed28912e86b7720c40f17a7bce6c542536602",
+      "tap_off_sha256": "4fc275b8f880bcef196a3deea98ed28912e86b7720c40f17a7bce6c542536602",
+      "tap_on_sha256": "4fc275b8f880bcef196a3deea98ed28912e86b7720c40f17a7bce6c542536602",
+      "unpatched_sha256": "4fc275b8f880bcef196a3deea98ed28912e86b7720c40f17a7bce6c542536602"
+     },
+     "recapture": {
+      "patched_off_sha256": "4fc275b8f880bcef196a3deea98ed28912e86b7720c40f17a7bce6c542536602",
+      "tap_off_sha256": "4fc275b8f880bcef196a3deea98ed28912e86b7720c40f17a7bce6c542536602",
+      "tap_on_sha256": "4fc275b8f880bcef196a3deea98ed28912e86b7720c40f17a7bce6c542536602",
+      "unpatched_sha256": "4fc275b8f880bcef196a3deea98ed28912e86b7720c40f17a7bce6c542536602"
+     },
+     "same": true
+    },
+    "observations": {
+     "differing": [],
+     "original": 3,
+     "recapture": 3,
+     "same": 3
+    },
+    "sidecar_sha256": {
+     "original": "8bc37b969e997ef96d2eb261aff0bcaf88b0ca45626ac46fb1a251a1f56755da",
+     "recapture": "8bc37b969e997ef96d2eb261aff0bcaf88b0ca45626ac46fb1a251a1f56755da",
+     "same": true
+    }
+   },
+   "present": {
+    "original_audit": true,
+    "original_capture": true,
+    "recapture_audit": true,
+    "recapture_capture": true
+   }
+  }
+ },
+ "schema": "sxt372-recapture-vs-original/1",
+ "scope": "comparison of committed summaries only: the original fixture-v3 capture record and focused audit against the recapture record and its store replay. No raw bundle is read and nothing is graded. Coverage is reported separately from agreement.",
+ "summary": {
+  "audit": {
+   "all_compared_fields_same": 15,
+   "baseline_same": 15,
+   "comparator_same": 15,
+   "escalation_same": 15,
+   "escalations_routed_to_12": 0,
+   "invariance_same": 15,
+   "leg_e_instances": 16,
+   "leg_e_instances_same": 16,
+   "leg_e_reasons_same": 16,
+   "replay_rows_without_runner_not_compared": 4,
+   "row_status_recapture": [
+    "NO_VERDICT"
+   ],
+   "rows_compared": 15,
+   "statuses_same": {
+    "boundary": 15,
+    "leg_e_runner_verdict": 15,
+    "nc_c_control": 15
+   }
+  },
+  "capture": {
+   "bundle_sha256_same": 0,
+   "fixture_schedule_diagnostic_same": 15,
+   "four_way_equal_original": 15,
+   "four_way_equal_recapture": 15,
+   "instance_identity_same": 15,
+   "neutrality_same": 15,
+   "observations_original": 48,
+   "observations_recapture": 48,
+   "observations_same": 48,
+   "sidecar_same": 15
+  },
+  "rows": {
+   "audit_compared": 15,
+   "capture_compared": 15,
+   "original_audit": 15,
+   "original_capture": 15,
+   "recapture_audit": 15,
+   "recapture_capture": 15
+  }
+ },
+ "tap_build": {
+  "differing_fields": [
+   "built",
+   "compiler",
+   "numpy_version",
+   "python_version",
+   "surgepy_sha256",
+   "tap_commit",
+   "version_string"
+  ],
+  "original": {
+   "build_type": "Release",
+   "built": "2026-12-28T09:49:54Z",
+   "cmake_generator": "Unix Makefiles",
+   "compiler": null,
+   "engine_block_size": 32,
+   "engine_sample_rate": 48000.0,
+   "generator_sha256": "a2e8cdc20f287c418d3d9540088057d5b7b7d1776a1d9e9b5a9bad982b130c34",
+   "header_sha256": "3983dae4c467937ff8c623f16b9067e395538bc2c7a373338069d0a30a66740c",
+   "numpy_version": null,
+   "parent_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+   "patch_sha256": "7ebe0f251cb73e93c4ef6a9de7317e47d1225527d0933962f9d541ff1cfc2ec6",
+   "python_version": null,
+   "submodules_sha256": "61823b187e8751bc043541753f7eb35ea0977e16e20c8eda57dff1d94782a553",
+   "surgepy_bytes": 9336840,
+   "surgepy_sha256": "874e88c1e3b4928982ec2527c20e94fe5bb9c55beac81ab0df5c81d018432d65",
+   "tap_commit": "fb8b20e77518a441a374f9602db267fc7b077acb",
+   "version_string": "1.4.sxt372-effect-tap.fb8b20e"
+  },
+  "recapture": {
+   "build_type": "Release",
+   "built": "2026-12-28T16:10:16Z",
+   "cmake_generator": "Unix Makefiles",
+   "compiler": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+   "engine_block_size": 32,
+   "engine_sample_rate": 48000.0,
+   "generator_sha256": "a2e8cdc20f287c418d3d9540088057d5b7b7d1776a1d9e9b5a9bad982b130c34",
+   "header_sha256": "3983dae4c467937ff8c623f16b9067e395538bc2c7a373338069d0a30a66740c",
+   "numpy_version": "1.26.4",
+   "parent_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+   "patch_sha256": "7ebe0f251cb73e93c4ef6a9de7317e47d1225527d0933962f9d541ff1cfc2ec6",
+   "python_version": "3.11.16",
+   "submodules_sha256": "61823b187e8751bc043541753f7eb35ea0977e16e20c8eda57dff1d94782a553",
+   "surgepy_bytes": 9336840,
+   "surgepy_sha256": "ef1bdfce4c00c534f58edb61cf317111f353bd0e33ba1244ded0d58138a0c392",
+   "tap_commit": "c336bfe8a8054f0648ecacfca72c03cce895da52",
+   "version_string": "1.4.sxt372-effect-tap.c336bfe"
+  },
+  "same_fields": [
+   "build_type",
+   "cmake_generator",
+   "engine_block_size",
+   "engine_sample_rate",
+   "generator_sha256",
+   "header_sha256",
+   "parent_commit",
+   "patch_sha256",
+   "submodules_sha256",
+   "surgepy_bytes"
+  ]
+ },
+ "vanilla": {
+  "original": {
+   "dir": "/workspace/cache/sxt372-doctor-902.jC9Hu4x6/vanilla-source",
+   "kind": "source build (no BUILDINFO.json; drift gate is oracle/fetch-and-build.sh)",
+   "module_sha256": "e1b89abf764f80eb7e1f876d26e4117f88603ba0b6c1e95fd59c0eaafb347bb0"
+  },
+  "recapture": {
+   "dir": "~/.cache/issue-908-scratch/oracle-root/58914e59c608ed4384ba6002e44c3465c58b2e71/linux-x86_64",
+   "kind": "prebuilt (#232)",
+   "module_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9"
+  }
+ }
+}

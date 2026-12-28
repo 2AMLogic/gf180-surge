@@ -1,0 +1,358 @@
+#!/usr/bin/env python3
+"""Compare the fixture-v3 recapture (#908) with the original fixture-v3 records.
+
+    python3 reports/SXT-372/artifacts/fixture-v3-recapture/compare_with_original.py \
+        --out reports/SXT-372/artifacts/fixture-v3-recapture/vs-original.json
+
+Reads four committed record groups and writes one JSON record of what is
+equal and what differs between the original fixture-schedule capture (host
+``c5e7cd5eaa53``, never published) and the recapture on another host whose
+bundles are in the artifact store:
+
+* capture records: ``artifacts/fixture-v3/capture-run.json`` against
+  ``artifacts/fixture-v3-recapture/capture-run.json`` (bundle digests, the
+  four neutrality hashes, per-instance window digests of every observation);
+* audit records: ``artifacts/fixture-v3/audit.json`` (the focused rerun) against
+  the recapture's replay ``artifacts/fixture-v3-recapture/replay/{fx,chorus,
+  reverb2}.json`` (per-instance leg E, boundary, runner, NC-C, comparator
+  verdicts by pre-roll, escalation).
+
+It compares committed summaries only: it re-derives nothing from raw bundles
+and grades nothing. Coverage (rows, instances and observations compared) is
+reported separately from agreement. Keys named ``status``/``verdict`` are
+never written here; agreement is stated as ``same``/``equal`` booleans so the
+record cannot be mistaken for a graded result.
+
+Standard library only.
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPORT = os.path.dirname(os.path.dirname(HERE))
+ORIGINAL_CAPTURE = os.path.join(REPORT, "artifacts/fixture-v3/capture-run.json")
+ORIGINAL_AUDIT = os.path.join(REPORT, "artifacts/fixture-v3/audit.json")
+RECAPTURE = HERE
+NEUTRALITY_KEYS = ("tap_on_sha256", "tap_off_sha256", "patched_off_sha256",
+                   "unpatched_sha256")
+# the invariance legs' row keys in the focused rerun and in the audit CLI
+AB_KEYS = {"focused": {"A": "A", "A_early": "A_early", "B": "B",
+                       "A0": "A0_repeatability"},
+           "cli": {"A": "A_settle_length_invariance",
+                   "A_early": "A_early_settle_invariance",
+                   "B": "B_construction_invariance",
+                   "A0": "A0_repeatability"}}
+STATUSES = ("boundary", "leg_e_runner_verdict", "nc_c_control")
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def load(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f, object_pairs_hook=dict)
+
+
+def leaf_file(runner):
+    """The audit's leaf-file name (fx, chorus, reverb2) of a row's runner.
+
+    The focused rerun writes that name under ``leaf`` and the audit CLI the
+    leaf title (``SXT-023 (fx:Delay)``), so rows are joined on the runner.
+    """
+    name = os.path.basename(str(runner))
+    if not (name.startswith("run_") and name.endswith("_model.py")):
+        raise SystemExit("not an audited runner: %r" % runner)
+    return name[len("run_"):-len("_model.py")]
+
+
+def row_key(runner, carrier, sequence):
+    return "%s|%s|%s" % (leaf_file(runner), carrier, sequence)
+
+
+def audit_rows_focused(doc):
+    out = {}
+    for r in doc["rows"]:
+        out[row_key(r["runner"], r["carrier"], r["sequence"])] = r
+    return out
+
+
+def audit_rows_cli(paths):
+    out, not_compared = {}, []
+    for p in paths:
+        for r in load(p)["rows"]:
+            if "runner" not in r:
+                not_compared.append({"leaf": r.get("leaf"),
+                                     "carrier": r.get("carrier"),
+                                     "status": r.get("status"),
+                                     "reason": r.get("reason")})
+                continue
+            k = row_key(r["runner"], r.get("carrier"), r.get("sequence"))
+            if k in out:
+                raise SystemExit("duplicate audit row %s in %s" % (k, p))
+            out[k] = r
+    return out, not_compared
+
+
+def capture_rows(doc):
+    out = {}
+    for r in doc["rows"]:
+        k = row_key(r["runner"], r["carrier"], r["sequence"])
+        if k in out:
+            raise SystemExit("duplicate capture row %s" % k)
+        out[k] = r
+    return out
+
+
+def window_observations(row):
+    """{(slot, settle): phase digest dict} of one capture row."""
+    out = {}
+    for slot, inst in row["instances"].items():
+        for settle, digests in inst["window_digests"].items():
+            out[(str(slot), str(settle))] = digests
+    return out
+
+
+def instance_reasons(audit_row):
+    per = (audit_row.get("E_effect_input_observation") or {}).get(
+        "inference") or {}
+    per = per.get("per_instance") or {}
+    return {str(s): {"state": v.get("status"), "reason": v.get("reason")}
+            for s, v in per.items()}
+
+
+def comparator_verdicts(audit_row):
+    c = audit_row.get("C_model_boundary_vs_engine") or {}
+    return {"by_preroll": c.get("comparator_verdict_by_preroll"),
+            "model_output_preroll_sensitive": c.get(
+                "model_output_preroll_sensitive")}
+
+
+def ab_facts(audit_row, focused):
+    out = {}
+    for short, key in AB_KEYS["focused" if focused else "cli"].items():
+        ab = audit_row.get(key) or {}
+        out[short] = {
+            "state": ab.get("status"),
+            "byte_identical": ab.get("byte_identical"),
+            "all_buses_repeatable": ab.get("all_buses_repeatable"),
+        }
+    return out
+
+
+def baseline_facts(audit_row):
+    b = audit_row.get("baseline") or {}
+    return {"state": b.get("status"),
+            "committed_verdict_class": b.get("committed_verdict_class")}
+
+
+def compare_audit_row(old, new):
+    focused_old, focused_new = ab_facts(old, True), ab_facts(new, False)
+    # the focused rerun has no row-level status; the CLI row status is
+    # recorded for the recapture alone and is not a compared field
+    out = {"row_status_recapture": new.get("status"),
+           "coverage": {"original": old.get("coverage"),
+                        "recapture": new.get("coverage")}}
+    e_old, e_new = instance_reasons(old), instance_reasons(new)
+    out["leg_e"] = {
+        "instances_original": len(e_old), "instances_recapture": len(e_new),
+        "same_slots": sorted(e_old) == sorted(e_new),
+        "per_instance": {s: {"original": e_old.get(s), "recapture": e_new.get(s),
+                             "same": e_old.get(s) == e_new.get(s),
+                             "reason_same": (e_old.get(s) or {}).get("reason")
+                             == (e_new.get(s) or {}).get("reason")}
+                         for s in sorted(set(e_old) | set(e_new), key=int)},
+    }
+    out["leg_e"]["instances_same"] = sum(
+        1 for v in out["leg_e"]["per_instance"].values() if v["same"])
+    out["leg_e"]["reasons_same"] = sum(
+        1 for v in out["leg_e"]["per_instance"].values() if v["reason_same"])
+    out["statuses"] = {k: {"original": (old.get(k) or {}).get("status"),
+                           "recapture": (new.get(k) or {}).get("status")}
+                       for k in STATUSES}
+    for k, v in out["statuses"].items():
+        v["same"] = v["original"] == v["recapture"]
+    esc_old, esc_new = old.get("escalation"), new.get("escalation")
+    out["escalation"] = {"original": esc_old, "recapture": esc_new,
+                         "same": esc_old == esc_new,
+                         "routed_to_12": bool(esc_new)}
+    cv_old, cv_new = comparator_verdicts(old), comparator_verdicts(new)
+    out["comparator"] = {"original": cv_old, "recapture": cv_new,
+                         "same": cv_old == cv_new}
+    out["invariance"] = {"original": focused_old, "recapture": focused_new,
+                         "same": focused_old == focused_new}
+    b_old, b_new = baseline_facts(old), baseline_facts(new)
+    out["baseline"] = {"original": b_old, "recapture": b_new, "same": b_old == b_new}
+    out["all_compared_fields_same"] = all((
+        out["leg_e"]["same_slots"],
+        out["leg_e"]["instances_same"] == len(out["leg_e"]["per_instance"]),
+        all(v["same"] for v in out["statuses"].values()),
+        out["escalation"]["same"], out["comparator"]["same"],
+        out["invariance"]["same"], out["baseline"]["same"]))
+    return out
+
+
+def compare_capture_row(old, new):
+    n_old = {k: old["neutrality"].get(k) for k in NEUTRALITY_KEYS}
+    n_new = {k: new["neutrality"].get(k) for k in NEUTRALITY_KEYS}
+    w_old, w_new = window_observations(old), window_observations(new)
+    diff_obs = sorted("%s@%s" % k for k in set(w_old) | set(w_new)
+                      if w_old.get(k) != w_new.get(k))
+    inst_meta_same = all(
+        {k: v for k, v in old["instances"][s].items() if k != "window_digests"}
+        == {k: v for k, v in new["instances"][s].items() if k != "window_digests"}
+        for s in set(old["instances"]) & set(new["instances"]))
+    fs_old = (old["neutrality"].get("diagnostics") or {}).get("fixture_schedule") or {}
+    fs_new = (new["neutrality"].get("diagnostics") or {}).get("fixture_schedule") or {}
+    return {
+        "bundle": {"original": {"sha256": old["bundle_sha256"],
+                                "bytes": old["bundle_bytes"]},
+                   "recapture": {"sha256": new["bundle_sha256"],
+                                 "bytes": new["bundle_bytes"]},
+                   "sha256_same": old["bundle_sha256"] == new["bundle_sha256"]},
+        "sidecar_sha256": {"original": old["capture"]["sidecar_sha256"],
+                           "recapture": new["capture"]["sidecar_sha256"],
+                           "same": old["capture"]["sidecar_sha256"]
+                           == new["capture"]["sidecar_sha256"]},
+        "neutrality": {"original": n_old, "recapture": n_new,
+                       "same": n_old == n_new,
+                       "four_way_equal_original": len(set(n_old.values())) == 1,
+                       "four_way_equal_recapture": len(set(n_new.values())) == 1},
+        "observations": {
+            "original": len(w_old), "recapture": len(w_new),
+            "same": sum(1 for k in w_old if k in w_new and w_old[k] == w_new[k]),
+            "differing": diff_obs},
+        "instance_identity_same": inst_meta_same and
+        sorted(old["instances"]) == sorted(new["instances"]),
+        "engine_fx_slots_seen": {"original": old.get("engine_fx_slots_seen"),
+                                 "recapture": new.get("engine_fx_slots_seen")},
+        "fixture_schedule_diagnostic": {
+            "original": fs_old, "recapture": fs_new, "same": fs_old == fs_new},
+    }
+
+
+def build_identity(facts):
+    tap = facts.get("tap_build") or {}
+    if not tap:
+        tap = ((facts.get("oracle") or {}).get("identity") or {}).get(
+            "buildinfo", {}).get("effect_tap") or {}
+    keys = ("tap_commit", "parent_commit", "patch_sha256", "header_sha256",
+            "generator_sha256", "submodules_sha256", "surgepy_sha256",
+            "surgepy_bytes", "version_string", "build_type", "cmake_generator",
+            "compiler", "python_version", "numpy_version", "engine_sample_rate",
+            "engine_block_size", "built")
+    return {k: tap.get(k) for k in keys}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--original-capture", default=ORIGINAL_CAPTURE)
+    ap.add_argument("--original-audit", default=ORIGINAL_AUDIT)
+    ap.add_argument("--recapture-capture", default=os.path.join(
+        RECAPTURE, "capture-run.json"))
+    ap.add_argument("--recapture-replay", nargs="+", default=[
+        os.path.join(RECAPTURE, "replay", "%s.json" % leaf)
+        for leaf in ("fx", "chorus", "reverb2")])
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args(argv)
+
+    oc, oa = load(a.original_capture), load(a.original_audit)
+    nc = load(a.recapture_capture)
+    inputs = {os.path.relpath(p, REPORT): sha256_file(p) for p in (
+        a.original_capture, a.original_audit, a.recapture_capture,
+        *a.recapture_replay)}
+    o_rows, n_rows = capture_rows(oc), capture_rows(nc)
+    oa_rows = audit_rows_focused(oa)
+    na_rows, na_not_compared = audit_rows_cli(a.recapture_replay)
+
+    rows = {}
+    for k in sorted(set(o_rows) | set(n_rows) | set(oa_rows) | set(na_rows)):
+        r = {"present": {"original_capture": k in o_rows, "recapture_capture": k in n_rows,
+                         "original_audit": k in oa_rows, "recapture_audit": k in na_rows}}
+        if k in o_rows and k in n_rows:
+            r["capture"] = compare_capture_row(o_rows[k], n_rows[k])
+        if k in oa_rows and k in na_rows:
+            r["audit"] = compare_audit_row(oa_rows[k], na_rows[k])
+        rows[k] = r
+    cap = [r["capture"] for r in rows.values() if "capture" in r]
+    aud = [r["audit"] for r in rows.values() if "audit" in r]
+    summary = {
+        "rows": {"original_capture": len(o_rows), "recapture_capture": len(n_rows),
+                 "original_audit": len(oa_rows), "recapture_audit": len(na_rows),
+                 "capture_compared": len(cap), "audit_compared": len(aud)},
+        "capture": {
+            "bundle_sha256_same": sum(r["bundle"]["sha256_same"] for r in cap),
+            "sidecar_same": sum(r["sidecar_sha256"]["same"] for r in cap),
+            "neutrality_same": sum(r["neutrality"]["same"] for r in cap),
+            "four_way_equal_original": sum(r["neutrality"]["four_way_equal_original"] for r in cap),
+            "four_way_equal_recapture": sum(r["neutrality"]["four_way_equal_recapture"] for r in cap),
+            "observations_original": sum(r["observations"]["original"] for r in cap),
+            "observations_recapture": sum(r["observations"]["recapture"] for r in cap),
+            "observations_same": sum(r["observations"]["same"] for r in cap),
+            "instance_identity_same": sum(r["instance_identity_same"] for r in cap),
+            "fixture_schedule_diagnostic_same": sum(
+                r["fixture_schedule_diagnostic"]["same"] for r in cap)},
+        "audit": {
+            "rows_compared": len(aud),
+            "row_status_recapture": sorted({str(r["row_status_recapture"]) for r in aud}),
+            "leg_e_instances": sum(r["leg_e"]["instances_recapture"] for r in aud),
+            "leg_e_instances_same": sum(r["leg_e"]["instances_same"] for r in aud),
+            "leg_e_reasons_same": sum(r["leg_e"]["reasons_same"] for r in aud),
+            "statuses_same": {k: sum(r["statuses"][k]["same"] for r in aud) for k in STATUSES},
+            "escalation_same": sum(r["escalation"]["same"] for r in aud),
+            "escalations_routed_to_12": sum(r["escalation"]["routed_to_12"] for r in aud),
+            "comparator_same": sum(r["comparator"]["same"] for r in aud),
+            "invariance_same": sum(r["invariance"]["same"] for r in aud),
+            "baseline_same": sum(r["baseline"]["same"] for r in aud),
+            "all_compared_fields_same": sum(r["all_compared_fields_same"] for r in aud),
+            "replay_rows_without_runner_not_compared": len(na_not_compared)},
+    }
+    doc = {
+        "schema": "sxt372-recapture-vs-original/1",
+        "issue": "#908 (retaining and replaying the fixture-v3 effect-tap capture)",
+        "scope": "comparison of committed summaries only: the original "
+                 "fixture-v3 capture record and focused audit against the "
+                 "recapture record and its store replay. No raw bundle is "
+                 "read and nothing is graded. Coverage is reported separately "
+                 "from agreement.",
+        "inputs_sha256": inputs,
+        "environment": {"original": oc.get("environment"),
+                        "recapture": nc.get("environment")},
+        "tap_build": {"original": build_identity(oc),
+                      "recapture": build_identity(nc)},
+        "vanilla": {
+            "original": {"dir": oc.get("vanilla_dir"),
+                         "kind": (oc.get("vanilla_identity") or {}).get("kind"),
+                         "module_sha256": next(
+                             (r["renders"]["unpatched"]["surgepy_sha256"]
+                              for r in oc["rows"]), None)},
+            "recapture": {"dir": nc.get("vanilla_dir"),
+                          "kind": (nc.get("vanilla_identity") or {}).get("kind"),
+                          "module_sha256": next(
+                              (r["renders"]["unpatched"]["surgepy_sha256"]
+                               for r in nc["rows"]), None)}},
+        "rows": rows,
+        "replay_rows_not_compared": na_not_compared,
+        "summary": summary,
+    }
+    tb = doc["tap_build"]
+    tb["same_fields"] = sorted(k for k in tb["original"] if tb["original"][k] == tb["recapture"].get(k))
+    tb["differing_fields"] = sorted(k for k in tb["original"] if tb["original"][k] != tb["recapture"].get(k))
+    with open(a.out, "w", encoding="utf-8") as f:
+        json.dump(doc, f, indent=1, sort_keys=True)
+        f.write("\n")
+    print(json.dumps(summary, indent=1, sort_keys=True))
+    print("wrote", a.out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
