@@ -22,6 +22,7 @@ The focused rerun called the live A0/A/A_early/B and leg-E checks on each saved 
 - [Capture record](artifacts/fixture-v3/capture-run.json) with child versions, module digests, actual schedules, raw bundle SHA-256 values and per-window digests.
 - [Fixture-schedule audit](artifacts/fixture-v3/audit.json) with the pilot, per-instance reasons, A0 wet-bus repeats, leg-C comparisons, NC-C and escalation.
 - [Full dexie audit](artifacts/fixture-v3/dexie-full-audit.json) through the supported `run --tap-bundles` entry point.
+- [#372 acceptance reconciliation](ACCEPTANCE-RECONCILIATION.md): the per-row verdict and coverage table, each #372 criterion's status, the bounded gaps kept open and the #12/#318 routing.
 
 **Private raw artifact publication is BLOCKED.** All 15 local bundle files (103,149,404 bytes) were read back and checked against the capture record. The writer refused because `KLT_ARTIFACT_BROKER` was unset. Upload and remote verification are NOT_RUN. The broker input in the Doctor worktree is `.evidence-scratch/sxt-372-captures-v3/`. There is no v3 store manifest.
 
