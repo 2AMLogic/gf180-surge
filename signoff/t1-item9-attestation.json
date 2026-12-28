@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 237/237 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 238/238 attestation checks passed (klt signoff --attest)",
   "source": "signoff/t1-item9-inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 237,
-    "passed_count": 237,
+    "check_count": 238,
+    "passed_count": 238,
     "checks": [
       {
         "check": "present",
@@ -435,6 +435,13 @@
       {
         "check": "present",
         "role": "testbench",
+        "path": "tests/conftest.py",
+        "passed": true,
+        "content_hash": "sha256:c2defb4726331b18cb8a391f550752186971f71db71da294e34bb4c95b648a1e"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
         "path": "tests/test_ablation_delta.py",
         "passed": true,
         "content_hash": "sha256:004faaadca31a4b07fca273350fe9312aae0f2d0dce2a22e0a25ed8ccc831d1b"
@@ -619,7 +626,7 @@
         "role": "testbench",
         "path": "tests/test_lowpass_rtl_harness_reporting.py",
         "passed": true,
-        "content_hash": "sha256:f51e4aadb7f5ac4e5c6e91b675b046f0351b0920568c78ea1af6b7e3f124f449"
+        "content_hash": "sha256:cb347af7385c7a7a49f17fb9a5b9a9b1a107e3040c7c98ebd40d88aab441cb6e"
       },
       {
         "check": "present",
@@ -920,14 +927,14 @@
         "role": "testbench",
         "path": "tests/test_sxt021_rtl_harness_reporting.py",
         "passed": true,
-        "content_hash": "sha256:b69784c4f000f5f4ae07e98e3522cdddab4a78d9069660b72beaf0c7830d5e23"
+        "content_hash": "sha256:9a05c5b226865b039a53f8bbaec6bd623e1f69e7c9ca476e0dc9527eb361b305"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "tests/test_sxt022_rtl_harness_reporting.py",
         "passed": true,
-        "content_hash": "sha256:cd49b3743d8119d8734192bb64b144f7dd769e7ca46e18247ad1c420b6f171eb"
+        "content_hash": "sha256:368b4344f3518877df01f9fa43612f0a19ce195ad83b4664ec96f99688854334"
       },
       {
         "check": "present",
@@ -997,7 +1004,7 @@
         "role": "testbench",
         "path": "tests/test_sxt026_wt_rtl_harness.py",
         "passed": true,
-        "content_hash": "sha256:2276a9559e3d50affb02d479d0fae6df045b9fdb1241c3b98c13c5368862d6c0"
+        "content_hash": "sha256:0c4ba0266ab4d3ab425f3948829d912cf9a0ae18a395fcb31507141c835822c2"
       },
       {
         "check": "present",
@@ -1186,7 +1193,7 @@
         "role": "testbench",
         "path": "tests/test_sxt036_vel_rtl_harness_reporting.py",
         "passed": true,
-        "content_hash": "sha256:af765639184f09bfff504da324201110bc9887077b035375d7ad83f8820da1fb"
+        "content_hash": "sha256:e126bc0608720c565e6e4374861b9c0cd7ca6f0478398fc9d75b486adcf21ad3"
       },
       {
         "check": "present",
@@ -1249,7 +1256,7 @@
         "role": "testbench",
         "path": "tests/test_sxt043_playmode.py",
         "passed": true,
-        "content_hash": "sha256:8fcd15ba40c35e99496280e1440bbbbfd643c85ef034c3fe0de81310286cff8d"
+        "content_hash": "sha256:cd56bffa26f5ceffd8dabeb690c657e52ab8842e21444ae8328eeb19632b8f77"
       },
       {
         "check": "present",
@@ -1277,7 +1284,7 @@
         "role": "testbench",
         "path": "tests/test_sxt_voice_osc_rtl_harness_reporting.py",
         "passed": true,
-        "content_hash": "sha256:fb660b9f1007d861f22a3b8b8ccb7278757d0cd3c071a7ba95982eabe112f27c"
+        "content_hash": "sha256:51e91f07ad4643386df4126eb542aa7b9b20ab3cd1af3451a3247b565e3683b0"
       },
       {
         "check": "present",
@@ -1291,7 +1298,7 @@
         "role": "testbench",
         "path": "tests/test_t1_item9_inventory_complete.py",
         "passed": true,
-        "content_hash": "sha256:ccea806ab79f3f4d8d8db3ec29827a2c27d7b91cd9c22037fb4f0b1480247d97"
+        "content_hash": "sha256:fff3f265d52cded77b3526a2a44961d995f2d9b16f604a2be0e06f594bc9d582"
       },
       {
         "check": "present",
@@ -1699,7 +1706,7 @@
         "path": "signoff/t1-item9-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:12290c5b7b0601572b24d7f43399ad1245b7ccbf6a7067a25413f1fcb7f8693c"
+      "content_hash": "sha256:1b6f38f88887ff352676b33825a3216054855d4917aa28bbcc005289818b5498"
     }
   }
 }

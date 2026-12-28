@@ -116,18 +116,6 @@ def _stub_simulator(monkeypatch, run_dir, sim_rc, write_trace, sim_stdout="",
                             TimeoutExpired=subprocess.TimeoutExpired))
 
 
-def _delegating_simulator(monkeypatch, substitutions, calls):
-    def real_run(cmd, **kwargs):
-        calls.append(cmd[0])
-        return subprocess.run(substitutions.get(cmd[0], cmd), **kwargs)
-
-    monkeypatch.setattr(rcc, "subprocess",
-                        types.SimpleNamespace(
-                            run=real_run, DEVNULL=subprocess.DEVNULL,
-                            CalledProcessError=subprocess.CalledProcessError,
-                            TimeoutExpired=subprocess.TimeoutExpired))
-
-
 def test_agreeing_empty_sequence_still_passes(tmp_path, monkeypatch):
     run_dir = str(tmp_path)
     _stub_simulator(monkeypatch, run_dir, 0, write_trace=True)
@@ -237,12 +225,12 @@ def test_simulator_failure_is_reported_with_its_stderr(tmp_path, monkeypatch):
     assert SIM_STDERR in joined, joined
 
 
-def test_compile_failure_is_recorded_instead_of_raising(tmp_path,
-                                                        monkeypatch):
+def test_compile_failure_is_recorded_instead_of_raising(
+        tmp_path, monkeypatch, delegating_simulator):
     run_dir = str(tmp_path)
     calls = []
-    _delegating_simulator(
-        monkeypatch,
+    delegating_simulator(
+        rcc,
         {"iverilog": ["sh", "-c", "echo 'syntax error' >&2; exit 3"]}, calls)
 
     v = mod.run_comparison(SEQ, run_dir)

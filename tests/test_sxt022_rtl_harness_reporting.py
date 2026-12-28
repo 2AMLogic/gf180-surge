@@ -122,18 +122,6 @@ def _stub_simulator(monkeypatch, run_dir, sim_rc, trace_text, sim_stdout="",
                             TimeoutExpired=subprocess.TimeoutExpired))
 
 
-def _delegating_simulator(monkeypatch, substitutions, calls):
-    def real_run(cmd, **kwargs):
-        calls.append(cmd[0])
-        return subprocess.run(substitutions.get(cmd[0], cmd), **kwargs)
-
-    monkeypatch.setattr(rcc, "subprocess",
-                        types.SimpleNamespace(
-                            run=real_run, DEVNULL=subprocess.DEVNULL,
-                            CalledProcessError=subprocess.CalledProcessError,
-                            TimeoutExpired=subprocess.TimeoutExpired))
-
-
 def _run_harness(monkeypatch, run_dir, extra=()):
     import json
     out = os.path.join(run_dir, "verdict.json")
@@ -250,11 +238,12 @@ def test_simulator_failure_is_reported_with_its_stderr(tmp_path, monkeypatch):
 # layer of indirection.
 
 
-def test_compile_failure_is_recorded_instead_of_raising(tmp_path, monkeypatch):
+def test_compile_failure_is_recorded_instead_of_raising(
+        tmp_path, monkeypatch, delegating_simulator):
     run_dir = _write_run_dir(tmp_path)
     calls = []
-    _delegating_simulator(
-        monkeypatch,
+    delegating_simulator(
+        rcc,
         {"iverilog": ["sh", "-c", "echo 'syntax error' >&2; exit 3"]}, calls)
 
     rc, d = _run_harness(monkeypatch, run_dir)

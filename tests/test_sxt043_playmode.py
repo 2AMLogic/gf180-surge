@@ -454,18 +454,6 @@ def _stub_simulator(monkeypatch, run_dir, sim_rc, trace_text, sim_stdout="",
                             TimeoutExpired=subprocess.TimeoutExpired))
 
 
-def _delegating_simulator(monkeypatch, substitutions, calls):
-    def real_run(cmd, **kwargs):
-        calls.append(cmd[0])
-        return subprocess.run(substitutions.get(cmd[0], cmd), **kwargs)
-
-    monkeypatch.setattr(rcc, "subprocess",
-                        types.SimpleNamespace(
-                            run=real_run, DEVNULL=subprocess.DEVNULL,
-                            CalledProcessError=subprocess.CalledProcessError,
-                            TimeoutExpired=subprocess.TimeoutExpired))
-
-
 def _run_harness(monkeypatch, run_dir, out=None, extra=()):
     out = out or os.path.join(run_dir, "verdict.json")
     monkeypatch.setattr(sys, "argv",
@@ -548,7 +536,8 @@ def test_missing_stimulus_is_not_run_not_a_disagreement(tmp_path,
     assert d["rtl_done_line"] == ""
 
 
-def test_compile_failure_replaces_a_stale_pass(tmp_path, monkeypatch):
+def test_compile_failure_replaces_a_stale_pass(
+        tmp_path, monkeypatch, delegating_simulator):
     """The second live-measured row: before #645 an uncompilable `--tb`
     over an `--out` holding a PASS left that stale PASS in place after a
     traceback.  The stale verdict must be invalidated and a current NOT_RUN
@@ -558,8 +547,8 @@ def test_compile_failure_replaces_a_stale_pass(tmp_path, monkeypatch):
     with open(out, "w") as f:
         json.dump({"verdict": "PASS", "mismatches": 0}, f)
     calls = []
-    _delegating_simulator(
-        monkeypatch,
+    delegating_simulator(
+        rcc,
         {"iverilog": ["sh", "-c", "echo 'syntax error' >&2; exit 2"]}, calls)
 
     rc, d = _run_harness(monkeypatch, run_dir, out=out)

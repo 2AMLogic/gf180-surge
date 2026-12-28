@@ -50,18 +50,23 @@ REGISTRY_RELS = ("tests/comparator_registry.json",
                  "tests/negative_controls_registry.json")
 
 # The classes the inventory's own `description` declares.
-PYTEST_GLOB = "test_*.py"
+PYTEST_GLOBS = ("test_*.py", "conftest.py")
 ATTESTED_LINT_CLASSES = ("testbench", "mutant_control")
 
 
 # ------------------------------------------------------------- the classes
 def pytest_files(root):
-    """`tests/**/test_*.py`, repo-relative -- the inventory's first class."""
+    """`tests/**/test_*.py` and `tests/**/conftest.py`, repo-relative --
+    the inventory's first class.
+
+    A `conftest.py` is a pytest file too: pytest imports it for every test
+    under its directory, and a fixture it defines is part of what the
+    attested cold-start run executes (#897)."""
     found = set()
     base = os.path.join(root, "tests")
     for dirpath, _dirs, names in os.walk(base):
         for name in names:
-            if fnmatch.fnmatch(name, PYTEST_GLOB):
+            if any(fnmatch.fnmatch(name, pattern) for pattern in PYTEST_GLOBS):
                 rel = os.path.relpath(os.path.join(dirpath, name), root)
                 found.add(rel.replace(os.sep, "/"))
     return found
@@ -221,11 +226,15 @@ def test_control_a_removed_inventory_entry_is_reported(tmp_path):
                for f in findings), findings
 
 
-def test_control_a_new_unlisted_test_file_is_reported(tmp_path):
-    """A dummy test file fails the audit until it is listed."""
+@pytest.mark.parametrize("dummy", ["tests/test_zz_scratch.py",
+                                   "tests/scratch/conftest.py"])
+def test_control_a_new_unlisted_test_file_is_reported(dummy, tmp_path):
+    """A dummy test module, or a dummy `conftest.py` plugin, fails the audit
+    until it is listed."""
     root = scratch_tree(tmp_path)
-    dummy = "tests/test_zz_scratch.py"
-    (root / dummy).write_text("", encoding="utf-8")
+    path = root / dummy
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("", encoding="utf-8")
 
     findings = audit_inventory(inventory_entries(root), root)
     assert any(f.startswith(dummy + ":") and "not listed" in f

@@ -295,25 +295,6 @@ def _stub_simulator(mod, monkeypatch, run_dir, sim_rc, trace_text,
                             TimeoutExpired=subprocess.TimeoutExpired))
 
 
-def _delegating_simulator(mod, monkeypatch, substitutions, calls):
-    """Run REAL subprocesses, substituting argv per tool.
-
-    Used by the TimeoutExpired / CalledProcessError controls so the exception
-    the harness must handle is raised by the real `subprocess` machinery
-    (including its quirks: `TimeoutExpired.stdout` may be None) rather than by
-    a hand-rolled stub.
-    """
-    def real_run(cmd, **kwargs):
-        calls.append(cmd[0])
-        return subprocess.run(substitutions.get(cmd[0], cmd), **kwargs)
-
-    monkeypatch.setattr(mod, "subprocess",
-                        types.SimpleNamespace(
-                            run=real_run,
-                            CalledProcessError=subprocess.CalledProcessError,
-                            TimeoutExpired=subprocess.TimeoutExpired))
-
-
 def _run_harness(mod, monkeypatch, run_dir, extra=()):
     out = os.path.join(run_dir, "verdict.json")
     monkeypatch.setattr(sys, "argv",
@@ -515,7 +496,8 @@ def test_stdout_matcher_is_narrow():
     assert mod.scan_stdout_for_load_failures(None) == []
 
 
-def test_vvp_timeout_is_recorded_instead_of_raising(tmp_path, monkeypatch):
+def test_vvp_timeout_is_recorded_instead_of_raising(
+        tmp_path, monkeypatch, delegating_simulator):
     """A real TimeoutExpired must become a sim_fails entry + a verdict.
 
     Pre-fix, `subprocess.TimeoutExpired` propagated out of `main()`: traceback,
@@ -525,10 +507,10 @@ def test_vvp_timeout_is_recorded_instead_of_raising(tmp_path, monkeypatch):
     mod = _load_harness()
     run_dir = _write_run_dir(tmp_path)
     calls = []
-    _delegating_simulator(mod, monkeypatch,
-                          {"iverilog": ["true"],
-                           "vvp": ["sh", "-c", "echo booting; sleep 1"]},
-                          calls)
+    delegating_simulator(mod,
+                         {"iverilog": ["true"],
+                          "vvp": ["sh", "-c", "echo booting; sleep 1"]},
+                         calls)
 
     rc, d = _run_harness(mod, monkeypatch, run_dir,
                          extra=["--timeout", "0.3"])
@@ -542,7 +524,8 @@ def test_vvp_timeout_is_recorded_instead_of_raising(tmp_path, monkeypatch):
     assert "0.3" in d["sim_fails"][0], d["sim_fails"]
 
 
-def test_compile_failure_is_recorded_instead_of_raising(tmp_path, monkeypatch):
+def test_compile_failure_is_recorded_instead_of_raising(
+        tmp_path, monkeypatch, delegating_simulator):
     """A real CalledProcessError from iverilog must become a sim_fails entry.
 
     Pre-fix, `check=True` on the compile step raised straight out of `main()`:
@@ -552,8 +535,8 @@ def test_compile_failure_is_recorded_instead_of_raising(tmp_path, monkeypatch):
     mod = _load_harness()
     run_dir = _write_run_dir(tmp_path)
     calls = []
-    _delegating_simulator(
-        mod, monkeypatch,
+    delegating_simulator(
+        mod,
         {"iverilog": ["sh", "-c", "echo 'syntax error' >&2; exit 3"]}, calls)
 
     rc, d = _run_harness(mod, monkeypatch, run_dir)
