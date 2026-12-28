@@ -1,6 +1,6 @@
 {
   "batch_binding": {
-    "reason": "the batch run did not execute this plan",
+    "reason": "the batch run did not execute this plan; logged execution must match the frozen shard order with positive controls first",
     "status": "NO_VERDICT"
   },
   "claim_scope": "reference-vs-reference repeatability under the recorded environment; not a determinism claim, not original-preset support; variants are adapted diagnostic input only",
@@ -76,11 +76,6 @@
                 "9c9589ff252e41c85b405a7a5a2f75aa50b7197619b22d2d1546e0e883e1b5cb"
               ]
             }
-          },
-          "isolation": {
-            "effective": true,
-            "loader_dependent_changes": [],
-            "not_exposed": false
           },
           "readback": {
             "applied": true,
@@ -823,8 +818,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "020fcd708c84c9a900d64e0eaef2fc6e56ff3c75a6f16fbb02e38b58cd5fb74d": 1,
@@ -942,11 +938,6 @@
               ]
             }
           },
-          "isolation": {
-            "effective": true,
-            "loader_dependent_changes": [],
-            "not_exposed": false
-          },
           "readback": {
             "applied": true,
             "candidates_after": {
@@ -1688,8 +1679,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "0c5d8bea580ce7253615a289589db077811f8c51764fe4001b8d3876b29763c8": 1,
@@ -1740,7 +1732,7 @@
           }
         }
       },
-      "verdict": "STILL_UNSTABLE_OR_INEFFECTIVE"
+      "verdict": "NO_VERDICT"
     },
     {
       "factor": "osc_type_s0_o1",
@@ -1812,11 +1804,6 @@
                 "4351bb55f84cb56e9d4a1876b3065c1264124c0afa2501e52954e3796560325b"
               ]
             }
-          },
-          "isolation": {
-            "effective": true,
-            "loader_dependent_changes": [],
-            "not_exposed": false
           },
           "readback": {
             "applied": true,
@@ -2559,8 +2546,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "023eccc86289c25ef731e1046387bfab9c7cbc51e8b4b8a181b75ae032759140": 1,
@@ -2678,11 +2666,6 @@
               ]
             }
           },
-          "isolation": {
-            "effective": true,
-            "loader_dependent_changes": [],
-            "not_exposed": false
-          },
           "readback": {
             "applied": true,
             "candidates_after": {
@@ -3424,8 +3407,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "06fe6cbdb4de20000221e811b76c002ce27b65bf0b1cdd2d840e3937b33395d8": 1,
@@ -3476,7 +3460,7 @@
           }
         }
       },
-      "verdict": "STILL_UNSTABLE_OR_INEFFECTIVE"
+      "verdict": "NO_VERDICT"
     },
     {
       "factor": "osc_type_s0_o2",
@@ -3548,11 +3532,6 @@
                 "eac11c497c0e1015d49d66a0dde41f187dc4599bebf9e56af689637a807ad0cb"
               ]
             }
-          },
-          "isolation": {
-            "effective": false,
-            "loader_dependent_changes": [],
-            "not_exposed": false
           },
           "readback": {
             "applied": true,
@@ -4295,8 +4274,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "025df37d287058fdc935e2b80f795957aa5d12b379e456bd9d6a98bbb42e345f": 1,
@@ -4414,11 +4394,6 @@
               ]
             }
           },
-          "isolation": {
-            "effective": false,
-            "loader_dependent_changes": [],
-            "not_exposed": false
-          },
           "readback": {
             "applied": true,
             "candidates_after": {
@@ -5160,8 +5135,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "1ee5f1f10a2dd15cdb3cf04198c611fbbbe39a82a7b26da5a874e0c6f0f9b994": 1,
@@ -5212,7 +5188,7 @@
           }
         }
       },
-      "verdict": "STILL_UNSTABLE_OR_INEFFECTIVE"
+      "verdict": "NO_VERDICT"
     },
     {
       "factor": "unison_voices_s0_o0",
@@ -5284,11 +5260,6 @@
                 "ea89c6cf5b5642f512815098ea41fc6f56751d4cbe9230c80ddd678f161505b3"
               ]
             }
-          },
-          "isolation": {
-            "effective": true,
-            "loader_dependent_changes": [],
-            "not_exposed": false
           },
           "readback": {
             "applied": true,
@@ -6031,8 +6002,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "0c59f15139f1828a35f49110f0fb3475237fb1dbf68d718bc989384c8eb14764": 1,
@@ -6150,11 +6122,6 @@
               ]
             }
           },
-          "isolation": {
-            "effective": true,
-            "loader_dependent_changes": [],
-            "not_exposed": false
-          },
           "readback": {
             "applied": true,
             "candidates_after": {
@@ -6896,8 +6863,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "0a58e642a8485a07c27dd3b9192422774281c909bc7d8e00c6599d493ee014d2": 1,
@@ -6948,7 +6916,7 @@
           }
         }
       },
-      "verdict": "STILL_UNSTABLE_OR_INEFFECTIVE"
+      "verdict": "NO_VERDICT"
     },
     {
       "factor": "unison_voices_s0_o1",
@@ -7020,11 +6988,6 @@
                 "b38cd331600bd6bddc4337e534b358a433af91d3d50a07a1e925d3634261e3f6"
               ]
             }
-          },
-          "isolation": {
-            "effective": true,
-            "loader_dependent_changes": [],
-            "not_exposed": false
           },
           "readback": {
             "applied": true,
@@ -7767,8 +7730,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "12c6efa15ea026ca86a5bc35cb2762a9756048a71be550ad173ca23ee1e4fa98": 1,
@@ -7886,11 +7850,6 @@
               ]
             }
           },
-          "isolation": {
-            "effective": true,
-            "loader_dependent_changes": [],
-            "not_exposed": false
-          },
           "readback": {
             "applied": true,
             "candidates_after": {
@@ -8632,8 +8591,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "01bfe14bf48ad32a6272d264fb57ac7ef23bb887870f6852035c0ede0584268d": 1,
@@ -8684,7 +8644,7 @@
           }
         }
       },
-      "verdict": "STILL_UNSTABLE_OR_INEFFECTIVE"
+      "verdict": "NO_VERDICT"
     },
     {
       "factor": "unison_voices_s0_o2",
@@ -8756,11 +8716,6 @@
                 "b7d1aa7f4e397cfa4e6ec20648d76e9d198f655a9105b98bdd10f34817361ae4"
               ]
             }
-          },
-          "isolation": {
-            "effective": false,
-            "loader_dependent_changes": [],
-            "not_exposed": false
           },
           "readback": {
             "applied": true,
@@ -9503,8 +9458,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "1a30c4be08a1db7027b4e7d484ed7a8b3eb17c5e42710b5901c7b03813d48271": 1,
@@ -9622,11 +9578,6 @@
               ]
             }
           },
-          "isolation": {
-            "effective": false,
-            "loader_dependent_changes": [],
-            "not_exposed": false
-          },
           "readback": {
             "applied": true,
             "candidates_after": {
@@ -10368,8 +10319,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "1b1d0060231eff573063de36c9554e6c7d9be3354935ccaa8eaf6fadab0ab642": 1,
@@ -10420,7 +10372,7 @@
           }
         }
       },
-      "verdict": "STILL_UNSTABLE_OR_INEFFECTIVE"
+      "verdict": "NO_VERDICT"
     },
     {
       "factor": "noise_level_s0",
@@ -10492,11 +10444,6 @@
                 "acac520fff6fd92b2642b53eebe325b48ce2a9c66ee73b912f8bcd88268e3740"
               ]
             }
-          },
-          "isolation": {
-            "effective": false,
-            "loader_dependent_changes": [],
-            "not_exposed": false
           },
           "readback": {
             "applied": true,
@@ -11239,8 +11186,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "25b20b19a9f0feea0ced52d1fb2a7ab83a426d8ad7bf9fd74adcce5744e65dc4": 1,
@@ -11358,11 +11306,6 @@
               ]
             }
           },
-          "isolation": {
-            "effective": false,
-            "loader_dependent_changes": [],
-            "not_exposed": false
-          },
           "readback": {
             "applied": true,
             "candidates_after": {
@@ -12104,8 +12047,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "0d4bd034b063ceb44553fe6ddecfdebae81f43ecf7b9d74ff61a6ef3d0060324": 1,
@@ -12156,7 +12100,7 @@
           }
         }
       },
-      "verdict": "STILL_UNSTABLE_OR_INEFFECTIVE"
+      "verdict": "NO_VERDICT"
     },
     {
       "factor": "noise_colour_s0",
@@ -12228,11 +12172,6 @@
                 "876dce19f261c2016b96b0297fa3c012ddbaa9a40114a4f8c27581f1ea94882d"
               ]
             }
-          },
-          "isolation": {
-            "effective": true,
-            "loader_dependent_changes": [],
-            "not_exposed": false
           },
           "readback": {
             "applied": true,
@@ -12975,8 +12914,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "0569e88e38d9a9ce31903b0662fc6206b62302ee58ad05d8f28835f3434b426c": 1,
@@ -13094,11 +13034,6 @@
               ]
             }
           },
-          "isolation": {
-            "effective": true,
-            "loader_dependent_changes": [],
-            "not_exposed": false
-          },
           "readback": {
             "applied": true,
             "candidates_after": {
@@ -13840,8 +13775,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "041178c45c5e35fcc75046464c96cba73483fa95cf977cdf3e6baafc5f95d912": 1,
@@ -13892,7 +13828,7 @@
           }
         }
       },
-      "verdict": "STILL_UNSTABLE_OR_INEFFECTIVE"
+      "verdict": "NO_VERDICT"
     },
     {
       "factor": "osc_type_s1_o0",
@@ -13964,11 +13900,6 @@
                 "079e8558df01730c4280b789ff046d82e40d4696d2add85e7c2cbc66ee653bb6"
               ]
             }
-          },
-          "isolation": {
-            "effective": true,
-            "loader_dependent_changes": [],
-            "not_exposed": false
           },
           "readback": {
             "applied": true,
@@ -14711,8 +14642,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "215f3bf9a6b06464aafe48d05ea4c6646193ffc2a3969184f948ed4e0c04d8bd": 1,
@@ -14830,11 +14762,6 @@
               ]
             }
           },
-          "isolation": {
-            "effective": true,
-            "loader_dependent_changes": [],
-            "not_exposed": false
-          },
           "readback": {
             "applied": true,
             "candidates_after": {
@@ -15576,8 +15503,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "01147e1aa0b5514dc02f9ed7ba389a40400759c5a2dab3e3b3808a0db15a281e": 1,
@@ -15628,7 +15556,7 @@
           }
         }
       },
-      "verdict": "STILL_UNSTABLE_OR_INEFFECTIVE"
+      "verdict": "NO_VERDICT"
     },
     {
       "factor": "osc_type_s1_o1",
@@ -15700,11 +15628,6 @@
                 "468a3e7a08ad734b33b8fdf541e296fd08e7ce866908377d97fd2e3c46d8eb2c"
               ]
             }
-          },
-          "isolation": {
-            "effective": false,
-            "loader_dependent_changes": [],
-            "not_exposed": false
           },
           "readback": {
             "applied": true,
@@ -16447,8 +16370,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "006a4f3dfa558e5d265e4b2ef9f900e7f72707f91200f44aa6d5fc41491c3675": 1,
@@ -16566,11 +16490,6 @@
               ]
             }
           },
-          "isolation": {
-            "effective": false,
-            "loader_dependent_changes": [],
-            "not_exposed": false
-          },
           "readback": {
             "applied": true,
             "candidates_after": {
@@ -17312,8 +17231,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "0750f92c901297b0350e8d200766e0b6792e7fa27bdd6e01108e75248163324d": 1,
@@ -17364,7 +17284,7 @@
           }
         }
       },
-      "verdict": "STILL_UNSTABLE_OR_INEFFECTIVE"
+      "verdict": "NO_VERDICT"
     },
     {
       "factor": "osc_type_s1_o2",
@@ -17436,11 +17356,6 @@
                 "19a4f42d110c1400c79c93929512e94420fe4c6cbf539b1880b7c58eb609999c"
               ]
             }
-          },
-          "isolation": {
-            "effective": false,
-            "loader_dependent_changes": [],
-            "not_exposed": false
           },
           "readback": {
             "applied": true,
@@ -18183,8 +18098,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "18f41a8bde07d366f704fd8f3d8ce26d7997c0d795760faaeae9d5df1b5b76c0": 1,
@@ -18302,11 +18218,6 @@
               ]
             }
           },
-          "isolation": {
-            "effective": false,
-            "loader_dependent_changes": [],
-            "not_exposed": false
-          },
           "readback": {
             "applied": true,
             "candidates_after": {
@@ -19048,8 +18959,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "07f50e7ad60bc6295ff50e2f00c65bebc955cccefffeba883387a579dd525222": 1,
@@ -19100,7 +19012,7 @@
           }
         }
       },
-      "verdict": "STILL_UNSTABLE_OR_INEFFECTIVE"
+      "verdict": "NO_VERDICT"
     },
     {
       "factor": "unison_voices_s1_o0",
@@ -19172,11 +19084,6 @@
                 "bf5ea86cc233ef977e6df5c350a5aa96380c281ea9d93e7653aa48b3c70fd767"
               ]
             }
-          },
-          "isolation": {
-            "effective": false,
-            "loader_dependent_changes": [],
-            "not_exposed": true
           },
           "readback": {
             "applied": false,
@@ -19918,8 +19825,9 @@
             ],
             "limit": "no parameter the engine names 'Unison Voices' on the targeted oscillator(s)"
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "168665d0ad9c63fbea57e2572bbf6878d791dc5038564f9d587df40a7b144271": 1,
@@ -20037,11 +19945,6 @@
               ]
             }
           },
-          "isolation": {
-            "effective": false,
-            "loader_dependent_changes": [],
-            "not_exposed": true
-          },
           "readback": {
             "applied": false,
             "candidates_after": {
@@ -20782,8 +20685,9 @@
             ],
             "limit": "no parameter the engine names 'Unison Voices' on the targeted oscillator(s)"
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "01b1dc29458740b5dd2b5d60ad5247b62b80ef7f6d3a8ed456cbd09b789eff86": 1,
@@ -20834,7 +20738,7 @@
           }
         }
       },
-      "verdict": "STILL_UNSTABLE_OR_INEFFECTIVE"
+      "verdict": "NO_VERDICT"
     },
     {
       "factor": "unison_voices_s1_o1",
@@ -20906,11 +20810,6 @@
                 "784ab8b8953fba41eddda753c822dd1cb959b6115484e102b283e6d750598c85"
               ]
             }
-          },
-          "isolation": {
-            "effective": false,
-            "loader_dependent_changes": [],
-            "not_exposed": false
           },
           "readback": {
             "applied": true,
@@ -21653,8 +21552,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "06a5f23fb752671f36235692c045d0c61c1c090bcdeb480224083be73bebad18": 1,
@@ -21772,11 +21672,6 @@
               ]
             }
           },
-          "isolation": {
-            "effective": false,
-            "loader_dependent_changes": [],
-            "not_exposed": false
-          },
           "readback": {
             "applied": true,
             "candidates_after": {
@@ -22518,8 +22413,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "0521990b24b46df14bd340ffdb113e1c623e9dfdffb292611df416816f7a9b13": 1,
@@ -22570,7 +22466,7 @@
           }
         }
       },
-      "verdict": "STILL_UNSTABLE_OR_INEFFECTIVE"
+      "verdict": "NO_VERDICT"
     },
     {
       "factor": "unison_voices_s1_o2",
@@ -22642,11 +22538,6 @@
                 "28cb3d97711257db51193dbf5b1a5322ab5ca600d086ea6dce77a9505084bf84"
               ]
             }
-          },
-          "isolation": {
-            "effective": false,
-            "loader_dependent_changes": [],
-            "not_exposed": false
           },
           "readback": {
             "applied": true,
@@ -23389,8 +23280,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "02e049deddf7ba2053bea73133c33f32c96cf80c06b79f35cbe36581234c2940": 1,
@@ -23508,11 +23400,6 @@
               ]
             }
           },
-          "isolation": {
-            "effective": false,
-            "loader_dependent_changes": [],
-            "not_exposed": false
-          },
           "readback": {
             "applied": true,
             "candidates_after": {
@@ -24254,8 +24141,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "0b66d1936f5cbb24ff571474bea281b3fdbcac9b2b0a945ecca483a3d13b1f44": 1,
@@ -24306,7 +24194,7 @@
           }
         }
       },
-      "verdict": "STILL_UNSTABLE_OR_INEFFECTIVE"
+      "verdict": "NO_VERDICT"
     },
     {
       "factor": "noise_level_s1",
@@ -24378,11 +24266,6 @@
                 "edcbd249eceda3595572e8ff8a4ab8587c650d7fefb6cad906eef9323206a1b7"
               ]
             }
-          },
-          "isolation": {
-            "effective": true,
-            "loader_dependent_changes": [],
-            "not_exposed": false
           },
           "readback": {
             "applied": true,
@@ -25125,8 +25008,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "07a3dc55cfb21780a28a8637fdf9425628a5ff03ef94b28a892f6f37f49cafa9": 1,
@@ -25244,11 +25128,6 @@
               ]
             }
           },
-          "isolation": {
-            "effective": true,
-            "loader_dependent_changes": [],
-            "not_exposed": false
-          },
           "readback": {
             "applied": true,
             "candidates_after": {
@@ -25990,8 +25869,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "0959ab7b1d1ff4a4a6d5d9b2ac2282a7f02b1ea0e478a4c9e759028e46115952": 1,
@@ -26042,7 +25922,7 @@
           }
         }
       },
-      "verdict": "STILL_UNSTABLE_OR_INEFFECTIVE"
+      "verdict": "NO_VERDICT"
     },
     {
       "factor": "noise_colour_s1",
@@ -26114,11 +25994,6 @@
                 "1c13834f072448d6f6bb989a48593d099d661c0175e0caef8b982ac1a8ce8f36"
               ]
             }
-          },
-          "isolation": {
-            "effective": false,
-            "loader_dependent_changes": [],
-            "not_exposed": false
           },
           "readback": {
             "applied": true,
@@ -26861,8 +26736,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "0139f5e5754033b6b882d8d581049c4d8baf37f638d268750ae3e82b0df82be3": 1,
@@ -26980,11 +26856,6 @@
               ]
             }
           },
-          "isolation": {
-            "effective": false,
-            "loader_dependent_changes": [],
-            "not_exposed": false
-          },
           "readback": {
             "applied": true,
             "candidates_after": {
@@ -27726,8 +27597,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "03aafd6d7a1329cc2022745f7f2dde0d97d3dff26259d6ce2d42d4029a9384a2": 1,
@@ -27778,7 +27650,7 @@
           }
         }
       },
-      "verdict": "STILL_UNSTABLE_OR_INEFFECTIVE"
+      "verdict": "NO_VERDICT"
     },
     {
       "factor": "drift_all_osc",
@@ -27832,6 +27704,7 @@
             ],
             "repeats": 20
           },
+          "dry_stable": false,
           "gate_3x": {
             "dry": {
               "bit_identical": false,
@@ -28595,7 +28468,8 @@
             ],
             "limit": "no parameter the engine names 'Drift' on the targeted oscillator(s)"
           },
-          "reason": "both scene drift read-backs required",
+          "reason": "only the final pre-settle read-back was retained",
+          "repeatable_dry": false,
           "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
@@ -28695,6 +28569,7 @@
             ],
             "repeats": 20
           },
+          "dry_stable": false,
           "gate_3x": {
             "dry": {
               "bit_identical": false,
@@ -29458,7 +29333,8 @@
             ],
             "limit": "no parameter the engine names 'Drift' on the targeted oscillator(s)"
           },
-          "reason": "both scene drift read-backs required",
+          "reason": "only the final pre-settle read-back was retained",
+          "repeatable_dry": false,
           "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
@@ -29583,11 +29459,6 @@
               ]
             }
           },
-          "isolation": {
-            "effective": true,
-            "loader_dependent_changes": [],
-            "not_exposed": false
-          },
           "readback": {
             "applied": true,
             "candidates_after": {
@@ -30395,8 +30266,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "0032d4106349eefb2aeebdfc14283b5883f349e774247b3514af0705d58db67e": 1,
@@ -30514,11 +30386,6 @@
               ]
             }
           },
-          "isolation": {
-            "effective": true,
-            "loader_dependent_changes": [],
-            "not_exposed": false
-          },
           "readback": {
             "applied": true,
             "candidates_after": {
@@ -31326,8 +31193,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "110fa59df8ff6372fad52c0f081240a4aef742cde12a422e2946e3c3af0abe4a": 1,
@@ -31378,7 +31246,7 @@
           }
         }
       },
-      "verdict": "STILL_UNSTABLE_OR_INEFFECTIVE"
+      "verdict": "NO_VERDICT"
     },
     {
       "factor": "lfo_random_s1",
@@ -31450,11 +31318,6 @@
                 "2e5c547bfa1d3d3d827e003457952da583e4b0786f1b2d9ee1f1e31532acb118"
               ]
             }
-          },
-          "isolation": {
-            "effective": true,
-            "loader_dependent_changes": [],
-            "not_exposed": false
           },
           "readback": {
             "applied": true,
@@ -32264,8 +32127,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "184941073ea942ab933579dd8b422575a53b5c29d675051ca18f9dae375c7abd": 1,
@@ -32383,11 +32247,6 @@
               ]
             }
           },
-          "isolation": {
-            "effective": true,
-            "loader_dependent_changes": [],
-            "not_exposed": false
-          },
           "readback": {
             "applied": true,
             "candidates_after": {
@@ -33196,8 +33055,9 @@
               }
             }
           },
+          "reason": "only the final pre-settle read-back was retained",
           "repeatable_dry": false,
-          "status": "PASS",
+          "status": "NO_VERDICT",
           "wet": {
             "buffer_counts": {
               "03aead99405832b9e313cd0ffc087cc76351a9d346c099c24e4c72237c4f72a6": 1,
@@ -33248,7 +33108,7 @@
           }
         }
       },
-      "verdict": "STILL_UNSTABLE_OR_INEFFECTIVE"
+      "verdict": "NO_VERDICT"
     }
   ],
   "factors_tried": [
@@ -33271,7 +33131,25 @@
     "lfo_random_s1"
   ],
   "incomplete_factors": [
-    "drift_all_osc"
+    "osc_type_s0_o0",
+    "osc_type_s0_o1",
+    "osc_type_s0_o2",
+    "unison_voices_s0_o0",
+    "unison_voices_s0_o1",
+    "unison_voices_s0_o2",
+    "noise_level_s0",
+    "noise_colour_s0",
+    "osc_type_s1_o0",
+    "osc_type_s1_o1",
+    "osc_type_s1_o2",
+    "unison_voices_s1_o0",
+    "unison_voices_s1_o1",
+    "unison_voices_s1_o2",
+    "noise_level_s1",
+    "noise_colour_s1",
+    "drift_all_osc",
+    "lfo_random_s0",
+    "lfo_random_s1"
   ],
   "lap_harp_control": {
     "observations": {
@@ -35195,7 +35073,10 @@
     "reason": "Lap Harp not reported stable on any tested sequence",
     "status": "PASS"
   },
-  "limits": [],
+  "limits": [
+    "original:seq-notes-coverage-v1: only the final pre-settle read-back was retained",
+    "original:seq-poly-8-v1: only the final pre-settle read-back was retained"
+  ],
   "original": {
     "seq-notes-coverage-v1": {
       "dry": {
@@ -37477,7 +37358,7 @@
       "xcode": "26.6 (Build 17F113)"
     },
     "provenance_note": "engine_commit, submodules, runtime and environment are copied verbatim from oracle/manifest.json: they describe the pinned oracle build, not the host that wrote this file, and were not re-derived here. They are run evidence only when the transcript also carries returned shard results; a BLOCKED or NOT_RUN transcript used no oracle build at all. script_sha256 is a one-shot historical provenance stamp of this tool's bytes at write time (docs/byte-frozen-sources.md), not a live pin.",
-    "repo_commit": "a90efe38588f08bb8d29cd474e01ccb9e0916716",
+    "repo_commit": "321306f6a0799b4f4d86da101f2d0eda4b2f765c",
     "runtime": {
       "block_size_note": "SURGE_COMPILE_BLOCK_SIZE default 32 (src/CMakeLists.txt); process scheduling is per-multiblock via surgepy.processMultiBlock",
       "block_size_samples": 32,
@@ -37507,7 +37388,7 @@
     },
     "sample_rate": 48000,
     "script": "tools/diagnose_carrier_variation.py",
-    "script_sha256": "aca429a0a0732825e9da5b7c0bf24fe936ba6cb06de55a6f792b73db1bf4c392",
+    "script_sha256": "293c1c6a8724f215e3e672833cb7812408f439f16eac66dc9005d8559c692da6",
     "submodules": [
       {
         "commit": "a8c7c714c7564b9248749e1e8cefcc5ef2b6f0cc",
@@ -37599,6 +37480,6 @@
       }
     ]
   },
-  "reason": "partial results; incomplete observation for ['drift_all_osc']",
+  "reason": "partial results; incomplete observation for ['osc_type_s0_o0', 'osc_type_s0_o1', 'osc_type_s0_o2', 'unison_voices_s0_o0', 'unison_voices_s0_o1', 'unison_voices_s0_o2', 'noise_level_s0', 'noise_colour_s0', 'osc_type_s1_o0', 'osc_type_s1_o1', 'osc_type_s1_o2', 'unison_voices_s1_o0', 'unison_voices_s1_o1', 'unison_voices_s1_o2', 'noise_level_s1', 'noise_colour_s1', 'drift_all_osc', 'lfo_random_s0', 'lfo_random_s1']",
   "status": "NO_VERDICT"
 }
