@@ -63,6 +63,8 @@ import sys
 import tempfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(REPO, "tools"))
+from _census_blob_common import git_blob_sha1  # noqa: E402
 TOOLS = os.path.join(REPO, "tools")
 EFFECTS = os.path.join(REPO, "model", "effects")
 for _p in (os.path.join(REPO, "oracle"), TOOLS, REPO):
@@ -275,25 +277,9 @@ RUNNER_MODELS = {
 # Small helpers
 # --------------------------------------------------------------------------
 
-def sha256_file(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
-def git_blob_sha1(path):
-    """Git blob id of a SOURCE file, for provenance.
-
-    Deliberately not a sha256: a committed record carrying the sha256 of a
-    tracked .py's current bytes makes that file a recorded source in the
-    byte-frozen registry (tests/test_byte_frozen_sources.py). This audit pins
-    nothing; the blob id + source revision identify what ran.
-    """
-    with open(path, "rb") as f:
-        data = f.read()
-    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+if os.path.join(REPO, "oracle") not in sys.path:
+    sys.path.insert(0, os.path.join(REPO, "oracle"))
+from oracle_common import sha256_file  # noqa: E402
 
 
 def sha256_buf(a):
@@ -1906,7 +1892,7 @@ def escalation(vstat, baseline, c, declared, src=None):
 # per effect instance, the effect's own input and output with block indices
 # and processing-call activity, from initialisation through settle, note
 # sequence and tail. The tap is an external observation-only patch of the
-# pinned engine (decision-records/0020); nothing Surge-derived is committed
+# pinned engine (decision-records/0022); nothing Surge-derived is committed
 # here. This section only VALIDATES and INTERPRETS the tap records.
 #
 # Inference rule (defined before C is graded; never reads C or any score):
@@ -1925,7 +1911,7 @@ def escalation(vstat, baseline, c, declared, src=None):
 #      environment (platform, machine) equals the host that measured A0;
 #      otherwise NO_VERDICT. A0 is wet-bus repeatability; it is NOT a
 #      repeatability measurement of the tap capture itself (scope note in
-#      decision-records/0020).
+#      decision-records/0022).
 #   2. the settle input of every observation must be bit-silent, checked
 #      against the data: every settle-block input hash must equal
 #      TAP_SILENT_BLOCK_SHA256 (the `in_silent` flag must agree with the hash
@@ -2077,7 +2063,7 @@ def tap_availability(oracle):
         return {"status": "BLOCKED", "reason": (
             "oracle present but its BUILDINFO names no effect_tap patch "
             "identity (a vanilla build is not an observation build; "
-            "decision-records/0020)")}
+            "decision-records/0022)")}
     return {"status": "AVAILABLE", "effect_tap": tap}
 
 
@@ -2301,7 +2287,7 @@ def observe_effect_input(carrier, oracle, bundle=None, runner=None,
 
     `bundle` is an externally produced JSON {"neutrality", "instances":
     {slot: {settle: record}}} (the engine tap and its capture are external,
-    decision-records/0020). The expected identity / block counts come from
+    decision-records/0022). The expected identity / block counts come from
     `runner`+`carrier`+`sidecar` (this audit's inventory) and repeatability
     from `a0` (this audit's own A0 leg); a bundle that self-attests either is
     refused. No bundle / no tap-capable oracle -> BLOCKED/NOT_RUN with the

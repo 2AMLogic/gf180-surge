@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "status": "submitted",
+  "job_id": "klt-par-f97d8ba8898c",
+  "bucket": "2am-batch-jobs-221082181346",
+  "region": "us-east-1",
+  "jobs_prefix": "jobs",
+  "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-par-f97d8ba8898c",
+  "launched_at": "2026-12-27T16:20:36Z",
+  "request_sha256": "e3752a342bd74bfe370a3192fe14031c50d9491c0998318a7809818d32f90077",
+  "manifest_path": "<repo>/signoff/t1-physical/reverb1_core/.klt/batch/.klt/place-and-route/par-submit.json",
+  "target_stage": "route"
+}

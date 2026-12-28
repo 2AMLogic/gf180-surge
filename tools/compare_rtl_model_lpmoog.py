@@ -38,11 +38,16 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _rtl_compile_common import compile_and_run  # noqa: E402
+from _rtl_compile_common import (CheckpointKeys,  # noqa: E402
+                                 compile_and_run,
+                                 record_width_error)
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TB = os.path.join(REPO, "rtl", "voice", "tb_lpmoog.sv")
 MUTANT = os.path.join(REPO, "rtl", "voice", "lpmoog_broken_mutant.sv")
+
+# T record fields after the block key: subtype + registers + 8 coeffs.
+T_FIELDS = 14
 
 # The hex stimulus tb_lpmoog.sv `$readmemh`s, relative to the run dir (issue
 # #193's pre-flight check axis).  Single source of truth so the check can
@@ -51,18 +56,28 @@ STIMULUS_RELPATHS = ("rtl/init.hex", "rtl/ctrl.hex", "rtl/in.hex")
 
 
 def parse_tb(path):
+    """Parse the RTL trace.  Every Y and T key must be unique (issues
+    #455/#639): a repeated output sample or block checkpoint -- identical
+    or contradictory, in either order -- is refused with LeafInputError
+    rather than resolved last-row-wins.  The rule itself is
+    `CheckpointKeys`, shared with every other leaf parser instead of
+    re-stated here."""
     y = {}
     t = {}
+    keys = CheckpointKeys()
     with open(path) as f:
         for line in f:
             parts = line.split()
             if not parts:
                 continue
             if parts[0] == "Y":
-                y[(int(parts[1]), int(parts[2]))] = int(parts[3])
+                keys.put(y, "Y", (int(parts[1]), int(parts[2])),
+                         int(parts[3]))
             elif parts[0] == "T":
                 vals = [int(x) for x in parts[1:]]
-                t[vals[0]] = vals[1:]   # subtype, R[0..4], C[0..7]
+                # subtype, R[0..4], C[0..7]
+                keys.put(t, "T", vals[0], vals[1:])
+    keys.raise_if_duplicates(path)
     return y, t
 
 
@@ -85,6 +100,15 @@ def compare(model_trace, tb):
             fails.append(f"block {b}: missing T line")
             continue
         want_fields = [blk["subtype"], *after["r"], *after["C_end"]]
+        bad = [e for e in (
+            record_width_error("T", b, "model", want_fields, T_FIELDS),
+            record_width_error("T", b, "rtl", got, T_FIELDS)) if e]
+        if bad:
+            # shape error: no field compared, checkpoint not counted complete
+            fails.extend(bad)
+            checked["malformed_checkpoints"] = (
+                checked.get("malformed_checkpoints", 0) + 1)
+            continue
         checked["checkpoints"] += 1
         for i, (w, g) in enumerate(zip(want_fields, got)):
             checked["fields"] += 1
