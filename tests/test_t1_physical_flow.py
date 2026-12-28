@@ -17,6 +17,12 @@ only on (instance, pin) identity, never on `$N` net names (klt issue #1063).
 The LVS request the group flow, the bounded trials and the tie-cell control
 hand to `klt lvs` is one definition (`regen.lvs_request`), checked against the
 seven committed `lvs.request.json` artifacts (#911).
+The pinned-klt launch -- the `uvx --from <pin> klt` command, the `PDK`
+override, the text capture and the working directory -- is likewise one
+definition (`regen.klt`) for the group regeneration, the bounded trials and the
+connectivity probe (#907): each entry point runs from a scratch tree with
+`subprocess.run` stubbed, and its launches and retained records are compared
+to the ones stated here and to the committed probe records.
 DOES NOT: establish that DRC/LVS/ERC are clean (outcomes are recorded as the
 tools reported them), timing, corners, "gf180mcu implementation", or fidelity;
 explain why the open pins are open or attribute them to the router.
@@ -2028,6 +2034,568 @@ class T1PhysicalLVSRequest(unittest.TestCase):
         self.invoke(script)
         self.assert_request(LVS_CONTROL, LVS_CONTROL, "mismatch")
 
+
+# #907 -- the pinned-klt launch (the `uvx --from <pin> klt` command, the
+# `PDK` override, the text capture and the working directory) is one
+# definition, `regen.klt`, that the group regeneration, the bounded trial and
+# the connectivity probe all come through. Each launch is stated below as
+# (argv after `klt`, klt version, working directory) and every entry point is
+# run from a scratch tree with `subprocess.run` stubbed (T1PhysicalKltLaunch).
+KLT_LAUNCH_SCRIPTS = ("regen.py", "trial.py", "open_pin_probe.py")
+# (script, the function that must launch through regen.klt)
+KLT_LAUNCH_CALLERS = (("trial.py", "main"), ("open_pin_probe.py", "probe"))
+# The top-level functions of each script that may hold a `subprocess.run`:
+# the launcher itself, and trial.py's Python geometry-probe launch (#881),
+# which is not a klt one.
+KLT_SUBPROCESS_RUNS = {"regen.py": ["klt"],
+                       "trial.py": ["launch_geometry_probe"],
+                       "open_pin_probe.py": []}
+PHYS = "signoff/t1-physical"
+FLOW_PDK = "gf180mcuD"
+FLOW_KLT = KLT_PINS[0]
+ERC_KLT_PIN = KLT_PINS[1]
+# regen.PNR_BATCH_KLT: the per-group override the batch P&R runs under
+BATCH_KLT = "klayout-tools==0.10.9"
+KLT_SLUG = "klt-launch"
+KLT_GROUP_DIR = f"{PHYS}/{TRIAL_GROUP}"
+KLT_TRIAL_DIR = f"{PHYS}/trials/{TRIAL_GROUP}/{KLT_SLUG}"
+ROOT_CWD = "<root>"
+EXTRACT_ARGV = [
+    "extract", f"{TRIAL_GROUP}.gds", "--deck", "gf180mcu", "--top",
+    TRIAL_GROUP, "--abstract-cells", "gf180mcu_fd_sc_mcu9t5v0__*", "-o",
+    f"{TRIAL_GROUP}.probe.spice", "--format", "json"]
+LOCAL_LAUNCHES = [
+    (["place-and-route", f"{KLT_GROUP_DIR}/request.json", "--pdk", FLOW_PDK,
+      "--format", "json"], FLOW_KLT, ROOT_CWD),
+    (["drc", f"{KLT_GROUP_DIR}/{TRIAL_GROUP}.gds", "--deck", "gf180mcu",
+      "--pdk", FLOW_PDK, "--format", "json"], FLOW_KLT, ROOT_CWD),
+    (["lvs", f"{KLT_GROUP_DIR}/lvs.request.json", "--format", "json"],
+     FLOW_KLT, ROOT_CWD),
+    (["erc", f"{KLT_GROUP_DIR}/{TRIAL_GROUP}.gds", f"{PHYS}/erc-supply-spec.json",
+      "--top", TRIAL_GROUP, "--pdk", "gf180mcu", "--format", "json"],
+     ERC_KLT_PIN, ROOT_CWD),
+]
+BATCH_REQUEST = f"{PHYS}/{BATCH_GROUP}/.klt/batch/request.json"
+BATCH_MANIFEST = (f"{PHYS}/{BATCH_GROUP}/.klt/batch/.klt/place-and-route"
+                  "/par-submit.json")
+BATCH_SUBMIT = ["place-and-route", BATCH_REQUEST, "--pdk", FLOW_PDK,
+                "--backend", "batch", "--format", "json"]
+BATCH_LAUNCHES = [
+    ([*BATCH_SUBMIT, "--submit-only"], BATCH_KLT, ROOT_CWD),
+    ([*BATCH_SUBMIT, "--attach", BATCH_MANIFEST], BATCH_KLT, ROOT_CWD),
+    (["drc", f"{PHYS}/{BATCH_GROUP}/{BATCH_GROUP}.gds", "--deck", "gf180mcu",
+      "--pdk", FLOW_PDK, "--format", "json"], FLOW_KLT, ROOT_CWD),
+    (["lvs", f"{PHYS}/{BATCH_GROUP}/lvs.request.json", "--format", "json"],
+     FLOW_KLT, ROOT_CWD),
+    (["erc", f"{PHYS}/{BATCH_GROUP}/{BATCH_GROUP}.gds",
+      f"{PHYS}/erc-supply-spec.json", "--top", BATCH_GROUP, "--pdk",
+      "gf180mcu", "--format", "json"], ERC_KLT_PIN, ROOT_CWD),
+]
+PROBE_LAUNCHES = [(EXTRACT_ARGV, FLOW_KLT, KLT_GROUP_DIR)]
+TRIAL_LAUNCHES = [
+    (["place-and-route", f"{KLT_TRIAL_DIR}/request.json", "--pdk", FLOW_PDK,
+      "--format", "json"], FLOW_KLT, ROOT_CWD),
+    (["drc", f"{KLT_TRIAL_DIR}/{TRIAL_GROUP}.gds", "--deck", "gf180mcu",
+      "--pdk", FLOW_PDK, "--format", "json"], FLOW_KLT, ROOT_CWD),
+    (["lvs", f"{KLT_TRIAL_DIR}/lvs.request.json", "--format", "json"],
+     FLOW_KLT, ROOT_CWD),
+    (EXTRACT_ARGV, FLOW_KLT, KLT_TRIAL_DIR),
+]
+GEOMETRY_ARGV = [TRIAL_GROUP, "--stream", f"{TRIAL_GROUP}.gds.gz", "--out",
+                 "pin_geometry_probe.json", "--conn", "open_pin_probe.json"]
+# The stubbed `klt extract` output: two masters, one single-pin input net
+# (inv_1/I) and one single-pin tie output (tie_0/Z); the top's own ports are
+# excluded as the probe excludes them.
+STUB_SPICE = f"""* stub klt extract output
+.SUBCKT {TRIAL_GROUP} clk rst
+Xinv_0 $1 clk gf180mcu_fd_sc_mcu9t5v0__inv_1
+Xinv_1 $2 $1 gf180mcu_fd_sc_mcu9t5v0__inv_1
+Xtie_0 $3 gf180mcu_fd_sc_mcu9t5v0__tieh
+.ENDS {TRIAL_GROUP}
+.SUBCKT gf180mcu_fd_sc_mcu9t5v0__inv_1 I ZN
+.ENDS gf180mcu_fd_sc_mcu9t5v0__inv_1
+.SUBCKT gf180mcu_fd_sc_mcu9t5v0__tieh Z
+.ENDS gf180mcu_fd_sc_mcu9t5v0__tieh
+"""
+STUB_FINDINGS = [
+    {"instance": "inv_1", "pin": "I", "net": "$2",
+     "master": "gf180mcu_fd_sc_mcu9t5v0__inv_1", "master_instances": 2,
+     "direction": None},
+    {"instance": "tie_0", "pin": "Z", "net": "$3",
+     "master": "gf180mcu_fd_sc_mcu9t5v0__tieh", "master_instances": 1,
+     "direction": None},
+]
+STUB_SPICE_SHA = "sha256:" + sha(STUB_SPICE.encode())
+# The scratch group directory starts with the committed request, packed
+# stream and P&R report; the P&R report's single-pin markers (46) are what the
+# standalone record's corroboration block reads.
+GROUP_INPUTS = ["ext_mem_instr.gds.gz", "pnr.report.json.gz", "request.json"]
+
+
+def klt_launcher_problems(sources):
+    """(#907) Every way the three physical-flow scripts stop launching klt
+    through the one definition, `regen.klt`, as strings: a `uvx` command
+    literal outside regen.py, a `subprocess.run` outside the functions that
+    may hold one, a launcher whose `cwd` does not default to the repository
+    root, a caller that no longer calls `regen.klt`, or a connectivity probe
+    that takes its recorded pin from anywhere but the launcher's module.
+    `sources` maps each script's path under signoff/t1-physical/ to its
+    text; static, it runs nothing."""
+    v = []
+    for rel in KLT_LAUNCH_SCRIPTS:
+        tree = ast.parse(sources[rel])
+        uvx = sum(isinstance(n, ast.Constant) and n.value == "uvx"
+                  for n in ast.walk(tree))
+        want = 1 if rel == "regen.py" else 0
+        if uvx != want:
+            v.append(f'{rel}: {uvx} "uvx" literals, want {want}')
+        runs = [fn.name for fn in tree.body
+                if isinstance(fn, ast.FunctionDef) and any(
+                    isinstance(c, ast.Call)
+                    and ast.unparse(c.func) == "subprocess.run"
+                    for c in ast.walk(fn))]
+        if runs != KLT_SUBPROCESS_RUNS[rel]:
+            v.append(f"{rel}: subprocess.run in {runs}, want "
+                     f"{KLT_SUBPROCESS_RUNS[rel]}")
+    tree = ast.parse(sources["regen.py"])
+    klt = next(n for n in tree.body
+               if isinstance(n, ast.FunctionDef) and n.name == "klt")
+    defaults = {x.arg: d for x, d in zip(
+        klt.args.args[len(klt.args.args) - len(klt.args.defaults):],
+        klt.args.defaults) if d}
+    defaults.update({x.arg: d for x, d in
+                      zip(klt.args.kwonlyargs, klt.args.kw_defaults) if d})
+    cwd = defaults.get("cwd")
+    if not isinstance(cwd, ast.Name) or cwd.id != "ROOT":
+        shown = ast.unparse(cwd) if cwd is not None else None
+        v.append(f"regen.py: klt cwd defaults to {shown}, want ROOT")
+    for rel, caller in KLT_LAUNCH_CALLERS:
+        fn = next(n for n in ast.parse(sources[rel]).body
+                  if isinstance(n, ast.FunctionDef) and n.name == caller)
+        calls = {ast.unparse(c.func) for c in ast.walk(fn)
+                 if isinstance(c, ast.Call)}
+        if "regen.klt" not in calls:
+            v.append(f"{rel}: {caller} does not launch through regen.klt")
+    pins = [ast.unparse(n.value)
+            for n in ast.parse(sources["open_pin_probe.py"]).body
+            if isinstance(n, ast.Assign)
+            and any(isinstance(t, ast.Name) and t.id == "PIN" for t in n.targets)]
+    if pins != ["regen.PIN"]:
+        v.append(f"open_pin_probe.py: PIN is {pins}, want regen.PIN")
+    return v
+
+
+def launch_problems(recorded, expected, root, environ):
+    """(#907) Every way the recorded klt `subprocess.run` calls depart from
+    `expected` -- each launch's (argv after `klt`, klt version, working
+    directory) in order, ROOT_CWD standing for the scratch tree's root, the
+    launcher's default -- as strings: a different count; an argv, version or
+    working directory other than the expected one; or a launch without the
+    launcher's subprocess setup (the inherited `environ` with `PDK`
+    overridden, text capture, and nothing else)."""
+    v = []
+    if len(recorded) != len(expected):
+        v.append(f"{len(recorded)} launches, want {len(expected)}")
+    for i, ((cmd, kw), (argv, version, cwd)) in enumerate(zip(recorded, expected)):
+        cwd = root if cwd == ROOT_CWD else root / cwd
+        want = ["uvx", "--from", version, "klt", *argv]
+        if cmd != want:
+            v.append(f"launch {i}: argv {cmd}, want {want}")
+        if kw.get("cwd") != cwd:
+            v.append(f"launch {i}: cwd {kw.get('cwd')}, want {cwd}")
+        if kw.get("env") != {**environ, "PDK": FLOW_PDK}:
+            v.append(f"launch {i}: env is not the inherited environment "
+                     f"with PDK={FLOW_PDK}")
+        setup = {k: kw.get(k) for k in kw if k not in ("env", "cwd")}
+        if setup != {"capture_output": True, "text": True}:
+            v.append(f"launch {i}: subprocess setup {setup}, want "
+                     "capture_output=True and text=True only")
+    return v
+
+
+def files_under(d):
+    """Every file below `d`, as paths relative to it."""
+    return sorted(str(p.relative_to(d)) for p in d.rglob("*") if p.is_file())
+
+
+class T1PhysicalKltLauncher(unittest.TestCase):
+    """#907: the launcher is defined once and every caller comes through
+    it, checked live at the source level."""
+
+    def sources(self):
+        return {rel: (BASE / rel).read_text() for rel in KLT_LAUNCH_SCRIPTS}
+
+    def test_the_launcher_is_defined_in_one_place(self):
+        self.assertEqual(klt_launcher_problems(self.sources()), [])
+
+    def test_negative_control_reinstated_launcher_copy_is_rejected(self):
+        # The pre-#907 shape, trial.py carrying its own launcher again beside
+        # the shared calls: the guard must name the uvx literal and the extra
+        # subprocess.run, and nothing else.
+        sources = self.sources()
+        sources["trial.py"] += '''
+
+def klt(*args, cwd=ROOT):
+    cmd = ["uvx", "--from", PIN, "klt", *map(str, args)]
+    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
+                          env={**os.environ, "PDK": PDK})
+'''
+        self.assertEqual(klt_launcher_problems(sources), [
+            'trial.py: 1 "uvx" literals, want 0',
+            "trial.py: subprocess.run in ['launch_geometry_probe', 'klt'], "
+            "want ['launch_geometry_probe']"])
+
+    def test_negative_control_root_default_and_shared_pin_are_required(self):
+        # The launcher without its root default, and the connectivity probe
+        # back on its own requirements.txt read (the pre-#907 shape): each is
+        # rejected for its own defect alone.
+        sources = self.sources()
+        old = "def klt(*args, version=None, cwd=ROOT):"
+        self.assertEqual(sources["regen.py"].count(old), 1)
+        sources["regen.py"] = sources["regen.py"].replace(
+            old, "def klt(*args, version=None, cwd=None):")
+        self.assertEqual(klt_launcher_problems(sources),
+                         ["regen.py: klt cwd defaults to None, want ROOT"])
+        sources = self.sources()
+        self.assertEqual(sources["open_pin_probe.py"].count("PIN = regen.PIN"), 1)
+        sources["open_pin_probe.py"] = sources["open_pin_probe.py"].replace(
+            "PIN = regen.PIN",
+            'PIN = (ROOT / "signoff" / "requirements.txt").read_text().strip()')
+        self.assertEqual(klt_launcher_problems(sources), [
+            "open_pin_probe.py: PIN is [\"(ROOT / 'signoff' / "
+            "'requirements.txt').read_text().strip()\"], want regen.PIN"])
+
+
+class T1PhysicalKltLaunch(unittest.TestCase):
+    """#907: the real entry points -- regen.py (a local regeneration, the
+    batch submit and attach), open_pin_probe.py (standalone, succeeding and
+    failing) and trial.py (a full trial, then --rerun-geometry) -- run from a
+    scratch tree holding the committed ext_mem_instr request, packed stream
+    and P&R report, the pinned requirements and the PDK identity input, with
+    `subprocess.run` stubbed to answer each tool the way it writes its
+    outputs: relative to the directory it is started in. Checks every launch's
+    argv, klt version, working directory, environment, output capture and
+    text mode, and the retained records, against the launches stated above
+    and the committed probe record. Proves the launch shape and the records
+    only: no klt, PDK, P&R, extraction, DRC, LVS or ERC runs, nothing about a
+    produced report."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = pathlib.Path(tmp.name)
+        self.base = self.root / PHYS
+        self.base.mkdir(parents=True)
+        for name in KLT_LAUNCH_SCRIPTS:
+            shutil.copyfile(BASE / name, self.base / name)
+        (self.root / "signoff" / "t1-item1" / BATCH_GROUP).mkdir(parents=True)
+        (self.root / "signoff" / "t1-item1" / BATCH_GROUP
+         / f"{BATCH_GROUP}_synth.v").write_text(
+             f"module {BATCH_GROUP}(); endmodule\n")
+        for rel in ("requirements.txt", "t1-item1/pdk-pin.json"):
+            shutil.copyfile(ROOT / "signoff" / rel, self.root / "signoff" / rel)
+        shutil.copyfile(BASE / "erc-supply-spec.json",
+                        self.base / "erc-supply-spec.json")
+        (self.base / TRIAL_GROUP).mkdir()
+        for name in GROUP_INPUTS:
+            shutil.copyfile(BASE / TRIAL_GROUP / name,
+                            self.base / TRIAL_GROUP / name)
+        self.tdir = self.base / "trials" / TRIAL_GROUP / KLT_SLUG
+        self.launches = []
+        self.environ = None
+        self.extract_rc = 0
+        self.extract_stderr = ""
+        self.stream = None
+
+    def fake_run(self, cmd, **kwargs):
+        """The stubbed tools: records (argv, options) and answers by verb.
+        place-and-route leaves the committed ext_mem_instr stream (and a
+        placeholder netlist) beside its request, or plays the batch backend's
+        submit and attach with the committed receipt and report; drc, lvs and
+        erc return the smallest report each caller accepts; extract writes its
+        SPICE where it is started, under the `-o` name it was given, unless a
+        failure is staged."""
+        cmd = [str(a) for a in cmd]
+        cwd = pathlib.Path(kwargs["cwd"])
+        self.launches.append((cmd, kwargs))
+        if cmd[0] == sys.executable:
+            (cwd / "pin_geometry_probe.json").write_text(json.dumps(
+                {"summary": {"masters_with_isolated_inputs": []}}))
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+        self.assertEqual(cmd[:2], ["uvx", "--from"], cmd)
+        self.assertEqual(cmd[3], "klt", cmd)
+        version, verb, args = cmd[2], cmd[4], cmd[5:]
+        report, rc = {}, 0
+        if verb == "place-and-route":
+            request = cwd / args[0]
+            if "--backend" in args:
+                stage = request.parent
+                out = stage / ".klt" / "place-and-route"
+                if "--submit-only" in args:
+                    out.mkdir(parents=True)
+                    submitted = json.loads(read(BATCH_GROUP, "batch-submit.json"))
+                    (out / "par-submit.json").write_text(json.dumps(
+                        {k: submitted[k] for k in ("job_id", "request_sha256")}))
+                    return subprocess.CompletedProcess(
+                        cmd, 0, read(BATCH_GROUP, "batch-submit.json").decode(), "")
+                for suffix in (".gds", ".v"):
+                    (out / (BATCH_GROUP + suffix)).write_bytes(b"fixture")
+                return subprocess.CompletedProcess(
+                    cmd, 0, read(BATCH_GROUP, "pnr.report.json").decode(), "")
+            top = json.loads(request.read_text())["hdl_toplevel"]
+            out = request.parent / ".klt" / "place-and-route"
+            out.mkdir(parents=True, exist_ok=True)
+            if self.stream is None:
+                self.stream = read(TRIAL_GROUP, f"{TRIAL_GROUP}.gds")
+            (out / f"{top}.gds").write_bytes(self.stream)
+            (out / f"{top}.v").write_text("x")
+        elif verb == "drc":
+            report = {"status": "clean", "violation_count": 0}
+        elif verb == "lvs":
+            report = {"status": "match"}
+        elif verb == "erc":
+            self.assertEqual(version, ERC_KLT_PIN, cmd)
+            report = {"provenance": {"klt_version": ERC_KLT}, "coverage": {}}
+        elif verb == "extract":
+            self.assertEqual([verb, *args], EXTRACT_ARGV, cmd)
+            if self.extract_rc:
+                return subprocess.CompletedProcess(
+                    cmd, self.extract_rc, "", self.extract_stderr)
+            (cwd / args[args.index("-o") + 1]).write_text(STUB_SPICE)
+            report = {"provenance": {"klt_version": FLOW_KLT.split("==")[1]},
+                      "netlist_sha256": STUB_SPICE_SHA,
+                      "netlist_normalized_sha256": STUB_SPICE_SHA}
+        else:
+            self.fail(f"unexpected tool call: {cmd}")
+        return subprocess.CompletedProcess(cmd, rc, json.dumps(report), "")
+
+    def invoke(self, script, *args):
+        """Run one scratch-tree entry point as `python3 <script> <args>` with
+        the tools stubbed and the recordings cleared. The scripts' own
+        `sys.path` inserts and `regen` / `open_pin_probe` imports are undone
+        on exit, so every run resolves the scratch copies."""
+        self.launches = []
+        with patch.object(sys, "argv", [str(script), *args]), \
+                patch.object(sys, "path", list(sys.path)), \
+                patch.dict(sys.modules), \
+                patch.dict(os.environ, {"PDK_ROOT": "/nonexistent"}), \
+                patch("subprocess.run", side_effect=self.fake_run):
+            self.environ = dict(os.environ)
+            sys.modules.pop("regen", None)
+            sys.modules.pop("open_pin_probe", None)
+            runpy.run_path(str(script), run_name="__main__")
+
+    def klt_launches(self):
+        return [x for x in self.launches if x[0][0] == "uvx"]
+
+    def assert_launches(self, expected, python_launches=0):
+        """The klt launches are exactly `expected`; `python_launches` other
+        launches were made (the trial's geometry probe) and nothing else."""
+        self.assertEqual(launch_problems(self.klt_launches(), expected,
+                                         self.root, self.environ), [])
+        self.assertEqual(len(self.launches), len(expected) + python_launches,
+                         self.launches)
+
+    def assert_geometry_launch(self):
+        """The one Python launch is the geometry probe under relative names
+        from the trial directory (#826/#881)."""
+        cmd, kw = self.launches[-1]
+        self.assertEqual(cmd, [sys.executable, str(self.base / PROBE_SCRIPT),
+                               *GEOMETRY_ARGV])
+        self.assertEqual((kw.get("cwd"), kw.get("env") is os.environ,
+                          kw.get("capture_output"), kw.get("text")),
+                         (self.tdir, True, True, True))
+
+    def assert_probe_record(self, path, cwd, markers):
+        """The scratch record carries the committed ext_mem_instr record's
+        provenance -- argv, pin, tool version, stream file and hash, the
+        liberty identity -- under its own working directory `cwd`, the
+        liberty unresolved (no PDK here), the stub's findings, and `markers`
+        as the corroboration the P&R report at hand lends."""
+        rec = json.loads(path.read_text())
+        committed = probe_record(TRIAL_GROUP)
+        self.assertEqual((rec["schema"], rec["group"]),
+                         (committed["schema"], TRIAL_GROUP))
+        for key in ("argv", "pin", "klt_version", "stream_file",
+                    "stream_content_hash"):
+            self.assertEqual(rec["provenance"][key], committed["provenance"][key],
+                             key)
+        self.assertEqual(rec["provenance"]["cwd"], cwd)
+        self.assertEqual(rec["provenance"]["netlist_sha256"], STUB_SPICE_SHA)
+        liberty = rec["provenance"]["liberty"]
+        want = committed["provenance"]["liberty"]
+        self.assertEqual((liberty["revision"], liberty["content_hash"],
+                          liberty["resolved"], liberty["direction_note"]),
+                         (want["revision"], want["content_hash"], False,
+                          want["direction_note"]))
+        self.assertTrue(liberty["reason"].startswith("PDK_ROOT is set but ")
+                        and liberty["reason"].endswith(
+                            " is missing under it; pin directions are "
+                            "recorded as null"), liberty["reason"])
+        self.assertEqual(rec["findings"], STUB_FINDINGS)
+        self.assertEqual(rec["summary"], {
+            "single_pin_nets": 2, "findings_by_direction": {"null": 2},
+            "input_findings": 0})
+        self.assertEqual(rec["corroboration"], {
+            **{k: v for k, v in committed["corroboration"].items()
+               if k in ("marker_scope", "note")},
+            "pnr_single_pin_markers": markers, "tie_cell_output_findings": 1,
+            "tie_cell_output_tally": {"gf180mcu_fd_sc_mcu9t5v0__tieh/Z": 1},
+            "non_tie_single_pin_findings": 1,
+            "open_input_findings_not_in_markers": 0})
+
+    def test_local_regeneration_launches_every_check_from_the_root(self):
+        d = self.base / TRIAL_GROUP
+        self.invoke(self.base / "regen.py", TRIAL_GROUP)
+        self.assert_launches(LOCAL_LAUNCHES)
+        self.assertEqual(files_under(d), sorted([
+            *GROUP_INPUTS, "drc.report.json.gz", "erc.report.json.gz",
+            "exit_status.json", "ext_mem_instr.v", "lvs.report.json.gz",
+            "lvs.request.json"]))
+        for name in ("request.json", "lvs.request.json"):
+            self.assertEqual((d / name).read_bytes(),
+                             (BASE / TRIAL_GROUP / name).read_bytes(), name)
+        self.assertEqual(json.loads((d / "exit_status.json").read_text()),
+                         {"place-and-route": 0, "drc": 0, "lvs": 0, "erc": 0})
+        self.assertEqual(gzip.decompress(
+            (d / f"{TRIAL_GROUP}.gds.gz").read_bytes()), self.stream)
+        for name, report in (("drc", {"status": "clean", "violation_count": 0}),
+                             ("lvs", {"status": "match"}),
+                             ("erc", {"provenance": {"klt_version": ERC_KLT},
+                                      "coverage": {}}), ("pnr", {})):
+            self.assertEqual(json.loads(gzip.decompress(
+                (d / f"{name}.report.json.gz").read_bytes())), report, name)
+
+    def test_batch_submit_and_attach_launch_under_the_batch_pin(self):
+        d = self.base / BATCH_GROUP
+        self.invoke(self.base / "regen.py", BATCH_GROUP, "--submit-only")
+        self.assert_launches(BATCH_LAUNCHES[:1])
+        self.assertEqual(files_under(d), [
+            ".klt/batch/.klt/place-and-route/par-submit.json",
+            ".klt/batch/request.json", ".klt/batch/reverb1_core_synth.v",
+            "batch-submit.json", "request.json"])
+        self.assertEqual((d / "batch-submit.json").read_bytes(),
+                         read(BATCH_GROUP, "batch-submit.json"))
+        self.invoke(self.base / "regen.py", BATCH_GROUP, "--attach")
+        self.assert_launches(BATCH_LAUNCHES[1:])
+        self.assertEqual(files_under(d), sorted([
+            "batch-submit.json", "drc.report.json.gz", "erc.report.json.gz",
+            "exit_status.json", "lvs.report.json.gz", "lvs.request.json",
+            "pnr.report.json.gz", "reverb1_core.gds.gz", "reverb1_core.v",
+            "request.json"]))
+        self.assertEqual(json.loads((d / "exit_status.json").read_text()),
+                         {"place-and-route": 0, "drc": 0, "lvs": 0, "erc": 0})
+        self.assertEqual((d / "lvs.request.json").read_bytes(),
+                         (BASE / BATCH_GROUP / "lvs.request.json").read_bytes())
+        self.assertEqual(gzip.decompress(
+            (d / "pnr.report.json.gz").read_bytes()),
+            read(BATCH_GROUP, "pnr.report.json"))
+
+    def test_standalone_extraction_launches_in_the_group_directory(self):
+        d = self.base / TRIAL_GROUP
+        (d / "open_pin_probe.json").write_text("prior record")
+        self.invoke(self.base / "open_pin_probe.py", TRIAL_GROUP)
+        self.assert_launches(PROBE_LAUNCHES)
+        self.assert_probe_record(d / "open_pin_probe.json", KLT_GROUP_DIR, 46)
+        self.assertEqual(files_under(d),
+                         sorted([*GROUP_INPUTS, "open_pin_probe.json"]))
+
+    def test_failed_extraction_keeps_the_prior_record_and_cleans_up(self):
+        d = self.base / TRIAL_GROUP
+        (d / "open_pin_probe.json").write_text("prior record")
+        self.extract_rc, self.extract_stderr = 1, "extract: unreadable layout"
+        with self.assertRaises(SystemExit) as exit_:
+            self.invoke(self.base / "open_pin_probe.py", TRIAL_GROUP)
+        self.assertEqual(str(exit_.exception),
+                         "klt extract failed (1):\n\nextract: unreadable layout")
+        self.assert_launches(PROBE_LAUNCHES)
+        self.assertEqual((d / "open_pin_probe.json").read_text(), "prior record")
+        self.assertEqual(files_under(d),
+                         sorted([*GROUP_INPUTS, "open_pin_probe.json"]))
+
+    def test_full_trial_then_geometry_rerun(self):
+        d = self.base / TRIAL_GROUP
+        self.invoke(self.base / "trial.py", TRIAL_GROUP, KLT_SLUG,
+                    "--set", "seed=2")
+        self.assert_launches(TRIAL_LAUNCHES, python_launches=1)
+        self.assert_geometry_launch()
+        self.assert_probe_record(self.tdir / "open_pin_probe.json",
+                                 KLT_TRIAL_DIR, None)
+        self.assertEqual(files_under(self.tdir), sorted([
+            "drc.report.json.gz", "ext_mem_instr.gds.gz", "ext_mem_instr.v",
+            "lvs.report.json.gz", "lvs.request.json", "open_pin_probe.json",
+            "pin_geometry_probe.json", "pnr.report.json.gz", "request.json",
+            "run.json"]))
+        self.assertEqual(files_under(d), GROUP_INPUTS)
+        run = json.loads((self.tdir / "run.json").read_text())
+        self.assertEqual([(c["step"], c["exit"]) for c in run["commands"]], [
+            ("place-and-route", 0), ("drc", 0), ("lvs", 0), ("open-pin-probe", 0),
+            ("pin-geometry-probe", 0)])
+        self.assertEqual(run["steps"], {
+            "place-and-route": {"exit": 0},
+            "drc": {"exit": 0, "status": "clean", "violations": 0},
+            "lvs": {"exit": 0, "status": "match", "errors": None},
+            "open-pin-probe": {"exit": 0, "single_pin_nets": 2,
+                               "open_input_pins": [], "input_pins_examined": 0},
+            "pin-geometry-probe": {"exit": 0, "isolated_input_masters": []},
+        })
+        # the geometry-only rerun: one launch, the geometry probe, and no klt
+        self.invoke(self.base / "trial.py", TRIAL_GROUP, KLT_SLUG,
+                    "--set", "seed=2", "--rerun-geometry")
+        self.assert_launches([], python_launches=1)
+        self.assert_geometry_launch()
+        run = json.loads((self.tdir / "run.json").read_text())
+        self.assertEqual([c["step"] for c in run["commands"]], [
+            "place-and-route", "drc", "lvs", "open-pin-probe",
+            "pin-geometry-probe", "pin-geometry-probe"])
+        self.assertIn("note", run["commands"][-1])
+        self.assertEqual(run["steps"]["pin-geometry-probe"], {
+            "exit": 0, "isolated_input_masters": [],
+            "first_attempt": "exit 1 (FileNotFoundError; see commands)"})
+
+    def test_negative_control_extraction_launched_from_the_root_fails(self):
+        # The extraction without its working directory (the launcher's root
+        # default): the stubbed klt writes its SPICE where it is started, so
+        # both probes fail to find it where they read it, and the launch
+        # check names the cwd. Restored, both pass again.
+        d = self.base / TRIAL_GROUP
+        (d / "open_pin_probe.json").write_text("prior record")
+        script = self.base / "open_pin_probe.py"
+        src = script.read_text()
+        old = "regen.klt(*argv, cwd=d)"
+        self.assertEqual(src.count(old), 1)
+        script.write_text(src.replace(old, "regen.klt(*argv)"))
+        with self.assertRaises(FileNotFoundError) as miss:
+            self.invoke(script, TRIAL_GROUP)
+        self.assertIn(str(d / f"{TRIAL_GROUP}.probe.spice"), str(miss.exception))
+        self.assertEqual(launch_problems(self.klt_launches(), PROBE_LAUNCHES,
+                                         self.root, self.environ),
+                         [f"launch 0: cwd {self.root}, want {d}"])
+        self.assertTrue((self.root / f"{TRIAL_GROUP}.probe.spice").is_file())
+        self.assertEqual(files_under(d),
+                         sorted([*GROUP_INPUTS, "open_pin_probe.json"]))
+        self.assertEqual((d / "open_pin_probe.json").read_text(),
+                         "prior record")
+        with self.assertRaises(FileNotFoundError) as miss:
+            self.invoke(self.base / "trial.py", TRIAL_GROUP, KLT_SLUG,
+                        "--set", "seed=2")
+        self.assertIn(str(self.tdir / f"{TRIAL_GROUP}.probe.spice"),
+                      str(miss.exception))
+        self.assertEqual(launch_problems(self.klt_launches(), TRIAL_LAUNCHES,
+                                         self.root, self.environ),
+                         [f"launch 3: cwd {self.root}, want {self.tdir}"])
+        self.assertFalse((self.tdir / "run.json").exists())
+        self.assertFalse((self.tdir / f"{TRIAL_GROUP}.gds").exists())
+        script.write_text(src)
+        self.invoke(script, TRIAL_GROUP)
+        self.assert_launches(PROBE_LAUNCHES)
+        self.assert_probe_record(d / "open_pin_probe.json", KLT_GROUP_DIR, 46)
+        self.invoke(self.base / "trial.py", TRIAL_GROUP, KLT_SLUG,
+                    "--set", "seed=2")
+        self.assert_launches(TRIAL_LAUNCHES, python_launches=1)
+        self.assert_probe_record(self.tdir / "open_pin_probe.json",
+                                 KLT_TRIAL_DIR, None)
+        self.assertTrue((self.tdir / "run.json").is_file())
 
 if __name__ == "__main__":
     unittest.main()

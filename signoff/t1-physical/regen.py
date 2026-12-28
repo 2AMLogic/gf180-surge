@@ -104,9 +104,17 @@ POWER = {
 }
 
 
-def klt(*args, version=None):
+def klt(*args, version=None, cwd=ROOT):
+    """The one pinned-klt launch (#907), shared by the group regeneration,
+    the bounded trials (trial.py) and the connectivity probe
+    (open_pin_probe.py): the pin, the per-check `version` override
+    (`ERC_KLT`, `PNR_BATCH_KLT`), the `PDK` override, the text capture and
+    the working directory are defined here alone. `cwd` defaults to the
+    repository root, where the checks name their inputs relative to it; the
+    extraction passes its group or trial directory so its relative stream
+    and SPICE names resolve there."""
     cmd = ["uvx", "--from", version or PIN, "klt", *map(str, args)]
-    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True,
+    p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
                        env={**os.environ, "PDK": PDK})
     return p
 
