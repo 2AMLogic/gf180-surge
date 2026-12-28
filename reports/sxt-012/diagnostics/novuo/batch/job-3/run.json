@@ -1,0 +1,52 @@
+{
+ "kind": "repo-script",
+ "repo": "2AMLogic/gf180-surge",
+ "commit": "19c3a5bf85959720df6c2c618f6acd7bc172dbe9",
+ "script": "tools/diagnose_carrier_variation_batch.sh",
+ "shard": "s00",
+ "exit_code": 0,
+ "requirements_exit_code": 0,
+ "started_at": "2026-12-28T15:26:05Z",
+ "wall_seconds": 795,
+ "instance_type": "m6i.4xlarge",
+ "image_id": "ami-0acb2e711dd62cf72",
+ "retry_count": 0,
+ "input_sha256": {
+  "source_tarball": "a48f9d9459249aaa7ba4d519e5d0b334bdf258012d8b9d106231f01464bad29a",
+  "runner": "7027b3e7a749a0696d93af678f4cc78adaf5d430e6a8f7e4fcd203b95367694b"
+ },
+ "yosys": {
+  "requested": null,
+  "version": "Yosys 0.68+ (git sha1 a5af9d690, Release, GNU /usr/bin/c++ 13.3.0) [github.com/The-OpenROAD-Project/yosys at HEAD]",
+  "path": "/usr/local/bin/yosys",
+  "abc_path": "/usr/local/bin/yosys-abc",
+  "match": null
+ },
+ "outputs": {
+  "found": [
+   "reports/sxt-012/diagnostics/novuo/shards",
+   "reports/sxt-012/diagnostics/novuo/original-wet",
+   "reports/sxt-012/diagnostics/novuo/batch-shard-log.json"
+  ],
+  "missing": [],
+  "provenance": {
+   "reports/sxt-012/diagnostics/novuo/shards": {
+    "status": "new",
+    "input_sha256": null,
+    "sha256": "56971cae290775abd0f2cb95967e8b1da80cccbbec29acdf3a3e770a361f5731"
+   },
+   "reports/sxt-012/diagnostics/novuo/original-wet": {
+    "status": "new",
+    "input_sha256": null,
+    "sha256": "02a94c64b4875c75cfa6d9c652538b658d40c2cd9e544176ef0bdc7a281faf8f"
+   },
+   "reports/sxt-012/diagnostics/novuo/batch-shard-log.json": {
+    "status": "new",
+    "input_sha256": null,
+    "sha256": "2c755352af48d1a456296b7b4dc7659f0814ed581a3e94405cfec9b5b0ab272e"
+   }
+  }
+ },
+ "expected_pin_digest": "a73cbede0577cca195e7d053467893d886e2bb1876d92d15bb1c612436f7f198",
+ "image_pin_digest": "47c3d107a417beff27327346a3d85ae7d7d046ddde2a7e4672d0ab9e36259b18"
+}
