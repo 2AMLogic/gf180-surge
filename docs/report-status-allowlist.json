@@ -4,6 +4,10 @@
   "doc": "Reviewed allowlist of non-canonical tokens in verdict-position keys of committed reports/**/*.json. Canonical six statuses are implicit (optionally followed by a free-text qualifier). Targets: the six statuses, NON_VERDICT (descriptor, not a verdict), or OPEN (producer meaning undecided; open finding for the owning leaf). No extra token may map to PASS; a refusal may only map to NOT_RUN/NO_VERDICT/BLOCKED/FAIL. Entries match a whole value or a value-prefix ending at whitespace, '(' or ':'. This establishes vocabulary conformance only.",
   "keys": {
     "status": {
+      "new": {
+        "to": "NON_VERDICT",
+        "reason": "repo-script runner output-provenance descriptor in reports/sxt-012/diagnostics/novuo/batch/job-*/group.json (2am#10454): the collected output's content differed from the input tree's at that path, i.e. the job wrote it. Says the file was produced, not that its content passed anything; deliberately not mapped to PASS."
+      },
       "ALL-CONTROLS-OK": {
         "to": "NON_VERDICT",
         "reason": "Negative-control outcome label: says the injected defect was caught by the check it targets, not that the subject passed; deliberately not mapped to PASS."
@@ -185,10 +189,6 @@
       "no reseed call site reachable": {
         "to": "NON_VERDICT",
         "reason": "Free-text source-inventory observation, not a verdict."
-      },
-      "REPEATABLE_DRY": {
-        "to": "NON_VERDICT",
-        "reason": "Per-factor classification in reports/sxt-012/diagnostics/novuo/transcript.json (#382): the factor's isolated removal left one dry-bus hash across the 3x gate and all 20 stress renders on both sequences, under the recorded environment. A reference-vs-reference observation label, not a product verdict; deliberately not mapped to PASS. The transcript's top-level status carries the diagnostic's verdict class."
       },
       "STILL_UNSTABLE_OR_INEFFECTIVE": {
         "to": "NON_VERDICT",

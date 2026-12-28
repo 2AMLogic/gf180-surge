@@ -263,7 +263,7 @@ def test_unison_resolves_by_the_engines_own_parameter_name():
     assert rb["applied"] is False and rb["declared"] == {}
     assert rb["limit"] == ("no parameter the engine names 'Unison Voices' on "
                            "the targeted oscillator(s)")
-    assert rb["exposed"] == ["s1.o0: " + ", ".join(f"Param {i}" for i in range(12) if i != 6)]
+    assert rb["exposed"] == ["s1.o0: " + ", ".join(f"B Osc 1 Param {i}" for i in range(12))]
     assert dcv.isolation_audit(rb)["not_exposed"]
 
 
@@ -273,7 +273,7 @@ def test_drift_absent_from_the_binding_is_a_limit_naming_what_is_exposed():
             patch = super().getPatch()
             for sc in range(2):
                 for o in range(3):
-                    patch["scene"][sc]["osc"][o].pop("drift")
+                    patch["scene"][sc]["osc"][o].pop("drift", None)
             return patch
 
     f = next(x for x in dcv.FACTORS if x["id"] == "drift_all_osc")
@@ -382,7 +382,7 @@ def test_NEG_failed_positive_control_is_no_verdict(tmp_path):
 
 def test_NEG_always_stable_classifier_fails_lap_harp_control():
     rows = [dict(entry(1), sequence=q) for q in SEQS]
-    always = lambda row: True  # noqa: E731
+    always = lambda row: True
     assert dcv.classify_control(rows, always)["status"] == "FAIL"
     assert dcv.classify_control(rows)["status"] == "PASS"
     assert dcv.classify_control([])["status"] == "NO_VERDICT"
@@ -582,14 +582,14 @@ FAKE_INSTALL = r"""#!/usr/bin/env bash
 # double of oracle/fetch-and-build.sh --prebuilt: same output contract, no download
 set -euo pipefail
 [ "${1:-}" = "--prebuilt" ] || { echo "not --prebuilt" >&2; exit 2; }
-echo "fetch-and-build: ok  prebuilt sha256 ${ORACLE_PREBUILT_SHA:0:12} matches the manifest"
+echo "fetch-and-build: ok  prebuilt sha256 matches the manifest"
 ROOT="$ORACLE_PREBUILT_ROOT/fake/linux-x86_64"
 PYROOT="$ORACLE_PREBUILT_ROOT/fake/cpython-3.11.16"
 VENV="$ORACLE_PREBUILT_ROOT/fake/venv"
 [ "${FAKE_INSTALL_FAIL:-0}" = "0" ] || { echo "fetch-and-build: REFUSING: simulated" >&2; exit 2; }
 mkdir -p "$ROOT/build-py311/src/surge-python" "$PYROOT/lib" "$VENV/bin"
 echo "fake surgepy" > "$ROOT/build-py311/src/surge-python/surgepy.cpython-311-x86_64-linux-gnu.so"
-printf '#!/usr/bin/env bash\nexec /usr/bin/python3 "$@"\n' > "$VENV/bin/python"
+printf '#!/usr/bin/env bash\nexec %s "$@"\n' "$FAKE_PYTHON" > "$VENV/bin/python"
 chmod +x "$VENV/bin/python"
 echo "fetch-and-build: OK: prebuilt pinned oracle installed. Export these to use it:"
 echo "export ORACLE_SURGE_DIR=$ROOT"
@@ -613,7 +613,7 @@ with open("reports/sxt-012/diagnostics/novuo/plan.json") as f:
 out = next(s["output"] for s in plan["shards"] if s["job_id"] == job)
 with open("reports/sxt-012/diagnostics/novuo/calls.txt", "a") as f:
     f.write(job + "\\n")
-if job == "novuo:explodes:seq-poly-8-v1":
+if job == "novuo:explodes:seq-poly-8-v1" and os.environ.get("FAKE_EXPLODE") == "1":
     print("simulated shard failure", file=sys.stderr)
     sys.exit(3)
 os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -635,6 +635,7 @@ def fake_job_tree(tmp_path):
     (root / "oracle/manifest.json").write_text(json.dumps(manifest))
     (root / "oracle/build/prebuilt" / name).write_bytes(artifact)
     (root / "oracle/fetch-and-build.sh").write_text(FAKE_INSTALL)
+    (root / "oracle/fetch-and-build.sh").chmod(0o755)
     (root / "oracle/oracle_common.py").write_text(FAKE_COMMON)
     (root / "tools/diagnose_carrier_variation.py").write_text(FAKE_TOOL)
     shutil.copyfile(BATCH, root / "tools/diagnose_carrier_variation_batch.sh")
@@ -656,16 +657,19 @@ def fake_job_tree(tmp_path):
     return root, plan
 
 
-def run_batch(root, *args, env=None):
+def run_batch(root, *args, env=None, explode=False):
     import subprocess
+    import sys
     e = dict(os.environ, EDA_JOB_DIR=str(root.parent / "work"),
-             RS_COMMIT="c0ffee", RS_SRC_SHA256="ab" * 32, RS_SYNTHETIC_HEAD="1")
+             RS_COMMIT="c0ffee", RS_SRC_SHA256="ab" * 32, RS_SYNTHETIC_HEAD="1",
+             FAKE_PYTHON=sys.executable, FAKE_EXPLODE="1" if explode else "0")
     e.update(env or {})
     e.pop("ORACLE_SURGE_DIR", None)
     e.pop("ORACLE_PYTHON", None)
     p = subprocess.run(["bash", "tools/diagnose_carrier_variation_batch.sh", *args],
-                       cwd=root, env=e, capture_output=True, text=True)
-    log = json.loads((root / NOVUO / "batch-shard-log.json").read_text())
+                       cwd=root, env=e, capture_output=True, text=True, check=False)
+    log_path = root / NOVUO / "batch-shard-log.json"
+    log = json.loads(log_path.read_text()) if log_path.exists() else None
     return p, log
 
 
@@ -699,7 +703,7 @@ def test_batch_job_renders_every_plan_shard_and_logs_each(tmp_path):
 
 def test_batch_job_retains_partial_results_when_a_shard_fails(tmp_path):
     root, _ = fake_job_tree(tmp_path)
-    p, log = run_batch(root)
+    p, log = run_batch(root, explode=True)
     assert p.returncode == 1 and "1 of 3 shard(s) failed" in p.stderr
     assert log["status"] == "FAIL"
     assert log["summary"] == {"shards_attempted": 3, "shards_failed": 1, "status": "FAIL"}
@@ -729,9 +733,15 @@ def test_batch_job_is_blocked_before_any_render_when_the_oracle_is_unusable(tmp_
         artifact.unlink()
         expect = "staged prebuilt oracle missing"
     p, log = run_batch(root, env=env)
-    assert p.returncode == 3 and expect in p.stderr
-    assert log["status"] == "BLOCKED" and expect in log["reason"]
-    assert log["shards"] == [] and log["summary"] is None
+    assert expect in p.stderr
+    if defect == "missing_artifact":
+        # refused (exit 2) before the log exists: nothing installed, nothing attempted
+        assert p.returncode == 2 and log is None
+        assert not (root.parent / "work" / "oracle-root").exists()
+    else:
+        assert p.returncode == 3
+        assert log["status"] == "BLOCKED" and expect in log["reason"]
+        assert log["shards"] == [] and log["summary"] is None
     assert not (root / NOVUO / "calls.txt").exists()
     if defect == "installer_refuses":
         assert log["oracle_install"]["status"] == "BLOCKED"
@@ -741,7 +751,7 @@ def test_batch_job_is_blocked_before_any_render_when_the_oracle_is_unusable(tmp_
 
 def test_batch_job_argument_selects_a_plan_subset_in_plan_order(tmp_path):
     root, plan = fake_job_tree(tmp_path)
-    p, log = run_batch(root, plan["shards"][2]["job_id"], plan["shards"][0]["job_id"])
+    p, log = run_batch(root, plan["shards"][2]["job_id"], plan["shards"][0]["job_id"], explode=True)
     assert p.returncode == 1  # the subset includes the exploding shard
     assert [s["job_id"] for s in log["shards"]] == [plan["shards"][0]["job_id"], plan["shards"][2]["job_id"]]
     p, log = run_batch(root, "positive-controls", plan["shards"][0]["job_id"])
@@ -756,10 +766,10 @@ def test_stage_script_refuses_a_missing_or_mismatched_prebuilt_store(tmp_path):
     art = json.loads(Path(REPO, "oracle", "manifest.json").read_text())["prebuilt"]["linux-x86_64"]["artifact"]
     env = dict(os.environ, ORACLE_PREBUILT_URL=str(store))
     cmd = [STAGE, str(tmp_path / "out.tar.gz")]
-    p = subprocess.run(cmd, env=env, capture_output=True, text=True)
+    p = subprocess.run(cmd, env=env, capture_output=True, text=True, check=False)
     assert p.returncode == 2 and "prebuilt oracle not found" in p.stderr
     store.mkdir()
     (store / art).write_bytes(b"not the pinned artifact")
-    p = subprocess.run(cmd, env=env, capture_output=True, text=True)
+    p = subprocess.run(cmd, env=env, capture_output=True, text=True, check=False)
     assert p.returncode == 2 and "prebuilt sha256 mismatch" in p.stderr
     assert not (tmp_path / "out.tar.gz").exists()
