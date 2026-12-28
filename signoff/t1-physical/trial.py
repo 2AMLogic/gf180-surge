@@ -38,22 +38,16 @@ import open_pin_probe  # noqa: E402
 import regen  # noqa: E402
 
 BASE = ROOT / "signoff" / "t1-physical"
-PIN = regen.PIN
 PDK = regen.PDK
-
-
-def klt(*args, cwd=ROOT):
-    cmd = ["uvx", "--from", PIN, "klt", *map(str, args)]
-    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
-                          env={**os.environ, "PDK": PDK})
 
 
 def launch_geometry_probe(group, tdir):
     """The one geometry-probe launch both trial paths use (#881): the packed
     trial stream, its output record and the connectivity record as bare
-    names under the trial directory, mirroring open_pin_probe.klt(): the
-    probe records argv as given, so relative argv keeps host paths out of
-    the retained record. Returns the completed subprocess result."""
+    names under the trial directory, mirroring the connectivity probe's
+    `regen.klt(..., cwd=tdir)` launch: the probe records argv as given, so
+    relative argv keeps host paths out of the retained record. Returns the
+    completed subprocess result."""
     return subprocess.run(
         [sys.executable, str(HERE / "pin_geometry_probe.py"), group,
          "--stream", f"{group}.gds.gz", "--out",
@@ -270,8 +264,8 @@ def main():
         print("[trial] resuming after adopted place-and-route", flush=True)
     else:
         p = step("place-and-route",
-                 lambda: klt("place-and-route", req_rel, "--pdk", PDK,
-                             "--format", "json"))
+                 lambda: regen.klt("place-and-route", req_rel, "--pdk", PDK,
+                                   "--format", "json"))
         (tdir / "pnr.report.json").write_text(p.stdout)
         run["steps"]["place-and-route"] = {"exit": p.returncode}
         if p.returncode != 0:
@@ -301,8 +295,8 @@ def main():
     shutil.rmtree(scratch, ignore_errors=True)
 
     gds = (tdir / f"{group}.gds").relative_to(ROOT)
-    p = step("drc", lambda: klt("drc", gds, "--deck", "gf180mcu", "--pdk",
-                                PDK, "--format", "json"))
+    p = step("drc", lambda: regen.klt("drc", gds, "--deck", "gf180mcu", "--pdk",
+                                      PDK, "--format", "json"))
     (tdir / "drc.report.json").write_text(p.stdout)
     drc = json.loads(p.stdout)
     run["steps"]["drc"] = {"exit": p.returncode,
@@ -311,9 +305,9 @@ def main():
 
     write_json(tdir / "lvs.request.json",
                regen.lvs_request(group, f"{group}.gds", f"{group}.v"))
-    p = step("lvs", lambda: klt("lvs",
-                                (tdir / "lvs.request.json")
-                                .relative_to(ROOT), "--format", "json"))
+    p = step("lvs", lambda: regen.klt(
+        "lvs", (tdir / "lvs.request.json").relative_to(ROOT), "--format",
+        "json"))
     (tdir / "lvs.report.json").write_text(p.stdout)
     lvs = json.loads(p.stdout)
     run["steps"]["lvs"] = {"exit": p.returncode, "status": lvs.get("status"),

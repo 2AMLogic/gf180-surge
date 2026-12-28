@@ -2,7 +2,9 @@
 """Committed extraction probe for open (single-pin) abstracted-cell pins (#679).
 
 For one routed product group: gunzips the committed stream, runs `klt extract`
-with the pinned `klayout-tools` (signoff/requirements.txt) through `uvx`,
+with the pinned `klayout-tools` (signoff/requirements.txt) through the flow's
+one pinned-klt launcher (`regen.klt`, #907), started in the group directory --
+or the trial directory for a #804 trial -- so the relative names resolve there,
 parses the extracted SPICE netlist, and writes
 `<group>/open_pin_probe.json` listing every abstracted-cell pin that sits on a
 net with no other pin (top-level ports excluded). Each finding carries the
@@ -30,13 +32,16 @@ import json
 import os
 import pathlib
 import re
-import subprocess
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
 BASE = ROOT / "signoff" / "t1-physical"
+sys.path.insert(0, str(HERE))
+import regen  # noqa: E402
+
 CELL_LIBRARY = "gf180mcu_fd_sc_mcu9t5v0"
-PIN = (ROOT / "signoff" / "requirements.txt").read_text().strip()
+PIN = regen.PIN
 PDK_PIN = json.loads((ROOT / "signoff" / "t1-item1" / "pdk-pin.json").read_text())
 # Anonymous net numbering is NOT a stable contract (klt extract --help, klayout
 # issue #1063): the observed net names in the record are non-contractual.
@@ -100,15 +105,6 @@ def corroboration_block(markers, findings, input_findings):
                 "cheap corroboration only, not a substitute signal: "
                 "wavetable_core matches with 480 of them",
     }
-
-
-def klt(group, *args, d=None):
-    """The pinned klt through uvx, cwd = the group directory so the argv the
-    record stores stays relative (no absolute host paths in the record)."""
-    d = BASE / group if d is None else pathlib.Path(d)
-    cmd = ["uvx", "--from", PIN, "klt", *map(str, args)]
-    return subprocess.run(cmd, cwd=d, capture_output=True, text=True,
-                          env={**os.environ, "PDK": "gf180mcuD"})
 
 
 def write_json(path, obj):
@@ -268,7 +264,7 @@ def probe(group, d=None, stream_gz=None, out_name="open_pin_probe.json"):
             "--abstract-cells", f"{CELL_LIBRARY}__*", "-o", scratch_spice,
             "--format", "json"]
     try:
-        p = klt(group, *argv, d=d)
+        p = regen.klt(*argv, cwd=d)
         if p.returncode != 0:
             raise SystemExit(f"klt extract failed ({p.returncode}):\n"
                              f"{p.stdout}\n{p.stderr}")
