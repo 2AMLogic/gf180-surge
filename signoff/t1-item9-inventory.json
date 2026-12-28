@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "t1-attestation-inventory",
   "t1_item": 9,
-  "description": "T1 item 9 (testbenches shipped) inventory. Lists, once each, the pytest files under tests/, the rtl/lint_manifest.json files classed testbench and mutant_control, and the scripts keyed in tests/comparator_registry.json and tests/negative_controls_registry.json. Existence of the benches, a cold-start exit 0 and declared pins only: no RTL-vs-model exactness, Surge-fidelity, synthesis, place-and-route or hardware claim. Item-1 status is not cited. reports/ one-shot scripts are not listed (historical provenance, not live harnesses).",
+  "description": "T1 item 9 (testbenches shipped) inventory. Lists, once each, the pytest files under tests/ (test_*.py modules and conftest.py plugins), the rtl/lint_manifest.json files classed testbench and mutant_control, and the scripts keyed in tests/comparator_registry.json and tests/negative_controls_registry.json. Existence of the benches, a cold-start exit 0 and declared pins only: no RTL-vs-model exactness, Surge-fidelity, synthesis, place-and-route or hardware claim. Item-1 status is not cited. reports/ one-shot scripts are not listed (historical provenance, not live harnesses).",
   "testbenches": [
     "model/integration/negative_controls.py",
     "rtl/control/control_broken_mutant.sv",
@@ -64,6 +64,7 @@
     "rtl/voice/voice_halfband_order_mutant.sv",
     "rtl/voice/voice_uni_mutant.sv",
     "rtl/voice/voice_wrongparam_mutant.sv",
+    "tests/conftest.py",
     "tests/test_ablation_delta.py",
     "tests/test_agent_instruction_parity.py",
     "tests/test_attestation_klt_pin.py",

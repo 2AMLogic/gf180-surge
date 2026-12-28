@@ -135,18 +135,6 @@ def _stub_simulator(monkeypatch, run_dir, sim_rc, trace_text, sim_stdout="",
                             TimeoutExpired=subprocess.TimeoutExpired))
 
 
-def _delegating_simulator(monkeypatch, substitutions, calls):
-    def real_run(cmd, **kwargs):
-        calls.append(cmd[0])
-        return subprocess.run(substitutions.get(cmd[0], cmd), **kwargs)
-
-    monkeypatch.setattr(rcc, "subprocess",
-                        types.SimpleNamespace(
-                            run=real_run, DEVNULL=subprocess.DEVNULL,
-                            CalledProcessError=subprocess.CalledProcessError,
-                            TimeoutExpired=subprocess.TimeoutExpired))
-
-
 def _run_harness(monkeypatch, run_dir, out=None, extra=()):
     out = out or os.path.join(run_dir, "verdict.json")
     monkeypatch.setattr(sys, "argv",
@@ -303,13 +291,14 @@ def test_nonzero_vvp_exit_is_reported_with_its_stderr(tmp_path, monkeypatch):
     assert SIM_STDERR in joined, joined
 
 
-def test_compile_failure_is_recorded_instead_of_raising(tmp_path, monkeypatch):
+def test_compile_failure_is_recorded_instead_of_raising(
+        tmp_path, monkeypatch, delegating_simulator):
     """Before #631 an uncompilable testbench was a CalledProcessError
     traceback with the compiler's own diagnostic discarded to DEVNULL."""
     run_dir = _write_run_dir(tmp_path)
     calls = []
-    _delegating_simulator(
-        monkeypatch,
+    delegating_simulator(
+        rcc,
         {"iverilog": ["sh", "-c", "echo 'syntax error' >&2; exit 3"]}, calls)
 
     rc, d = _run_harness(monkeypatch, run_dir)

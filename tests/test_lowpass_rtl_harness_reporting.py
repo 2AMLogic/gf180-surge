@@ -203,17 +203,6 @@ def _stub_simulator(monkeypatch, run_dir, sim_rc, trace_text, sim_stdout="",
         TimeoutExpired=subprocess.TimeoutExpired))
 
 
-def _delegating_simulator(monkeypatch, substitutions, calls):
-    def real_run(cmd, **kwargs):
-        calls.append(cmd[0])
-        return subprocess.run(substitutions.get(cmd[0], cmd), **kwargs)
-
-    monkeypatch.setattr(rcc, "subprocess", types.SimpleNamespace(
-        run=real_run, DEVNULL=subprocess.DEVNULL,
-        CalledProcessError=subprocess.CalledProcessError,
-        TimeoutExpired=subprocess.TimeoutExpired))
-
-
 def _run_harness(leaf, monkeypatch, run_dir, extra=()):
     mod = _mod(leaf)
     out = os.path.join(run_dir, "verdict.json")
@@ -320,11 +309,11 @@ def test_nonzero_vvp_exit_is_reported_with_its_stderr(
 
 
 def test_compile_failure_is_recorded_instead_of_raising(
-        leaf, tmp_path, monkeypatch):
+        leaf, tmp_path, monkeypatch, delegating_simulator):
     run_dir = _write_run_dir(leaf, tmp_path)
     calls = []
-    _delegating_simulator(
-        monkeypatch,
+    delegating_simulator(
+        rcc,
         {"iverilog": ["sh", "-c", "echo 'syntax error' >&2; exit 3"]}, calls)
 
     rc, d = _run_harness(leaf, monkeypatch, run_dir)
@@ -392,7 +381,7 @@ def test_legacy_build_and_run_still_returns_a_trace_path(
 
 
 def test_legacy_build_and_run_still_raises_on_a_failed_run(
-        leaf, tmp_path, monkeypatch):
+        leaf, tmp_path, monkeypatch, delegating_simulator):
     if not leaf.has_legacy_build_and_run:
         pytest.skip("%s has no public build_and_run()" % leaf.name)
     mod = _mod(leaf)
@@ -400,8 +389,7 @@ def test_legacy_build_and_run_still_raises_on_a_failed_run(
     _stub_simulator(monkeypatch, run_dir, 0, leaf.trace())
     # a non-zero compile must still raise out of the LEGACY entry point
     calls = []
-    _delegating_simulator(monkeypatch, {"iverilog": ["sh", "-c", "exit 3"]},
-                          calls)
+    delegating_simulator(rcc, {"iverilog": ["sh", "-c", "exit 3"]}, calls)
     with pytest.raises(subprocess.CalledProcessError):
         mod.build_and_run(os.path.join(REPO, leaf.tb_relpath), run_dir)
 
