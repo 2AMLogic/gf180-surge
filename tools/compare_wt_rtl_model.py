@@ -116,6 +116,10 @@ import os
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _rtl_compile_common import (_as_text,  # noqa: E402
+                                 scan_stdout_for_load_failures)
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RTLDIR = os.path.join(REPO, "rtl", "oscillators", "wavetable")
 
@@ -352,36 +356,6 @@ def read_model_traffic(path):
     return totals, []
 
 
-def scan_stdout_for_load_failures(stdout, limit=10):
-    """Stimulus-load failures Icarus reports on STDOUT while exiting 0.
-
-    Matched NARROWLY, on both the `$readmem` token and `Unable to open`, and
-    deliberately NOT on a bare `ERROR:` prefix. The testbench's own runtime
-    diagnostics are `DBG `, `WARNING:`, `UNDERRUN:`, `WATCHDOG:` and
-    `TB done:` lines; none of them can match this pattern, so the matcher
-    cannot turn a genuinely passing exactness run into a FAIL. Reporting a run
-    that did not fail as failed would be a worse defect than the lost reason
-    this matcher exists to recover (issue #188).
-    """
-    hits = []
-    for line in _as_text(stdout).splitlines():
-        line = line.strip()
-        if "$readmem" in line and "Unable to open" in line:
-            hits.append(line)
-            if len(hits) >= limit:
-                break
-    return hits
-
-
-def _as_text(stream):
-    """subprocess streams: str, bytes or None (TimeoutExpired) -> str."""
-    if stream is None:
-        return ""
-    if isinstance(stream, bytes):
-        return stream.decode("utf-8", "replace")
-    return stream
-
-
 def parse_traces(run_dir, slots=4):
     """Parse the testbench traces.
 
@@ -571,6 +545,16 @@ def compile_and_run_sim(run_dir, model_trace, *, mutant, mutant_scene,
         sim_fails.append("vvp exited rc=%d stderr=%s"
                          % (run.returncode, _as_text(run.stderr)[-500:]))
     # ---- mechanism 2: $readmemh open failure on STDOUT, with rc=0 ----
+    # The matcher is the shared `_rtl_compile_common` one (issue #903); only
+    # this harness's compile/run stays inline, by design (its plusargs, traces,
+    # mutant flags and traffic accounting). It matches NARROWLY, on both the
+    # `$readmem` token and `Unable to open`, never on a bare `ERROR:` prefix:
+    # MEASURED on this testbench, a genuinely PASSING run's stdout carries the
+    # tb's own `DBG `, `WARNING:`, `UNDERRUN:`, `WATCHDOG:` and `TB done:`
+    # lines AND one `$readmemh(...): Not enough words` WARNING per memory
+    # (#194), and none of them may be read as a load failure -- reporting a
+    # run that did not fail as failed would be a worse defect than the lost
+    # reason this matcher exists to recover (#188).
     for line in scan_stdout_for_load_failures(run.stdout):
         sim_fails.append("vvp rc=%d but a stimulus file never loaded: %s"
                          % (run.returncode, line))
