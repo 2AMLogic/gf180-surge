@@ -1,0 +1,430 @@
+{
+  "kind": "sxt-012-novuo-batch-shard-log",
+  "issue": "382",
+  "status": "FAIL",
+  "started_at": "2026-12-28T09:04:43Z",
+  "finished_at": "2026-12-28T09:16:41Z",
+  "host": "ip-172-31-40-187",
+  "uname": "Linux 7.0.0-1021-aws x86_64",
+  "source": {
+    "repo_commit": "4d9b7e43556bf0b1a4f0c2372d83bfe230070340",
+    "source_tarball_sha256": "2939a6e239ea63b399e38086546458d2ec57ea4c1de82a16f80a2e8995409dc0",
+    "synthetic_head": true,
+    "job_tree_head": "8136180d1f824faf7cd3c9f23c6a412adca866a6",
+    "note": "repo_commit is the submitted commit (RS_COMMIT). job_tree_head is the runner's synthetic local commit (RS_SYNTHETIC_HEAD=1), which is what git rev-parse HEAD returns inside the job and therefore what each shard record's provenance.repo_commit carries."
+  },
+  "prebuilt": {
+    "artifact": "surge-oracle-58914e59c608ed4384ba6002e44c3465c58b2e71-linux-x86_64.tar.gz",
+    "manifest_sha256": "d2cc702913c4b2d48054351f5447e09c07877364288adc5c46e5f509b777f571",
+    "staged_sha256": "d2cc702913c4b2d48054351f5447e09c07877364288adc5c46e5f509b777f571"
+  },
+  "inputs": {
+    "plan_sha256": "d94d59441455818ec72b6d91b2120cc2571cd984978d74f3e8ac2e20d2f1dfd7",
+    "tool_sha256": "b8fa1932ee12a74be0d081a38222b85ed96a1aa8691ae22027c206eb8ad7e3c8",
+    "script_sha256": "03fc3718646d825219c1036e330aa8bed4e13da7bc6dad79c673c19415b40d3d",
+    "install_script_sha256": "176e2bf750d715f445b1fa0819fbcef3f2c4bcde32c8ad27fe91fd44d64a8d27"
+  },
+  "oracle_install": {
+    "status": "PASS",
+    "install_root": "/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/oracle-root/58914e59c608ed4384ba6002e44c3465c58b2e71/linux-x86_64",
+    "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+    "python": "3.11.16",
+    "numpy": "1.26.4",
+    "engine_version": "1.4.HEAD.58914e59c",
+    "exports": "export ORACLE_SURGE_DIR=/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/oracle-root/58914e59c608ed4384ba6002e44c3465c58b2e71/linux-x86_64\nexport ORACLE_PYTHON=/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/oracle-root/58914e59c608ed4384ba6002e44c3465c58b2e71/venv/bin/python\nexport LD_LIBRARY_PATH=/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/oracle-root/58914e59c608ed4384ba6002e44c3465c58b2e71/cpython-3.11.16/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  },
+  "shards": [
+    {
+      "job_id": "novuo:original:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.79,
+      "output": "reports/sxt-012/diagnostics/novuo/original-wet/seq-notes-coverage-v1/shard.json",
+      "output_sha256": "549dc44d1ec7df8320efdcacce910b0bc2918528e862d343f41eb153901568e4",
+      "finished_at": "2026-12-28T09:05:13Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:original:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.76,
+      "output": "reports/sxt-012/diagnostics/novuo/original-wet/seq-poly-8-v1/shard.json",
+      "output_sha256": "61bd34e5745cb38cbabe77b3471ed1868b234bdda954a8a52e7ae4d3ca15d98f",
+      "finished_at": "2026-12-28T09:05:32Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s0_o0:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 19.30,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s0_o0__seq-notes-coverage-v1.json",
+      "output_sha256": "89c6946f1d874ac10e304552c5cfc783f24507608eb8c91a6f58fa74465ced8b",
+      "finished_at": "2026-12-28T09:05:52Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s0_o0:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.56,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s0_o0__seq-poly-8-v1.json",
+      "output_sha256": "399a7069505e3b42e863cb02f7f5a9df0d4b05c20bd889cf01610e50cc41a102",
+      "finished_at": "2026-12-28T09:06:10Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s0_o1:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.99,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s0_o1__seq-notes-coverage-v1.json",
+      "output_sha256": "0796354e098d14e10b8dc4a04d9813648a908e8349cedc20b61e439a246adf98",
+      "finished_at": "2026-12-28T09:06:29Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s0_o1:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.65,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s0_o1__seq-poly-8-v1.json",
+      "output_sha256": "de944b7a247c2ff8e2edfcb83ba473e5e3e38e45f36ec4e949fcb1f271c8e8fa",
+      "finished_at": "2026-12-28T09:06:48Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s0_o2:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.76,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s0_o2__seq-notes-coverage-v1.json",
+      "output_sha256": "8d857d52b9ad567fa19486fc861a0034e07cc384e844515f32dfdd77ca8872d5",
+      "finished_at": "2026-12-28T09:07:07Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s0_o2:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.65,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s0_o2__seq-poly-8-v1.json",
+      "output_sha256": "1aad79f28f1643c3a53dbadbe80a2712db99617e6bf60d29f6c8be5eb9905f9b",
+      "finished_at": "2026-12-28T09:07:25Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s0_o0:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.92,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s0_o0__seq-notes-coverage-v1.json",
+      "output_sha256": "36f243d7852877f1b7b22d9a84f441ba177f210c7ebdb11c8c76b407dbf7facd",
+      "finished_at": "2026-12-28T09:07:44Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s0_o0:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.48,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s0_o0__seq-poly-8-v1.json",
+      "output_sha256": "318e3e704ff20fd2b886194742617945d25e71a36a7028a1d3a4e2a859666beb",
+      "finished_at": "2026-12-28T09:08:03Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s0_o1:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.54,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s0_o1__seq-notes-coverage-v1.json",
+      "output_sha256": "805572cfcc5be663cfe773d218c4bc4dbcf6dbdc6b03e9dd66e69c71c43e017d",
+      "finished_at": "2026-12-28T09:08:21Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s0_o1:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.48,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s0_o1__seq-poly-8-v1.json",
+      "output_sha256": "b88aeda0bbca14f6fc58e9a12a13cbf78fbeb620ccf8ad6d8ff93ad99d471dcc",
+      "finished_at": "2026-12-28T09:08:40Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s0_o2:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.55,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s0_o2__seq-notes-coverage-v1.json",
+      "output_sha256": "1b00162293bbdf2badec23af4371aec192b96bc3f6609403a029dee955f07a1a",
+      "finished_at": "2026-12-28T09:08:58Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s0_o2:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.53,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s0_o2__seq-poly-8-v1.json",
+      "output_sha256": "8be6d54df49e5acabbf7ef10ae44c8df9e7b45778fb6ffa55d1f0ae4c81c9037",
+      "finished_at": "2026-12-28T09:09:17Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:noise_level_s0:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.60,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/noise_level_s0__seq-notes-coverage-v1.json",
+      "output_sha256": "4def58445ed549a3b5923def0ef0be0328767ded664b28b868c53629b07361b5",
+      "finished_at": "2026-12-28T09:09:35Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:noise_level_s0:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.43,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/noise_level_s0__seq-poly-8-v1.json",
+      "output_sha256": "954e5e9ae8fdf53fb57410bb1b5b41cc154be9965a8b3c9eaf9848f638002236",
+      "finished_at": "2026-12-28T09:09:54Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:noise_colour_s0:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.64,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/noise_colour_s0__seq-notes-coverage-v1.json",
+      "output_sha256": "d566c101bcab103379a63b31a873891236322b4b26329ffd4c283b2a3ecc6110",
+      "finished_at": "2026-12-28T09:10:12Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:noise_colour_s0:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.60,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/noise_colour_s0__seq-poly-8-v1.json",
+      "output_sha256": "76428c41f8957fac901cc7912a4d7b1c3525ab77f2f733af57374ea97550c561",
+      "finished_at": "2026-12-28T09:10:31Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s1_o0:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 19.59,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s1_o0__seq-notes-coverage-v1.json",
+      "output_sha256": "5b6091b001cc2e453f7671a0365e6495937e4ca6bb3241a86c679839f9e11868",
+      "finished_at": "2026-12-28T09:10:51Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s1_o0:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 19.12,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s1_o0__seq-poly-8-v1.json",
+      "output_sha256": "332d2aa52c293089326e5eac8a84e78aa700404d625ba49280e88a52adf5eb10",
+      "finished_at": "2026-12-28T09:11:10Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s1_o1:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.86,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s1_o1__seq-notes-coverage-v1.json",
+      "output_sha256": "aebffc0cdde176a49abe980275a201c10bd72967bad301632a58b34d08a79d5b",
+      "finished_at": "2026-12-28T09:11:29Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s1_o1:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.71,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s1_o1__seq-poly-8-v1.json",
+      "output_sha256": "04d75e80a186eeeded347ab8d021b98b7dbcfd5460a1c81e9e9cf5c785c0452d",
+      "finished_at": "2026-12-28T09:11:47Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s1_o2:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.90,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s1_o2__seq-notes-coverage-v1.json",
+      "output_sha256": "80d530439f222589d507426633ebf2e0fedd5812c00a2d974ec3cf4b74776da2",
+      "finished_at": "2026-12-28T09:12:06Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s1_o2:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.77,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s1_o2__seq-poly-8-v1.json",
+      "output_sha256": "e9f461e299915e0ce6a0187f832eb6845ecd9be79bff42618e7d714872be98b1",
+      "finished_at": "2026-12-28T09:12:25Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s1_o0:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.85,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s1_o0__seq-notes-coverage-v1.json",
+      "output_sha256": "81960e343d0a023465935ccd65d6a51074fcb0a4953647f038eef1e417281d72",
+      "finished_at": "2026-12-28T09:12:44Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s1_o0:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.67,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s1_o0__seq-poly-8-v1.json",
+      "output_sha256": "b8e55c678b7d1ddd8fe59742a06f4a305e1de8e56ec2fd180b2ce91c5ee08b8f",
+      "finished_at": "2026-12-28T09:13:03Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s1_o1:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.77,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s1_o1__seq-notes-coverage-v1.json",
+      "output_sha256": "e932345cd6d0708a91ae2901249741121e1b2d54a365d2365dce007dd34aceef",
+      "finished_at": "2026-12-28T09:13:21Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s1_o1:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.71,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s1_o1__seq-poly-8-v1.json",
+      "output_sha256": "6c3b23ca39982e5e73deec238b96cc2e9a3ddd3e8c43f46dcce7ea273ec9cd2a",
+      "finished_at": "2026-12-28T09:13:40Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s1_o2:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.84,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s1_o2__seq-notes-coverage-v1.json",
+      "output_sha256": "a140acf963e0a66339a9f34ba0ad6d9f925dff6a87ec697f1fabdb5152c6fd58",
+      "finished_at": "2026-12-28T09:13:59Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s1_o2:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.65,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s1_o2__seq-poly-8-v1.json",
+      "output_sha256": "f115dd7ab671c818fea5e90b620d5f1db2a201f95821c34213e47d63d7670330",
+      "finished_at": "2026-12-28T09:14:18Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:noise_level_s1:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.90,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/noise_level_s1__seq-notes-coverage-v1.json",
+      "output_sha256": "e9d86740beaed1326346f686e53eb894748cbc5cb641b9f0e525e2a86e5a7495",
+      "finished_at": "2026-12-28T09:14:37Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:noise_level_s1:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.71,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/noise_level_s1__seq-poly-8-v1.json",
+      "output_sha256": "278eaa9f9fd519ae44082a827e7daa78b782dc5001c5a7e159de083cbf47b8d3",
+      "finished_at": "2026-12-28T09:14:55Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:noise_colour_s1:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.85,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/noise_colour_s1__seq-notes-coverage-v1.json",
+      "output_sha256": "c827cee9184c08c48fae3bc15d3a2c2d2726d92441b0c2531b47277fa80091df",
+      "finished_at": "2026-12-28T09:15:14Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:noise_colour_s1:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.67,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/noise_colour_s1__seq-poly-8-v1.json",
+      "output_sha256": "809e35b19a2f16dc6776d765cdbcb76971f67b524c20d7c309017db43ddc9444",
+      "finished_at": "2026-12-28T09:15:33Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:drift_all_osc:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.75,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/drift_all_osc__seq-notes-coverage-v1.json",
+      "output_sha256": "2a2679574257fe6f480e00154e46f030d7d04286943b25d8c1800c90194bdf12",
+      "finished_at": "2026-12-28T09:15:52Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:drift_all_osc:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.56,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/drift_all_osc__seq-poly-8-v1.json",
+      "output_sha256": "47575f9b6022c80b800126ccd0b4acb7c14878c378f4cc2f87d3e11d2ecd9e5d",
+      "finished_at": "2026-12-28T09:16:10Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:lfo_random_s0:seq-notes-coverage-v1",
+      "exit_code": 1,
+      "wall_seconds": 0.28,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/lfo_random_s0__seq-notes-coverage-v1.json",
+      "output_sha256": null,
+      "finished_at": "2026-12-28T09:16:10Z",
+      "log_tail": "Traceback (most recent call last):\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 833, in <module>\n    sys.exit(main())\n             ^^^^^^\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 820, in main\n    render_shard(sh, pd, os.path.join(REPO, sh[\"output\"]))\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 734, in render_shard\n    render_observations(rec, render, perturb_once)\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 656, in render_observations\n    samples, rb = render(bus == \"dry\")\n                  ^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 726, in render\n    return _render_once(surgepy, rfx, abs_path, seq, off, factor)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 613, in _render_once\n    rb = apply_factor(s, C, factor)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 580, in apply_factor\n    tv = _target_value(constants, f)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 536, in _target_value\n    return float(getattr(surgepy_constants, t))\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: module 'surgepy.constants' has no attribute 'ls_sine'. Did you mean: 'lt_sine'?"
+    },
+    {
+      "job_id": "novuo:lfo_random_s0:seq-poly-8-v1",
+      "exit_code": 1,
+      "wall_seconds": 0.28,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/lfo_random_s0__seq-poly-8-v1.json",
+      "output_sha256": null,
+      "finished_at": "2026-12-28T09:16:11Z",
+      "log_tail": "Traceback (most recent call last):\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 833, in <module>\n    sys.exit(main())\n             ^^^^^^\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 820, in main\n    render_shard(sh, pd, os.path.join(REPO, sh[\"output\"]))\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 734, in render_shard\n    render_observations(rec, render, perturb_once)\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 656, in render_observations\n    samples, rb = render(bus == \"dry\")\n                  ^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 726, in render\n    return _render_once(surgepy, rfx, abs_path, seq, off, factor)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 613, in _render_once\n    rb = apply_factor(s, C, factor)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 580, in apply_factor\n    tv = _target_value(constants, f)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 536, in _target_value\n    return float(getattr(surgepy_constants, t))\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: module 'surgepy.constants' has no attribute 'ls_sine'. Did you mean: 'lt_sine'?"
+    },
+    {
+      "job_id": "novuo:lfo_random_s1:seq-notes-coverage-v1",
+      "exit_code": 1,
+      "wall_seconds": 0.28,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/lfo_random_s1__seq-notes-coverage-v1.json",
+      "output_sha256": null,
+      "finished_at": "2026-12-28T09:16:11Z",
+      "log_tail": "Traceback (most recent call last):\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 833, in <module>\n    sys.exit(main())\n             ^^^^^^\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 820, in main\n    render_shard(sh, pd, os.path.join(REPO, sh[\"output\"]))\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 734, in render_shard\n    render_observations(rec, render, perturb_once)\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 656, in render_observations\n    samples, rb = render(bus == \"dry\")\n                  ^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 726, in render\n    return _render_once(surgepy, rfx, abs_path, seq, off, factor)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 613, in _render_once\n    rb = apply_factor(s, C, factor)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 580, in apply_factor\n    tv = _target_value(constants, f)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 536, in _target_value\n    return float(getattr(surgepy_constants, t))\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: module 'surgepy.constants' has no attribute 'ls_sine'. Did you mean: 'lt_sine'?"
+    },
+    {
+      "job_id": "novuo:lfo_random_s1:seq-poly-8-v1",
+      "exit_code": 1,
+      "wall_seconds": 0.27,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/lfo_random_s1__seq-poly-8-v1.json",
+      "output_sha256": null,
+      "finished_at": "2026-12-28T09:16:11Z",
+      "log_tail": "Traceback (most recent call last):\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 833, in <module>\n    sys.exit(main())\n             ^^^^^^\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 820, in main\n    render_shard(sh, pd, os.path.join(REPO, sh[\"output\"]))\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 734, in render_shard\n    render_observations(rec, render, perturb_once)\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 656, in render_observations\n    samples, rb = render(bus == \"dry\")\n                  ^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 726, in render\n    return _render_once(surgepy, rfx, abs_path, seq, off, factor)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 613, in _render_once\n    rb = apply_factor(s, C, factor)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 580, in apply_factor\n    tv = _target_value(constants, f)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/eda-job-rs-20261228T090251Z-4d9b7e43-s00/src/tools/diagnose_carrier_variation.py\", line 536, in _target_value\n    return float(getattr(surgepy_constants, t))\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: module 'surgepy.constants' has no attribute 'ls_sine'. Did you mean: 'lt_sine'?"
+    },
+    {
+      "job_id": "lapharp:original:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 12.13,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/lapharp__seq-notes-coverage-v1.json",
+      "output_sha256": "62489dcf7d3a1d026e0aefd1b1f557b86362d3e3dea05c947a400b3466fecfb5",
+      "finished_at": "2026-12-28T09:16:23Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "lapharp:original:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 16.34,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/lapharp__seq-poly-8-v1.json",
+      "output_sha256": "272ab92ecd0863f9ea151b11fd4431784c7c39cd81113be4b7d537a8df8784ed",
+      "finished_at": "2026-12-28T09:16:40Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "positive-controls",
+      "exit_code": 0,
+      "wall_seconds": 1.28,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/positive-controls.json",
+      "output_sha256": "d8812dd9acbc568a519d6cc56f9a4dd401a3f57c765553517056749bcd5889cb",
+      "finished_at": "2026-12-28T09:16:41Z",
+      "log_tail": "positive-control fmcombo: gate PASS byte-identical True\npositive-control fmtwang2: gate PASS byte-identical True\npositive-control alienappears: gate PASS byte-identical True"
+    }
+  ],
+  "summary": {
+    "shards_attempted": 43,
+    "shards_failed": 4,
+    "status": "FAIL"
+  }
+}
