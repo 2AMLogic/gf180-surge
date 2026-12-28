@@ -26,6 +26,15 @@
   ],
   "entries": [
     {
+      "path": "tools/audit_effect_settle_boundaries.py",
+      "class": "external-build-client",
+      "content": "The audit drives the external engine. FX_SLOT_GROUPS maps its slot index convention to scene and group position. Send positions identify parallel sends. The effect tap and engine implementation stay external.",
+      "upstream": "surge src/common/SurgeStorage.h (fxslot_positions) and src/common/SurgeSynthesizer.cpp (SurgeSynthesizer::process)",
+      "pinned_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+      "upstream_license": "GPL-3.0-or-later",
+      "decision_record": "0022"
+    },
+    {
       "path": "model/voice/voice_model.py",
       "class": "quoted-constants",
       "content": "HALFBAND_A / HALFBAND_B - the 12 opaque allpass coefficients of sst::filters::HalfRate::HalfRateFilter(M=6, steep), quoted as data (no construction formula exists in the pinned tree) and quantized to Q10.21 as HALFBAND_A_Q / HALFBAND_B_Q. No SST code copied.",
