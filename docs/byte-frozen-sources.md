@@ -359,8 +359,9 @@ The stamp says *which bytes produced this record*, so superseded values are
 expected: of the eleven scripts below, **nine** have current bytes that match
 no committed stamp (`current_bytes_recorded: false`). Two are exceptions:
 `fixtures/render_fixture.py`, re-rendered under the pinned oracle by #126 and
-again by #136, and `tools/diagnose_carrier_variation.py`, which reassembled the
-#382 transcript from the retained observations (NO_VERDICT). (`fixtures/render_slfo_fixture.py` was a
+again by #136, and `tools/diagnose_carrier_variation.py`, whose committed bytes
+rendered every shard of the #382 live run (job 3) and assembled its transcript
+(NO_VERDICT: the Lap Harp control fired). (`fixtures/render_slfo_fixture.py` was a
 second exception by the never-lapsed route until #671 edited the file;
 its stamp no longer resolves and it reads `false` since that change.)
 That flag is bookkeeping about resolvability, **not** a live
@@ -405,7 +406,7 @@ that nuance rather than restructured around the check. The remaining nine stay `
 | `tools/render_reverb_reference.py` | `script_sha256` | cleanable — the two F841 findings (`bs`, discarded `save_trace` return) were cleaned in #269 |
 | `tools/listening_session.py` | `tool_sha256` | cleanable — no finding as of #269 |
 | `reports/sxt-013/audition-gate/generate-samples.py` | `tool_sha256` | cleanable — ordinary code, per the #269 disposition extended by #447. Not a real stamp site: it writes the samples' `harness.tool_sha256` as the literal placeholder `<omitted>` and stamps no digest of itself; `current_bytes_recorded: false` because no record carries its bytes' digest (added by #447) |
-| `tools/diagnose_carrier_variation.py` | `script_sha256` | cleanable, cost no longer zero — an edit makes a **resolvable** stamp unresolvable until `reports/sxt-012/diagnostics/novuo/transcript.json` is re-assembled (`assemble`, or the oracle-host re-render of its shards), and fails `test_historical_provenance_carries_no_live_equality_claim` until either that lands or the flag is set `false` in the same change. Not a live pin: nothing re-derives the stamp, and the tool is expected to change for the oracle-host run (#382, #310). The transcript records a NO_VERDICT reassembly of job 2. The corrected live run is BLOCKED |
+| `tools/diagnose_carrier_variation.py` | `script_sha256` | cleanable, cost no longer zero — an edit makes a **resolvable** stamp unresolvable until `reports/sxt-012/diagnostics/novuo/transcript.json` is re-assembled (`assemble`, or the oracle-host re-render of its shards), and fails `test_historical_provenance_carries_no_live_equality_claim` until either that lands or the flag is set `false` in the same change. Not a live pin: nothing re-derives the stamp. The transcript records the live job-3 run (`rs-20261228T152409Z-19c3a5bf`), NO_VERDICT because the Lap Harp control fired; the tool was not edited for that run, so every job-3 shard record and the transcript carry this stamp. The superseded job-1 and job-2 records under `batch/` retain their own earlier render stamps |
 
 ### Disposition of the lint findings in these eight scripts (#269)
 

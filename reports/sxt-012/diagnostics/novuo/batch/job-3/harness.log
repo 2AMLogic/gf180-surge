@@ -1,0 +1,15 @@
+[harness 2026-12-28T15:25:48Z] watchdog armed: unconditional poweroff in 90m
+[harness 2026-12-28T15:25:48Z] instance=i-02d96d15f6c70dc1c type=m6i.4xlarge az=us-east-1b ami=ami-0acb2e711dd62cf72 lifecycle=spot
+[harness 2026-12-28T15:25:48Z] job=rs-20261228T152409Z-19c3a5bf-s00 bucket=2am-batch-jobs-221082181346 prefix=jobs
+[harness 2026-12-28T15:25:48Z] watchdog armed: unconditional poweroff in 126m
+[harness 2026-12-28T15:25:48Z] profile=heavy
+[harness 2026-12-28T15:25:49Z] aws CLI already on the image
+[harness 2026-12-28T15:25:49Z] cpu: vcpus=16 physical_cores=8
+[harness 2026-12-28T15:25:53Z] concurrency: 8 (cores_per_job=1, physical_cores=8, vcpus=16)
+[harness 2026-12-28T15:25:53Z] status=running (fetching inputs)
+[harness 2026-12-28T15:25:55Z] inputs: 3 listed object(s) present (aws s3 cp exit 0)
+[harness 2026-12-28T15:25:56Z] status=running (executing)
+[harness 2026-12-28T15:25:56Z] running (timeout 7200s): RS_SRC_SHA256=a48f9d9459249aaa7ba4d519e5d0b334bdf258012d8b9d106231f01464bad29a bash "$EDA_INPUT_DIR/repo-script-run.sh"
+[repo-script-run 2026-12-28T15:26:05Z] running tools/diagnose_carrier_variation_batch.sh (0 args)
+diagnose-carrier-variation-batch: 43 shard(s) rendered
+[repo-script-run 2026-12-28T15:39:20Z] complete: all 3 declared output(s) present

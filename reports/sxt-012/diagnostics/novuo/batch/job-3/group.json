@@ -1,0 +1,40 @@
+{
+ "group": "rs-20261228T152409Z-19c3a5bf",
+ "shards": [
+  {
+   "job": "rs-20261228T152409Z-19c3a5bf-s00",
+   "state": "done",
+   "ok": true,
+   "partial": false,
+   "retry_count": 0,
+   "failure_reason": null,
+   "found_outputs": [
+    "reports/sxt-012/diagnostics/novuo/shards",
+    "reports/sxt-012/diagnostics/novuo/original-wet",
+    "reports/sxt-012/diagnostics/novuo/batch-shard-log.json"
+   ],
+   "output_provenance": {
+    "reports/sxt-012/diagnostics/novuo/shards": {
+     "status": "new",
+     "input_sha256": null,
+     "sha256": "56971cae290775abd0f2cb95967e8b1da80cccbbec29acdf3a3e770a361f5731"
+    },
+    "reports/sxt-012/diagnostics/novuo/original-wet": {
+     "status": "new",
+     "input_sha256": null,
+     "sha256": "02a94c64b4875c75cfa6d9c652538b658d40c2cd9e544176ef0bdc7a281faf8f"
+    },
+    "reports/sxt-012/diagnostics/novuo/batch-shard-log.json": {
+     "status": "new",
+     "input_sha256": null,
+     "sha256": "2c755352af48d1a456296b7b4dc7659f0814ed581a3e94405cfec9b5b0ab272e"
+    }
+   },
+   "exit_code": 0,
+   "wall_seconds": 795,
+   "instance_type": "m6i.4xlarge",
+   "image_id": "ami-0acb2e711dd62cf72",
+   "missing_outputs": []
+  }
+ ]
+}
