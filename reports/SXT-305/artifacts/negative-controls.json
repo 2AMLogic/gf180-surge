@@ -1,0 +1,160 @@
+{
+ "schema": "sxt-305-negative-controls/1",
+ "issue": "SXT-305 / #305",
+ "date": "2026-12-27",
+ "host": "loom-crew-8 | Linux 7.0.0-44-generic x86_64 | Ubuntu 24.04.5 LTS | 2026-12-27T23:10:20Z",
+ "what": "oracle/fetch_tap_prebuilt.sh sxt028c-tap, run in an isolated ORACLE_PREBUILT_ROOT with a control manifest and crafted overlay archives whose pinned sha256 is the crafted archive's own, so each control reaches exactly the check it targets. 'status' is per control: PASS means the transport installed (genuine overlay) or refused with the refusal holding; FAIL means a refused overlay stayed loadable -- the pre-#305 defect, reproduced here against origin/main's transport bytes.",
+ "controls": [
+  {
+   "id": "NC-P1-genuine-installs",
+   "transcript": "transcripts/controls/NC-P1-genuine-installs.txt",
+   "transport_bytes": "this change 003a798a\u2026",
+   "exit_status": 0,
+   "refusal": null,
+   "overlay_left_installed": true,
+   "loadable_as": "1.4.sxt028c-tap.dae1aee0",
+   "status": "PASS",
+   "status_meaning": "installed as intended"
+  },
+  {
+   "id": "NC-T1-incorrect-artifact-hash",
+   "transcript": "transcripts/controls/NC-T1-incorrect-artifact-hash.txt",
+   "transport_bytes": "this change 003a798a\u2026",
+   "exit_status": 2,
+   "refusal": "tap prebuilt sha256 mismatch: manifest pins 036704cccdc260e233c81c5b8fa8c194bebffe1c37343eb4e4aee230cac61394, artifact is 036704cc61c260e233c81c5b8fa8c194bebffe1c37343eb4e4aee230cac61394. Not unpacking.",
+   "overlay_left_installed": false,
+   "loadable_as": null,
+   "status": "PASS",
+   "status_meaning": "refused and the refusal held (nothing loadable left)"
+  },
+  {
+   "id": "NC-T2-baseline-only",
+   "transcript": "transcripts/controls/NC-T2-baseline-only.txt",
+   "transport_bytes": "this change 003a798a\u2026",
+   "exit_status": 2,
+   "refusal": "unpacked surgepy sha256 is 55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9, not the manifest's surgepy_sha256 bb5ca185da0c27a8baa895998f21b9b47fccb870f0fc671f23c415187adb2ac6. Overlay removed; nothing is installed under build-py311-sxt028c-tap.",
+   "overlay_left_installed": false,
+   "loadable_as": null,
+   "status": "PASS",
+   "status_meaning": "refused and the refusal held (nothing loadable left)"
+  },
+  {
+   "id": "NC-T2b-baseline-only-digest-pin-subverted",
+   "transcript": "transcripts/controls/NC-T2b-baseline-only-digest-pin-subverted.txt",
+   "transport_bytes": "this change 003a798a\u2026",
+   "exit_status": 2,
+   "refusal": "tap prebuilt identity check failed. Overlay removed; nothing is installed under build-py311-sxt028c-tap",
+   "overlay_left_installed": false,
+   "loadable_as": null,
+   "status": "PASS",
+   "status_meaning": "refused and the refusal held (nothing loadable left)"
+  },
+  {
+   "id": "NC-T3-wrong-tap",
+   "transcript": "transcripts/controls/NC-T3-wrong-tap.txt",
+   "transport_bytes": "this change 003a798a\u2026",
+   "exit_status": 2,
+   "refusal": "unpacked surgepy sha256 is 03426d99f2b36fcfbdfe032b54a0a954c32f199a9ef8013fd9d71bffb75f17c2, not the manifest's surgepy_sha256 bb5ca185da0c27a8baa895998f21b9b47fccb870f0fc671f23c415187adb2ac6. Overlay removed; nothing is installed under build-py311-sxt028c-tap.",
+   "overlay_left_installed": false,
+   "loadable_as": null,
+   "status": "PASS",
+   "status_meaning": "refused and the refusal held (nothing loadable left)"
+  },
+  {
+   "id": "NC-T3b-wrong-tap-digest-pin-subverted",
+   "transcript": "transcripts/controls/NC-T3b-wrong-tap-digest-pin-subverted.txt",
+   "transport_bytes": "this change 003a798a\u2026",
+   "exit_status": 2,
+   "refusal": "tap prebuilt identity check failed. Overlay removed; nothing is installed under build-py311-sxt028c-tap",
+   "overlay_left_installed": false,
+   "loadable_as": null,
+   "status": "PASS",
+   "status_meaning": "refused and the refusal held (nothing loadable left)"
+  },
+  {
+   "id": "NC-T4-unexpected-member",
+   "transcript": "transcripts/controls/NC-T4-unexpected-member.txt",
+   "transport_bytes": "this change 003a798a\u2026",
+   "exit_status": 2,
+   "refusal": "ctl-t4.tar.gz holds unexpected members; not unpacking:",
+   "overlay_left_installed": false,
+   "loadable_as": null,
+   "status": "PASS",
+   "status_meaning": "refused and the refusal held (nothing loadable left)"
+  },
+  {
+   "id": "NC-T5-second-install-refuses",
+   "transcript": "transcripts/controls/NC-T5-second-install-refuses.txt",
+   "transport_bytes": "this change 003a798a\u2026",
+   "exit_status": 2,
+   "refusal": "/tmp/sxt305/ctl/NC-T5-second-install-refuses/root/58914e59c608ed4384ba6002e44c3465c58b2e71/linux-x86_64/build-py311-sxt028c-tap is already installed; remove it (and BUILDINFO-sxt028c-tap.json) to reinstall",
+   "overlay_left_installed": true,
+   "loadable_as": "1.4.sxt028c-tap.dae1aee0",
+   "status": "PASS",
+   "status_meaning": "refused but the refusal did NOT hold: the wrong module stayed loadable (pre-#305 transport)"
+  },
+  {
+   "id": "NC-T6-buildinfo-disagrees",
+   "transcript": "transcripts/controls/NC-T6-buildinfo-disagrees.txt",
+   "transport_bytes": "this change 003a798a\u2026",
+   "exit_status": 2,
+   "refusal": "BUILDINFO-sxt028c-tap.json disagrees with oracle/manifest.json. Overlay removed; nothing is installed under build-py311-sxt028c-tap:",
+   "overlay_left_installed": false,
+   "loadable_as": null,
+   "status": "PASS",
+   "status_meaning": "refused and the refusal held (nothing loadable left)"
+  },
+  {
+   "id": "PRE-FIX NC-T1-incorrect-artifact-hash",
+   "transcript": "transcripts/controls/pre-fix-transport/NC-T1-incorrect-artifact-hash.txt",
+   "transport_bytes": "origin/main 57b77910\u2026 (pre-#305)",
+   "exit_status": 2,
+   "refusal": "tap prebuilt sha256 mismatch: manifest pins 036704cccdc260e233c81c5b8fa8c194bebffe1c37343eb4e4aee230cac61394, artifact is 036704cc61c260e233c81c5b8fa8c194bebffe1c37343eb4e4aee230cac61394. Not unpacking.",
+   "overlay_left_installed": false,
+   "loadable_as": null,
+   "status": "PASS",
+   "status_meaning": "refused and the refusal held (nothing loadable left)"
+  },
+  {
+   "id": "PRE-FIX NC-T2-baseline-only",
+   "transcript": "transcripts/controls/pre-fix-transport/NC-T2-baseline-only.txt",
+   "transport_bytes": "origin/main 57b77910\u2026 (pre-#305)",
+   "exit_status": 2,
+   "refusal": "tap prebuilt identity check failed (not installed as the oracle)",
+   "overlay_left_installed": true,
+   "loadable_as": "1.4.HEAD.58914e59c",
+   "status": "FAIL",
+   "status_meaning": "refused but the refusal did NOT hold: the wrong module stayed loadable (pre-#305 transport)"
+  },
+  {
+   "id": "PRE-FIX NC-T3-wrong-tap",
+   "transcript": "transcripts/controls/pre-fix-transport/NC-T3-wrong-tap.txt",
+   "transport_bytes": "origin/main 57b77910\u2026 (pre-#305)",
+   "exit_status": 2,
+   "refusal": "tap prebuilt identity check failed (not installed as the oracle)",
+   "overlay_left_installed": true,
+   "loadable_as": "1.4.sxt028a-tap.bc7f8695",
+   "status": "FAIL",
+   "status_meaning": "refused but the refusal did NOT hold: the wrong module stayed loadable (pre-#305 transport)"
+  },
+  {
+   "id": "PRE-FIX NC-T4-unexpected-member",
+   "transcript": "transcripts/controls/pre-fix-transport/NC-T4-unexpected-member.txt",
+   "transport_bytes": "origin/main 57b77910\u2026 (pre-#305)",
+   "exit_status": 2,
+   "refusal": "ctl-t4.tar.gz holds unexpected members; not unpacking:",
+   "overlay_left_installed": false,
+   "loadable_as": null,
+   "status": "PASS",
+   "status_meaning": "refused and the refusal held (nothing loadable left)"
+  }
+ ],
+ "defect_found_and_fixed": {
+  "summary": "Against origin/main's transport, a baseline-only or wrong-tap module that failed the engine's version-string check was refused but LEFT INSTALLED and loadable under ORACLE_BUILD_DIR_REL=build-py311-sxt028c-tap, while the message read '(not installed as the oracle)'. This change removes the overlay on every refusal after unpacking begins and adds two independent checks before the import (unpacked module digest; BUILDINFO agreement).",
+  "pre_fix_script_sha256": "57b77910f18d6e3652f872e20455a67aeef3b6747745644a2c23ec15177cdcd1",
+  "fixed_script_sha256": "003a798aea1cbb30666267389c6500956f8e76e9e01fd83d5912eca79220a133",
+  "hermetic_reproduction": "tests/test_sxt305.py::test_control_neutered_rollback_leaves_the_refused_overlay_and_the_test_sees_it"
+ },
+ "this_change_all_pass": true,
+ "pre_fix_defect_reproduced": true
+}
