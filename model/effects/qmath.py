@@ -58,16 +58,6 @@ def qmul(a, b, fa, fb, fq):
     return sat(prod, fq)
 
 
-def qround(value, ffrom, fto):
-    """Re-quantize (round-half-up) a fixed-point value between formats."""
-    s = FRAC[ffrom] - FRAC[fto]
-    if s > 0:
-        value = (value + (1 << (s - 1))) >> s
-    elif s < 0:
-        value = value << (-s)
-    return sat(value, fto)
-
-
 def qadd(a, b, fmt):
     return sat(a + b, fmt)
 
