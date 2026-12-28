@@ -157,7 +157,7 @@ file in an inventory, and `.github/workflows/signoff.yml` re-checks both on ever
 
 | Envelope | Inventory — the authoritative list | Content-hashed files | Rest of the envelope |
 |---|---|---|---|
-| `signoff/t1-item9-attestation.json` | `signoff/t1-item9-inventory.json`, key `testbenches` | 235 of 238 checks: 129 under `tests/`, 59 `rtl/*.sv` benches and mutant controls, 46 `tools/*.py`, and `model/integration/negative_controls.py` | one `cold_start` command check, two `pin` checks |
+| `signoff/t1-item9-attestation.json` | `signoff/t1-item9-inventory.json`, key `testbenches` | 236 of 239 checks: 130 under `tests/`, 59 `rtl/*.sv` benches and mutant controls, 46 `tools/*.py`, and `model/integration/negative_controls.py` | one `cold_start` command check, two `pin` checks |
 | `signoff/item-10.attestation.json` | `signoff/hygiene-inventory.json`, key `hygiene` | 5 of 9 checks: `README.md`, `LICENSE`, `.github/workflows/ci.yml`, `.github/workflows/signoff.yml`, `.github/workflows/slow-controls.yml` | four `command` audit checks |
 
 **Read the inventories; this registry does not transcribe them.** The
@@ -355,15 +355,16 @@ the regeneration actually moves bytes the report echoes.
 
 These scripts stamp a sha256 of their own bytes into the records they produce.
 The stamp says *which bytes produced this record*, so superseded values are
-expected: of the ten scripts below, **nine** have current bytes that match
-no committed stamp (`current_bytes_recorded: false`). One is an exception:
+expected: of the eleven scripts below, **nine** have current bytes that match
+no committed stamp (`current_bytes_recorded: false`). Two are exceptions:
 `fixtures/render_fixture.py`, re-rendered under the pinned oracle by #126 and
-again by #136 — detailed below. (`fixtures/render_slfo_fixture.py` was a
+again by #136, and `tools/diagnose_carrier_variation.py`, which stamped the
+BLOCKED #382 transcript. (`fixtures/render_slfo_fixture.py` was a
 second exception by the never-lapsed route until #671 edited the file;
 its stamp no longer resolves and it reads `false` since that change.)
 That flag is bookkeeping about resolvability, **not** a live
 pin: no test asserts byte-equality for anything in this table, and an edit to
-any of the ten still invalidates no record.
+any of the eleven still invalidates no record.
 Editing one therefore invalidates no record. What it does cost is resolvability:
 the record's provenance digest no longer names any file in the tree, and only a
 re-render under the pinned oracle restores that. (The tenth entry is the
@@ -403,6 +404,7 @@ that nuance rather than restructured around the check. The remaining nine stay `
 | `tools/render_reverb_reference.py` | `script_sha256` | cleanable — the two F841 findings (`bs`, discarded `save_trace` return) were cleaned in #269 |
 | `tools/listening_session.py` | `tool_sha256` | cleanable — no finding as of #269 |
 | `reports/sxt-013/audition-gate/generate-samples.py` | `tool_sha256` | cleanable — ordinary code, per the #269 disposition extended by #447. Not a real stamp site: it writes the samples' `harness.tool_sha256` as the literal placeholder `<omitted>` and stamps no digest of itself; `current_bytes_recorded: false` because no record carries its bytes' digest (added by #447) |
+| `tools/diagnose_carrier_variation.py` | `script_sha256` | cleanable, cost no longer zero — an edit makes a **resolvable** stamp unresolvable until `reports/sxt-012/diagnostics/novuo/transcript.json` is re-assembled (`assemble`, or the oracle-host re-render of its shards), and fails `test_historical_provenance_carries_no_live_equality_claim` until either that lands or the flag is set `false` in the same change. Not a live pin: nothing re-derives the stamp, and the tool is expected to change for the oracle-host run (#382, #310). That transcript is BLOCKED and used no oracle build (no finding as of #382) |
 
 ### Disposition of the lint findings in these eight scripts (#269)
 
@@ -457,7 +459,7 @@ Which counts are #269's: this subsection's heading ("these eight scripts"), its
 "seven of the eight" paragraph, and the "eight scripts' own write sites" check
 below are #269's ruling over the eight entries that existed when it was made,
 and are deliberately not renumbered. The whole-registry counts at the top of
-this section — ten entries, nine `false`, one exception — describe the
+this section — eleven entries, nine `false`, two exceptions — describe the
 registry as it stands and do move with it.
 
 What this decision does **not** license:

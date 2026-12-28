@@ -847,7 +847,7 @@ def test_control_the_prose_audit_fires_on_a_doctored_copy(doctor):
     elif doctor == "note_count_word":
         note = reg["historical_provenance_note"]
         reg["historical_provenance_note"] = note.replace(
-            "nine of these ten", "eight of these ten")
+            "nine of these eleven", "eight of these eleven")
         assert reg["historical_provenance_note"] != note
     elif doctor == "drop_md_caveat":
         row = doc_table_rows(doc)[resolvable["path"]]
