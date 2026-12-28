@@ -14,6 +14,9 @@ The open-pin probe records
 (`<g>/open_pin_probe.json`) are bound by content hash to the committed routed
 stream and carry the pinned tool identity; their input findings are asserted
 only on (instance, pin) identity, never on `$N` net names (klt issue #1063).
+The LVS request the group flow, the bounded trials and the tie-cell control
+hand to `klt lvs` is one definition (`regen.lvs_request`), checked against the
+seven committed `lvs.request.json` artifacts (#911).
 DOES NOT: establish that DRC/LVS/ERC are clean (outcomes are recorded as the
 tools reported them), timing, corners, "gf180mcu implementation", or fidelity;
 explain why the open pins are open or attribute them to the router.
@@ -1751,6 +1754,279 @@ class T1PhysicalTrialProbeLaunch(unittest.TestCase):
         self.assertEqual(len(self.launches), 1)
         with self.assertRaises(AssertionError):
             self.assert_one_launch()
+
+
+# #911 -- the LVS request (schema, engine, deck, abstract-cell pattern,
+# reference form and library, supply aliases, portable paths) is one
+# definition, `regen.lvs_request`, that the group flow, the bounded trials
+# and the tie-cell control all write; each caller names its own stream and
+# reference netlist relative to its own request file. The seven committed
+# lvs.request.json artifacts are the expected bytes, and the inputs below
+# are what each caller passes -- stated here, never read from the builder.
+LVS_REQUEST_INPUTS = {
+    "control_top": ("control_top", "control_top.gds", "control_top.v"),
+    "ext_mem_instr": ("ext_mem_instr", "ext_mem_instr.gds", "ext_mem_instr.v"),
+    "reverb1_core": ("reverb1_core", "reverb1_core.gds", "reverb1_core.v"),
+    "wavetable_core": ("wavetable_core", "wavetable_core.gds", "wavetable_core.v"),
+    "trials/ext_mem_instr/m4-strap-offset-0p0":
+        ("ext_mem_instr", "ext_mem_instr.gds", "ext_mem_instr.v"),
+    "trials/ext_mem_instr/m5-strap-offset-0p0":
+        ("ext_mem_instr", "ext_mem_instr.gds", "ext_mem_instr.v"),
+    "negative-control":
+        ("wavetable_core", ".work/wavetable_core.gds", ".work/wavetable_core.v"),
+}
+LVS_SCRIPTS = (("regen.py", "check_group", "lvs_request"),
+               ("trial.py", "main", "regen.lvs_request"),
+               ("negative-control/regen.py", "main", "flow.lvs_request"))
+LVS_CONTROL = "negative-control"
+LVS_LOCAL_GROUP = "wavetable_core"
+LVS_TRIAL_SLUG = "lvs-request"
+KLT_PINS = ((ROOT / "signoff" / "requirements.txt").read_text().strip(),
+            f"klayout-tools=={ERC_KLT}")
+
+
+def lvs_request_definition_problems(sources):
+    """(#911) Every way the three physical-flow scripts stop building the
+    LVS request from the one definition, as strings: the request schema
+    literal anywhere but regen.py's `lvs_request`, or one of the three
+    callers that no longer calls it. `sources` maps each script's path
+    under signoff/t1-physical/ to its text; static, it runs nothing."""
+    v = []
+    for rel, caller, build in LVS_SCRIPTS:
+        tree = ast.parse(sources[rel])
+        literals = sum(isinstance(n, ast.Constant)
+                       and n.value == "klt.lvs.request/1" for n in ast.walk(tree))
+        want = 1 if rel == "regen.py" else 0
+        if literals != want:
+            v.append(f"{rel}: {literals} klt.lvs.request/1 literals, want {want}")
+        fn = next(n for n in tree.body
+                  if isinstance(n, ast.FunctionDef) and n.name == caller)
+        calls = {ast.unparse(c.func) for c in ast.walk(fn)
+                 if isinstance(c, ast.Call)}
+        if build not in calls:
+            v.append(f"{rel}: {caller} does not build the request with {build}")
+    return v
+
+
+class T1PhysicalLVSRequest(unittest.TestCase):
+    """#911: the group flow, the bounded trial and the tie-cell control each
+    run from a scratch tree with `subprocess.run` stubbed, and each writes
+    the committed `lvs.request.json` bytes and hands that file to `klt lvs`
+    naming its own inputs. Proves the request and its invocation only: no
+    klt, PDK, P&R, LVS or network runs, nothing about a produced report."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = pathlib.Path(tmp.name)
+        self.base = self.root / "signoff" / "t1-physical"
+        (self.base / LVS_CONTROL).mkdir(parents=True)
+        for name in ("regen.py", "trial.py", "open_pin_probe.py",
+                     f"{LVS_CONTROL}/regen.py"):
+            shutil.copyfile(BASE / name, self.base / name)
+        shutil.copyfile(ROOT / "signoff/requirements.txt",
+                        self.root / "signoff/requirements.txt")
+        for group, names in (
+                (LVS_LOCAL_GROUP, ("wavetable_core.gds.gz", "wavetable_core.v")),
+                (BATCH_GROUP, ("reverb1_core.gds.gz", "reverb1_core.v",
+                               "drc.report.json.gz", "exit_status.json")),
+                (TRIAL_GROUP, ("request.json",))):
+            (self.base / group).mkdir()
+            for name in names:
+                shutil.copyfile(BASE / group / name, self.base / group / name)
+        self.calls = []
+        self.lvs_inputs = []
+        self.lvs_netlists = []
+
+    def fake_run(self, cmd, **kwargs):
+        """Every tool call: records argv and working directory; answers with
+        the smallest report each caller accepts. `place-and-route` leaves a
+        stream and netlist beside its request; `lvs` reads the request it was
+        handed and grades the reference netlist it names -- the tie-cell
+        mutation is a mismatch (exit 3), anything else a match."""
+        cmd = [str(a) for a in cmd]
+        cwd = pathlib.Path(kwargs["cwd"])
+        self.calls.append((cmd, cwd))
+        if cmd[0] == sys.executable:  # trial.py's geometry-probe launch
+            (cwd / "pin_geometry_probe.json").write_text(json.dumps(
+                {"summary": {"masters_with_isolated_inputs": []}}))
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+        self.assertEqual(cmd[:2], ["uvx", "--from"], cmd)
+        self.assertIn(cmd[2], KLT_PINS, cmd)
+        self.assertEqual(kwargs["env"]["PDK"], "gf180mcuD")
+        self.assertTrue(kwargs["capture_output"] and kwargs["text"], cmd)
+        if cmd[3] == "python":  # the control's sliver builder
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+        self.assertEqual(cmd[3], "klt")
+        verb, arg = cmd[4], cwd / cmd[5]
+        report, rc = {}, 0
+        if verb == "place-and-route":
+            top = json.loads(arg.read_text())["hdl_toplevel"]
+            out = arg.parent / ".klt" / "place-and-route"
+            out.mkdir(parents=True, exist_ok=True)
+            for suffix in (".gds", ".v"):
+                (out / (top + suffix)).write_text("x")
+        elif verb == "drc":
+            report = {"status": "clean", "violation_count": 0}
+        elif verb == "lvs":
+            request = json.loads(arg.read_text())
+            layout = request["layout"]["file"]
+            netlist = request["reference"]["netlist"]
+            for name in (layout, netlist):
+                self.assertTrue((arg.parent / name).is_file(), (arg, name))
+            text = (arg.parent / netlist).read_text()
+            mutation = json.loads((NC / "mutation.json").read_text())["to"]
+            mismatch = mutation in text
+            self.lvs_inputs.append((layout, netlist,
+                                    "mismatch" if mismatch else "match"))
+            self.lvs_netlists.append(text)
+            report = {"status": "mismatch" if mismatch else "match"}
+            rc = 3 if mismatch else 0
+        elif verb == "erc":
+            report = {"provenance": {"klt_version": ERC_KLT}, "coverage": {}}
+        else:
+            self.fail(f"unexpected tool call: {cmd}")
+        return subprocess.CompletedProcess(cmd, rc, json.dumps(report), "")
+
+    def invoke(self, script, *args):
+        """Run one scratch-tree entry point as `python3 <script> <args>` with
+        the tools stubbed and the recordings cleared; the trial's
+        connectivity probe is a no-op. The scripts' own `sys.path` inserts
+        and `regen` / `open_pin_probe` imports are undone on exit, so every
+        run resolves the scratch copies."""
+        fake_probe = types.SimpleNamespace(probe=lambda *a, **k: None)
+        self.calls, self.lvs_inputs, self.lvs_netlists = [], [], []
+        with patch.object(sys, "argv", [str(script), *args]), \
+                patch.object(sys, "path", list(sys.path)), \
+                patch.dict(sys.modules), \
+                patch.dict(os.environ, {"PDK_ROOT": "/nonexistent"}), \
+                patch("subprocess.run", side_effect=self.fake_run):
+            sys.modules.pop("regen", None)
+            sys.modules.pop("open_pin_probe", None)
+            sys.modules["open_pin_probe"] = fake_probe
+            runpy.run_path(str(script), run_name="__main__")
+
+    def klt_verbs(self):
+        return [c[4] for c, _ in self.calls if c[3] == "klt"]
+
+    def request_problems(self, got_rel, want_rel, verdict):
+        """Everything wrong with the scratch tree's `<got_rel>/
+        lvs.request.json` and the `klt lvs` call that consumed it, as
+        strings: not the committed `<want_rel>/lvs.request.json` bytes; not
+        handed to klt exactly once, by that path, from the scratch root; or
+        it compared a layout / reference / verdict other than the committed
+        paths and the expected one."""
+        want_bytes = (BASE / want_rel / "lvs.request.json").read_bytes()
+        want = json.loads(want_bytes)
+        want_inputs = [(want["layout"]["file"], want["reference"]["netlist"],
+                        verdict)]
+        v = []
+        if (self.base / got_rel / "lvs.request.json").read_bytes() != want_bytes:
+            v.append(f"{got_rel}: lvs.request.json is not the committed bytes")
+        want_calls = [(["uvx", "--from", KLT_PINS[0], "klt", "lvs",
+                        f"signoff/t1-physical/{got_rel}/lvs.request.json",
+                        "--format", "json"], self.root)]
+        lvs_calls = [(c, cwd) for c, cwd in self.calls
+                     if c[3:5] == ["klt", "lvs"]]
+        if lvs_calls != want_calls:
+            v.append(f"{got_rel}: klt lvs was handed {lvs_calls}, want "
+                     f"exactly {want_calls}")
+        if self.lvs_inputs != want_inputs:
+            v.append(f"{got_rel}: klt lvs compared {self.lvs_inputs}, want "
+                     f"{want_inputs}")
+        return v
+
+    def assert_request(self, got_rel, want_rel, verdict):
+        self.assertEqual(self.request_problems(got_rel, want_rel, verdict), [])
+
+    def test_one_builder_reproduces_the_seven_committed_requests(self):
+        build = runpy.run_path(str(BASE / "regen.py"))["lvs_request"]
+        self.assertEqual(len(LVS_REQUEST_INPUTS), 7)
+        for rel, (top, layout, netlist) in LVS_REQUEST_INPUTS.items():
+            with self.subTest(rel):
+                self.assertEqual(
+                    json.dumps(build(top, layout, netlist), indent=2) + "\n",
+                    (BASE / rel / "lvs.request.json").read_text())
+
+    def test_the_request_is_built_in_one_place(self):
+        sources = {rel: (BASE / rel).read_text() for rel, _, _ in LVS_SCRIPTS}
+        self.assertEqual(lvs_request_definition_problems(sources), [])
+
+    def test_negative_control_reinstated_request_literal_is_rejected(self):
+        # The pre-#911 shape, trial.py carrying its own copy of the request:
+        # the definition check must name the literal and the lost call.
+        sources = {rel: (BASE / rel).read_text() for rel, _, _ in LVS_SCRIPTS}
+        call = 'regen.lvs_request(group, f"{group}.gds", f"{group}.v")'
+        self.assertEqual(sources["trial.py"].count(call), 1)
+        sources["trial.py"] = sources["trial.py"].replace(
+            call, '{"schema": "klt.lvs.request/1"}')
+        self.assertEqual(lvs_request_definition_problems(sources), [
+            "trial.py: 1 klt.lvs.request/1 literals, want 0",
+            "trial.py: main does not build the request with regen.lvs_request"])
+
+    def test_local_regeneration_writes_the_committed_request(self):
+        self.invoke(self.base / "regen.py", LVS_LOCAL_GROUP)
+        self.assert_request(LVS_LOCAL_GROUP, LVS_LOCAL_GROUP, "match")
+        self.assertEqual(self.klt_verbs(), ["place-and-route", "drc", "lvs", "erc"])
+
+    def test_checks_only_recovery_writes_the_committed_request(self):
+        # --checks-only --reuse-drc on the committed reverb1_core stream and
+        # DRC record: no P&R and no DRC run; LVS gets the group's request.
+        self.invoke(self.base / "regen.py", BATCH_GROUP,
+                    "--checks-only", "--reuse-drc")
+        self.assert_request(BATCH_GROUP, BATCH_GROUP, "match")
+        self.assertEqual(self.klt_verbs(), ["lvs", "erc"])
+        self.assertFalse((self.base / BATCH_GROUP / f"{BATCH_GROUP}.gds").exists())
+
+    def test_trial_writes_the_committed_request_from_its_own_directory(self):
+        # The trial request lives under trials/<group>/<slug>/ and still
+        # names the bare stream and netlist beside it, as the committed
+        # ext_mem_instr trials do.
+        tdir = self.base / "trials" / TRIAL_GROUP / LVS_TRIAL_SLUG
+        tdir.mkdir(parents=True)
+        (tdir / "open_pin_probe.json").write_text(json.dumps({
+            "findings": [], "summary": {"single_pin_nets": 0},
+            "pins_examined": {"input": 1}}))
+        self.invoke(self.base / "trial.py", TRIAL_GROUP, LVS_TRIAL_SLUG,
+                    "--set", "seed=2")
+        self.assert_request(f"trials/{TRIAL_GROUP}/{LVS_TRIAL_SLUG}",
+                            "trials/ext_mem_instr/m5-strap-offset-0p0", "match")
+        self.assertEqual(self.klt_verbs(), ["place-and-route", "drc", "lvs"])
+
+    def test_control_writes_the_committed_request_on_the_staged_work_paths(self):
+        self.invoke(self.base / LVS_CONTROL / "regen.py")
+        self.assert_request(LVS_CONTROL, LVS_CONTROL, "mismatch")
+        # the reference klt graded is the re-derived tie-cell mutation,
+        # staged under .work/ for the call and removed afterwards
+        self.assertEqual(self.lvs_netlists, [mutated_netlist()])
+        self.assertEqual(json.loads(
+            (self.base / LVS_CONTROL / "exit_status.json").read_text()),
+            {"drc": 0, "lvs": 3})
+        self.assertFalse((self.base / LVS_CONTROL / ".work").exists())
+
+    def test_negative_control_clean_reference_is_rejected(self):
+        # Just the control's reference redirected to the unmutated netlist:
+        # what klt compared is no longer the staged mutation (a match) and
+        # the request is no longer the committed control's -- and nothing
+        # else, the request still reaches klt by the same path. Restored,
+        # the same check passes.
+        script = self.base / LVS_CONTROL / "regen.py"
+        src = script.read_text()
+        old = '".work/wavetable_core.v"'
+        self.assertEqual(src.count(old), 1)
+        script.write_text(src.replace(old, '"../wavetable_core/wavetable_core.v"'))
+        self.invoke(script)
+        bad = self.request_problems(LVS_CONTROL, LVS_CONTROL, "mismatch")
+        self.assertEqual(bad, [
+            f"{LVS_CONTROL}: lvs.request.json is not the committed bytes",
+            f"{LVS_CONTROL}: klt lvs compared [('.work/wavetable_core.gds', "
+            "'../wavetable_core/wavetable_core.v', 'match')], want "
+            "[('.work/wavetable_core.gds', '.work/wavetable_core.v', "
+            "'mismatch')]"])
+        self.assertNotEqual(self.lvs_netlists, [mutated_netlist()])
+        script.write_text(src)
+        self.invoke(script)
+        self.assert_request(LVS_CONTROL, LVS_CONTROL, "mismatch")
 
 
 if __name__ == "__main__":
