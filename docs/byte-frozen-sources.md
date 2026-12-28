@@ -52,7 +52,7 @@ compares the SXT-028a records against the live `frozen_revision()`, and
 
 ## Live pins
 
-65 pin sites covering 68 files. Digests, the full `recorded_in` record lists,
+66 pin sites covering 69 files. Digests, the full `recorded_in` record lists,
 and the per-leaf freshness test are in the JSON registry; this table is the
 human-readable index.
 
@@ -75,6 +75,7 @@ human-readable index.
 | `reports/SXT-043/EVIDENCE.md` provenance table | `model/voice/playmode/fixture_config.py` (revision 2; plain sha256 of its bytes, no self-hash function) | SXT-043 | `tests/test_sxt043_fixture_rev2.py` |
 | `reports/SXT-565/artifacts/tap-build-provenance-sxt028a-tap.json::patch.generator_sha256` | `oracle/sxt028a-tap/apply_tap_patch.py` (plain sha256 of its bytes: the rebuilt DR-0006 tap oracle's only committed form, #565; editing it means the provenance no longer names the bytes that patch the engine) | SXT-565 | `tests/test_sxt565.py` |
 | `reports/SXT-565/artifacts/tap-build-provenance-sxt028c-tap.json::patch.generator_sha256` | `oracle/sxt028c-tap/apply_tap_patch.py` (same terms, the rebuilt DR-0007 tap oracle) | SXT-565 | `tests/test_sxt565.py` |
+| `oracle/sxt372-effect-tap/build.json::evidence_build_identity.generator_sha256` | `oracle/sxt372-effect-tap/apply_tap_patch.py` (plain sha256 of its bytes: the DR-0022 effect-input observation tap's only committed form, #372/#444; the same digest is the external build's `BUILDINFO.json` `effect_tap.generator_sha256`, re-derived live by the audit's identity gate and copied in `reports/SXT-372/artifacts/tap-build-identity.json` — editing it means the evidence build's identity no longer names the bytes that patch the engine) | SXT-372 | `tests/test_effect_settle_boundaries.py` |
 | `reports/SXT-565/artifacts/gate-aw49.json::gate_definition.sha256` (the same digest is in `gate-chorus.json`) | `oracle/sxt565_equivalence_gate.py` (plain sha256 of its bytes: both gate records were graded by these bytes; editing it means re-running both legs on the tap oracles) | SXT-565 | `tests/test_sxt565.py` |
 | `signoff/t1-item9-attestation.json` check for `model/integration/negative_controls.py` | `model/integration/negative_controls.py` (plain sha256 of its bytes; no self-hash function) | T1 item 9 (#538) | `tests/test_byte_frozen_sources.py` |
 | `signoff/t1-item9-attestation.json` check for `tools/aw49_negative_controls.py` | `tools/aw49_negative_controls.py` (plain sha256 of its bytes; no self-hash function) | T1 item 9 (#538) | `tests/test_byte_frozen_sources.py` |

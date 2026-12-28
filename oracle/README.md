@@ -14,6 +14,7 @@ is *not* part of this repository; only pins, harness scripts, and evidence are.
 | `run_load_report.py` | Loads all 3,561 census entries into the pinned engine at 48 kHz; writes `reports/sxt-010/load-report.csv` and `load-summary.json`. |
 | `capture_first_note.py` | Renders one note of a simple factory preset through the real engine; writes `reports/sxt-010/first-capture/`. |
 | `sxt028a-tap/`, `sxt028c-tap/` | The DR-0006 / DR-0007 tap instrumentation as **original generator scripts** (rebuilt under #565): `apply_tap_patch.py` patches a clean pinned checkout on a single-commit branch; `build.sh` / `build.json` rebuild it. |
+| `sxt372-effect-tap/` | The DR-0022 effect-input observation tap (leg E of the settle-boundary audit, #372/#444): `apply_tap_patch.py` (generator), `build_identity.py` (writes the checkout's `BUILDINFO.json`), `capture_effect_tap.py` (renders the audited `sxt372-effect-tap-v2` bundles and the neutrality record), `build.sh` / `build.json`. |
 | `build_tap_oracle.sh` | Builds one tap oracle from pin + generator (SXT-307 method: Release, `-j2`, private sysroot, nothing host-wide). |
 | `tap_oracle_provenance.py`, `package_tap_prebuilt.py`, `fetch_tap_prebuilt.sh` | Record a tap build's identity, package its compiled output as a private prebuilt overlay, and install that overlay from the fleet artifact broker. |
 | `sxt565_equivalence_gate.py` | The #565 equivalence gate: a rebuilt tap oracle against the committed tap evidence, with its negative controls. |
@@ -172,6 +173,50 @@ python3 oracle/sxt565_equivalence_gate.py chorus --fresh-dir <taps-on> --taps-of
   for the gate result and what it does not establish. Availability of the
   `sxt028c-tap` overlay to a fresh worker is recorded separately in
   `reports/SXT-305/EVIDENCE.md`; that record establishes availability only.
+
+### Effect-input observation tap: `sxt372-effect-tap` (#372/#444, DR-0022)
+
+The leg-E observation build of the settle-boundary audit: the pin plus ONE
+observation-only commit that records, per effect instance and per block, the
+block the effect received and left and whether its `process()` ran
+(`Effect::process_ringout`, the ring-out gate). Same licence route as the
+rebuilt tap oracles: only an original generator is committed.
+
+```sh
+# 1. Build from the public pin (external checkout; GPL; never in this repo)
+git clone --recurse-submodules https://github.com/surge-synthesizer/surge <engine>
+git -C <engine> checkout 58914e59c608ed4384ba6002e44c3465c58b2e71
+git -C <engine> submodule update --init --recursive
+ORACLE_SURGE_DIR=<engine> oracle/fetch-and-build.sh --verify-only   # pin + submodule gate
+ORACLE_SURGE_DIR=<engine> python3 oracle/sxt372-effect-tap/apply_tap_patch.py --commit
+ORACLE_PREBUILT_URL=<private store> oracle/fetch-and-build.sh --prebuilt  # CPython 3.11 + vanilla root
+export ORACLE_SURGE_DIR=<engine> ORACLE_BUILD_DIR_REL=build-py311-sxt372-effect-tap
+export ORACLE_PYTHON=~/.cache/gf180-surge-oracle/<pin>/venv/bin/python
+export ORACLE_SYSROOT=<private dpkg -x sysroot with the X11/ALSA/curl -dev headers>
+oracle/sxt372-effect-tap/build.sh   # -> <engine>/BUILDINFO.json (kind effect-tap), version 1.4.sxt372-effect-tap.<commit>
+
+# 2. Capture (needs the vanilla prebuilt root for the patched-off vs unpatched leg)
+python3 oracle/sxt372-effect-tap/capture_effect_tap.py --out <dir> [--carrier slug__seq]   # pilot first
+python3 oracle/sxt372-effect-tap/capture_effect_tap.py --out <dir> --check               # audit's leg-E preview
+
+# 3. The audit (tap OFF: SXT372_TAP_DIR unset) with the bundles as leg-E input
+python3 tools/audit_effect_settle_boundaries.py run --out <distinct dir> --tap-bundles <dir>
+```
+
+- `apply_tap_patch.py` refuses any tree not exactly at the pin with a clean
+  tree, requires each anchor to occur exactly once, and verifies the branch
+  is one commit whose diff touches only the header and the two edited files;
+  `--commit` prints the patch sha256 of `git diff <pin> HEAD`.
+- `build_identity.py` (called by the build script; `--check` re-verifies)
+  refuses unless the checkout is one clean commit on the pin whose diff is
+  exactly the tap, whose header is the generator's, whose submodules are at
+  the manifest pins, and whose engine names its own HEAD; it writes
+  `BUILDINFO.json` with the `effect_tap` identity.
+- `tools/audit_effect_settle_boundaries.py` re-derives that identity live
+  (`oracle_identity` / `oracle_status`: the version string must name the tap
+  commit, the loaded module the recorded sha256) before `tap_availability`
+  reports AVAILABLE. The tap is enabled only when `SXT372_TAP_DIR` names a
+  directory. Evidence of the first application: `reports/SXT-372/`.
 
 ## Semantics pinned by this oracle
 

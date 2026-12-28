@@ -1,0 +1,4922 @@
+{
+ "audit_tool_git_blob_sha1": "be2f1a402e9c90caf62686bc449f20313cee864d",
+ "capture_tool_git_blob_sha1": "a5dd5cfa4cf9549b00ffe3dcda0217c9612f9295",
+ "claim_scope": "observations and a neutrality measurement only; no boundary, fidelity, support or quality claim is made here (the audit's run grades them)",
+ "environment": {
+  "hostname": "loom-crew-7",
+  "machine": "x86_64",
+  "numpy": "1.26.4",
+  "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+  "python": "3.11.16"
+ },
+ "generator_sha256": "a2e8cdc20f287c418d3d9540088057d5b7b7d1776a1d9e9b5a9bad982b130c34",
+ "issue": "#372 / #444",
+ "oracle_status": {
+  "available": true,
+  "kind": null,
+  "reason": "1.4.sxt372-effect-tap.84cc310",
+  "surgepy_module_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6"
+ },
+ "rows": [
+  {
+   "bundle": "chorus/alienappears__seq-notes-coverage-v1.json",
+   "bundle_bytes": 7409787,
+   "bundle_sha256": "4895fdaf67a2cf4563222e204ddb4491a5196fee4810bff401d9cd43535b1c26",
+   "capture": {
+    "carrier": "alienappears",
+    "sequence": "seq-notes-coverage-v1",
+    "sidecar_sha256": "87cab60cb2da549967b2b7d9155e81f46feb8932abd5d1df63f57fd44e646a00"
+   },
+   "carrier": "alienappears",
+   "chain": "globals: reverb1(6), chorus(7)",
+   "engine_fx_slots_seen": [
+    6,
+    7
+   ],
+   "instances": {
+    "7": {
+     "chain_position": 1,
+     "channels": 2,
+     "effect_type": "chorus",
+     "scene": "global",
+     "slot": 7,
+     "window_digests": {
+      "0": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "1a69f253771ed6a5c69d5abee76a86967500c9a6ba22c3535fc25085cba07c9c",
+        "output_sha256": "8218d119083c2ea47efbcb9dce5bcbfce46074976ac734cb68a8c0995e6e741c",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": null,
+        "blocks": 0,
+        "distinct_inputs": 0,
+        "distinct_outputs": 0,
+        "input_sha256": null,
+        "output_sha256": null,
+        "processed_blocks": 0
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "5fcb287e35ae9b4ea62bfbcc802f480dfa969266e9d24e65a7a6e33a5b2b654e",
+        "output_sha256": "9e6cb7e0eb3d5256bcac7049ed2ab271758486f8dc1874e99cc0b4ae4ebfb53e",
+        "processed_blocks": 3750
+       }
+      },
+      "2": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "1a69f253771ed6a5c69d5abee76a86967500c9a6ba22c3535fc25085cba07c9c",
+        "output_sha256": "cf31fd46d18fb6891bc493659cbdc00ffcc26ebf7ea5c8a6563c9ce9e2b92ee9",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 2,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "output_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "processed_blocks": 2
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "5fcb287e35ae9b4ea62bfbcc802f480dfa969266e9d24e65a7a6e33a5b2b654e",
+        "output_sha256": "fd06a410bf314a97ac51d79506f77e68f138a6ff167fb691062068fb43b46332",
+        "processed_blocks": 3750
+       }
+      },
+      "375": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "1a69f253771ed6a5c69d5abee76a86967500c9a6ba22c3535fc25085cba07c9c",
+        "output_sha256": "3e9f7da90c6a2fff4ae170a26d5a740d1ee79dba74bee8ade60f91726c6a3878",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 375,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "output_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "processed_blocks": 375
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "5fcb287e35ae9b4ea62bfbcc802f480dfa969266e9d24e65a7a6e33a5b2b654e",
+        "output_sha256": "e1da5982d63cf23196133bdbea5e4333f0a9b85c7f24ee19bf6e06a51bcb2a08",
+        "processed_blocks": 3750
+       }
+      }
+     }
+    }
+   },
+   "leaf": "SXT-028c (fx:Chorus)",
+   "neutrality": {
+    "diagnostics": {
+     "fixture_schedule": {
+      "committed_wet_sha256": "3bfbc5f1546e52ed2c3e1922e537f0fcfd1157001b964611ecb0a89e14899ab6",
+      "error": null,
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "3bfbc5f1546e52ed2c3e1922e537f0fcfd1157001b964611ecb0a89e14899ab6"
+     },
+     "tap_build": {
+      "engine_version": "1.4.sxt372-effect-tap.84cc310",
+      "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6"
+     },
+     "unpatched_build": {
+      "engine_version": "1.4.HEAD.58914e59c",
+      "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9"
+     }
+    },
+    "patched_off_sha256": "a5f3c36ab01f084280bfad8d711bc03d643da0c6dab08abf139ca2ecc5b4f081",
+    "tap_off_sha256": "a5f3c36ab01f084280bfad8d711bc03d643da0c6dab08abf139ca2ecc5b4f081",
+    "tap_on_sha256": "a5f3c36ab01f084280bfad8d711bc03d643da0c6dab08abf139ca2ecc5b4f081",
+    "unpatched_sha256": "a5f3c36ab01f084280bfad8d711bc03d643da0c6dab08abf139ca2ecc5b4f081"
+   },
+   "renders": {
+    "patched_off": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "6f54dcc586cdb6018dc84240f1fcf0ca74ab90480ffe231d338c0405bbc0ff26",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "a5f3c36ab01f084280bfad8d711bc03d643da0c6dab08abf139ca2ecc5b4f081"
+    },
+    "settle-0": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 1,
+     "preset_sha256": "6f54dcc586cdb6018dc84240f1fcf0ca74ab90480ffe231d338c0405bbc0ff26",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 9303488,
+     "wet_sha256": "87804eb59f897a6ade9ae0e52dbe349cd9e0e68d7439a0fe0934901e3df25622"
+    },
+    "settle-2": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 3,
+     "preset_sha256": "6f54dcc586cdb6018dc84240f1fcf0ca74ab90480ffe231d338c0405bbc0ff26",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 9305664,
+     "wet_sha256": "e59169d1a9f01b1558d28004fec4a4778c96f0084eed860d88409ab291748794"
+    },
+    "settle-375": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "6f54dcc586cdb6018dc84240f1fcf0ca74ab90480ffe231d338c0405bbc0ff26",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 9711488,
+     "wet_sha256": "a5f3c36ab01f084280bfad8d711bc03d643da0c6dab08abf139ca2ecc5b4f081"
+    },
+    "tap_off": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "6f54dcc586cdb6018dc84240f1fcf0ca74ab90480ffe231d338c0405bbc0ff26",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "a5f3c36ab01f084280bfad8d711bc03d643da0c6dab08abf139ca2ecc5b4f081"
+    },
+    "unpatched": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "6f54dcc586cdb6018dc84240f1fcf0ca74ab90480ffe231d338c0405bbc0ff26",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "a5f3c36ab01f084280bfad8d711bc03d643da0c6dab08abf139ca2ecc5b4f081"
+    },
+    "unpatched_fixture_schedule": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 273600,
+     "pre_blocks": 375,
+     "preset_sha256": "6f54dcc586cdb6018dc84240f1fcf0ca74ab90480ffe231d338c0405bbc0ff26",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "3bfbc5f1546e52ed2c3e1922e537f0fcfd1157001b964611ecb0a89e14899ab6"
+    }
+   },
+   "runner": "model/effects/run_chorus_model.py",
+   "sequence": "seq-notes-coverage-v1"
+  },
+  {
+   "bundle": "chorus/alienappears__seq-poly-8-v1.json",
+   "bundle_bytes": 4844747,
+   "bundle_sha256": "573fce45a8ce66f6d3ef65bd78eb53ba5da4ca1b6bea618f7afff2921e4aa63f",
+   "capture": {
+    "carrier": "alienappears",
+    "sequence": "seq-poly-8-v1",
+    "sidecar_sha256": "8d6d413ee83d0308ad30ea0e01540500af87c39d65912dbfb728bfc915e2fbb4"
+   },
+   "carrier": "alienappears",
+   "chain": "globals: reverb1(6), chorus(7)",
+   "engine_fx_slots_seen": [
+    6,
+    7
+   ],
+   "instances": {
+    "7": {
+     "chain_position": 1,
+     "channels": 2,
+     "effect_type": "chorus",
+     "scene": "global",
+     "slot": 7,
+     "window_digests": {
+      "0": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1800,
+        "distinct_inputs": 1800,
+        "distinct_outputs": 1800,
+        "input_sha256": "9db51d79239c05dd15a4368f21a8f7a563cc506592ea57da930f0c3b20240146",
+        "output_sha256": "f781b686b2e84b771efda9fd833389a318d38d1ab1ef6b500fa235b5ca3c3290",
+        "processed_blocks": 1800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": null,
+        "blocks": 0,
+        "distinct_inputs": 0,
+        "distinct_outputs": 0,
+        "input_sha256": null,
+        "output_sha256": null,
+        "processed_blocks": 0
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "5674a3158a5727fa220b4c731f6ada9944e05713e2086e12539ac35d1d89b372",
+        "output_sha256": "c98f6f5e32293e0a3a8a64a14f07be0720c8309c1fa23ee911e764c7656f3684",
+        "processed_blocks": 3750
+       }
+      },
+      "2": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1800,
+        "distinct_inputs": 1800,
+        "distinct_outputs": 1800,
+        "input_sha256": "9db51d79239c05dd15a4368f21a8f7a563cc506592ea57da930f0c3b20240146",
+        "output_sha256": "0d5967b8bbb7dbb23ee195fc9209008c86f788dfd39a743d83abf40df8148a6b",
+        "processed_blocks": 1800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 2,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "output_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "processed_blocks": 2
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "5674a3158a5727fa220b4c731f6ada9944e05713e2086e12539ac35d1d89b372",
+        "output_sha256": "644521438d779ec14db342e2c73787b4a8703d21ecd8295856384866b27c28f1",
+        "processed_blocks": 3750
+       }
+      },
+      "375": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1800,
+        "distinct_inputs": 1800,
+        "distinct_outputs": 1800,
+        "input_sha256": "9db51d79239c05dd15a4368f21a8f7a563cc506592ea57da930f0c3b20240146",
+        "output_sha256": "0c23126f1c9ee01aefe8185fb271086a799eb267c8af3dcedbf9d7bc5234e767",
+        "processed_blocks": 1800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 375,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "output_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "processed_blocks": 375
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "5674a3158a5727fa220b4c731f6ada9944e05713e2086e12539ac35d1d89b372",
+        "output_sha256": "321e706d7fc198c6f399d29f883c9d72a51e314d8933eb407f0a9b5f1e3f2a9a",
+        "processed_blocks": 3750
+       }
+      }
+     }
+    }
+   },
+   "leaf": "SXT-028c (fx:Chorus)",
+   "neutrality": {
+    "diagnostics": {
+     "fixture_schedule": {
+      "committed_wet_sha256": "bb5a40759315561ee690ef15a722dd50fbdcdae019959bc0486e7ef84f96541f",
+      "error": null,
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "bb5a40759315561ee690ef15a722dd50fbdcdae019959bc0486e7ef84f96541f"
+     },
+     "tap_build": {
+      "engine_version": "1.4.sxt372-effect-tap.84cc310",
+      "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6"
+     },
+     "unpatched_build": {
+      "engine_version": "1.4.HEAD.58914e59c",
+      "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9"
+     }
+    },
+    "patched_off_sha256": "9480e027f8f0ed0267dfda0f3a6355eaab7a3474210c8f3d46e611ed2d220d31",
+    "tap_off_sha256": "9480e027f8f0ed0267dfda0f3a6355eaab7a3474210c8f3d46e611ed2d220d31",
+    "tap_on_sha256": "9480e027f8f0ed0267dfda0f3a6355eaab7a3474210c8f3d46e611ed2d220d31",
+    "unpatched_sha256": "9480e027f8f0ed0267dfda0f3a6355eaab7a3474210c8f3d46e611ed2d220d31"
+   },
+   "renders": {
+    "patched_off": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "6f54dcc586cdb6018dc84240f1fcf0ca74ab90480ffe231d338c0405bbc0ff26",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "9480e027f8f0ed0267dfda0f3a6355eaab7a3474210c8f3d46e611ed2d220d31"
+    },
+    "settle-0": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 1,
+     "preset_sha256": "6f54dcc586cdb6018dc84240f1fcf0ca74ab90480ffe231d338c0405bbc0ff26",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 6039488,
+     "wet_sha256": "9f80222f5dfd361825f19a157e775d5c41320aa9096d52e610fb40388e2f20db"
+    },
+    "settle-2": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 3,
+     "preset_sha256": "6f54dcc586cdb6018dc84240f1fcf0ca74ab90480ffe231d338c0405bbc0ff26",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 6041664,
+     "wet_sha256": "8c572b64481354c8e4a48f6f0379d1ef97b24dd9af67c87f8a6242ee4ac797ff"
+    },
+    "settle-375": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "6f54dcc586cdb6018dc84240f1fcf0ca74ab90480ffe231d338c0405bbc0ff26",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 6447488,
+     "wet_sha256": "9480e027f8f0ed0267dfda0f3a6355eaab7a3474210c8f3d46e611ed2d220d31"
+    },
+    "tap_off": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "6f54dcc586cdb6018dc84240f1fcf0ca74ab90480ffe231d338c0405bbc0ff26",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "9480e027f8f0ed0267dfda0f3a6355eaab7a3474210c8f3d46e611ed2d220d31"
+    },
+    "unpatched": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "6f54dcc586cdb6018dc84240f1fcf0ca74ab90480ffe231d338c0405bbc0ff26",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "9480e027f8f0ed0267dfda0f3a6355eaab7a3474210c8f3d46e611ed2d220d31"
+    },
+    "unpatched_fixture_schedule": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 177600,
+     "pre_blocks": 375,
+     "preset_sha256": "6f54dcc586cdb6018dc84240f1fcf0ca74ab90480ffe231d338c0405bbc0ff26",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "bb5a40759315561ee690ef15a722dd50fbdcdae019959bc0486e7ef84f96541f"
+    }
+   },
+   "runner": "model/effects/run_chorus_model.py",
+   "sequence": "seq-poly-8-v1"
+  },
+  {
+   "bundle": "chorus/fmcombo__seq-notes-coverage-v1.json",
+   "bundle_bytes": 7409747,
+   "bundle_sha256": "7139954c2f7d285526ddbb5cab99fe3af45843994f7498f004662708bd87c78a",
+   "capture": {
+    "carrier": "fmcombo",
+    "sequence": "seq-notes-coverage-v1",
+    "sidecar_sha256": "f1efb45e0fbfa0a6675de9671752e51581322d4f3fade5f6e842ea7c6ff879b2"
+   },
+   "carrier": "fmcombo",
+   "chain": "ains: eq(0), chorus(1)",
+   "engine_fx_slots_seen": [
+    0,
+    1
+   ],
+   "instances": {
+    "1": {
+     "chain_position": 1,
+     "channels": 2,
+     "effect_type": "chorus",
+     "scene": "A",
+     "slot": 1,
+     "window_digests": {
+      "0": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "4e59a6aaf07e913542501dd1dd66303da701309a17a66f60ff20f4f4a0840542",
+        "output_sha256": "2b501814e82d717951235d112a9c8190e62c56a5c26c7a56977e7767cb4e4aa7",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": null,
+        "blocks": 0,
+        "distinct_inputs": 0,
+        "distinct_outputs": 0,
+        "input_sha256": null,
+        "output_sha256": null,
+        "processed_blocks": 0
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "157452d4ef5267de87b7d18c217dde3654d0415659e2a6ceb8c25c4d6cdca581",
+        "output_sha256": "6b8ec24bc91253b15b3adb0f6fbc6ce42f9f0b1c6ec7999f16099ed971d22dc8",
+        "processed_blocks": 3750
+       }
+      },
+      "2": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "0b205f1f9369dcc3e57a7b6435e4912663a92f4af48a7c0aaf8a925ee3b38eeb",
+        "output_sha256": "710331017fe010488e51702a011fc5517d484dd652258bebc62a71025630a268",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 2,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "output_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "processed_blocks": 2
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "157452d4ef5267de87b7d18c217dde3654d0415659e2a6ceb8c25c4d6cdca581",
+        "output_sha256": "1d3aff77ea220b5680eb210c777ab23c03e84189fcfd34dc326c3f3882cfc6f4",
+        "processed_blocks": 3750
+       }
+      },
+      "375": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "25b7ee23af1cbf38109b590d85a9c4c330efc2491f1dedbdf0ee8157272ed214",
+        "output_sha256": "0a6e7e7e3125f540c5653523298721a46874f176e1bb51ddb3b5d1e59707bbde",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 375,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "output_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "processed_blocks": 375
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "157452d4ef5267de87b7d18c217dde3654d0415659e2a6ceb8c25c4d6cdca581",
+        "output_sha256": "d7e255c4aa689cb99bb69edf16930b40af8ace11d5b860d327585c0d0f187225",
+        "processed_blocks": 3750
+       }
+      }
+     }
+    }
+   },
+   "leaf": "SXT-028c (fx:Chorus)",
+   "neutrality": {
+    "diagnostics": {
+     "fixture_schedule": {
+      "committed_wet_sha256": "db77a80a0ddaba21494974cb9d3c71ecd19b3f9ccc674f196c24b1d93a1f5c78",
+      "error": null,
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "db77a80a0ddaba21494974cb9d3c71ecd19b3f9ccc674f196c24b1d93a1f5c78"
+     },
+     "tap_build": {
+      "engine_version": "1.4.sxt372-effect-tap.84cc310",
+      "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6"
+     },
+     "unpatched_build": {
+      "engine_version": "1.4.HEAD.58914e59c",
+      "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9"
+     }
+    },
+    "patched_off_sha256": "c0fc18b5d01e86b37275ad3696f0b22a7e0bd1295f7da380862f59aac9b54211",
+    "tap_off_sha256": "c0fc18b5d01e86b37275ad3696f0b22a7e0bd1295f7da380862f59aac9b54211",
+    "tap_on_sha256": "c0fc18b5d01e86b37275ad3696f0b22a7e0bd1295f7da380862f59aac9b54211",
+    "unpatched_sha256": "c0fc18b5d01e86b37275ad3696f0b22a7e0bd1295f7da380862f59aac9b54211"
+   },
+   "renders": {
+    "patched_off": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "f7240e47ca0ec31b80084de37c08df509644940751b87c8c3dad919478d3afa1",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "c0fc18b5d01e86b37275ad3696f0b22a7e0bd1295f7da380862f59aac9b54211"
+    },
+    "settle-0": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 1,
+     "preset_sha256": "f7240e47ca0ec31b80084de37c08df509644940751b87c8c3dad919478d3afa1",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 9303488,
+     "wet_sha256": "67710f705617401748691d4926070de2ac139324809e7be0593b99e409b6c4c2"
+    },
+    "settle-2": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 3,
+     "preset_sha256": "f7240e47ca0ec31b80084de37c08df509644940751b87c8c3dad919478d3afa1",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 9305664,
+     "wet_sha256": "e3ee77d7b090cff5546c1ecdaab9cb21105205cb2bfccb572b8f07a9dd6ffda5"
+    },
+    "settle-375": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "f7240e47ca0ec31b80084de37c08df509644940751b87c8c3dad919478d3afa1",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 9711488,
+     "wet_sha256": "c0fc18b5d01e86b37275ad3696f0b22a7e0bd1295f7da380862f59aac9b54211"
+    },
+    "tap_off": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "f7240e47ca0ec31b80084de37c08df509644940751b87c8c3dad919478d3afa1",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "c0fc18b5d01e86b37275ad3696f0b22a7e0bd1295f7da380862f59aac9b54211"
+    },
+    "unpatched": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "f7240e47ca0ec31b80084de37c08df509644940751b87c8c3dad919478d3afa1",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "c0fc18b5d01e86b37275ad3696f0b22a7e0bd1295f7da380862f59aac9b54211"
+    },
+    "unpatched_fixture_schedule": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 273600,
+     "pre_blocks": 375,
+     "preset_sha256": "f7240e47ca0ec31b80084de37c08df509644940751b87c8c3dad919478d3afa1",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "db77a80a0ddaba21494974cb9d3c71ecd19b3f9ccc674f196c24b1d93a1f5c78"
+    }
+   },
+   "runner": "model/effects/run_chorus_model.py",
+   "sequence": "seq-notes-coverage-v1"
+  },
+  {
+   "bundle": "chorus/fmcombo__seq-poly-8-v1.json",
+   "bundle_bytes": 4844707,
+   "bundle_sha256": "1286b901dbe70ed74b6cd54ad857eec8eb45e01c9bded98e2445dc07ece1a19e",
+   "capture": {
+    "carrier": "fmcombo",
+    "sequence": "seq-poly-8-v1",
+    "sidecar_sha256": "3f764d7768b1353c561025b931c6bc3c80df220b13e08689aa4328bc6dc844f7"
+   },
+   "carrier": "fmcombo",
+   "chain": "ains: eq(0), chorus(1)",
+   "engine_fx_slots_seen": [
+    0,
+    1
+   ],
+   "instances": {
+    "1": {
+     "chain_position": 1,
+     "channels": 2,
+     "effect_type": "chorus",
+     "scene": "A",
+     "slot": 1,
+     "window_digests": {
+      "0": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1800,
+        "distinct_inputs": 1800,
+        "distinct_outputs": 1800,
+        "input_sha256": "39a9c9a8cb859197193a0a7e416ebab7bd6f13b7280ac9cbbb38e5370747509f",
+        "output_sha256": "bc9a361043845c589eb8ebbe803755f2fe4fbd817ddd041fa0b057615a5d177c",
+        "processed_blocks": 1800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": null,
+        "blocks": 0,
+        "distinct_inputs": 0,
+        "distinct_outputs": 0,
+        "input_sha256": null,
+        "output_sha256": null,
+        "processed_blocks": 0
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "79be5fd8ccff7e6a6e59a02e3e078e79f8cd44c478be1245d4747d502b86371d",
+        "output_sha256": "afaf7142b0179cf5b8b304e3f3ed66c3e85b08222b45026926c94ce4c91b6cfc",
+        "processed_blocks": 3750
+       }
+      },
+      "2": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1800,
+        "distinct_inputs": 1800,
+        "distinct_outputs": 1800,
+        "input_sha256": "7291124feb1318d854217e5acdd06c22adc2b63cf8c4c26ce653d709bfbff44c",
+        "output_sha256": "36fdaec44c5a56b061ae13f0fff7fdf7c2b373570484ce90ff5113cc1a41152e",
+        "processed_blocks": 1800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 2,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "output_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "processed_blocks": 2
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "79be5fd8ccff7e6a6e59a02e3e078e79f8cd44c478be1245d4747d502b86371d",
+        "output_sha256": "2a5cfb214f5a689ae88f5df29003d748225f6baf9139d6344293b9e5a8dfb46b",
+        "processed_blocks": 3750
+       }
+      },
+      "375": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1800,
+        "distinct_inputs": 1800,
+        "distinct_outputs": 1800,
+        "input_sha256": "ee819dbdaaec0203d021efb7754d12999b0e2c46f1108b5c5ed439a3a45cc38e",
+        "output_sha256": "81757e353a1073d0fb04cf68da30cd18561bff1e407ef76c097c37c615aa890d",
+        "processed_blocks": 1800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 375,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "output_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "processed_blocks": 375
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "79be5fd8ccff7e6a6e59a02e3e078e79f8cd44c478be1245d4747d502b86371d",
+        "output_sha256": "d2eb9f593c3464c64828af69cf006f9ca05de907f44c526c1cc1a4ad3db4560d",
+        "processed_blocks": 3750
+       }
+      }
+     }
+    }
+   },
+   "leaf": "SXT-028c (fx:Chorus)",
+   "neutrality": {
+    "diagnostics": {
+     "fixture_schedule": {
+      "committed_wet_sha256": "44c673ea0c5c1f5f503cc9805bff30f6589ed98d9e08084df50cda145648c7bb",
+      "error": null,
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "44c673ea0c5c1f5f503cc9805bff30f6589ed98d9e08084df50cda145648c7bb"
+     },
+     "tap_build": {
+      "engine_version": "1.4.sxt372-effect-tap.84cc310",
+      "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6"
+     },
+     "unpatched_build": {
+      "engine_version": "1.4.HEAD.58914e59c",
+      "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9"
+     }
+    },
+    "patched_off_sha256": "00f4fb68cb8eb75d40cd08e2fac537bf94337f16547007b04731be3aef44b8cd",
+    "tap_off_sha256": "00f4fb68cb8eb75d40cd08e2fac537bf94337f16547007b04731be3aef44b8cd",
+    "tap_on_sha256": "00f4fb68cb8eb75d40cd08e2fac537bf94337f16547007b04731be3aef44b8cd",
+    "unpatched_sha256": "00f4fb68cb8eb75d40cd08e2fac537bf94337f16547007b04731be3aef44b8cd"
+   },
+   "renders": {
+    "patched_off": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "f7240e47ca0ec31b80084de37c08df509644940751b87c8c3dad919478d3afa1",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "00f4fb68cb8eb75d40cd08e2fac537bf94337f16547007b04731be3aef44b8cd"
+    },
+    "settle-0": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 1,
+     "preset_sha256": "f7240e47ca0ec31b80084de37c08df509644940751b87c8c3dad919478d3afa1",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 6039488,
+     "wet_sha256": "4b1c6f11cb9c0a5141e4d6d951de548f4422fe29b6860e32ec47d53a645e1a03"
+    },
+    "settle-2": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 3,
+     "preset_sha256": "f7240e47ca0ec31b80084de37c08df509644940751b87c8c3dad919478d3afa1",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 6041664,
+     "wet_sha256": "018bd4aa422ec34acce9a91f76638d84ba50e47c2153966321d414843ab9b5e4"
+    },
+    "settle-375": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "f7240e47ca0ec31b80084de37c08df509644940751b87c8c3dad919478d3afa1",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 6447488,
+     "wet_sha256": "00f4fb68cb8eb75d40cd08e2fac537bf94337f16547007b04731be3aef44b8cd"
+    },
+    "tap_off": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "f7240e47ca0ec31b80084de37c08df509644940751b87c8c3dad919478d3afa1",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "00f4fb68cb8eb75d40cd08e2fac537bf94337f16547007b04731be3aef44b8cd"
+    },
+    "unpatched": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "f7240e47ca0ec31b80084de37c08df509644940751b87c8c3dad919478d3afa1",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "00f4fb68cb8eb75d40cd08e2fac537bf94337f16547007b04731be3aef44b8cd"
+    },
+    "unpatched_fixture_schedule": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 177600,
+     "pre_blocks": 375,
+     "preset_sha256": "f7240e47ca0ec31b80084de37c08df509644940751b87c8c3dad919478d3afa1",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "44c673ea0c5c1f5f503cc9805bff30f6589ed98d9e08084df50cda145648c7bb"
+    }
+   },
+   "runner": "model/effects/run_chorus_model.py",
+   "sequence": "seq-poly-8-v1"
+  },
+  {
+   "bundle": "chorus/fmtwang2__seq-notes-coverage-v1.json",
+   "bundle_bytes": 7409707,
+   "bundle_sha256": "8ddef49362542f1b09b307958d022a7ecd642a722388c08bfcb381a03bc7e5e7",
+   "capture": {
+    "carrier": "fmtwang2",
+    "sequence": "seq-notes-coverage-v1",
+    "sidecar_sha256": "0596e7de3caa3bfdc0d3bced9b4bbf2f287ff0135803250565b5ed8ef5e49b3a"
+   },
+   "carrier": "fmtwang2",
+   "chain": "ains: chorus(0)",
+   "engine_fx_slots_seen": [
+    0
+   ],
+   "instances": {
+    "0": {
+     "chain_position": 0,
+     "channels": 2,
+     "effect_type": "chorus",
+     "scene": "A",
+     "slot": 0,
+     "window_digests": {
+      "0": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4786,
+        "distinct_outputs": 4786,
+        "input_sha256": "dbfcdd3ce555bacbd6d064349a2ea251e7515169604c37fd3a1a178451ca11d7",
+        "output_sha256": "3a2a5f1964434b55f8477fb13cd5dd6d2c2b7a42e1b4075a1308d8e5a5f04615",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": null,
+        "blocks": 0,
+        "distinct_inputs": 0,
+        "distinct_outputs": 0,
+        "input_sha256": null,
+        "output_sha256": null,
+        "processed_blocks": 0
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "77f05a6de3bc72a96efab4f494a2890df1dac16e6f99243de5b63bef9b29d229",
+        "output_sha256": "fbabb87c9f1139b741dfbec7b0767c05869eb9369f841f1acafd67ca24d89356",
+        "processed_blocks": 3750
+       }
+      },
+      "2": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4786,
+        "distinct_outputs": 4786,
+        "input_sha256": "dbfcdd3ce555bacbd6d064349a2ea251e7515169604c37fd3a1a178451ca11d7",
+        "output_sha256": "e1b69a8828003f4d98774813463922d94fbc078f09653d1bf6956a08313303f9",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 2,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "output_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "processed_blocks": 2
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "77f05a6de3bc72a96efab4f494a2890df1dac16e6f99243de5b63bef9b29d229",
+        "output_sha256": "3396f56fb5fdc4a0ec4440114c30d06b9eb06dc9901fd4e8850cb8e2412a48bd",
+        "processed_blocks": 3750
+       }
+      },
+      "375": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4786,
+        "distinct_outputs": 4786,
+        "input_sha256": "dbfcdd3ce555bacbd6d064349a2ea251e7515169604c37fd3a1a178451ca11d7",
+        "output_sha256": "12f6fe5a32862771ddd6106b0d8c3ca95d146d7df0116ac1461698129ddc4c29",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 375,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "output_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "processed_blocks": 375
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "77f05a6de3bc72a96efab4f494a2890df1dac16e6f99243de5b63bef9b29d229",
+        "output_sha256": "b52a0bb0429ac4517384ecd102eb7f0978b8f7c52402118ee0e6daa9f79bf946",
+        "processed_blocks": 3750
+       }
+      }
+     }
+    }
+   },
+   "leaf": "SXT-028c (fx:Chorus)",
+   "neutrality": {
+    "diagnostics": {
+     "fixture_schedule": {
+      "committed_wet_sha256": "e39b8ed93aa0a49fef3a9c6c7b52d588852a3d1308f0da7a76cfb567b5722868",
+      "error": null,
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "e39b8ed93aa0a49fef3a9c6c7b52d588852a3d1308f0da7a76cfb567b5722868"
+     },
+     "tap_build": {
+      "engine_version": "1.4.sxt372-effect-tap.84cc310",
+      "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6"
+     },
+     "unpatched_build": {
+      "engine_version": "1.4.HEAD.58914e59c",
+      "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9"
+     }
+    },
+    "patched_off_sha256": "d522e671883773fba6852a1ec8bce71ea61ede698fbdb203b90dba523b814410",
+    "tap_off_sha256": "d522e671883773fba6852a1ec8bce71ea61ede698fbdb203b90dba523b814410",
+    "tap_on_sha256": "d522e671883773fba6852a1ec8bce71ea61ede698fbdb203b90dba523b814410",
+    "unpatched_sha256": "d522e671883773fba6852a1ec8bce71ea61ede698fbdb203b90dba523b814410"
+   },
+   "renders": {
+    "patched_off": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "143eb485e20118a6fa2761d078302af0143471024057630dd4ac848605050f1c",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "d522e671883773fba6852a1ec8bce71ea61ede698fbdb203b90dba523b814410"
+    },
+    "settle-0": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 1,
+     "preset_sha256": "143eb485e20118a6fa2761d078302af0143471024057630dd4ac848605050f1c",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 4651744,
+     "wet_sha256": "79f361b5a5d5b7123c6386150612092cd4d82a8c05399ed7719c35e9c93fc60f"
+    },
+    "settle-2": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 3,
+     "preset_sha256": "143eb485e20118a6fa2761d078302af0143471024057630dd4ac848605050f1c",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 4652832,
+     "wet_sha256": "612b0a8508cce89284572e5961db0c31f42008a9f2a60835adf9feabb96580bf"
+    },
+    "settle-375": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "143eb485e20118a6fa2761d078302af0143471024057630dd4ac848605050f1c",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 4855744,
+     "wet_sha256": "d522e671883773fba6852a1ec8bce71ea61ede698fbdb203b90dba523b814410"
+    },
+    "tap_off": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "143eb485e20118a6fa2761d078302af0143471024057630dd4ac848605050f1c",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "d522e671883773fba6852a1ec8bce71ea61ede698fbdb203b90dba523b814410"
+    },
+    "unpatched": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "143eb485e20118a6fa2761d078302af0143471024057630dd4ac848605050f1c",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "d522e671883773fba6852a1ec8bce71ea61ede698fbdb203b90dba523b814410"
+    },
+    "unpatched_fixture_schedule": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 273600,
+     "pre_blocks": 375,
+     "preset_sha256": "143eb485e20118a6fa2761d078302af0143471024057630dd4ac848605050f1c",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "e39b8ed93aa0a49fef3a9c6c7b52d588852a3d1308f0da7a76cfb567b5722868"
+    }
+   },
+   "runner": "model/effects/run_chorus_model.py",
+   "sequence": "seq-notes-coverage-v1"
+  },
+  {
+   "bundle": "chorus/fmtwang2__seq-poly-8-v1.json",
+   "bundle_bytes": 4844709,
+   "bundle_sha256": "72a66d1362d215529d7d8f8ba0e4278051daa4672d2443dd00ca148aac4b53dc",
+   "capture": {
+    "carrier": "fmtwang2",
+    "sequence": "seq-poly-8-v1",
+    "sidecar_sha256": "618e73cfe36205f7fa0fd0e7b23504158f2eaeab1f0cc128626bbcbd0f75c063"
+   },
+   "carrier": "fmtwang2",
+   "chain": "ains: chorus(0)",
+   "engine_fx_slots_seen": [
+    0
+   ],
+   "instances": {
+    "0": {
+     "chain_position": 0,
+     "channels": 2,
+     "effect_type": "chorus",
+     "scene": "A",
+     "slot": 0,
+     "window_digests": {
+      "0": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1800,
+        "distinct_inputs": 1800,
+        "distinct_outputs": 1800,
+        "input_sha256": "4061ff0598b07db210424fd41f9ee4977d41708eafa55f133d36ef9446b802b4",
+        "output_sha256": "f618304edf8d5c72443eb75211ed7e24e3e28c230f61f9c7ae55d30627ec4cac",
+        "processed_blocks": 1800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": null,
+        "blocks": 0,
+        "distinct_inputs": 0,
+        "distinct_outputs": 0,
+        "input_sha256": null,
+        "output_sha256": null,
+        "processed_blocks": 0
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "941013761b31ccfa443bc65a1da19808b54567a859ed2b22312ec97b75dbb53c",
+        "output_sha256": "7a44bb474a4970682d930b5c77e9000fb41724139cbfcf4a2a69619617e97764",
+        "processed_blocks": 3750
+       }
+      },
+      "2": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1800,
+        "distinct_inputs": 1800,
+        "distinct_outputs": 1800,
+        "input_sha256": "4061ff0598b07db210424fd41f9ee4977d41708eafa55f133d36ef9446b802b4",
+        "output_sha256": "9b36e63a298bdb7e17c142cfabb38c517981c8e74957989a722bd8b223ebeaf9",
+        "processed_blocks": 1800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 2,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "output_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "processed_blocks": 2
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "941013761b31ccfa443bc65a1da19808b54567a859ed2b22312ec97b75dbb53c",
+        "output_sha256": "15a60aaeaf2094942d2563cce6d7d3a3ceeda6f6c28c869597f12923121e71c7",
+        "processed_blocks": 3750
+       }
+      },
+      "375": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1800,
+        "distinct_inputs": 1800,
+        "distinct_outputs": 1800,
+        "input_sha256": "4061ff0598b07db210424fd41f9ee4977d41708eafa55f133d36ef9446b802b4",
+        "output_sha256": "3e30398c46fed2fdaa95b6de12e4596dd562db07de6cc2de9d5f7112afbfe9e9",
+        "processed_blocks": 1800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 375,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "output_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "processed_blocks": 375
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "941013761b31ccfa443bc65a1da19808b54567a859ed2b22312ec97b75dbb53c",
+        "output_sha256": "9569804d4d6423d9c7bebd49b18615bfeb7bf4a6dba8b15b8f2927573fc51af4",
+        "processed_blocks": 3750
+       }
+      }
+     }
+    }
+   },
+   "leaf": "SXT-028c (fx:Chorus)",
+   "neutrality": {
+    "diagnostics": {
+     "fixture_schedule": {
+      "committed_wet_sha256": "06b45d06d17f8054dfc766ac437b447340ac5b734ad5e05fd1ccbb22ee8ed568",
+      "error": null,
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "06b45d06d17f8054dfc766ac437b447340ac5b734ad5e05fd1ccbb22ee8ed568"
+     },
+     "tap_build": {
+      "engine_version": "1.4.sxt372-effect-tap.84cc310",
+      "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6"
+     },
+     "unpatched_build": {
+      "engine_version": "1.4.HEAD.58914e59c",
+      "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9"
+     }
+    },
+    "patched_off_sha256": "af3b407c4df150908e5a866cd3115255cfb4122519fc8b7c14da433d30a02221",
+    "tap_off_sha256": "af3b407c4df150908e5a866cd3115255cfb4122519fc8b7c14da433d30a02221",
+    "tap_on_sha256": "af3b407c4df150908e5a866cd3115255cfb4122519fc8b7c14da433d30a02221",
+    "unpatched_sha256": "af3b407c4df150908e5a866cd3115255cfb4122519fc8b7c14da433d30a02221"
+   },
+   "renders": {
+    "patched_off": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "143eb485e20118a6fa2761d078302af0143471024057630dd4ac848605050f1c",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "af3b407c4df150908e5a866cd3115255cfb4122519fc8b7c14da433d30a02221"
+    },
+    "settle-0": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 1,
+     "preset_sha256": "143eb485e20118a6fa2761d078302af0143471024057630dd4ac848605050f1c",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 3019744,
+     "wet_sha256": "d8596109352b0068bd50549a3b06ee97c0b70a414c53f8fb28d6a8c4da92cf6f"
+    },
+    "settle-2": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 3,
+     "preset_sha256": "143eb485e20118a6fa2761d078302af0143471024057630dd4ac848605050f1c",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 3020832,
+     "wet_sha256": "646e1214850b3c6b5706ba6a02e78dece16b8cf5b1f5e6a23416421894ec8d94"
+    },
+    "settle-375": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "143eb485e20118a6fa2761d078302af0143471024057630dd4ac848605050f1c",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 3223744,
+     "wet_sha256": "af3b407c4df150908e5a866cd3115255cfb4122519fc8b7c14da433d30a02221"
+    },
+    "tap_off": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "143eb485e20118a6fa2761d078302af0143471024057630dd4ac848605050f1c",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "af3b407c4df150908e5a866cd3115255cfb4122519fc8b7c14da433d30a02221"
+    },
+    "unpatched": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "143eb485e20118a6fa2761d078302af0143471024057630dd4ac848605050f1c",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "af3b407c4df150908e5a866cd3115255cfb4122519fc8b7c14da433d30a02221"
+    },
+    "unpatched_fixture_schedule": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 177600,
+     "pre_blocks": 375,
+     "preset_sha256": "143eb485e20118a6fa2761d078302af0143471024057630dd4ac848605050f1c",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "06b45d06d17f8054dfc766ac437b447340ac5b734ad5e05fd1ccbb22ee8ed568"
+    }
+   },
+   "runner": "model/effects/run_chorus_model.py",
+   "sequence": "seq-poly-8-v1"
+  },
+  {
+   "bundle": "fx/dexie__seq-notes-coverage-v1.json",
+   "bundle_bytes": 7409735,
+   "bundle_sha256": "730fdfde6874a4a09c2c41b1109b13987568c639a5d9d73136fa5a4dc80f15dc",
+   "capture": {
+    "carrier": "dexie",
+    "sequence": "seq-notes-coverage-v1",
+    "sidecar_sha256": "46e2d944600b707ca16e73e087f6b21ad3f54cb19f64541daade145083bd893c"
+   },
+   "carrier": "dexie",
+   "chain": "ains: delay(0)",
+   "engine_fx_slots_seen": [
+    0
+   ],
+   "instances": {
+    "0": {
+     "chain_position": 0,
+     "channels": 2,
+     "effect_type": "delay",
+     "scene": "A",
+     "slot": 0,
+     "window_digests": {
+      "0": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "778ba57b661bcf836882c3fb2bf220cdbc26f4def629833f70b01b1d0718b6d0",
+        "output_sha256": "b781520575f3b9d419f2c6b3ed0bccac734576cc80d3f42c0b7cbdaa879d3426",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": null,
+        "blocks": 0,
+        "distinct_inputs": 0,
+        "distinct_outputs": 0,
+        "input_sha256": null,
+        "output_sha256": null,
+        "processed_blocks": 0
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "306af97e4e2f9575ed543a572b3eb40606cb5923e80ebbbb03d5a971d3fec8e5",
+        "output_sha256": "52b9f63a2334749e27193c1f8fa3ba7b9b973a5f95f1a89473f2628f89c90e65",
+        "processed_blocks": 3750
+       }
+      },
+      "2": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "778ba57b661bcf836882c3fb2bf220cdbc26f4def629833f70b01b1d0718b6d0",
+        "output_sha256": "87eb90d3206a2f3043f8d2783feecaf8b2e86194c5b0fc6e57f092e2fe8b756f",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 2,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "output_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "processed_blocks": 2
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "306af97e4e2f9575ed543a572b3eb40606cb5923e80ebbbb03d5a971d3fec8e5",
+        "output_sha256": "0b308e7f0d1345a234731d8552e7b89ecbdd32f63969fc49ee371fbdfa5e4a16",
+        "processed_blocks": 3750
+       }
+      },
+      "375": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "778ba57b661bcf836882c3fb2bf220cdbc26f4def629833f70b01b1d0718b6d0",
+        "output_sha256": "3049cb032eb71b8f52df9794ff9140768df022a50416c44d8f5bbcdc929b3d34",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 375,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "output_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "processed_blocks": 375
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "306af97e4e2f9575ed543a572b3eb40606cb5923e80ebbbb03d5a971d3fec8e5",
+        "output_sha256": "791ad4ce46178328603dab3a2e0c09b23c2fd7f31a3350c5fe65ce198aa0b8f4",
+        "processed_blocks": 3750
+       }
+      }
+     }
+    }
+   },
+   "leaf": "SXT-023 (fx:Delay)",
+   "neutrality": {
+    "diagnostics": {
+     "fixture_schedule": {
+      "committed_wet_sha256": "948025c23e4b114798f46d53a041f2697b7d13f032eca192df423452971d4a61",
+      "error": null,
+      "unpatched_reproduces_committed_fixture": false,
+      "unpatched_sha256": "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9"
+     },
+     "tap_build": {
+      "engine_version": "1.4.sxt372-effect-tap.84cc310",
+      "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6"
+     },
+     "unpatched_build": {
+      "engine_version": "1.4.HEAD.58914e59c",
+      "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9"
+     }
+    },
+    "patched_off_sha256": "2378dae0f1c6c92b5486af2f0ac55130e41786e0bdb90f8cc1bbecac9afd691d",
+    "tap_off_sha256": "2378dae0f1c6c92b5486af2f0ac55130e41786e0bdb90f8cc1bbecac9afd691d",
+    "tap_on_sha256": "2378dae0f1c6c92b5486af2f0ac55130e41786e0bdb90f8cc1bbecac9afd691d",
+    "unpatched_sha256": "2378dae0f1c6c92b5486af2f0ac55130e41786e0bdb90f8cc1bbecac9afd691d"
+   },
+   "renders": {
+    "patched_off": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "112ec6fce1099b08ed50d553ac05216d345d6ef638a08e5e105922f01b1f499c",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "2378dae0f1c6c92b5486af2f0ac55130e41786e0bdb90f8cc1bbecac9afd691d"
+    },
+    "settle-0": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 1,
+     "preset_sha256": "112ec6fce1099b08ed50d553ac05216d345d6ef638a08e5e105922f01b1f499c",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 4651744,
+     "wet_sha256": "98c67694c45752b3a168c614825198f566295603ea047497e390a417624520f0"
+    },
+    "settle-2": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 3,
+     "preset_sha256": "112ec6fce1099b08ed50d553ac05216d345d6ef638a08e5e105922f01b1f499c",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 4652832,
+     "wet_sha256": "6ea6833a553364d83c85156e85c0bb5013d0856dfe90af977d267e72f30658a1"
+    },
+    "settle-375": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "112ec6fce1099b08ed50d553ac05216d345d6ef638a08e5e105922f01b1f499c",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 4855744,
+     "wet_sha256": "2378dae0f1c6c92b5486af2f0ac55130e41786e0bdb90f8cc1bbecac9afd691d"
+    },
+    "tap_off": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "112ec6fce1099b08ed50d553ac05216d345d6ef638a08e5e105922f01b1f499c",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "2378dae0f1c6c92b5486af2f0ac55130e41786e0bdb90f8cc1bbecac9afd691d"
+    },
+    "unpatched": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "112ec6fce1099b08ed50d553ac05216d345d6ef638a08e5e105922f01b1f499c",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "2378dae0f1c6c92b5486af2f0ac55130e41786e0bdb90f8cc1bbecac9afd691d"
+    },
+    "unpatched_fixture_schedule": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 273600,
+     "pre_blocks": 375,
+     "preset_sha256": "112ec6fce1099b08ed50d553ac05216d345d6ef638a08e5e105922f01b1f499c",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9"
+    }
+   },
+   "runner": "model/effects/run_fx_model.py",
+   "sequence": "seq-notes-coverage-v1"
+  },
+  {
+   "bundle": "fx/metallic__seq-notes-coverage-v1.json",
+   "bundle_bytes": 14817220,
+   "bundle_sha256": "e062f5b23eeeaa409d9302d00c68c6956c7b4a94bd0d01fab56df0388228f626",
+   "capture": {
+    "carrier": "metallic",
+    "sequence": "seq-notes-coverage-v1",
+    "sidecar_sha256": "819fee8881e330c80a9597840a3aac80e453e295d4c9e37171665c342da36fda"
+   },
+   "carrier": "metallic",
+   "chain": "ains: delay(0); sends: delay(4)",
+   "engine_fx_slots_seen": [
+    0,
+    4
+   ],
+   "instances": {
+    "0": {
+     "chain_position": 0,
+     "channels": 2,
+     "effect_type": "delay",
+     "scene": "A",
+     "slot": 0,
+     "window_digests": {
+      "0": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "71c7668279d0c76c6c44ead0e8b0bd3c4a98ab61503ec2d3b9504b99b538baf7",
+        "output_sha256": "9a31773c06cf0da3d3144c5d082803c8563a309fd8ca147cbc27e5d11c16c24c",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": null,
+        "blocks": 0,
+        "distinct_inputs": 0,
+        "distinct_outputs": 0,
+        "input_sha256": null,
+        "output_sha256": null,
+        "processed_blocks": 0
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "1579af92a84616dbfb14e05222e893fb23e8c8da4d6034d78491beb1d38d6a80",
+        "output_sha256": "dc9683342a8c5624a46e2df9c901acc176fcdd46b705fd02b761fc36e7e0bddf",
+        "processed_blocks": 3750
+       }
+      },
+      "2": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "71c7668279d0c76c6c44ead0e8b0bd3c4a98ab61503ec2d3b9504b99b538baf7",
+        "output_sha256": "954eea872f9a81c0f12f0719a4c7b24430ab7759e3f08068f0cc32d6d65a5a4b",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 2,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "output_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "processed_blocks": 2
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "1579af92a84616dbfb14e05222e893fb23e8c8da4d6034d78491beb1d38d6a80",
+        "output_sha256": "079e2185346ae831e55a5818b29186674c44fc5153205db62da274b3c81c96b9",
+        "processed_blocks": 3750
+       }
+      },
+      "375": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "71c7668279d0c76c6c44ead0e8b0bd3c4a98ab61503ec2d3b9504b99b538baf7",
+        "output_sha256": "12349c4c102c9d8be287006e0343a0d4a74e7755390ca6fc2e238f93058d4804",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 375,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "output_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "processed_blocks": 375
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "1579af92a84616dbfb14e05222e893fb23e8c8da4d6034d78491beb1d38d6a80",
+        "output_sha256": "656306a19c3fcb1a08822d7f910afb638d3b95790281f415721744e6c3a06c27",
+        "processed_blocks": 3750
+       }
+      }
+     }
+    },
+    "4": {
+     "chain_position": 0,
+     "channels": 2,
+     "effect_type": "delay",
+     "scene": "global",
+     "slot": 4,
+     "window_digests": {
+      "0": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "b78e79658ffe09af680455596f098511d5ac8b0427cf6cb9873b36dbd52c6f42",
+        "output_sha256": "cab6ff9b357106bc9d304bcbc2c3b5d3a977ac9a58434d56cf71b1935d6e6fef",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": null,
+        "blocks": 0,
+        "distinct_inputs": 0,
+        "distinct_outputs": 0,
+        "input_sha256": null,
+        "output_sha256": null,
+        "processed_blocks": 0
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "b1e6a473e85e9caa936eede24c1fa9edbd6957235a3e39f18b2c1f62bfb1a775",
+        "output_sha256": "c34f8750d969a584f4a82cea2c47d0626e190b625ef57bb4e15a28e434bc4ff3",
+        "processed_blocks": 3750
+       }
+      },
+      "2": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "b3b224a25e41ef922f467d69dfceec47560aa7e973f5ea9aa4d1de5d72c2ee7c",
+        "output_sha256": "2c155a0bd3e6b873b2b06c03c9f1dd8eb8bddaca922b699d2cf8dd258d41a464",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 2,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "output_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "processed_blocks": 2
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "ee93d5e31b354541f8ad2ffa0b7711402792f54a1b7cf5ba2e1d8cc108f453ef",
+        "output_sha256": "0b0a2156927c4dceeb54de8a8487b9252d131a606a83e08c4726d6f03018bf16",
+        "processed_blocks": 3750
+       }
+      },
+      "375": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "06f2266c06722bdb2fc7fb5ff80d7550e5598875c3e362cbdb09c2ff88075ecc",
+        "output_sha256": "5b1368db81b9efbea437efea1ba7b871efc04212d7b2afae4c5d39933250567d",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 375,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "output_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "processed_blocks": 375
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "4946fa7e3375d87cd357b159b629e3ccb23bccb41dda8e8650c74031ed951936",
+        "output_sha256": "9bb61ee4ef9fc06d722d7ae89470690c7b3946ea636b55ac6ef4c00706ed3d5a",
+        "processed_blocks": 3750
+       }
+      }
+     }
+    }
+   },
+   "leaf": "SXT-023 (fx:Delay)",
+   "neutrality": {
+    "diagnostics": {
+     "fixture_schedule": {
+      "committed_wet_sha256": "dcd2f21e7f4f3a8ef9447f31a9dd4597f1f1555da2f56930657063e9d25def2b",
+      "error": null,
+      "unpatched_reproduces_committed_fixture": false,
+      "unpatched_sha256": "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92"
+     },
+     "tap_build": {
+      "engine_version": "1.4.sxt372-effect-tap.84cc310",
+      "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6"
+     },
+     "unpatched_build": {
+      "engine_version": "1.4.HEAD.58914e59c",
+      "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9"
+     }
+    },
+    "patched_off_sha256": "28d8c2c3c25ba5e43a56c6d3b5940d99d9033efc69322e24b5e69e3dd1e6980b",
+    "tap_off_sha256": "28d8c2c3c25ba5e43a56c6d3b5940d99d9033efc69322e24b5e69e3dd1e6980b",
+    "tap_on_sha256": "28d8c2c3c25ba5e43a56c6d3b5940d99d9033efc69322e24b5e69e3dd1e6980b",
+    "unpatched_sha256": "28d8c2c3c25ba5e43a56c6d3b5940d99d9033efc69322e24b5e69e3dd1e6980b"
+   },
+   "renders": {
+    "patched_off": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "50534102b130727bf0e6414ab69b3a535efb5e59092365d485a4ade75cb233c8",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "28d8c2c3c25ba5e43a56c6d3b5940d99d9033efc69322e24b5e69e3dd1e6980b"
+    },
+    "settle-0": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 1,
+     "preset_sha256": "50534102b130727bf0e6414ab69b3a535efb5e59092365d485a4ade75cb233c8",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 9303488,
+     "wet_sha256": "b77eb1e2b564696dc16d376f86ab7df312758e603ea2d5cb07793cff8f0788ea"
+    },
+    "settle-2": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 3,
+     "preset_sha256": "50534102b130727bf0e6414ab69b3a535efb5e59092365d485a4ade75cb233c8",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 9305664,
+     "wet_sha256": "e6d9646109577bdf8bf26335e5a06ad02336cf6c14565be905610aaf22308c8b"
+    },
+    "settle-375": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "50534102b130727bf0e6414ab69b3a535efb5e59092365d485a4ade75cb233c8",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 9711488,
+     "wet_sha256": "28d8c2c3c25ba5e43a56c6d3b5940d99d9033efc69322e24b5e69e3dd1e6980b"
+    },
+    "tap_off": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "50534102b130727bf0e6414ab69b3a535efb5e59092365d485a4ade75cb233c8",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "28d8c2c3c25ba5e43a56c6d3b5940d99d9033efc69322e24b5e69e3dd1e6980b"
+    },
+    "unpatched": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "50534102b130727bf0e6414ab69b3a535efb5e59092365d485a4ade75cb233c8",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "28d8c2c3c25ba5e43a56c6d3b5940d99d9033efc69322e24b5e69e3dd1e6980b"
+    },
+    "unpatched_fixture_schedule": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 273600,
+     "pre_blocks": 375,
+     "preset_sha256": "50534102b130727bf0e6414ab69b3a535efb5e59092365d485a4ade75cb233c8",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92"
+    }
+   },
+   "runner": "model/effects/run_fx_model.py",
+   "sequence": "seq-notes-coverage-v1"
+  },
+  {
+   "bundle": "fx/fm_bass_1__seq-notes-coverage-v1.json",
+   "bundle_bytes": 7401070,
+   "bundle_sha256": "da840d3852d740355c7e6c84b2bb15a191dc804c6a667680e53b458c64623e60",
+   "capture": {
+    "carrier": "fm_bass_1",
+    "sequence": "seq-notes-coverage-v1",
+    "sidecar_sha256": "a563a94fb7606d0f315cc0c645925a95678dac1d2c7fb5df1163d2c162561c4b"
+   },
+   "carrier": "fm_bass_1",
+   "chain": "ains: eq(0)",
+   "engine_fx_slots_seen": [
+    0
+   ],
+   "instances": {
+    "0": {
+     "chain_position": 0,
+     "channels": 2,
+     "effect_type": "eq",
+     "scene": "A",
+     "slot": 0,
+     "window_digests": {
+      "0": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "ff300623410bd7e2d5c663edb7e9c34f14da46e2133bc37e1e39213e0e851053",
+        "output_sha256": "54129926d5526cacbac1b33d20bdff821e4cdafc2269239a48a0ba70c6b6f655",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": null,
+        "blocks": 0,
+        "distinct_inputs": 0,
+        "distinct_outputs": 0,
+        "input_sha256": null,
+        "output_sha256": null,
+        "processed_blocks": 0
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 859,
+        "distinct_outputs": 859,
+        "input_sha256": "293cc6296c99a39b8a61e5e283b8c455d66c1f8953bc49c882b376788d22f20c",
+        "output_sha256": "073d8a74f6a01667a78da2b0773a03d15c128293aada020674a0a75bfda1fbc7",
+        "processed_blocks": 3750
+       }
+      },
+      "2": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "ff300623410bd7e2d5c663edb7e9c34f14da46e2133bc37e1e39213e0e851053",
+        "output_sha256": "8d38067d84438ca561e5e6a38b6a42375d48a43ff73a99c300ac6d0b4e2c34c7",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 2,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "output_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "processed_blocks": 2
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 859,
+        "distinct_outputs": 859,
+        "input_sha256": "293cc6296c99a39b8a61e5e283b8c455d66c1f8953bc49c882b376788d22f20c",
+        "output_sha256": "073d8a74f6a01667a78da2b0773a03d15c128293aada020674a0a75bfda1fbc7",
+        "processed_blocks": 3750
+       }
+      },
+      "375": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "ff300623410bd7e2d5c663edb7e9c34f14da46e2133bc37e1e39213e0e851053",
+        "output_sha256": "cc66463d7abf8a240d52d2ed2b0f33ef090ad5fd89bfe4173bcc5affb70ad344",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 375,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "output_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "processed_blocks": 375
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 859,
+        "distinct_outputs": 859,
+        "input_sha256": "293cc6296c99a39b8a61e5e283b8c455d66c1f8953bc49c882b376788d22f20c",
+        "output_sha256": "073d8a74f6a01667a78da2b0773a03d15c128293aada020674a0a75bfda1fbc7",
+        "processed_blocks": 3750
+       }
+      }
+     }
+    }
+   },
+   "leaf": "SXT-023 (fx:EQ)",
+   "neutrality": {
+    "diagnostics": {
+     "fixture_schedule": {
+      "committed_wet_sha256": "05ef64aff22f1798224f77d423deba157d1c54aa21bca5dac7515195fdfb5ca2",
+      "error": null,
+      "unpatched_reproduces_committed_fixture": false,
+      "unpatched_sha256": "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa"
+     },
+     "tap_build": {
+      "engine_version": "1.4.sxt372-effect-tap.84cc310",
+      "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6"
+     },
+     "unpatched_build": {
+      "engine_version": "1.4.HEAD.58914e59c",
+      "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9"
+     }
+    },
+    "patched_off_sha256": "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa",
+    "tap_off_sha256": "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa",
+    "tap_on_sha256": "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa",
+    "unpatched_sha256": "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa"
+   },
+   "renders": {
+    "patched_off": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "44e6566573da5378623811be035a727d7f76f4684e8c9780564ec37fb8eff110",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa"
+    },
+    "settle-0": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 1,
+     "preset_sha256": "44e6566573da5378623811be035a727d7f76f4684e8c9780564ec37fb8eff110",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 4651744,
+     "wet_sha256": "d2a0f1618113b8b4b921792a0e9ae0ebaeadb457fee64af0d1db3e5b2d55bb06"
+    },
+    "settle-2": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 3,
+     "preset_sha256": "44e6566573da5378623811be035a727d7f76f4684e8c9780564ec37fb8eff110",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 4652832,
+     "wet_sha256": "b67cc21a5a96dc99088ce08bcb7cfe100be75708509c04887f3bfd7749791d28"
+    },
+    "settle-375": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "44e6566573da5378623811be035a727d7f76f4684e8c9780564ec37fb8eff110",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 4855744,
+     "wet_sha256": "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa"
+    },
+    "tap_off": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "44e6566573da5378623811be035a727d7f76f4684e8c9780564ec37fb8eff110",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa"
+    },
+    "unpatched": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "44e6566573da5378623811be035a727d7f76f4684e8c9780564ec37fb8eff110",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa"
+    },
+    "unpatched_fixture_schedule": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 273600,
+     "pre_blocks": 375,
+     "preset_sha256": "44e6566573da5378623811be035a727d7f76f4684e8c9780564ec37fb8eff110",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa"
+    }
+   },
+   "runner": "model/effects/run_fx_model.py",
+   "sequence": "seq-notes-coverage-v1"
+  },
+  {
+   "bundle": "reverb2/moire1__seq-notes-coverage-v1.json",
+   "bundle_bytes": 7409954,
+   "bundle_sha256": "24cb0b4da0325163609796b0e7c5c5ec0476362bb8dee666bf899da220a6b8f7",
+   "capture": {
+    "carrier": "moire1",
+    "sequence": "seq-notes-coverage-v1",
+    "sidecar_sha256": "2ad087782d37aa74622be61a7ad057bb5ef5630929751ec7706751a084b2fa7d"
+   },
+   "carrier": "moire1",
+   "chain": "Reverb 2 last active global slot (model input = engine per-slot bypass bus)",
+   "engine_fx_slots_seen": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "instances": {
+    "7": {
+     "chain_position": 1,
+     "channels": 2,
+     "effect_type": "reverb2",
+     "scene": "global",
+     "slot": 7,
+     "window_digests": {
+      "0": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "1d32211469275e2a51a97c83bb2b64b9c847854f23ed915773fe7589b2681b29",
+        "output_sha256": "8700fd2e21e3bec179939afa1cee6fea4c9f1048b94ee5b4faf09c69d67664d8",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "a28006d2598193c490cfb534b8b42097d4e37c426692239e24cf53184583a53b",
+        "output_sha256": "f843bba9817384e921592348fda236930c861178372704cdd01432338456e144",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": null,
+        "blocks": 0,
+        "distinct_inputs": 0,
+        "distinct_outputs": 0,
+        "input_sha256": null,
+        "output_sha256": null,
+        "processed_blocks": 0
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "0cb0aca24fa9151297a9a54214089a656258e398e957d091936e32859ad9af1e",
+        "output_sha256": "85968f1c5a91d9942350e40a5e168c53ca6c20997b69703e3e231625d8568f30",
+        "processed_blocks": 3750
+       }
+      },
+      "2": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "9acdfde14f46b4313bab247d79bc6c035355ea508ac3f9abdd60de5eb23877be",
+        "output_sha256": "d331e7c1a89d0bad461584819d08a7d8a11db921993319aa2f81483c05726219",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "a28006d2598193c490cfb534b8b42097d4e37c426692239e24cf53184583a53b",
+        "output_sha256": "f843bba9817384e921592348fda236930c861178372704cdd01432338456e144",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": false,
+        "blocks": 2,
+        "distinct_inputs": 2,
+        "distinct_outputs": 2,
+        "input_sha256": "894880331269db7d2c7d7750bef5d2a4506fbaa7cb507273eddc9f51003d3a7d",
+        "output_sha256": "ae59e0aeb2ca887609d1db1ccf77b6dbbebc72cf630c46ab864cf3155783ba55",
+        "processed_blocks": 2
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "0c2a57ea2d3213bfbfee0572399ee2d129251ccd76dacbdb69cd4d08b57452bc",
+        "output_sha256": "89702b24d53d3e4fc3382a80f943a4d70740d5550b98addd4bc86b4425a3de80",
+        "processed_blocks": 3750
+       }
+      },
+      "375": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "c7b54794242834aa59e1be9ac5528f9eb8a9430df67514b452a79ca98c357518",
+        "output_sha256": "6c9e49f45c7b7938a7313192b2424c31d4387e818961a53b2af24c1390d17c59",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "a28006d2598193c490cfb534b8b42097d4e37c426692239e24cf53184583a53b",
+        "output_sha256": "f843bba9817384e921592348fda236930c861178372704cdd01432338456e144",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": false,
+        "blocks": 375,
+        "distinct_inputs": 188,
+        "distinct_outputs": 341,
+        "input_sha256": "0edd67955ba5e15487ba1b73f39010518a39eeb1c08816fb0dbff59dbee63db8",
+        "output_sha256": "7ee2dadd2e23a2477dd67699faa92cebde14f7f332a9136e7ae92998f70d50a7",
+        "processed_blocks": 375
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "44376cdad1ef3ec0dd8d660b0d32c7221a061c50e5e7b35fe29ccaf66178e8a6",
+        "output_sha256": "a706650c6d53aa24959747cb3ed5840bd2515d35a6a6f783e420d7e57785bb02",
+        "processed_blocks": 3750
+       }
+      }
+     }
+    }
+   },
+   "leaf": "SXT-028f (fx:Reverb 2)",
+   "neutrality": {
+    "diagnostics": {
+     "fixture_schedule": {
+      "committed_wet_sha256": "583653c2bd3a306e8033ee0bbe927167ebcefa009fd3a446ad4c29731c8c0fa4",
+      "error": null,
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "583653c2bd3a306e8033ee0bbe927167ebcefa009fd3a446ad4c29731c8c0fa4"
+     },
+     "tap_build": {
+      "engine_version": "1.4.sxt372-effect-tap.84cc310",
+      "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6"
+     },
+     "unpatched_build": {
+      "engine_version": "1.4.HEAD.58914e59c",
+      "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9"
+     }
+    },
+    "patched_off_sha256": "13c89fc641a463f66a3f62f53f346e47bad9575a4dc013e25248d078110f6e39",
+    "tap_off_sha256": "13c89fc641a463f66a3f62f53f346e47bad9575a4dc013e25248d078110f6e39",
+    "tap_on_sha256": "13c89fc641a463f66a3f62f53f346e47bad9575a4dc013e25248d078110f6e39",
+    "unpatched_sha256": "13c89fc641a463f66a3f62f53f346e47bad9575a4dc013e25248d078110f6e39"
+   },
+   "renders": {
+    "patched_off": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "0a129a64d28f5ab1670d44be0fc692b2cb9e524c44eadff3b274754e8f323ba7",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "13c89fc641a463f66a3f62f53f346e47bad9575a4dc013e25248d078110f6e39"
+    },
+    "settle-0": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 1,
+     "preset_sha256": "0a129a64d28f5ab1670d44be0fc692b2cb9e524c44eadff3b274754e8f323ba7",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 18606976,
+     "wet_sha256": "96c25d4a8a3fdeef7c873d432543595f19f9f03f19f8fc01cec97ba97ffed23f"
+    },
+    "settle-2": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 3,
+     "preset_sha256": "0a129a64d28f5ab1670d44be0fc692b2cb9e524c44eadff3b274754e8f323ba7",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 18611328,
+     "wet_sha256": "f2ea4a50a5336c64ef2803c1aa1194d8cdc1e3ea3e8c7a62378aae155c06e483"
+    },
+    "settle-375": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "0a129a64d28f5ab1670d44be0fc692b2cb9e524c44eadff3b274754e8f323ba7",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 19422976,
+     "wet_sha256": "13c89fc641a463f66a3f62f53f346e47bad9575a4dc013e25248d078110f6e39"
+    },
+    "tap_off": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "0a129a64d28f5ab1670d44be0fc692b2cb9e524c44eadff3b274754e8f323ba7",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "13c89fc641a463f66a3f62f53f346e47bad9575a4dc013e25248d078110f6e39"
+    },
+    "unpatched": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "0a129a64d28f5ab1670d44be0fc692b2cb9e524c44eadff3b274754e8f323ba7",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "13c89fc641a463f66a3f62f53f346e47bad9575a4dc013e25248d078110f6e39"
+    },
+    "unpatched_fixture_schedule": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 273600,
+     "pre_blocks": 375,
+     "preset_sha256": "0a129a64d28f5ab1670d44be0fc692b2cb9e524c44eadff3b274754e8f323ba7",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "583653c2bd3a306e8033ee0bbe927167ebcefa009fd3a446ad4c29731c8c0fa4"
+    }
+   },
+   "runner": "model/effects/run_reverb2_model.py",
+   "sequence": "seq-notes-coverage-v1"
+  },
+  {
+   "bundle": "reverb2/moire1__seq-poly-8-v1.json",
+   "bundle_bytes": 4844914,
+   "bundle_sha256": "e0e385cefc816c7e1ec71f65215890762a78972be0dceab299ca022a66795940",
+   "capture": {
+    "carrier": "moire1",
+    "sequence": "seq-poly-8-v1",
+    "sidecar_sha256": "74ae5953b3b50f54bdf38fb88f5fad19acfad9e7de929bed98e691c3fa3702e9"
+   },
+   "carrier": "moire1",
+   "chain": "Reverb 2 last active global slot (model input = engine per-slot bypass bus)",
+   "engine_fx_slots_seen": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "instances": {
+    "7": {
+     "chain_position": 1,
+     "channels": 2,
+     "effect_type": "reverb2",
+     "scene": "global",
+     "slot": 7,
+     "window_digests": {
+      "0": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1800,
+        "distinct_inputs": 1800,
+        "distinct_outputs": 1800,
+        "input_sha256": "2e1f9db126d281ed5e7e54edea15010dcb4695a3ece891be9d17ca1aec39b471",
+        "output_sha256": "9a7e4ede1d54d0eeba3050ff23fcd29334d7a921191084d7a357073415f903e4",
+        "processed_blocks": 1800
+       },
+       "init": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "a28006d2598193c490cfb534b8b42097d4e37c426692239e24cf53184583a53b",
+        "output_sha256": "f843bba9817384e921592348fda236930c861178372704cdd01432338456e144",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": null,
+        "blocks": 0,
+        "distinct_inputs": 0,
+        "distinct_outputs": 0,
+        "input_sha256": null,
+        "output_sha256": null,
+        "processed_blocks": 0
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "a184d27d1ecc081e8c210f874d4697d94b7c4739e6233126b4ff79ca4aff8d0e",
+        "output_sha256": "ac2af43e3a0311bc604d8c49e7a29fadb974ed256efbba3501a40313b4eab09c",
+        "processed_blocks": 3750
+       }
+      },
+      "2": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1800,
+        "distinct_inputs": 1800,
+        "distinct_outputs": 1800,
+        "input_sha256": "d2cde24051ab8e130ef0ce2aa2d7bccec50767fc4f68df08fad2ebbce0371156",
+        "output_sha256": "c5d1d65b3c992803715dd362cb1e1fe45fa79dc72caae07095706b3285895172",
+        "processed_blocks": 1800
+       },
+       "init": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "a28006d2598193c490cfb534b8b42097d4e37c426692239e24cf53184583a53b",
+        "output_sha256": "f843bba9817384e921592348fda236930c861178372704cdd01432338456e144",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": false,
+        "blocks": 2,
+        "distinct_inputs": 2,
+        "distinct_outputs": 2,
+        "input_sha256": "894880331269db7d2c7d7750bef5d2a4506fbaa7cb507273eddc9f51003d3a7d",
+        "output_sha256": "ae59e0aeb2ca887609d1db1ccf77b6dbbebc72cf630c46ab864cf3155783ba55",
+        "processed_blocks": 2
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "a39a1b479bccd7bd59959cf72243a672dcc42063be61bb5d6a7603fe5baf8b35",
+        "output_sha256": "cc9802dccbe7fe78a839bebbae7698613f02e010a22a49a0ac4f340a26401932",
+        "processed_blocks": 3750
+       }
+      },
+      "375": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1800,
+        "distinct_inputs": 1800,
+        "distinct_outputs": 1800,
+        "input_sha256": "8a37cf75d83ead6340f91163a459faad8f89696a55af9d2fae495aa138ea91df",
+        "output_sha256": "e827cc0c39a31618ea182210d0eb9c2ffc465203e8c69f1855c74c0b30d419ec",
+        "processed_blocks": 1800
+       },
+       "init": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "a28006d2598193c490cfb534b8b42097d4e37c426692239e24cf53184583a53b",
+        "output_sha256": "f843bba9817384e921592348fda236930c861178372704cdd01432338456e144",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": false,
+        "blocks": 375,
+        "distinct_inputs": 188,
+        "distinct_outputs": 341,
+        "input_sha256": "0edd67955ba5e15487ba1b73f39010518a39eeb1c08816fb0dbff59dbee63db8",
+        "output_sha256": "7ee2dadd2e23a2477dd67699faa92cebde14f7f332a9136e7ae92998f70d50a7",
+        "processed_blocks": 375
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "8063dcf710bab4275948bfbe00aaba9bd46fd2309c61b9a4f1bb96c1637a150d",
+        "output_sha256": "37d66beb4f62b6b45a3e7b0cf98a48eadf438ea77d1aaa27472fc59964f35f4e",
+        "processed_blocks": 3750
+       }
+      }
+     }
+    }
+   },
+   "leaf": "SXT-028f (fx:Reverb 2)",
+   "neutrality": {
+    "diagnostics": {
+     "fixture_schedule": {
+      "committed_wet_sha256": "e1a14383e9429b3ba60ef862d9f0b5d411265598f0a771c0b3700638c66e053d",
+      "error": null,
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "e1a14383e9429b3ba60ef862d9f0b5d411265598f0a771c0b3700638c66e053d"
+     },
+     "tap_build": {
+      "engine_version": "1.4.sxt372-effect-tap.84cc310",
+      "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6"
+     },
+     "unpatched_build": {
+      "engine_version": "1.4.HEAD.58914e59c",
+      "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9"
+     }
+    },
+    "patched_off_sha256": "69d76b631d5df49fe7bb7e2dbc82adbf9067d8f20caa4d621dcddbbf63d8f9dd",
+    "tap_off_sha256": "69d76b631d5df49fe7bb7e2dbc82adbf9067d8f20caa4d621dcddbbf63d8f9dd",
+    "tap_on_sha256": "69d76b631d5df49fe7bb7e2dbc82adbf9067d8f20caa4d621dcddbbf63d8f9dd",
+    "unpatched_sha256": "69d76b631d5df49fe7bb7e2dbc82adbf9067d8f20caa4d621dcddbbf63d8f9dd"
+   },
+   "renders": {
+    "patched_off": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "0a129a64d28f5ab1670d44be0fc692b2cb9e524c44eadff3b274754e8f323ba7",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "69d76b631d5df49fe7bb7e2dbc82adbf9067d8f20caa4d621dcddbbf63d8f9dd"
+    },
+    "settle-0": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 1,
+     "preset_sha256": "0a129a64d28f5ab1670d44be0fc692b2cb9e524c44eadff3b274754e8f323ba7",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 12078976,
+     "wet_sha256": "5aa5ecab2404abd20940efe3d12bef09460bd7375c95fc15ca1af7c718c093ae"
+    },
+    "settle-2": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 3,
+     "preset_sha256": "0a129a64d28f5ab1670d44be0fc692b2cb9e524c44eadff3b274754e8f323ba7",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 12083328,
+     "wet_sha256": "b99fb9cffaf04e8b37ea5832a69319ebe0d1669c42335c32efdd71f1f8fdbd44"
+    },
+    "settle-375": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "0a129a64d28f5ab1670d44be0fc692b2cb9e524c44eadff3b274754e8f323ba7",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 12894976,
+     "wet_sha256": "69d76b631d5df49fe7bb7e2dbc82adbf9067d8f20caa4d621dcddbbf63d8f9dd"
+    },
+    "tap_off": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "0a129a64d28f5ab1670d44be0fc692b2cb9e524c44eadff3b274754e8f323ba7",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "69d76b631d5df49fe7bb7e2dbc82adbf9067d8f20caa4d621dcddbbf63d8f9dd"
+    },
+    "unpatched": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "0a129a64d28f5ab1670d44be0fc692b2cb9e524c44eadff3b274754e8f323ba7",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "69d76b631d5df49fe7bb7e2dbc82adbf9067d8f20caa4d621dcddbbf63d8f9dd"
+    },
+    "unpatched_fixture_schedule": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 177600,
+     "pre_blocks": 375,
+     "preset_sha256": "0a129a64d28f5ab1670d44be0fc692b2cb9e524c44eadff3b274754e8f323ba7",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "e1a14383e9429b3ba60ef862d9f0b5d411265598f0a771c0b3700638c66e053d"
+    }
+   },
+   "runner": "model/effects/run_reverb2_model.py",
+   "sequence": "seq-poly-8-v1"
+  },
+  {
+   "bundle": "reverb2/mystical__seq-notes-coverage-v1.json",
+   "bundle_bytes": 7409770,
+   "bundle_sha256": "e7a0e1a554e7b6fe1697d742e2b852a6d555a26d0cbfd59cfc3523d7bbc36aac",
+   "capture": {
+    "carrier": "mystical",
+    "sequence": "seq-notes-coverage-v1",
+    "sidecar_sha256": "9006ab4e2b42e4e4e4ceb0e83f3ef948f6c1e86e16680281c40820a2d2019390"
+   },
+   "carrier": "mystical",
+   "chain": "Reverb 2 last active global slot (model input = engine per-slot bypass bus)",
+   "engine_fx_slots_seen": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "instances": {
+    "7": {
+     "chain_position": 1,
+     "channels": 2,
+     "effect_type": "reverb2",
+     "scene": "global",
+     "slot": 7,
+     "window_digests": {
+      "0": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "66a97be49e2b238aaa92e52fde666236ca21a620f97084386c9911e3e907d51f",
+        "output_sha256": "4a096eec8bd8396c2bf272f3ad8f483b7653dc5b297cb1a2c216b7d618b5df1e",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": null,
+        "blocks": 0,
+        "distinct_inputs": 0,
+        "distinct_outputs": 0,
+        "input_sha256": null,
+        "output_sha256": null,
+        "processed_blocks": 0
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "940bc385668db8b62c0c9ac818d6d9f8d8357e553a5ed428f2a2411add973abb",
+        "output_sha256": "9cf122061db527824120cd85d92fbdc0ddd4f47bb7e438d05f888296be6c7dea",
+        "processed_blocks": 3750
+       }
+      },
+      "2": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "8954b335513431981b4fc0611e4ae6f2259ce2788a88cbd0388d8d45d2556b2f",
+        "output_sha256": "ba8d09c5f68f7ac5fd687556aef4b8d502b88ad098c88b64ab4291de238150a5",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 2,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "output_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "processed_blocks": 2
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "4aaad8de1f51dd241d8c472e96e838317d60eae8f447d60719569a29274cac32",
+        "output_sha256": "ff2a5b229d23852cbc9acda7fda756144577cddca60d2de36c5fba38d0885ebb",
+        "processed_blocks": 3750
+       }
+      },
+      "375": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "f3ccd9c765ec0e62f6a4e12e40b3b069af4eb6ec2645bcf03b2cd6db34c3c210",
+        "output_sha256": "e25aacb694f022f5619a34ed931510bcbb55662d404d03417a4cc874c4c781f9",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 375,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "output_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "processed_blocks": 375
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "7049b0d90e27f2a635e12d44503790e5c120502e2e9b1419bfed6e38a80ffca4",
+        "output_sha256": "eeb5a2fd47d16650eaee37e6013d878812d5b5190b222b210bf156f0f8b32459",
+        "processed_blocks": 3750
+       }
+      }
+     }
+    }
+   },
+   "leaf": "SXT-028f (fx:Reverb 2)",
+   "neutrality": {
+    "diagnostics": {
+     "fixture_schedule": {
+      "committed_wet_sha256": "6f1aa0b3c253a2503a236855d150d3776c59d522e38dce699c0e06563c3c8748",
+      "error": null,
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "6f1aa0b3c253a2503a236855d150d3776c59d522e38dce699c0e06563c3c8748"
+     },
+     "tap_build": {
+      "engine_version": "1.4.sxt372-effect-tap.84cc310",
+      "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6"
+     },
+     "unpatched_build": {
+      "engine_version": "1.4.HEAD.58914e59c",
+      "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9"
+     }
+    },
+    "patched_off_sha256": "456095a392b9e4bb55b83e59229606119e2ad1102c500435eeb1ffc6997181fc",
+    "tap_off_sha256": "456095a392b9e4bb55b83e59229606119e2ad1102c500435eeb1ffc6997181fc",
+    "tap_on_sha256": "456095a392b9e4bb55b83e59229606119e2ad1102c500435eeb1ffc6997181fc",
+    "unpatched_sha256": "456095a392b9e4bb55b83e59229606119e2ad1102c500435eeb1ffc6997181fc"
+   },
+   "renders": {
+    "patched_off": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "4e986abb56eaa160d22d6a1235fe17fb81f5ef2d53209163f118697ea245d370",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "456095a392b9e4bb55b83e59229606119e2ad1102c500435eeb1ffc6997181fc"
+    },
+    "settle-0": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 1,
+     "preset_sha256": "4e986abb56eaa160d22d6a1235fe17fb81f5ef2d53209163f118697ea245d370",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 18606976,
+     "wet_sha256": "29963ccae10b05ac2d2392dfad25456d185e6b61d5f10e9514a8596722c09861"
+    },
+    "settle-2": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 3,
+     "preset_sha256": "4e986abb56eaa160d22d6a1235fe17fb81f5ef2d53209163f118697ea245d370",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 18611328,
+     "wet_sha256": "2f278fb9ce1c77abe9f0191250aef5426dd232d0b3b5cd4bf59310c78ce86aa6"
+    },
+    "settle-375": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "4e986abb56eaa160d22d6a1235fe17fb81f5ef2d53209163f118697ea245d370",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 19422976,
+     "wet_sha256": "456095a392b9e4bb55b83e59229606119e2ad1102c500435eeb1ffc6997181fc"
+    },
+    "tap_off": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "4e986abb56eaa160d22d6a1235fe17fb81f5ef2d53209163f118697ea245d370",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "456095a392b9e4bb55b83e59229606119e2ad1102c500435eeb1ffc6997181fc"
+    },
+    "unpatched": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "4e986abb56eaa160d22d6a1235fe17fb81f5ef2d53209163f118697ea245d370",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "456095a392b9e4bb55b83e59229606119e2ad1102c500435eeb1ffc6997181fc"
+    },
+    "unpatched_fixture_schedule": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 273600,
+     "pre_blocks": 375,
+     "preset_sha256": "4e986abb56eaa160d22d6a1235fe17fb81f5ef2d53209163f118697ea245d370",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "6f1aa0b3c253a2503a236855d150d3776c59d522e38dce699c0e06563c3c8748"
+    }
+   },
+   "runner": "model/effects/run_reverb2_model.py",
+   "sequence": "seq-notes-coverage-v1"
+  },
+  {
+   "bundle": "reverb2/mystical__seq-poly-8-v1.json",
+   "bundle_bytes": 4844730,
+   "bundle_sha256": "39f6cc639e307781818c1545a8345ddc89677a1de735a6b1dffd4176b496b736",
+   "capture": {
+    "carrier": "mystical",
+    "sequence": "seq-poly-8-v1",
+    "sidecar_sha256": "d2656b892ca71ec88c081a621491bcd8df60db066d4dad475d9540f4e859af86"
+   },
+   "carrier": "mystical",
+   "chain": "Reverb 2 last active global slot (model input = engine per-slot bypass bus)",
+   "engine_fx_slots_seen": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "instances": {
+    "7": {
+     "chain_position": 1,
+     "channels": 2,
+     "effect_type": "reverb2",
+     "scene": "global",
+     "slot": 7,
+     "window_digests": {
+      "0": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1800,
+        "distinct_inputs": 1800,
+        "distinct_outputs": 1800,
+        "input_sha256": "bb08f72937012ba2d48828591808b50849dfd1c6631fd7c74eae612932882a8f",
+        "output_sha256": "cdc5636114c8317a50964e2baaf11dc4ea75a4bd8f04b6f7dbfa224c854be820",
+        "processed_blocks": 1800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": null,
+        "blocks": 0,
+        "distinct_inputs": 0,
+        "distinct_outputs": 0,
+        "input_sha256": null,
+        "output_sha256": null,
+        "processed_blocks": 0
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "73a13424ba3d64263106f62334c9b070dcb67bba0a4e3275a8773dcd87b87cbd",
+        "output_sha256": "985a668a2c11aa0f20bdb2962bdc3fed8a6b1f1f882fa09c344cbf7c7460eb79",
+        "processed_blocks": 3750
+       }
+      },
+      "2": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1800,
+        "distinct_inputs": 1800,
+        "distinct_outputs": 1800,
+        "input_sha256": "6bbe69cf042761bf66c0fbda32729fcd65cc5a088627fd92dd355530e34a6873",
+        "output_sha256": "a3328bbe83b95a46db4ddde71fefd7b216ee1fda7e5889975ec6fb296d3313c5",
+        "processed_blocks": 1800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 2,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "output_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "processed_blocks": 2
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "769e1948d43fedb57b357537f89469c2c16ba56e1f68e487df1ed6e3a062b5c1",
+        "output_sha256": "07ead5c10694d3d22050e22b155d0e166d7ce0c0368b5cd500a0d66d749687e9",
+        "processed_blocks": 3750
+       }
+      },
+      "375": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1800,
+        "distinct_inputs": 1800,
+        "distinct_outputs": 1800,
+        "input_sha256": "13b38af57f87462281c3d6f56924d09f1504db145c79f81d412fc794d8b98328",
+        "output_sha256": "621c9d7d940f6af32f67da14d71c912767a6d2aa27d3a327c8ba671fdb47c109",
+        "processed_blocks": 1800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 375,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "output_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "processed_blocks": 375
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "b9d9480deaee655860da2f384230cc031fce1c934375de7f7115a5b89d2832fb",
+        "output_sha256": "e991b7c8fba5587d9565afe48671e223ebc5e4c1a8f8cde4b627460d6e1fb25f",
+        "processed_blocks": 3750
+       }
+      }
+     }
+    }
+   },
+   "leaf": "SXT-028f (fx:Reverb 2)",
+   "neutrality": {
+    "diagnostics": {
+     "fixture_schedule": {
+      "committed_wet_sha256": "2098bfcecb4da3d48b1b18d10bb9a5cd76832ba76f6d23cacb512fa3c924ada6",
+      "error": null,
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "2098bfcecb4da3d48b1b18d10bb9a5cd76832ba76f6d23cacb512fa3c924ada6"
+     },
+     "tap_build": {
+      "engine_version": "1.4.sxt372-effect-tap.84cc310",
+      "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6"
+     },
+     "unpatched_build": {
+      "engine_version": "1.4.HEAD.58914e59c",
+      "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9"
+     }
+    },
+    "patched_off_sha256": "eb6de178745dfc2b1d14c8e41b42aaa178cdb5edd51194efad280803732abd8d",
+    "tap_off_sha256": "eb6de178745dfc2b1d14c8e41b42aaa178cdb5edd51194efad280803732abd8d",
+    "tap_on_sha256": "eb6de178745dfc2b1d14c8e41b42aaa178cdb5edd51194efad280803732abd8d",
+    "unpatched_sha256": "eb6de178745dfc2b1d14c8e41b42aaa178cdb5edd51194efad280803732abd8d"
+   },
+   "renders": {
+    "patched_off": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "4e986abb56eaa160d22d6a1235fe17fb81f5ef2d53209163f118697ea245d370",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "eb6de178745dfc2b1d14c8e41b42aaa178cdb5edd51194efad280803732abd8d"
+    },
+    "settle-0": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 1,
+     "preset_sha256": "4e986abb56eaa160d22d6a1235fe17fb81f5ef2d53209163f118697ea245d370",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 12078976,
+     "wet_sha256": "b556ed178b9fd8db94e22fe640b5fb9b762768b9d57bbb970d5faf319cc9abdc"
+    },
+    "settle-2": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 3,
+     "preset_sha256": "4e986abb56eaa160d22d6a1235fe17fb81f5ef2d53209163f118697ea245d370",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 12083328,
+     "wet_sha256": "3957197633a20fe2acdb2203c65e955cccf094bc212d4eeaec5421b78d7f4c11"
+    },
+    "settle-375": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "4e986abb56eaa160d22d6a1235fe17fb81f5ef2d53209163f118697ea245d370",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 12894976,
+     "wet_sha256": "eb6de178745dfc2b1d14c8e41b42aaa178cdb5edd51194efad280803732abd8d"
+    },
+    "tap_off": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "4e986abb56eaa160d22d6a1235fe17fb81f5ef2d53209163f118697ea245d370",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "eb6de178745dfc2b1d14c8e41b42aaa178cdb5edd51194efad280803732abd8d"
+    },
+    "unpatched": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "4e986abb56eaa160d22d6a1235fe17fb81f5ef2d53209163f118697ea245d370",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "eb6de178745dfc2b1d14c8e41b42aaa178cdb5edd51194efad280803732abd8d"
+    },
+    "unpatched_fixture_schedule": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 177600,
+     "pre_blocks": 375,
+     "preset_sha256": "4e986abb56eaa160d22d6a1235fe17fb81f5ef2d53209163f118697ea245d370",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "2098bfcecb4da3d48b1b18d10bb9a5cd76832ba76f6d23cacb512fa3c924ada6"
+    }
+   },
+   "runner": "model/effects/run_reverb2_model.py",
+   "sequence": "seq-poly-8-v1"
+  },
+  {
+   "bundle": "reverb2/tacobell__seq-notes-coverage-v1.json",
+   "bundle_bytes": 7409770,
+   "bundle_sha256": "107a87381c3ce697d96fd903ac4f4472b0cd82e6b9cc1d0abb9d1d7afcf0d356",
+   "capture": {
+    "carrier": "tacobell",
+    "sequence": "seq-notes-coverage-v1",
+    "sidecar_sha256": "d8a0f957a9589254ff1db51e34982386a5dd6c4526a0becc6c4645b2e9d7d759"
+   },
+   "carrier": "tacobell",
+   "chain": "Reverb 2 last active global slot (model input = engine per-slot bypass bus)",
+   "engine_fx_slots_seen": [
+    0,
+    6
+   ],
+   "instances": {
+    "6": {
+     "chain_position": 0,
+     "channels": 2,
+     "effect_type": "reverb2",
+     "scene": "global",
+     "slot": 6,
+     "window_digests": {
+      "0": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "ad821c5d7bbe3155d991e0b6f504fafd7f15ccdbc553e63fb11ce0b1dda1a3c2",
+        "output_sha256": "4611028b70dc433ccceca5bfae7d18cbac7dabbd6147db3edbf4f919c4fda266",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": null,
+        "blocks": 0,
+        "distinct_inputs": 0,
+        "distinct_outputs": 0,
+        "input_sha256": null,
+        "output_sha256": null,
+        "processed_blocks": 0
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "ae3318309583b742231d55ee0783f8e07b49145b035b10bfdef0dc4c1acdc116",
+        "output_sha256": "3c87492a7c682d705c5c00e2804a5d4314b8e70b1971afda417718e199a505c6",
+        "processed_blocks": 3750
+       }
+      },
+      "2": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "cea812aea5bd14caa90902cdcb5eab7a15e874d2f2bf26e6019cb1e0a371f096",
+        "output_sha256": "6fa428651d67933b582743ade9ac4badaa6152bd76c95a1c3217e601948d5e3b",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 2,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "output_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "processed_blocks": 2
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "0bd86a14da6b65d8fe2142d50e2c724c82eea9928bdd3f8be6c764074457d6db",
+        "output_sha256": "590e4884621ffe30ce14038ba831eec3e928e0f2c9440b9938727654a104d6fb",
+        "processed_blocks": 3750
+       }
+      },
+      "375": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 4800,
+        "distinct_inputs": 4800,
+        "distinct_outputs": 4800,
+        "input_sha256": "2f612315eb53b62a3ef531f48519d622cbb11ad4cc6e0f597f516e44e71e9656",
+        "output_sha256": "e59f1ff7ddc12bcf407b578cc92927d24e98b7921ce2eb0ef8289f4304407d0c",
+        "processed_blocks": 4800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 375,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "output_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "processed_blocks": 375
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "6205c2473d84ea8be0513972481240486761e002a570f484e48029a16205a868",
+        "output_sha256": "167e3e0a50d46788f3baf87d739b96932ee49f5ac9d56b0dfd0f5a2dc8777442",
+        "processed_blocks": 3750
+       }
+      }
+     }
+    }
+   },
+   "leaf": "SXT-028f (fx:Reverb 2)",
+   "neutrality": {
+    "diagnostics": {
+     "fixture_schedule": {
+      "committed_wet_sha256": "63be231d9585a31c30a46d4ddccbafa37e021d934d3c31ae5483da8811581d1c",
+      "error": null,
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "63be231d9585a31c30a46d4ddccbafa37e021d934d3c31ae5483da8811581d1c"
+     },
+     "tap_build": {
+      "engine_version": "1.4.sxt372-effect-tap.84cc310",
+      "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6"
+     },
+     "unpatched_build": {
+      "engine_version": "1.4.HEAD.58914e59c",
+      "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9"
+     }
+    },
+    "patched_off_sha256": "85bc623d8f04f6d63322e117d7ca143e5a4482e987eec3685436a01f57674d66",
+    "tap_off_sha256": "85bc623d8f04f6d63322e117d7ca143e5a4482e987eec3685436a01f57674d66",
+    "tap_on_sha256": "85bc623d8f04f6d63322e117d7ca143e5a4482e987eec3685436a01f57674d66",
+    "unpatched_sha256": "85bc623d8f04f6d63322e117d7ca143e5a4482e987eec3685436a01f57674d66"
+   },
+   "renders": {
+    "patched_off": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "9960aa9a13fe9906cad621849eeb498bc3879e3358c520f4ba38de408676f3d5",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "85bc623d8f04f6d63322e117d7ca143e5a4482e987eec3685436a01f57674d66"
+    },
+    "settle-0": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 1,
+     "preset_sha256": "9960aa9a13fe9906cad621849eeb498bc3879e3358c520f4ba38de408676f3d5",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 9303488,
+     "wet_sha256": "de2263bff7e994dcd1520961d2ede20ab02d69b789c88435a816117f53c55bce"
+    },
+    "settle-2": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 3,
+     "preset_sha256": "9960aa9a13fe9906cad621849eeb498bc3879e3358c520f4ba38de408676f3d5",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 9305664,
+     "wet_sha256": "1e995f64929261afe1469436d97fc5238b3661f24bdec1a436b304020aa45df7"
+    },
+    "settle-375": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "9960aa9a13fe9906cad621849eeb498bc3879e3358c520f4ba38de408676f3d5",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 9711488,
+     "wet_sha256": "85bc623d8f04f6d63322e117d7ca143e5a4482e987eec3685436a01f57674d66"
+    },
+    "tap_off": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "9960aa9a13fe9906cad621849eeb498bc3879e3358c520f4ba38de408676f3d5",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "85bc623d8f04f6d63322e117d7ca143e5a4482e987eec3685436a01f57674d66"
+    },
+    "unpatched": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 273600,
+     "pre_blocks": 376,
+     "preset_sha256": "9960aa9a13fe9906cad621849eeb498bc3879e3358c520f4ba38de408676f3d5",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "85bc623d8f04f6d63322e117d7ca143e5a4482e987eec3685436a01f57674d66"
+    },
+    "unpatched_fixture_schedule": {
+     "blocks": 8550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 273600,
+     "pre_blocks": 375,
+     "preset_sha256": "9960aa9a13fe9906cad621849eeb498bc3879e3358c520f4ba38de408676f3d5",
+     "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "63be231d9585a31c30a46d4ddccbafa37e021d934d3c31ae5483da8811581d1c"
+    }
+   },
+   "runner": "model/effects/run_reverb2_model.py",
+   "sequence": "seq-notes-coverage-v1"
+  },
+  {
+   "bundle": "reverb2/tacobell__seq-poly-8-v1.json",
+   "bundle_bytes": 4844730,
+   "bundle_sha256": "9dc350700ef5e62df7c8e35770907dd5d96ab8d359ac6904afa043f781a67f40",
+   "capture": {
+    "carrier": "tacobell",
+    "sequence": "seq-poly-8-v1",
+    "sidecar_sha256": "8bc37b969e997ef96d2eb261aff0bcaf88b0ca45626ac46fb1a251a1f56755da"
+   },
+   "carrier": "tacobell",
+   "chain": "Reverb 2 last active global slot (model input = engine per-slot bypass bus)",
+   "engine_fx_slots_seen": [
+    0,
+    6
+   ],
+   "instances": {
+    "6": {
+     "chain_position": 0,
+     "channels": 2,
+     "effect_type": "reverb2",
+     "scene": "global",
+     "slot": 6,
+     "window_digests": {
+      "0": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1800,
+        "distinct_inputs": 1800,
+        "distinct_outputs": 1800,
+        "input_sha256": "86285363ad854ae60769920aba18cb75939fee31946838a0ff70e443efc5d3eb",
+        "output_sha256": "f54c49839a62afada9db1eb4ca27ec63339b5de68ab070e938f609f1b6d8e7cb",
+        "processed_blocks": 1800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": null,
+        "blocks": 0,
+        "distinct_inputs": 0,
+        "distinct_outputs": 0,
+        "input_sha256": null,
+        "output_sha256": null,
+        "processed_blocks": 0
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "2037bd3a044f1c097a1733a0760f71c05ebfe0709c385329996d1e5bef458846",
+        "output_sha256": "c761079016075dc90d3f507ba1c17d28310e216b0eaece23a685aba00396feeb",
+        "processed_blocks": 3750
+       }
+      },
+      "2": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1800,
+        "distinct_inputs": 1800,
+        "distinct_outputs": 1800,
+        "input_sha256": "a5ab7fdaec14d8733343b1c2773b43a5535cfa47ad58d0e47cdf06833d7be96e",
+        "output_sha256": "1af336871e9254883fd15ecb22c0c087cf27dc9082d0377045f21929dbd4aa1f",
+        "processed_blocks": 1800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 2,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "output_sha256": "45a1c8064a1fee42354f64db1a418c8649145948511df15cbd2db42d1d926eae",
+        "processed_blocks": 2
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "8cb3c60f1ae6db17b46af26951a606a3db99cffd10f7b622b58dc3a52c135dbb",
+        "output_sha256": "8d31e3074c21165ca406df3c82e1ec99f7c6519f3099d80a57fb9de086369f36",
+        "processed_blocks": 3750
+       }
+      },
+      "375": {
+       "audio": {
+        "all_inputs_bit_silent": false,
+        "blocks": 1800,
+        "distinct_inputs": 1800,
+        "distinct_outputs": 1800,
+        "input_sha256": "a388d9eff01702de0a9fadb7fb40c0e645ac698b76c23a7884f5cf8369dbe1a1",
+        "output_sha256": "460c9a0b89b48355d778d9836c6b5e1ae55e41bf6179ec87852c856484b4915c",
+        "processed_blocks": 1800
+       },
+       "init": {
+        "all_inputs_bit_silent": true,
+        "blocks": 1,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "output_sha256": "9f844db076b1c5ca66fca95a2217e2ff7ef5a73059a50477405c37e53984ae3b",
+        "processed_blocks": 1
+       },
+       "settle": {
+        "all_inputs_bit_silent": true,
+        "blocks": 375,
+        "distinct_inputs": 1,
+        "distinct_outputs": 1,
+        "input_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "output_sha256": "a35deace0b834d33015c615e72674d031c60d5bd8d95be4ae858747bd3495094",
+        "processed_blocks": 375
+       },
+       "tail": {
+        "all_inputs_bit_silent": false,
+        "blocks": 3750,
+        "distinct_inputs": 3750,
+        "distinct_outputs": 3750,
+        "input_sha256": "7a22009a09c3cdd735c3e5aef52a40e4fdbe2650d204f5ce8aae47bba389ebe6",
+        "output_sha256": "ade48c8656fb3f8c11f72d668aec1114d0adeb80429e8f29552465ee90ffaca7",
+        "processed_blocks": 3750
+       }
+      }
+     }
+    }
+   },
+   "leaf": "SXT-028f (fx:Reverb 2)",
+   "neutrality": {
+    "diagnostics": {
+     "fixture_schedule": {
+      "committed_wet_sha256": "4fc275b8f880bcef196a3deea98ed28912e86b7720c40f17a7bce6c542536602",
+      "error": null,
+      "unpatched_reproduces_committed_fixture": true,
+      "unpatched_sha256": "4fc275b8f880bcef196a3deea98ed28912e86b7720c40f17a7bce6c542536602"
+     },
+     "tap_build": {
+      "engine_version": "1.4.sxt372-effect-tap.84cc310",
+      "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6"
+     },
+     "unpatched_build": {
+      "engine_version": "1.4.HEAD.58914e59c",
+      "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9"
+     }
+    },
+    "patched_off_sha256": "ba858995a5bfae1e1f6557ef1b096c11f61aced3b3fe8fcb9093800d4356b4c5",
+    "tap_off_sha256": "ba858995a5bfae1e1f6557ef1b096c11f61aced3b3fe8fcb9093800d4356b4c5",
+    "tap_on_sha256": "ba858995a5bfae1e1f6557ef1b096c11f61aced3b3fe8fcb9093800d4356b4c5",
+    "unpatched_sha256": "ba858995a5bfae1e1f6557ef1b096c11f61aced3b3fe8fcb9093800d4356b4c5"
+   },
+   "renders": {
+    "patched_off": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "9960aa9a13fe9906cad621849eeb498bc3879e3358c520f4ba38de408676f3d5",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "ba858995a5bfae1e1f6557ef1b096c11f61aced3b3fe8fcb9093800d4356b4c5"
+    },
+    "settle-0": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 1,
+     "preset_sha256": "9960aa9a13fe9906cad621849eeb498bc3879e3358c520f4ba38de408676f3d5",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 6039488,
+     "wet_sha256": "d4a2c3827fc4526b3d55ec69129f4d6cf2b4ee999b38813cdaf533ebf127b3a0"
+    },
+    "settle-2": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 3,
+     "preset_sha256": "9960aa9a13fe9906cad621849eeb498bc3879e3358c520f4ba38de408676f3d5",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 6041664,
+     "wet_sha256": "91087f35458734c8c706268209f3846846729b21ff25e582614e747bd0c05b45"
+    },
+    "settle-375": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "9960aa9a13fe9906cad621849eeb498bc3879e3358c520f4ba38de408676f3d5",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 6447488,
+     "wet_sha256": "ba858995a5bfae1e1f6557ef1b096c11f61aced3b3fe8fcb9093800d4356b4c5"
+    },
+    "tap_off": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.sxt372-effect-tap.84cc310",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "9960aa9a13fe9906cad621849eeb498bc3879e3358c520f4ba38de408676f3d5",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+     "tap_records": 0,
+     "wet_sha256": "ba858995a5bfae1e1f6557ef1b096c11f61aced3b3fe8fcb9093800d4356b4c5"
+    },
+    "unpatched": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 177600,
+     "pre_blocks": 376,
+     "preset_sha256": "9960aa9a13fe9906cad621849eeb498bc3879e3358c520f4ba38de408676f3d5",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "ba858995a5bfae1e1f6557ef1b096c11f61aced3b3fe8fcb9093800d4356b4c5"
+    },
+    "unpatched_fixture_schedule": {
+     "blocks": 5550,
+     "effect_type_ids": {
+      "chorus": 9,
+      "delay": 1,
+      "distortion": 5,
+      "eq": 6,
+      "phaser": 3,
+      "reverb2": 11
+     },
+     "engine_version": "1.4.HEAD.58914e59c",
+     "frames": 177600,
+     "pre_blocks": 375,
+     "preset_sha256": "9960aa9a13fe9906cad621849eeb498bc3879e3358c520f4ba38de408676f3d5",
+     "sequence_sha256": "e08327ba8a5042d295d53cfcfcf6469c1dd94f99e8e79755bcd1d4d1cde521df",
+     "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+     "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+     "tap_records": 0,
+     "wet_sha256": "4fc275b8f880bcef196a3deea98ed28912e86b7720c40f17a7bce6c542536602"
+    }
+   },
+   "runner": "model/effects/run_reverb2_model.py",
+   "sequence": "seq-poly-8-v1"
+  }
+ ],
+ "schedule": {
+  "init_blocks": 1,
+  "note": "every capture renders one init block before its settle blocks; the settle count excludes it",
+  "settles": [
+   0,
+   2,
+   375
+  ]
+ },
+ "schema": "sxt-372-capture-run/1",
+ "tap_build": {
+  "build_dir_rel": "build-py311-sxt372-effect-tap",
+  "build_type": "Release",
+  "built": "2026-12-28T07:41:24Z",
+  "cmake_generator": "Unix Makefiles",
+  "commits_on_top_of_pin": 1,
+  "engine_block_size": 32,
+  "engine_sample_rate": 48000.0,
+  "generator": "oracle/sxt372-effect-tap/apply_tap_patch.py",
+  "generator_sha256": "a2e8cdc20f287c418d3d9540088057d5b7b7d1776a1d9e9b5a9bad982b130c34",
+  "header_rel": "src/common/sxt372_effect_tap.h",
+  "header_sha256": "3983dae4c467937ff8c623f16b9067e395538bc2c7a373338069d0a30a66740c",
+  "note": "",
+  "parent_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+  "patch_files": [
+   "src/common/SurgeSynthesizer.cpp",
+   "src/common/dsp/Effect.cpp",
+   "src/common/sxt372_effect_tap.h"
+  ],
+  "patch_sha256": "7ebe0f251cb73e93c4ef6a9de7317e47d1225527d0933962f9d541ff1cfc2ec6",
+  "schema": "sxt372-effect-tap-v2",
+  "submodules": [
+   {
+    "commit": "a8c7c714c7564b9248749e1e8cefcc5ef2b6f0cc",
+    "path": "libs/JUCE"
+   },
+   {
+    "commit": "64af78c6a7959cd5753ad165ec9f65591aa96f2d",
+    "path": "libs/PEGTL"
+   },
+   {
+    "commit": "16e9d4ca7b1e86c76e04584b2c08e85a764bcda8",
+    "path": "libs/clap-juce-extensions"
+   },
+   {
+    "commit": "888298b0e3ec5daabf96c5ab912ffc42825a2b4c",
+    "path": "libs/eurorack/eurorack"
+   },
+   {
+    "commit": "e424e3f2e607da02742f73db84873b8084fc714c",
+    "path": "libs/fmt"
+   },
+   {
+    "commit": "18b087cd2cd4ddc4a79782bf155383a689d5093d",
+    "path": "libs/luajitlib/LuaJIT"
+   },
+   {
+    "commit": "b859bf0ffd1ca447b09a6384c99846fcfe3e27b7",
+    "path": "libs/luajitlib/cmake"
+   },
+   {
+    "commit": "9e91e4e3d6cc41688c8d2108ef7ed33c1a90dcc9",
+    "path": "libs/melatonin_inspector"
+   },
+   {
+    "commit": "ec13f5749ea8c4ad45158477ce284082f3ce4e0d",
+    "path": "libs/oddsound-mts/MTS-ESP"
+   },
+   {
+    "commit": "d027f2a290ca0047d95513c2a20570d13557e381",
+    "path": "libs/pffft"
+   },
+   {
+    "commit": "7c33cdc2d39c7b99a122579f53bc94c8eb3332ff",
+    "path": "libs/pybind11"
+   },
+   {
+    "commit": "b3f0753d90b3325b8ea8a08fd699e8e6db26e5b5",
+    "path": "libs/r8brain-free-src"
+   },
+   {
+    "commit": "71fd833d9666141edcd1d3c109a80e228303d8d7",
+    "path": "libs/simde"
+   },
+   {
+    "commit": "a32b8aec14d661e415bb676bb2e2a0a4da4efc96",
+    "path": "libs/sst/sst-basic-blocks"
+   },
+   {
+    "commit": "49008aacfe82507be59b08f25809cc271cdc0bf6",
+    "path": "libs/sst/sst-cmake"
+   },
+   {
+    "commit": "52c4b749c0e155077ee1df79fee5d237bef7a1a8",
+    "path": "libs/sst/sst-cpputils"
+   },
+   {
+    "commit": "adcac6950292dacc529651093e7ece2d1c8c0d4b",
+    "path": "libs/sst/sst-effects"
+   },
+   {
+    "commit": "e92d93a92beabde03fa4ab767b285fa21c6608d6",
+    "path": "libs/sst/sst-filters"
+   },
+   {
+    "commit": "ebdaf5e936361994a30b0d51d2ff6cb750232d4b",
+    "path": "libs/sst/sst-plugininfra"
+   },
+   {
+    "commit": "dd12f31a5a9016c9895e52d1a00eee0e1eebe6ce",
+    "path": "libs/sst/sst-waveshapers"
+   },
+   {
+    "commit": "5a18353a0444caa068b648383cae37d156b97e1c",
+    "path": "libs/tuning-library"
+   },
+   {
+    "commit": "92505deb29bc17fe014ed918e67f15a84d70b230",
+    "path": "libs/zstd"
+   }
+  ],
+  "submodules_sha256": "61823b187e8751bc043541753f7eb35ea0977e16e20c8eda57dff1d94782a553",
+  "surgepy_bytes": 9336840,
+  "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+  "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+  "tap_branch": "sxt372-effect-tap",
+  "tap_commit": "84cc3100bc52860504e9afcae9f0f505d4e1d183",
+  "tap_env_var": "SXT372_TAP_DIR",
+  "tree_clean": true,
+  "version_string": "1.4.sxt372-effect-tap.84cc310"
+ },
+ "tool": "oracle/sxt372-effect-tap/capture_effect_tap.py",
+ "vanilla_dir": "~/.cache/gf180-surge-oracle/58914e59c608ed4384ba6002e44c3465c58b2e71/linux-x86_64",
+ "vanilla_identity": {
+  "buildinfo": {
+   "build_date": "2026-10-01",
+   "built_in": "ubuntu:24.04 container",
+   "cmake_configure": "via oracle/fetch-and-build.sh: -G Ninja -DCMAKE_BUILD_TYPE=Release -DSURGE_BUILD_PYTHON_BINDINGS=ON -DSURGE_BUILD_TESTRUNNER=ON -DPYBIND11_FINDPYTHON=OFF -DPYTHON_EXECUTABLE=<uv cpython-3.11.16>",
+   "engine_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+   "glibc_min": "2.39",
+   "layout": "ORACLE_SURGE_DIR root: build-py311/src/surge-python/*.so, resources/data/",
+   "numpy": "1.26.4",
+   "platform": "linux-x86_64",
+   "python": "3.11.16"
+  },
+  "installed_artifact_sha256": "d2cc702913c4b2d48054351f5447e09c07877364288adc5c46e5f509b777f571",
+  "kind": "prebuilt (#232)",
+  "manifest_engine_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+  "manifest_prebuilt_platform": "linux-x86_64",
+  "manifest_prebuilt_sha256": "d2cc702913c4b2d48054351f5447e09c07877364288adc5c46e5f509b777f571",
+  "matches_manifest": true,
+  "mismatches": []
+ }
+}
