@@ -305,3 +305,7 @@ record, where an auditor comparing the committed envelope against the
 committed record can find it. Evidence bookkeeping only: no
 model-vs-pinned-Surge fidelity claim, no preset-support or musical-quality
 claim, no FPGA/gf180mcu synthesis, timing, or hardware-playback claim.
+
+## Deduplicated artifacts
+
+- `reports/voice-mutant-regeneration/artifacts/vel-overlap-base.json`: identical to `reports/SXT-036/artifacts/exactness-voice-sxt036-vel-overlap-v1.json`, sha256=efc5c3bf6adb299ad7d3611967728739774eb447966d03dea18288d097e8b34e

@@ -208,7 +208,7 @@
             "path": "signoff/t1-item1/inventory.partial.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:53ce467aa2a0f3a1b2a3633523e43aa4ffe7bb8cb78692afe5062e4252021838"
+          "content_hash": "sha256:fffbb142bb1626051fd8e28a4da5dd601e71b9636f2be27c3b5265d2c3bc9d8f"
         },
         {
           "path": {
@@ -225,7 +225,7 @@
           "content_hash": "sha256:dc68cabb088407f787b2e47696146b4bcffcc4c4caf0fa2f130802f9c5eb1daa"
         }
       ],
-      "content_hash": "sha256:f6f4c46ae2fb1ff4aab35f23f94994e63f434f693cb1bc3b6091f2d498b4374d"
+      "content_hash": "sha256:872165e94cbe37b3e45ddaa512fd4717e1a743bcded3e8878bbddccd747d97bd"
     }
   }
 }

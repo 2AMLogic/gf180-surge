@@ -1,0 +1,8 @@
+{
+  "branch": "sxt028a-tap",
+  "build_dir_rel": "build-py311-aw49",
+  "header_rel": "src/common/sxt028a_tap.h",
+  "tap_env_var": "SXT028A_TAP_DIR",
+  "render_tool": "tools/render_aw49_reference.py",
+  "build_dir_rel_note": "the directory name tools/render_aw49_reference.py selects by default (ORACLE_BUILD_DIR_REL), kept so the unchanged SXT-028a tooling addresses the rebuilt oracle"
+}

@@ -48,6 +48,19 @@ def klt(*args, cwd=ROOT):
                           env={**os.environ, "PDK": PDK})
 
 
+def launch_geometry_probe(group, tdir):
+    """The one geometry-probe launch both trial paths use (#881): the packed
+    trial stream, its output record and the connectivity record as bare
+    names under the trial directory, mirroring open_pin_probe.klt(): the
+    probe records argv as given, so relative argv keeps host paths out of
+    the retained record. Returns the completed subprocess result."""
+    return subprocess.run(
+        [sys.executable, str(HERE / "pin_geometry_probe.py"), group,
+         "--stream", f"{group}.gds.gz", "--out",
+         "pin_geometry_probe.json", "--conn", "open_pin_probe.json"],
+        cwd=tdir, capture_output=True, text=True, env=os.environ)
+
+
 def write_json(path, obj):
     path.write_text(json.dumps(obj, indent=2) + "\n")
 
@@ -183,15 +196,7 @@ def main():
                     f"--rerun-geometry: {need} missing; nothing to re-run "
                     "against")
         t0 = time.monotonic()
-        # cwd = the trial directory and bare names, mirroring
-        # open_pin_probe.klt(): the probe records argv as given, so
-        # relative argv keeps host paths out of the retained record.
-        gp = subprocess.run(
-            [sys.executable, str(HERE / "pin_geometry_probe.py"), group,
-             "--stream", f"{group}.gds.gz", "--out",
-             "pin_geometry_probe.json", "--conn",
-             "open_pin_probe.json"],
-            cwd=tdir, capture_output=True, text=True, env=os.environ)
+        gp = launch_geometry_probe(group, tdir)
         dt = round(time.monotonic() - t0, 1)
         print(f"[trial] pin-geometry-probe (rerun): exit {gp.returncode} "
               f"in {dt}s", flush=True)
@@ -354,15 +359,7 @@ def main():
     }
 
     t0 = time.monotonic()
-    # cwd = the trial directory and bare names, mirroring
-    # open_pin_probe.klt(): the probe records argv as given, so
-    # relative argv keeps host paths out of the retained record.
-    gp = subprocess.run(
-        [sys.executable, str(HERE / "pin_geometry_probe.py"), group,
-         "--stream", f"{group}.gds.gz", "--out",
-         "pin_geometry_probe.json", "--conn",
-         "open_pin_probe.json"],
-        cwd=tdir, capture_output=True, text=True, env=os.environ)
+    gp = launch_geometry_probe(group, tdir)
     run["commands"].append({"step": "pin-geometry-probe", "exit":
                             gp.returncode,
                             "seconds": round(time.monotonic() - t0, 1)})

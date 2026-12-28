@@ -1,0 +1,19 @@
+# transcript: vanilla prebuilt install (fresh worker)
+# host: loom-crew-8 | Linux 7.0.0-44-generic x86_64 | Ubuntu 24.04.5 LTS
+# date: 2026-12-27T22:57:51Z
+# cwd: /home/ubuntu/GitHub/gf180-surge/.loom/worktrees/issue-305 @ 0b0bd5464b41ccdbbfcfef062a053067d8a8b0ba
+# cmd: oracle/fetch-and-build.sh --prebuilt   (ORACLE_PREBUILT_URL=<local dir>, ORACLE_PREBUILT_ROOT unset -> default)
+
+fetch-and-build: ok  prebuilt sha256 d2cc702913c4 matches the manifest
+fetch-and-build: ok  per-user CPython 3.11.16 at /home/ubuntu/.cache/gf180-surge-oracle/58914e59c608ed4384ba6002e44c3465c58b2e71/cpython-3.11.16
+
+[notice] A new release of pip is available: 24.0 -> 26.3.1
+[notice] To update, run: /home/ubuntu/.cache/gf180-surge-oracle/58914e59c608ed4384ba6002e44c3465c58b2e71/venv/bin/python -m pip install --upgrade pip
+fetch-and-build: smoke: importing the prebuilt surgepy with /home/ubuntu/.cache/gf180-surge-oracle/58914e59c608ed4384ba6002e44c3465c58b2e71/venv/bin/python
+engine version: 1.4.HEAD.58914e59c
+sr: 48000.0 block: 32
+fetch-and-build: OK: prebuilt pinned oracle installed. Export these to use it:
+export ORACLE_SURGE_DIR=/home/ubuntu/.cache/gf180-surge-oracle/58914e59c608ed4384ba6002e44c3465c58b2e71/linux-x86_64
+export ORACLE_PYTHON=/home/ubuntu/.cache/gf180-surge-oracle/58914e59c608ed4384ba6002e44c3465c58b2e71/venv/bin/python
+export LD_LIBRARY_PATH=/home/ubuntu/.cache/gf180-surge-oracle/58914e59c608ed4384ba6002e44c3465c58b2e71/cpython-3.11.16/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+exit=0

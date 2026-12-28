@@ -1,0 +1,24 @@
+# SXT-305 live control: NC-T2b-baseline-only-digest-pin-subverted
+# target: /home/ubuntu/GitHub/gf180-surge/.loom/worktrees/issue-305/oracle/fetch_tap_prebuilt.sh sxt028c-tap  (script sha256 003a798aea1cbb30666267389c6500956f8e76e9e01fd83d5912eca79220a133)
+# host: loom-crew-8 | Linux 7.0.0-44-generic x86_64 | Ubuntu 24.04.5 LTS | 2026-12-27T23:10:24Z
+# isolated via ORACLE_MANIFEST=$CTL/manifest.json ORACLE_PREBUILT_ROOT=$CTL/root (venv and CPython symlinked from the real per-user install; vanilla build-py311/ and resources/ not linked)
+## manifest pins used (prebuilt_tap.sxt028c-tap.linux-x86_64)
+{"artifact":"ctl-t2b.tar.gz","sha256":"7113adaacf27419109e878672671c642062933969fad82aa2c51d403c42c805d","bytes":3875803,"uri":"artifact:evidence/SXT-305-CONTROL/not-in-any-store","tap_branch_commit":"dae1aee08e8292bc1f879a75915ce0e379437499","tap_version_string":"1.4.sxt028c-tap.dae1aee0","surgepy_sha256":"55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9","build_dir_rel":"build-py311-sxt028c-tap"}
+## pre-placed tarball sha256
+7113adaacf27419109e878672671c642062933969fad82aa2c51d403c42c805d    ctl-t2b.tar.gz
+## command output
+```
+fetch_tap_prebuilt: ok  tap prebuilt sha256 7113adaacf27 matches the manifest
+fetch_tap_prebuilt: smoke: importing the tap surgepy with /tmp/sxt305/ctl/NC-T2b-baseline-only-digest-pin-subverted/root/58914e59c608ed4384ba6002e44c3465c58b2e71/venv/bin/python
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+AssertionError: engine reports '1.4.HEAD.58914e59c', manifest records '1.4.sxt028c-tap.dae1aee0'
+fetch_tap_prebuilt: REFUSING: tap prebuilt identity check failed. Overlay removed; nothing is installed under build-py311-sxt028c-tap
+```
+## exit status: 2
+## non-symlink files under the scratch install root afterwards
+  ctl-t2b.tar.gz
+  linux-x86_64/.installed-sha256
+## nothing under build-py311-sxt028c-tap: a later ORACLE_BUILD_DIR_REL=build-py311-sxt028c-tap cannot load this build
+## expected: AssertionError: engine reports '1.4.HEAD.58914e59c'.*REFUSING: tap prebuilt identity check failed
+## control detected (refused): YES

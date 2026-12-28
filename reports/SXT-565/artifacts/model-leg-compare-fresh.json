@@ -1,0 +1,47 @@
+{
+  "achieved": {
+    "max_abs_diff": 4.1350722312927246e-07,
+    "ref_rms": 0.019270491750514675,
+    "rms_abs": 4.310773841751425e-08,
+    "rms_rel_db": -113.00675116829105,
+    "saturations": 0,
+    "spectral_corr": 0.9999999998532879,
+    "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)"
+  },
+  "blocks_compared": 8550,
+  "case": "temple__seq-notes-coverage-v1",
+  "checks": {
+    "max_abs_diff<=1e-3": true,
+    "rms_rel_db<=-50": true,
+    "spectral_corr>=0.98": true
+  },
+  "claim": "model-vs-pinned-engine at the AW-49 slot boundary (tapped; fpd/vibM-conditioned control plane per DR-0006)",
+  "leaf": "SXT-028a",
+  "model_frozen_revision": "ae49a4536d7079fdc4ff9148555a52e6cfca8b90b6f6c3892e59c86544cf63c0",
+  "preset": {
+    "aw49_slot": 4,
+    "census_blob_sha1": "3c8e6d56f4055a68a5a266ebb25f530c888f21cf",
+    "path": "resources/data/patches_3rdparty/Altenberg/Guitars/Temple.fxp",
+    "slug": "temple"
+  },
+  "proposed_budgets": {
+    "max_abs_diff": 0.001,
+    "rms_rel_db": -50.0,
+    "spectral_corr_min": 0.98
+  },
+  "schema_version": 1,
+  "settle_blocks": 375,
+  "sidecar_sha256": "fd6d1be99c820b723739c236b941b5679934c540d28cf00a1ab089aa700f2ae1",
+  "state_diagnostics": {
+    "countM_agree": true,
+    "max_fbAR_delta_q6_25_lsb": 13625365.429943517,
+    "max_iirAL_delta_q6_25_lsb": 4383199.060294355
+  },
+  "tail": {
+    "declared_tail_s": 2.5,
+    "tail_blocks_rendered": 3750,
+    "tail_present": true,
+    "tail_rms": 0.0030188878557012946
+  },
+  "verdict": "PASS (PENDING-FREEZE: budgets are proposals, not frozen policy)"
+}

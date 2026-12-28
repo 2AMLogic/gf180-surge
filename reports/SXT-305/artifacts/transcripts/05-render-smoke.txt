@@ -1,0 +1,40 @@
+# #94's unchanged fresh-render procedure against the installed overlay (availability smoke: does it start and complete with the right identity? NOT a #94 re-grade; reports/SXT-028c/ is not written)
+# host: loom-crew-8 | Linux 7.0.0-44-generic x86_64 | Ubuntu 24.04.5 LTS | 2026-12-27T23:10:29Z
+# repo: 0b0bd5464b41ccdbbfcfef062a053067d8a8b0ba + working tree; oracle/fetch_tap_prebuilt.sh sha256 003a798aea1cbb30666267389c6500956f8e76e9e01fd83d5912eca79220a133
+# cmd: $ORACLE_PYTHON tools/render_chorus_fixtures.py --out-dir <scratch> --presets fmcombo,fmtwang2,alienappears   (ORACLE_BUILD_DIR_REL=build-py311-sxt028c-tap)
+
+tool: tools/render_chorus_fixtures.py, unmodified: yes
+
+rendered fmcombo__seq-notes-coverage-v1: wet 89d42e518eab dry 2f02477e8697 peak 0.6384
+rendered fmcombo__seq-poly-8-v1: wet f1b6a0506c98 dry 5405297df3f0 peak 0.2459
+rendered fmtwang2__seq-notes-coverage-v1: wet dea2a3350ba0 dry 12fbca1b65e3 peak 0.2454
+rendered fmtwang2__seq-poly-8-v1: wet 2bfc8311ce6d dry 3e579fbb7e61 peak 0.6466
+rendered alienappears__seq-notes-coverage-v1: wet 759895c4c027 dry 275324d79c9c peak 0.0562
+rendered alienappears__seq-poly-8-v1: wet 2c82f61625dc dry f65caef6aa37 peak 0.6476
+exit=0
+
+## engine identity recorded by the unchanged tool (one line per distinct identity; expect exactly one)
+  {"block_size_samples":32,"engine_commit":"58914e59c608ed4384ba6002e44c3465c58b2e71","engine_version_string":"1.4.sxt028c-tap.dae1aee0","sample_rate":48000,"surgepy_module":"surgepy.cpython-311-x86_64-linux-gnu.so","tempo_bpm":120}
+
+## determinism gate written by the tool
+  alienappears__seq-notes-coverage-v1: bit_identical=true repeats=3
+  alienappears__seq-poly-8-v1: bit_identical=true repeats=3
+  fmcombo__seq-notes-coverage-v1: bit_identical=true repeats=3
+  fmcombo__seq-poly-8-v1: bit_identical=true repeats=3
+  fmtwang2__seq-notes-coverage-v1: bit_identical=true repeats=3
+  fmtwang2__seq-poly-8-v1: bit_identical=true repeats=3
+
+## smoke output vs the committed SXT-028c fixtures (OBSERVATION only: no record is re-pinned; the hash pair of record is #94's to add after #888)
+  fixture                                bus  sha256                                                           equal
+  alienappears__seq-notes-coverage-v1    dry  275324d79c9c464aa65037b59307f13dd1e648f73c720f81722be5de7c89eb76 YES
+  alienappears__seq-notes-coverage-v1    wet  759895c4c0274d67f7e4d3d5d375af811b9191042782029f7c10e3dd045ce84e YES
+  alienappears__seq-poly-8-v1            dry  f65caef6aa37e750012ed3808ce4a332ab01024efab33feba4753fedd94e4e84 YES
+  alienappears__seq-poly-8-v1            wet  2c82f61625dc51633214e9c09dd0baf70869aced76d4ca0d9fad1d62a8d0d55e YES
+  fmcombo__seq-notes-coverage-v1         dry  2f02477e8697e72c327609d4446be811fabfab4af9c8300a86569f5479a7d420 YES
+  fmcombo__seq-notes-coverage-v1         wet  89d42e518eab60e28cac3e308dda7e3cce09e53d074264abb88f75fffbafe333 YES
+  fmcombo__seq-poly-8-v1                 dry  5405297df3f01786073cffc5f16f64d0fe19240d66ca028908a56743c2462a6b YES
+  fmcombo__seq-poly-8-v1                 wet  f1b6a0506c98444da021721f50adcac922120894e9b1ec67ee579d4269d77d83 YES
+  fmtwang2__seq-notes-coverage-v1        dry  12fbca1b65e3733aa9f8caab4d748a5d62efaa2fc69c161a17ea59081934cbe7 YES
+  fmtwang2__seq-notes-coverage-v1        wet  dea2a3350ba0a34ef3de88ac90c7a7572663620249ede962583d625f7b3fac8d YES
+  fmtwang2__seq-poly-8-v1                dry  3e579fbb7e61d0f9e3ada20024052e8a9c8bdc23a4636821441d5b85a80cf59f YES
+  fmtwang2__seq-poly-8-v1                wet  2bfc8311ce6db199eeea36c29c4b332a88229b5448256a05cdc9e58da0d3d1c1 YES

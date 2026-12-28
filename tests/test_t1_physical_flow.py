@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""#544 -- T1 physical-flow evidence (items 2/3/4/11), Phase A.
+"""#544/#554 -- T1 physical-flow evidence (items 2/3/4/11), Phases A and B.
 
 PINS: for each synthesized product group, the committed routed stream is
 bound by content hash to its DRC, LVS and ERC reports; a recorded tool failure
 is never silently dropped; reports carry no absolute host paths; the
 supply-spec declares ties[]; and `signoff/block-manifest.json` cites items
 2/3/4/11 only once all `product` groups have passing physical-flow evidence
-(live negative control included). The open-pin probe records
+(live negative control included). reverb1_core's place-and-route ran as one
+Spot batch fleet job under the batch image's klt (operator ruling on #554,
+2026-12-21), and its report is bound to that job and to the committed
+netlist; the Phase A groups' P&R reports stay the pinned 0.8.0 local ones.
+The open-pin probe records
 (`<g>/open_pin_probe.json`) are bound by content hash to the committed routed
 stream and carry the pinned tool identity; their input findings are asserted
 only on (instance, pin) identity, never on `$N` net names (klt issue #1063).
@@ -20,9 +24,17 @@ import copy
 import gzip
 import hashlib
 import json
+import os
 import pathlib
 import re
+import runpy
+import shutil
+import subprocess
+import sys
+import tempfile
+import types
 import unittest
+from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BASE = ROOT / "signoff" / "t1-physical"
@@ -39,8 +51,17 @@ def product_groups():
 
 
 def physical_groups():
+    """Every group directory with a recorded `exit_status.json`."""
     return sorted(p.parent.name for p in BASE.glob("*/exit_status.json")
                   if p.parent.name != "negative-control")
+
+
+def routed_groups():
+    """Groups whose place-and-route exited 0 and left a stream. A group whose
+    place-and-route failed keeps its record (`pnr.failure.txt`, nonzero exit)
+    and is not covered."""
+    return [g for g in physical_groups()
+            if load(g, "exit_status.json")["place-and-route"] == 0]
 
 
 def read(group, name):
@@ -55,24 +76,39 @@ def load(group, name):
     return json.loads(read(group, name))
 
 
+def has_report(group, name):
+    """True when a group holds a committed `<name>` report; a check that did
+    not run leaves no report and a null exit."""
+    return any((BASE / group / n).exists()
+               for n in (name, name + ".gz"))
+
+
+def checked_groups(name):
+    return [g for g in routed_groups() if has_report(g, name)]
+
+
 def stream_hash(group):
     top = group
     return "sha256:" + sha(read(group, f"{top}.gds"))
 
 
 def binding_problems(group):
-    """Names every report whose recorded stream hash differs from the stream."""
+    """Names every report the group holds whose recorded stream hash differs
+    from the stream."""
     want = stream_hash(group)
     problems = []
-    drc = load(group, "drc.report.json")
-    if drc["provenance"]["input"]["content_hash"] != want:
-        problems.append("drc")
-    lvs = load(group, "lvs.report.json")
-    if "sha256:" + lvs["environment"]["layout_sha256"] != want:
-        problems.append("lvs")
-    erc = load(group, "erc.report.json")
-    if erc["provenance"]["input"]["content_hash"] != want:
-        problems.append("erc")
+    if has_report(group, "drc.report.json"):
+        drc = load(group, "drc.report.json")
+        if drc["provenance"]["input"]["content_hash"] != want:
+            problems.append("drc")
+    if has_report(group, "lvs.report.json"):
+        lvs = load(group, "lvs.report.json")
+        if "sha256:" + lvs["environment"]["layout_sha256"] != want:
+            problems.append("lvs")
+    if has_report(group, "erc.report.json"):
+        erc = load(group, "erc.report.json")
+        if erc["provenance"]["input"]["content_hash"] != want:
+            problems.append("erc")
     return problems
 
 
@@ -86,27 +122,46 @@ def citation_ok(manifest, covered, all_groups):
 
 
 class T1Physical(unittest.TestCase):
-    def test_three_synthesized_groups_have_recorded_outcomes(self):
-        self.assertEqual(
-            physical_groups(), ["control_top", "ext_mem_instr", "wavetable_core"])
+    def test_four_groups_have_recorded_outcomes(self):
+        # Phase A: control_top, ext_mem_instr, wavetable_core (local P&R).
+        # Phase B (#554): reverb1_core, place-and-routed as one fleet job.
+        self.assertEqual(physical_groups(), [
+            "control_top", "ext_mem_instr", "reverb1_core", "wavetable_core"])
         for g in physical_groups():
             st = load(g, "exit_status.json")
-            self.assertEqual(st["place-and-route"], 0, g)
+            self.assertIn("place-and-route", st, g)
+            if st["place-and-route"] != 0:
+                # a failed P&R is a recorded finding with the tool's own
+                # output: never a dropped group, never a stream, never waived;
+                # the checks that needed the stream are recorded not-run
+                self.assertEqual(
+                    {k: st[k] for k in ("drc", "lvs", "erc")},
+                    {"drc": None, "lvs": None, "erc": None}, g)
+                self.assertTrue(read(g, "pnr.failure.txt").strip(), g)
+                self.assertFalse((BASE / g / f"{g}.gds.gz").exists(), g)
+                continue
             for k in ("drc", "lvs", "erc"):
                 self.assertIn(k, st, g)
-            # a nonzero tool exit is a recorded finding, never omitted
-            for k in ("drc.report.json", "lvs.report.json", "erc.report.json"):
-                self.assertTrue(read(g, k).strip(), (g, k))
+                # a check that did not run is recorded null with no report;
+                # one that ran keeps its report, whatever it found
+                self.assertEqual(st[k] is None, not has_report(g, k + ".report.json"), (g, k))
+                if st[k] is not None:
+                    self.assertTrue(read(g, k + ".report.json").strip(), (g, k))
 
     def test_reports_bound_by_hash_to_stream(self):
-        for g in physical_groups():
+        for g in routed_groups():
             self.assertEqual(binding_problems(g), [], g)
 
     def test_streams_come_from_committed_netlists(self):
-        for g in physical_groups():
+        for g in routed_groups():
             rep = load(g, "pnr.report.json")
             self.assertEqual(rep["status"], "ok", g)
             self.assertEqual(rep["stage_reached"], "route", g)
+            # the routed stream's P&R consumed signoff/t1-item1's netlist bytes
+            netlist = (ROOT / "signoff" / "t1-item1" / g / f"{g}_synth.v")
+            self.assertEqual(
+                rep["provenance"]["input"]["content_hash"],
+                "sha256:" + sha(netlist.read_bytes()), g)
 
     def test_reports_have_no_absolute_host_paths(self):
         for g in physical_groups():
@@ -118,12 +173,12 @@ class T1Physical(unittest.TestCase):
         spec = json.loads((BASE / "erc-supply-spec.json").read_text())
         self.assertTrue(spec["ties"])
         self.assertTrue(all(n["kind"] == "supply" for n in spec["nets"]))
-        for g in physical_groups():
+        for g in checked_groups("erc.report.json"):
             erc = load(g, "erc.report.json")
             self.assertEqual(erc["spec"], "signoff/t1-physical/erc-supply-spec.json")
 
     def test_negative_control_stale_stream_breaks_binding(self):
-        g = physical_groups()[0]
+        g = "wavetable_core"
         want = "sha256:" + sha(read(g, f"{g}.gds") + b"\0")
         self.assertNotEqual(
             load(g, "drc.report.json")["provenance"]["input"]["content_hash"], want)
@@ -132,7 +187,7 @@ class T1Physical(unittest.TestCase):
         # The recorded DRC/LVS/ERC outcomes are findings, not waivers: a
         # nonzero tool exit must stay visible in exit_status.json, and a
         # group with one cannot count as passing evidence for the rule.
-        failing = [g for g in physical_groups()
+        failing = [g for g in routed_groups()
                    if any(load(g, "exit_status.json")[k] != 0
                           for k in ("drc", "lvs", "erc"))]
         self.assertTrue(failing, "expected recorded tool failures at Phase A")
@@ -143,8 +198,8 @@ class T1Physical(unittest.TestCase):
     def test_manifest_cites_items_only_when_all_groups_covered(self):
         manifest = json.loads(
             (ROOT / "signoff" / "block-manifest.json").read_text())
-        covered, allg = physical_groups(), product_groups()
-        self.assertLess(len(covered), len(allg))  # Phase A: 3 of 11
+        covered, allg = routed_groups(), product_groups()
+        self.assertLess(len(covered), len(allg))  # Phase B: 4 of 11
         for i in ITEMS:
             self.assertNotIn(i, manifest["evidence"], f"item {i} cited early")
         self.assertTrue(citation_ok(manifest, covered, allg))
@@ -153,6 +208,332 @@ class T1Physical(unittest.TestCase):
         manifest = {"evidence": {"3": {"file": "x"}}}
         self.assertFalse(
             citation_ok(manifest, physical_groups(), product_groups()))
+
+
+BATCH_GROUP = "reverb1_core"
+
+
+def flow_pin():
+    return (ROOT / "signoff" / "requirements.txt").read_text().strip().split("==")[1]
+
+
+def batch_pnr_problems(rep, submit, netlist_sha):
+    """Every way a batch place-and-route record falls short of the #554
+    ruling's contract (one heavy-profile fleet job, 4 h wall-clock cap, on
+    the committed netlist), as strings -- so the live negative controls can
+    re-audit a mutated copy with the code the positive test runs."""
+    v = []
+    if rep.get("status") != "ok" or rep.get("stage_reached") != "route":
+        v.append("route did not complete")
+    if rep["provenance"]["input"]["content_hash"] != netlist_sha:
+        v.append("netlist hash is not the committed netlist")
+    if submit.get("status") != "submitted" or not submit.get("launched_at"):
+        v.append("submit record is not a launched job")
+    env = rep.get("environment") or {}
+    if env.get("backend") != "batch":
+        v.append("report is not a batch run")
+    remote = env.get("remote") or {}
+    if remote.get("job_id") != submit.get("job_id"):
+        v.append("job id differs from the submit record")
+    if remote.get("image_profile") != "heavy":
+        v.append("not the heavy image profile")
+    if remote.get("state") != "done" or str(remote.get("exit_code")) != "0":
+        v.append("job did not finish cleanly")
+    if not isinstance(remote.get("elapsed_seconds"), int) \
+            or remote["elapsed_seconds"] > 4 * 3600:
+        v.append("elapsed not recorded or above the 4 h cap")
+    if not isinstance(env.get("threads"), int) or env["threads"] < 1:
+        v.append("effective thread count not recorded")
+    return v
+
+
+class T1PhysicalPhaseB(unittest.TestCase):
+    """#554 Phase B: reverb1_core, place-and-routed as one fleet job under
+    the 2026-12-21 operator ruling; its checks run on this host under the
+    flow pin like the Phase A groups, each recorded as it ended."""
+
+    def test_request_declares_the_ruling(self):
+        req = json.loads((BASE / BATCH_GROUP / "request.json").read_text())
+        self.assertEqual(req["batch"],
+                         {"job_timeout_s": 4 * 3600, "capacity_wait_s": 600})
+        self.assertEqual(req["threads"], "max")
+        self.assertEqual(req["netlist"],
+                         f"../../t1-item1/{BATCH_GROUP}/{BATCH_GROUP}_synth.v")
+        # the flow itself is the Phase A flow: same deck, io, power, clock
+        base = json.loads((BASE / "wavetable_core" / "request.json").read_text())
+        for k in ("schema", "engine", "pdk", "io", "power",
+                  "constraints", "seed", "target_stage", "portable_paths"):
+            self.assertEqual(req[k], base[k], k)
+        self.assertEqual(req["floorplan"]["die_area_um"], [0, 0, 2250, 2250])
+
+    def test_pnr_report_is_bound_to_the_fleet_job_and_netlist(self):
+        rep = load(BATCH_GROUP, "pnr.report.json")
+        submit = json.loads((BASE / BATCH_GROUP / "batch-submit.json").read_text())
+        netlist_sha = "sha256:" + sha(
+            (ROOT / "signoff" / "t1-item1" / BATCH_GROUP
+             / f"{BATCH_GROUP}_synth.v").read_bytes())
+        self.assertEqual(batch_pnr_problems(rep, submit, netlist_sha), [])
+        # the report is the runner's own: it names the klt the deployed heavy
+        # image ran, which is not the flow pin
+        self.assertEqual(rep["environment"]["remote"]["runner_klt_version"],
+                         rep["provenance"]["klt_version"])
+        self.assertNotEqual(rep["provenance"]["klt_version"], flow_pin())
+        self.assertEqual(rep["provenance"]["deck"]["content_hash"],
+                         load("wavetable_core", "pnr.report.json")
+                         ["provenance"]["deck"]["content_hash"])
+        self.assertEqual(load(BATCH_GROUP, "exit_status.json")["place-and-route"], 0)
+
+    def test_phase_a_pnr_reports_stay_local_on_the_flow_pin(self):
+        for g in ("control_top", "ext_mem_instr", "wavetable_core"):
+            rep = load(g, "pnr.report.json")
+            self.assertEqual(rep["provenance"]["klt_version"], flow_pin(), g)
+            self.assertNotEqual(
+                (rep.get("environment") or {}).get("backend"), "batch", g)
+
+    def test_reverb1_core_checks_stay_on_the_flow_pin(self):
+        # DRC and LVS are 0.8.0 whenever they ran; ERC is the 0.9.2 override
+        # (test_erc_bound_to_mapped_spec_and_092_version covers it).
+        for name in ("drc.report.json", "lvs.report.json"):
+            if has_report(BATCH_GROUP, name):
+                self.assertEqual(
+                    load(BATCH_GROUP, name)["provenance"]["klt_version"],
+                    flow_pin(), name)
+
+    def test_not_run_checks_cannot_count_as_coverage(self):
+        # A check the session could not finish is recorded null with no
+        # report; the group then has a stream but is not passing evidence.
+        st = load(BATCH_GROUP, "exit_status.json")
+        for k in ("drc", "lvs", "erc"):
+            self.assertEqual(st[k] is None,
+                             not has_report(BATCH_GROUP, k + ".report.json"), k)
+        passing = [g for g in routed_groups()
+                   if all(load(g, "exit_status.json")[k] == 0
+                          for k in ("drc", "lvs", "erc"))]
+        if any(st[k] is None for k in ("drc", "lvs", "erc")):
+            self.assertNotIn(BATCH_GROUP, passing)
+            self.assertIn(BATCH_GROUP, routed_groups())
+        self.assertFalse(
+            citation_ok({"evidence": {"3": {"file": "x"}}}, passing,
+                         product_groups()))
+
+    def test_negative_control_local_shaped_report_fails_the_batch_contract(self):
+        # A Phase A shaped (local) report, or any of the ruling's bounds
+        # broken, must fail the same audit the positive test runs.
+        submit = json.loads((BASE / BATCH_GROUP / "batch-submit.json").read_text())
+        netlist_sha = "sha256:" + sha(
+            (ROOT / "signoff" / "t1-item1" / BATCH_GROUP
+             / f"{BATCH_GROUP}_synth.v").read_bytes())
+        good = load(BATCH_GROUP, "pnr.report.json")
+        local = copy.deepcopy(good)
+        local["environment"] = None
+        self.assertIn("report is not a batch run",
+                      batch_pnr_problems(local, submit, netlist_sha))
+        for mutate, want in (
+            (lambda r: r["environment"]["remote"].__setitem__("job_id", "klt-par-0"),
+             "job id differs"),
+            (lambda r: r["environment"]["remote"].__setitem__(
+                "elapsed_seconds", 4 * 3600 + 1), "above the 4 h cap"),
+            (lambda r: r["environment"]["remote"].__setitem__("state", "running"),
+             "did not finish cleanly"),
+            (lambda r: r["environment"].__setitem__("remote", {}),
+             "job id differs"),
+            (lambda r: r["provenance"]["input"].__setitem__(
+                "content_hash", "sha256:" + "0" * 64), "netlist hash"),
+            (lambda r: r.__setitem__("stage_reached", "cts"), "did not complete"),
+        ):
+            bad = copy.deepcopy(good)
+            mutate(bad)
+            problems = batch_pnr_problems(bad, submit, netlist_sha)
+            self.assertTrue(any(want in p for p in problems), (want, problems))
+        other = {**submit, "job_id": "klt-par-someone-elses"}
+        self.assertTrue(batch_pnr_problems(good, other, netlist_sha))
+
+
+class T1PhysicalRecovery(unittest.TestCase):
+    """Exercise the user-facing regen flags on temporary files with klt stubbed."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = pathlib.Path(tmp.name)
+        self.d = self.root / "signoff" / "t1-physical" / BATCH_GROUP
+        self.d.mkdir(parents=True)
+        self.script = self.d.parent / "regen.py"
+        shutil.copyfile(BASE / "regen.py", self.script)
+        shutil.copyfile(ROOT / "signoff/requirements.txt",
+                        self.root / "signoff/requirements.txt")
+        self.status = self.d / "exit_status.json"
+        self.receipt = self.d / "batch-submit.json"
+        self.stage = self.d / ".klt/batch"
+        self.manifest = self.stage / ".klt/place-and-route/par-submit.json"
+
+    def invoke(self, *flags, backend=None, group=BATCH_GROUP):
+        def unexpected(cmd, **kwargs):
+            self.fail(f"unexpected tool call: {cmd}")
+        with patch.object(sys, "argv", [str(self.script), group, *flags]), \
+                patch("subprocess.run", side_effect=backend or unexpected):
+            runpy.run_path(str(self.script), run_name="__main__")
+
+    def test_pack_preserves_partial_and_mixed_records_on_repeat(self):
+        for group in (BATCH_GROUP, "wavetable_core"):
+            d = self.d.parent / group
+            d.mkdir(exist_ok=True)
+            status = read(group, "exit_status.json")
+            (d / "exit_status.json").write_bytes(status)
+            shutil.copy(BASE / group / "drc.report.json.gz", d)
+            if group == "wavetable_core":
+                (d / "lvs.report.json").write_bytes(read(group, "lvs.report.json"))
+            self.invoke("--pack", group=group)
+            self.assertEqual((d / "exit_status.json").read_bytes(), status)
+            packed = {f.name: f.read_bytes() for f in d.iterdir()}
+            if group == "wavetable_core":
+                self.assertNotIn("lvs.report.json", packed)
+                self.assertEqual(gzip.decompress(packed["lvs.report.json.gz"]),
+                                 read(group, "lvs.report.json"))
+            self.invoke("--pack", group=group)
+            self.assertEqual({f.name: f.read_bytes() for f in d.iterdir()}, packed)
+        self.status.write_text('{"place-and-route":42,"drc":null,"lvs":null,"erc":null}')
+        prior = self.status.read_bytes()
+        self.invoke("--pack")
+        self.assertEqual(self.status.read_bytes(), prior)
+
+    def test_resume_packed_record_runs_only_lvs_and_erc(self):
+        for name in ("drc.report.json.gz", f"{BATCH_GROUP}.gds.gz", "exit_status.json"):
+            shutil.copy(BASE / BATCH_GROUP / name, self.d)
+        commands = []
+
+        def checks(cmd, **kwargs):
+            verb = cmd[4]
+            commands.append(verb)
+            self.assertTrue((self.d / f"{BATCH_GROUP}.gds").is_file())
+            if verb == "lvs":
+                return subprocess.CompletedProcess(cmd, 1, '{"status":"mismatch"}', "")
+            self.assertEqual(verb, "erc")
+            return subprocess.CompletedProcess(cmd, 4, json.dumps({
+                "provenance": {"klt_version": "0.9.2"}, "coverage": {}}), "")
+
+        self.invoke("--checks-only", "--reuse-drc", backend=checks)
+        self.assertEqual(commands, ["lvs", "erc"])
+        self.assertEqual(json.loads(self.status.read_bytes()),
+                         {"place-and-route": 0, "drc": 0, "lvs": 1, "erc": 4})
+        self.assertFalse((self.d / f"{BATCH_GROUP}.gds").exists())
+        self.assertEqual((self.d / "drc.report.json.gz").read_bytes(),
+                         (BASE / BATCH_GROUP / "drc.report.json.gz").read_bytes())
+
+    def test_reuse_refuses_foreign_stream_before_any_check_or_status_write(self):
+        status = read(BATCH_GROUP, "exit_status.json")
+        self.status.write_bytes(status)
+        (self.d / f"{BATCH_GROUP}.gds").write_bytes(b"different stream")
+        (self.d / "drc.report.json").write_bytes(read(BATCH_GROUP, "drc.report.json"))
+        with self.assertRaisesRegex(SystemExit, "different stream"):
+            self.invoke("--checks-only", "--reuse-drc")
+        self.assertEqual(self.status.read_bytes(), status)
+
+    def stage_input_netlist(self):
+        netlist = self.root / "signoff" / "t1-item1" / BATCH_GROUP / f"{BATCH_GROUP}_synth.v"
+        netlist.parent.mkdir(parents=True)
+        netlist.write_text("module reverb1_core(); endmodule\n")
+
+    def test_failed_submit_propagates_exit_and_preserves_staging(self):
+        self.stage_input_netlist()
+        with self.assertRaises(SystemExit) as exit_:
+            self.invoke("--submit-only", backend=lambda cmd, **kw:
+                        subprocess.CompletedProcess(cmd, 42, "", "submit error"))
+        self.assertEqual(exit_.exception.code, 42)
+        self.assertFalse(self.receipt.exists())
+        self.assertFalse(self.status.exists())
+        self.assertTrue((self.stage / "request.json").is_file())
+        with self.assertRaisesRegex(SystemExit, "staging or receipt already exists"):
+            self.invoke("--submit-only")
+
+    def test_empty_successful_submit_cannot_publish_a_receipt(self):
+        self.stage_input_netlist()
+        with self.assertRaises(SystemExit) as exit_:
+            self.invoke("--submit-only", backend=lambda cmd, **kw:
+                        subprocess.CompletedProcess(cmd, 0, "", ""))
+        self.assertEqual(exit_.exception.code, 1)
+        self.assertFalse(self.receipt.exists())
+        self.assertTrue(self.stage.is_dir())
+
+    def test_collection_errors_retain_one_submission_for_reattachment(self):
+        self.stage_input_netlist()
+        submitted = load(BATCH_GROUP, "batch-submit.json")
+        job_id = submitted["job_id"]
+
+        def submit(cmd, **kwargs):
+            self.assertIn("--submit-only", cmd)
+            self.manifest.parent.mkdir(parents=True)
+            self.manifest.write_text(json.dumps({"job_id": job_id,
+                                                "request_sha256": submitted["request_sha256"]}))
+            return subprocess.CompletedProcess(cmd, 0, json.dumps(submitted), "")
+
+        self.invoke("--submit-only", backend=submit)
+        receipt = self.receipt.read_bytes()
+        manifest = self.manifest.read_bytes()
+        self.assertEqual(json.loads(receipt), submitted)
+
+        def collect(cmd, **kwargs):
+            if "--attach" in cmd:
+                self.assertEqual(self.root / cmd[-1], self.manifest)
+                return subprocess.CompletedProcess(cmd, 42, "", "collect error")
+            self.assertEqual(cmd[-2:], ["--job-status", job_id])
+            return subprocess.CompletedProcess(cmd, query_rc, json.dumps(state), "")
+
+        for query_rc, state in (
+                (42, {}),
+                (0, {"job_id": job_id, "state": "running", "terminal": False}),
+                (0, {"job_id": "foreign", "state": "failed", "terminal": True}),
+                (0, {"job_id": job_id, "state": "done", "terminal": True,
+                     "exit_code": "0"}),
+                (0, {"job_id": job_id, "state": "failed", "terminal": True,
+                     "exit_code": "17"})):
+            with self.subTest(state=state):
+                with self.assertRaises(SystemExit) as exit_:
+                    self.invoke("--attach", backend=collect)
+                self.assertEqual(exit_.exception.code, 42)
+                self.assertEqual(self.receipt.read_bytes(), receipt)
+                self.assertEqual(self.manifest.read_bytes(), manifest)
+                self.assertTrue((self.stage / "request.json").is_file())
+                confirmed = state.get("job_id") == job_id and state.get("state") == "failed"
+                self.assertEqual(self.status.exists(), confirmed)
+                failure = self.d / "pnr.failure.txt"
+                self.assertEqual(failure.exists(), confirmed)
+                if confirmed:
+                    self.assertEqual(json.loads(self.status.read_bytes()),
+                                     {"place-and-route": 42, "drc": None,
+                                      "lvs": None, "erc": None})
+                    self.assertIn(json.dumps(state), failure.read_text())
+
+    def test_blocking_batch_keeps_receipt_and_resumes_at_checks(self):
+        self.stage_input_netlist()
+        submitted = load(BATCH_GROUP, "batch-submit.json")
+        observed = []
+
+        def backend(cmd, **kwargs):
+            if "--submit-only" in cmd:
+                observed.append("submit")
+                self.manifest.parent.mkdir(parents=True)
+                self.manifest.write_text(json.dumps(submitted))
+                return subprocess.CompletedProcess(cmd, 0, json.dumps(submitted), "")
+            if "--attach" in cmd:
+                observed.append("attach")
+                self.assertEqual(json.loads(self.receipt.read_bytes()), submitted)
+                for suffix in (".gds", ".v"):
+                    (self.manifest.parent / (BATCH_GROUP + suffix)).write_bytes(b"fixture")
+                return subprocess.CompletedProcess(cmd, 0,
+                        read(BATCH_GROUP, "pnr.report.json").decode(), "")
+            self.assertEqual(cmd[4], "drc")
+            observed.append("drc")
+            raise InterruptedError("fixture interrupted before first check finished")
+
+        with self.assertRaisesRegex(InterruptedError, "before first check"):
+            self.invoke(backend=backend)
+        self.assertEqual(observed, ["submit", "attach", "drc"])
+        self.assertEqual(json.loads(self.receipt.read_bytes()), submitted)
+        self.assertEqual(json.loads(self.status.read_bytes()),
+                         {"place-and-route": 0, "drc": None, "lvs": None, "erc": None})
+        self.assertEqual((self.d / "pnr.report.json").read_bytes(),
+                         read(BATCH_GROUP, "pnr.report.json"))
 
 
 NC = BASE / "negative-control"
@@ -257,7 +638,7 @@ class T1PhysicalTriage(unittest.TestCase):
                 self.assertNotIn("split_cuts", c, g)
 
     def test_drc_exit_matches_report(self):
-        for g in physical_groups():
+        for g in checked_groups("drc.report.json"):
             drc = load(g, "drc.report.json")
             self.assertEqual(drc["violation_count"], sum(drc["rule_counts"].values()), g)
             self.assertEqual(
@@ -265,9 +646,11 @@ class T1PhysicalTriage(unittest.TestCase):
             self.assertFalse(drc["coverage"]["nothing_checked"], g)
 
     def test_drc_clean_after_flow_triage(self):
-        # Result of the triage config above: all three streams are DRC-clean
-        # under the curated gf180mcu deck (was 94045 / 107856 / 19850).
-        for g in physical_groups():
+        # Result of the triage config above: the three Phase A streams are
+        # DRC-clean under the curated gf180mcu deck (was 94045 / 107856 /
+        # 19850). reverb1_core's DRC outcome is recorded by the test named
+        # for it, not assumed here.
+        for g in ("control_top", "ext_mem_instr", "wavetable_core"):
             self.assertEqual(load(g, "drc.report.json")["status"], "clean", g)
 
     def test_ext_mem_instr_lvs_mismatch_is_recorded_with_named_instances(self):
@@ -287,31 +670,39 @@ class T1PhysicalTriage(unittest.TestCase):
 
     def test_erc_full_antenna_coverage_under_klt_092(self):
         # #803: ERC re-run under klt 0.9.2 (`--pdk gf180mcu`) through the
-        # case-matched Metal1..Metal5 role names. Recorded outcome for all
-        # three groups: every gate has one graded level per metal with a
-        # table limit and rule source, zero skipped pairs, status clean,
+        # case-matched Metal1..Metal5 role names. Recorded outcome for the
+        # three Phase A groups: every gate has one graded level per metal with
+        # a table limit and rule source, zero skipped pairs, status clean,
         # exit 0, no electrical findings. Nothing here waives a finding: a
         # future `violate` stays a checked level and a nonzero exit.
-        for g in physical_groups():
+        # Any further group with an ERC report (#554) is covered by the same
+        # audit, with its own status and exit recorded as the tool reported them.
+        for g in checked_groups("erc.report.json"):
             erc = load(g, "erc.report.json")
             self.assertEqual(erc["provenance"]["klt_version"], ERC_KLT, g)
             self.assertEqual(erc["pdk"], "gf180mcu", g)
             self.assertEqual(erc_antenna_problems(erc), [], g)
-            self.assertEqual(erc["status"], "clean", g)
-            self.assertEqual(erc["erc_status"], "clean", g)
             self.assertEqual(erc["erc_finding_count"],
                              len(erc["erc_findings"]), g)
+            clean = erc["status"] == "clean" and not erc["erc_findings"]
+            self.assertEqual(load(g, "exit_status.json")["erc"] == 0, clean, g)
+        for g in ("control_top", "ext_mem_instr", "wavetable_core"):
+            erc = load(g, "erc.report.json")
+            self.assertEqual(erc["status"], "clean", g)
+            self.assertEqual(erc["erc_status"], "clean", g)
             self.assertEqual(load(g, "exit_status.json")["erc"], 0, g)
 
     def test_erc_bound_to_mapped_spec_and_092_version(self):
         # Each ERC report is bound to the mapped supply spec (content hash)
-        # and states the klt that produced it; DRC/LVS/P&R reports stay
-        # 0.8.0 -- the pin did not move (#803 keeps requirements.txt).
+        # and states the klt that produced it; DRC/LVS/P&R reports of the
+        # Phase A groups stay 0.8.0 -- the pin did not move (#803 keeps
+        # requirements.txt); reverb1_core's DRC (and, when run, LVS) is 0.8.0
+        # as well (test_reverb1_core_checks_stay_on_the_flow_pin).
         spec = BASE / "erc-supply-spec.json"
         want = "sha256:" + sha(spec.read_bytes())
         names = [e["name"] for e in json.loads(spec.read_text())["stackup"]]
         self.assertEqual(names, ["poly", *ERC_METALS])
-        for g in physical_groups():
+        for g in checked_groups("erc.report.json"):
             erc = load(g, "erc.report.json")
             self.assertEqual(
                 erc["spec"], "signoff/t1-physical/erc-supply-spec.json", g)
@@ -1102,23 +1493,26 @@ class T1PhysicalPNRTrials(unittest.TestCase):
         self.assertEqual(measurements(trial), base_sites)
 
 
-# #827 -- the relative-argv convention #826 established for the two
-# `pin_geometry_probe.py` calls in `trial.py`: the probe records its argv as
+# #827 -- the relative-argv convention #826 established for the
+# `pin_geometry_probe.py` launch in `trial.py`: the probe records its argv as
 # given, so running from the trial directory (`cwd=tdir`) under bare names
 # keeps absolute host paths out of a produced record's `provenance.argv`.
+# #881 -- the full flow and --rerun-geometry share one launcher, so the
+# launch is stated once (PROBE_CALL_SITES) and both paths are checked
+# through it with `subprocess.run` mocked (T1PhysicalTrialProbeLaunch).
 TRIAL_PY = BASE / "trial.py"
 PROBE_SCRIPT = "pin_geometry_probe.py"
 PROBE_PATH_FLAGS = ("--stream", "--out", "--conn")
-PROBE_CALL_SITES = 2  # the full flow and --rerun-geometry
-# One call site of trial.py as of 32e7c566, before #826 made both relative.
-PRE_826_PROBE_CALL = '''
-gp = subprocess.run(
-    [sys.executable, str(HERE / "pin_geometry_probe.py"), group,
-     "--stream", str(tdir / f"{group}.gds.gz"), "--out",
-     str(tdir / "pin_geometry_probe.json"), "--conn",
-     str(tdir / "open_pin_probe.json")],
-    cwd=ROOT, capture_output=True, text=True, env=os.environ)
-'''
+PROBE_CALL_SITES = 1  # the launcher the full flow and --rerun-geometry share
+# The launcher as of 32e7c566, before #826 made it relative: cwd=ROOT and
+# str(tdir / ...) values, applied to the shared launch by the control below.
+PRE_826_LAUNCH_REWRITES = (
+    ("cwd=tdir, capture_output=True", "cwd=ROOT, capture_output=True"),
+    ('f"{group}.gds.gz"', 'str(tdir / f"{group}.gds.gz")'),
+    ('"pin_geometry_probe.json"', 'str(tdir / "pin_geometry_probe.json")'),
+    ('"open_pin_probe.json"', 'str(tdir / "open_pin_probe.json")'),
+)
+TRIAL_GROUP = "ext_mem_instr"  # the group the #804 trials run on
 
 
 def _argv_list(call):
@@ -1197,13 +1591,32 @@ def probe_argv_problems(source):
     return v
 
 
+def launch_segment(source):
+    """The source text of `source`'s single probe launch."""
+    return ast.get_source_segment(source, probe_calls(ast.parse(source))[0])
+
+
+def rewrite_launch(source, *rewrites):
+    """`source` with each (old, new) pair applied once inside its probe
+    launch and nowhere else; a pair not matching exactly once there is an
+    error, never a silent no-op."""
+    segment = launch_segment(source)
+    for old, new in rewrites:
+        if segment.count(old) != 1:
+            raise AssertionError(f"{old!r} found {segment.count(old)} times "
+                                 f"in the probe launch, want once")
+        segment = segment.replace(old, new)
+    return source.replace(launch_segment(source), segment, 1)
+
+
 class T1PhysicalTrialProbeArgv(unittest.TestCase):
     """#827: `trial.py` invokes `pin_geometry_probe.py` under relative
-    argv from the trial directory (#826), checked live at the source level."""
+    argv from the trial directory (#826), through one launcher shared by
+    both trial paths (#881), checked live at the source level."""
 
     def test_probe_calls_run_from_trial_dir_under_relative_names(self):
-        """Proves only the *invocation shape* of the two
-        `pin_geometry_probe.py` calls in `signoff/t1-physical/trial.py`
+        """Proves only the *invocation shape* of the one
+        `pin_geometry_probe.py` launch in `signoff/t1-physical/trial.py`
         (#815 AC1, promoted from a one-shot grep): `cwd=tdir` and bare
         `--stream` / `--out` / `--conn` names. It proves only that shape --
         never that a produced record is host-neutral, which needs a real
@@ -1211,29 +1624,28 @@ class T1PhysicalTrialProbeArgv(unittest.TestCase):
         self.assertEqual(probe_argv_problems(TRIAL_PY.read_text()), [])
 
     def test_negative_control_pre826_absolute_argv_is_rejected(self):
-        # Both call sites as of 32e7c566, before #826: cwd=ROOT and
-        # str(tdir / ...) values. The checker must name every defect.
-        bad = probe_argv_problems(PRE_826_PROBE_CALL * 2)
-        self.assertEqual(len(bad), 8, bad)
-        self.assertEqual(sum("cwd=ROOT, want cwd=tdir" in x for x in bad), 2)
+        # The shared launch rewritten as the 32e7c566 call site, before
+        # #826: cwd=ROOT and str(tdir / ...) values. The checker must name
+        # the working-directory defect and all three path defects.
+        bad = probe_argv_problems(
+            rewrite_launch(TRIAL_PY.read_text(), *PRE_826_LAUNCH_REWRITES))
+        self.assertEqual(len(bad), 4, bad)
+        self.assertEqual(sum("cwd=ROOT, want cwd=tdir" in x for x in bad), 1)
         for flag in PROBE_PATH_FLAGS:
             self.assertEqual(
-                sum(f"{flag} value str(tdir / " in x for x in bad), 2, bad)
+                sum(f"{flag} value str(tdir / " in x for x in bad), 1, bad)
 
     def test_negative_control_added_call_site_fails_the_count(self):
-        # A third, well-formed call site changes nothing but the count.
+        # A second, well-formed launch changes nothing but the count: the
+        # pre-#881 shape, one launch copied into each trial path.
         src = TRIAL_PY.read_text()
-        site = ast.get_source_segment(src, probe_calls(ast.parse(src))[0])
         self.assertEqual(
-            probe_argv_problems(src + "\n" + site + "\n"),
-            [f"found 3 {PROBE_SCRIPT} call sites, want {PROBE_CALL_SITES}"])
+            probe_argv_problems(src + "\n" + launch_segment(src) + "\n"),
+            [f"found 2 {PROBE_SCRIPT} call sites, want {PROBE_CALL_SITES}"])
 
     def test_negative_control_each_non_relative_form_is_rejected(self):
-        # One known-good call site, twice, with one defect introduced at a
-        # time: each form is rejected, and only for its own defect.
-        src = TRIAL_PY.read_text()
-        good = ast.get_source_segment(src, probe_calls(ast.parse(src))[0])
-        self.assertEqual(probe_argv_problems(good + "\n" + good), [])
+        # The known-good launch with one defect introduced at a time: each
+        # form is rejected, and only for its own defect.
         for old, new, want in (
                 ('f"{group}.gds.gz"', '"/home/ubuntu/trial/x.gds.gz"',
                  "is an absolute path"),
@@ -1243,9 +1655,102 @@ class T1PhysicalTrialProbeArgv(unittest.TestCase):
                 ('f"{group}.gds.gz"', 'f"{tdir / group}.gds.gz"',
                  "is an f-string of something other than a bare name"),
                 ('"--conn"', '"--input"', "no --conn argument")):
-            bad = probe_argv_problems((good + "\n" + good).replace(old, new))
-            self.assertEqual(len(bad), 2, (new, bad))
-            self.assertTrue(all(want in x for x in bad), (new, bad))
+            bad = probe_argv_problems(
+                rewrite_launch(TRIAL_PY.read_text(), (old, new)))
+            self.assertEqual(len(bad), 1, (new, bad))
+            self.assertIn(want, bad[0])
+
+
+class T1PhysicalTrialProbeLaunch(unittest.TestCase):
+    """#881: both `trial.py` paths (the full flow and --rerun-geometry)
+    launch `pin_geometry_probe.py` once, with the same argv, working
+    directory and options -- `trial.py` run from a scratch tree with klt,
+    the connectivity probe and `subprocess.run` mocked. Proves the launch
+    shape only: no probe, klt, PDK or P&R runs, and nothing about a produced
+    record."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = pathlib.Path(tmp.name)
+        self.base = self.root / "signoff" / "t1-physical"
+        self.base.mkdir(parents=True)
+        for name in ("trial.py", "regen.py", "open_pin_probe.py"):
+            shutil.copyfile(BASE / name, self.base / name)
+        shutil.copyfile(ROOT / "signoff/requirements.txt",
+                        self.root / "signoff/requirements.txt")
+        (self.base / TRIAL_GROUP).mkdir()
+        shutil.copyfile(BASE / TRIAL_GROUP / "request.json",
+                        self.base / TRIAL_GROUP / "request.json")
+        self.tdir = self.base / "trials" / TRIAL_GROUP / "probe-launch"
+        (self.tdir / ".klt" / "place-and-route").mkdir(parents=True)
+        for name in (f"{TRIAL_GROUP}.gds", f"{TRIAL_GROUP}.v"):
+            (self.tdir / ".klt" / "place-and-route" / name).write_text("x")
+        (self.tdir / "open_pin_probe.json").write_text(json.dumps({
+            "findings": [], "summary": {"single_pin_nets": 0},
+            "pins_examined": {"input": 1}}))
+        self.launches = []
+        self.klt_verbs = []
+
+    def fake_run(self, cmd, **kwargs):
+        if cmd[0] == "uvx":
+            self.klt_verbs.append(cmd[4])
+            return subprocess.CompletedProcess(cmd, 0, "{}", "")
+        self.assertEqual(cmd[0], sys.executable, cmd)
+        self.assertTrue(cmd[1].endswith(PROBE_SCRIPT), cmd)
+        self.launches.append((
+            cmd, kwargs.get("cwd"),
+            {**{k: v for k, v in kwargs.items() if k not in ("cwd", "env")},
+             "env is os.environ": kwargs.get("env") is os.environ}))
+        (self.tdir / "pin_geometry_probe.json").write_text(json.dumps(
+            {"summary": {"masters_with_isolated_inputs": []}}))
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    def invoke(self, *flags):
+        argv = [str(self.base / "trial.py"), TRIAL_GROUP, "probe-launch",
+                "--set", "seed=2", *flags]
+        fake_probe = types.SimpleNamespace(probe=lambda *a, **k: None)
+        with patch.object(sys, "argv", argv), \
+                patch.object(sys, "path", list(sys.path)), \
+                patch.dict(sys.modules, {"open_pin_probe": fake_probe}), \
+                patch.dict(os.environ, {"PDK_ROOT": "/nonexistent"}), \
+                patch("subprocess.run", side_effect=self.fake_run):
+            runpy.run_path(str(self.base / "trial.py"), run_name="__main__")
+
+    def assert_one_launch(self):
+        self.assertEqual(len(self.launches), 1, self.launches)
+        self.assertEqual(self.launches[0], (
+            [sys.executable, str(self.base / PROBE_SCRIPT), TRIAL_GROUP,
+             "--stream", f"{TRIAL_GROUP}.gds.gz", "--out",
+             "pin_geometry_probe.json", "--conn", "open_pin_probe.json"],
+            self.tdir,
+            {"capture_output": True, "text": True,
+             "env is os.environ": True}))
+
+    def test_both_paths_launch_the_probe_identically_from_the_trial_dir(self):
+        self.invoke()
+        self.assert_one_launch()
+        self.assertEqual(self.klt_verbs, ["place-and-route", "drc", "lvs"])
+        full = self.launches[0]
+        self.launches.clear()
+        self.invoke("--rerun-geometry")
+        self.assertEqual(self.klt_verbs, ["place-and-route", "drc", "lvs"])
+        self.assert_one_launch()
+        self.assertEqual(self.launches[0], full)
+        run = json.loads((self.tdir / "run.json").read_text())
+        self.assertEqual([c["step"] for c in run["commands"]].count(
+            "pin-geometry-probe"), 2)
+
+    def test_negative_control_mutated_launch_fails_the_shape_check(self):
+        # The shared launch with #826 undone (cwd=ROOT, absolute names) is
+        # still one launch the full flow runs; the shape check must
+        # reject it.
+        (self.base / "trial.py").write_text(rewrite_launch(
+            TRIAL_PY.read_text(), *PRE_826_LAUNCH_REWRITES))
+        self.invoke()
+        self.assertEqual(len(self.launches), 1)
+        with self.assertRaises(AssertionError):
+            self.assert_one_launch()
 
 
 if __name__ == "__main__":

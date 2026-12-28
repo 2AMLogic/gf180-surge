@@ -1,0 +1,8 @@
+{
+  "branch": "sxt028c-tap",
+  "build_dir_rel": "build-py311-sxt028c-tap",
+  "header_rel": "src/common/sxt028c_tap.h",
+  "tap_env_var": "SXT028C_TAP_DIR",
+  "render_tool": "tools/render_chorus_fixtures.py",
+  "build_dir_rel_note": "selected with ORACLE_BUILD_DIR_REL=build-py311-sxt028c-tap; a sibling of the vanilla build-py311 so the two never share object files"
+}

@@ -1,0 +1,301 @@
+{
+  "cross_build_baseline": {
+    "dir": "oracle/build/sxt565-render/chorus-base",
+    "engine_version_strings": [
+      "1.4.HEAD.58914e59c"
+    ],
+    "fixtures": {
+      "alienappears__seq-notes-coverage-v1": {
+        "dry": true,
+        "wet": true
+      },
+      "alienappears__seq-poly-8-v1": {
+        "dry": true,
+        "wet": true
+      },
+      "fmcombo__seq-notes-coverage-v1": {
+        "dry": true,
+        "wet": true
+      },
+      "fmcombo__seq-poly-8-v1": {
+        "dry": true,
+        "wet": true
+      },
+      "fmtwang2__seq-notes-coverage-v1": {
+        "dry": true,
+        "wet": true
+      },
+      "fmtwang2__seq-poly-8-v1": {
+        "dry": true,
+        "wet": true
+      }
+    },
+    "matched": "6/6",
+    "verdict": "PASS"
+  },
+  "engine_version_strings": [
+    "1.4.sxt028c-tap.dae1aee0"
+  ],
+  "fixtures": {
+    "alienappears__seq-notes-coverage-v1": {
+      "determinism_gate_fresh": true,
+      "engine_version_string": "1.4.sxt028c-tap.dae1aee0",
+      "match": true,
+      "taps_off": {
+        "dry": {
+          "bytes_match_committed": true,
+          "committed_sha256": "275324d79c9c464aa65037b59307f13dd1e648f73c720f81722be5de7c89eb76",
+          "fresh_on_disk_sha256": "275324d79c9c464aa65037b59307f13dd1e648f73c720f81722be5de7c89eb76",
+          "fresh_sidecar_sha256": "275324d79c9c464aa65037b59307f13dd1e648f73c720f81722be5de7c89eb76",
+          "sidecar_matches_committed": true
+        },
+        "wet": {
+          "bytes_match_committed": true,
+          "committed_sha256": "759895c4c0274d67f7e4d3d5d375af811b9191042782029f7c10e3dd045ce84e",
+          "fresh_on_disk_sha256": "759895c4c0274d67f7e4d3d5d375af811b9191042782029f7c10e3dd045ce84e",
+          "fresh_sidecar_sha256": "759895c4c0274d67f7e4d3d5d375af811b9191042782029f7c10e3dd045ce84e",
+          "sidecar_matches_committed": true
+        }
+      },
+      "taps_on": {
+        "dry": {
+          "bytes_match_committed": true,
+          "committed_sha256": "275324d79c9c464aa65037b59307f13dd1e648f73c720f81722be5de7c89eb76",
+          "fresh_on_disk_sha256": "275324d79c9c464aa65037b59307f13dd1e648f73c720f81722be5de7c89eb76",
+          "fresh_sidecar_sha256": "275324d79c9c464aa65037b59307f13dd1e648f73c720f81722be5de7c89eb76",
+          "sidecar_matches_committed": true
+        },
+        "wet": {
+          "bytes_match_committed": true,
+          "committed_sha256": "759895c4c0274d67f7e4d3d5d375af811b9191042782029f7c10e3dd045ce84e",
+          "fresh_on_disk_sha256": "759895c4c0274d67f7e4d3d5d375af811b9191042782029f7c10e3dd045ce84e",
+          "fresh_sidecar_sha256": "759895c4c0274d67f7e4d3d5d375af811b9191042782029f7c10e3dd045ce84e",
+          "sidecar_matches_committed": true
+        }
+      }
+    },
+    "alienappears__seq-poly-8-v1": {
+      "determinism_gate_fresh": true,
+      "engine_version_string": "1.4.sxt028c-tap.dae1aee0",
+      "match": true,
+      "taps_off": {
+        "dry": {
+          "bytes_match_committed": true,
+          "committed_sha256": "f65caef6aa37e750012ed3808ce4a332ab01024efab33feba4753fedd94e4e84",
+          "fresh_on_disk_sha256": "f65caef6aa37e750012ed3808ce4a332ab01024efab33feba4753fedd94e4e84",
+          "fresh_sidecar_sha256": "f65caef6aa37e750012ed3808ce4a332ab01024efab33feba4753fedd94e4e84",
+          "sidecar_matches_committed": true
+        },
+        "wet": {
+          "bytes_match_committed": true,
+          "committed_sha256": "2c82f61625dc51633214e9c09dd0baf70869aced76d4ca0d9fad1d62a8d0d55e",
+          "fresh_on_disk_sha256": "2c82f61625dc51633214e9c09dd0baf70869aced76d4ca0d9fad1d62a8d0d55e",
+          "fresh_sidecar_sha256": "2c82f61625dc51633214e9c09dd0baf70869aced76d4ca0d9fad1d62a8d0d55e",
+          "sidecar_matches_committed": true
+        }
+      },
+      "taps_on": {
+        "dry": {
+          "bytes_match_committed": true,
+          "committed_sha256": "f65caef6aa37e750012ed3808ce4a332ab01024efab33feba4753fedd94e4e84",
+          "fresh_on_disk_sha256": "f65caef6aa37e750012ed3808ce4a332ab01024efab33feba4753fedd94e4e84",
+          "fresh_sidecar_sha256": "f65caef6aa37e750012ed3808ce4a332ab01024efab33feba4753fedd94e4e84",
+          "sidecar_matches_committed": true
+        },
+        "wet": {
+          "bytes_match_committed": true,
+          "committed_sha256": "2c82f61625dc51633214e9c09dd0baf70869aced76d4ca0d9fad1d62a8d0d55e",
+          "fresh_on_disk_sha256": "2c82f61625dc51633214e9c09dd0baf70869aced76d4ca0d9fad1d62a8d0d55e",
+          "fresh_sidecar_sha256": "2c82f61625dc51633214e9c09dd0baf70869aced76d4ca0d9fad1d62a8d0d55e",
+          "sidecar_matches_committed": true
+        }
+      }
+    },
+    "fmcombo__seq-notes-coverage-v1": {
+      "determinism_gate_fresh": true,
+      "engine_version_string": "1.4.sxt028c-tap.dae1aee0",
+      "match": true,
+      "taps_off": {
+        "dry": {
+          "bytes_match_committed": true,
+          "committed_sha256": "2f02477e8697e72c327609d4446be811fabfab4af9c8300a86569f5479a7d420",
+          "fresh_on_disk_sha256": "2f02477e8697e72c327609d4446be811fabfab4af9c8300a86569f5479a7d420",
+          "fresh_sidecar_sha256": "2f02477e8697e72c327609d4446be811fabfab4af9c8300a86569f5479a7d420",
+          "sidecar_matches_committed": true
+        },
+        "wet": {
+          "bytes_match_committed": true,
+          "committed_sha256": "89d42e518eab60e28cac3e308dda7e3cce09e53d074264abb88f75fffbafe333",
+          "fresh_on_disk_sha256": "89d42e518eab60e28cac3e308dda7e3cce09e53d074264abb88f75fffbafe333",
+          "fresh_sidecar_sha256": "89d42e518eab60e28cac3e308dda7e3cce09e53d074264abb88f75fffbafe333",
+          "sidecar_matches_committed": true
+        }
+      },
+      "taps_on": {
+        "dry": {
+          "bytes_match_committed": true,
+          "committed_sha256": "2f02477e8697e72c327609d4446be811fabfab4af9c8300a86569f5479a7d420",
+          "fresh_on_disk_sha256": "2f02477e8697e72c327609d4446be811fabfab4af9c8300a86569f5479a7d420",
+          "fresh_sidecar_sha256": "2f02477e8697e72c327609d4446be811fabfab4af9c8300a86569f5479a7d420",
+          "sidecar_matches_committed": true
+        },
+        "wet": {
+          "bytes_match_committed": true,
+          "committed_sha256": "89d42e518eab60e28cac3e308dda7e3cce09e53d074264abb88f75fffbafe333",
+          "fresh_on_disk_sha256": "89d42e518eab60e28cac3e308dda7e3cce09e53d074264abb88f75fffbafe333",
+          "fresh_sidecar_sha256": "89d42e518eab60e28cac3e308dda7e3cce09e53d074264abb88f75fffbafe333",
+          "sidecar_matches_committed": true
+        }
+      }
+    },
+    "fmcombo__seq-poly-8-v1": {
+      "determinism_gate_fresh": true,
+      "engine_version_string": "1.4.sxt028c-tap.dae1aee0",
+      "match": true,
+      "taps_off": {
+        "dry": {
+          "bytes_match_committed": true,
+          "committed_sha256": "5405297df3f01786073cffc5f16f64d0fe19240d66ca028908a56743c2462a6b",
+          "fresh_on_disk_sha256": "5405297df3f01786073cffc5f16f64d0fe19240d66ca028908a56743c2462a6b",
+          "fresh_sidecar_sha256": "5405297df3f01786073cffc5f16f64d0fe19240d66ca028908a56743c2462a6b",
+          "sidecar_matches_committed": true
+        },
+        "wet": {
+          "bytes_match_committed": true,
+          "committed_sha256": "f1b6a0506c98444da021721f50adcac922120894e9b1ec67ee579d4269d77d83",
+          "fresh_on_disk_sha256": "f1b6a0506c98444da021721f50adcac922120894e9b1ec67ee579d4269d77d83",
+          "fresh_sidecar_sha256": "f1b6a0506c98444da021721f50adcac922120894e9b1ec67ee579d4269d77d83",
+          "sidecar_matches_committed": true
+        }
+      },
+      "taps_on": {
+        "dry": {
+          "bytes_match_committed": true,
+          "committed_sha256": "5405297df3f01786073cffc5f16f64d0fe19240d66ca028908a56743c2462a6b",
+          "fresh_on_disk_sha256": "5405297df3f01786073cffc5f16f64d0fe19240d66ca028908a56743c2462a6b",
+          "fresh_sidecar_sha256": "5405297df3f01786073cffc5f16f64d0fe19240d66ca028908a56743c2462a6b",
+          "sidecar_matches_committed": true
+        },
+        "wet": {
+          "bytes_match_committed": true,
+          "committed_sha256": "f1b6a0506c98444da021721f50adcac922120894e9b1ec67ee579d4269d77d83",
+          "fresh_on_disk_sha256": "f1b6a0506c98444da021721f50adcac922120894e9b1ec67ee579d4269d77d83",
+          "fresh_sidecar_sha256": "f1b6a0506c98444da021721f50adcac922120894e9b1ec67ee579d4269d77d83",
+          "sidecar_matches_committed": true
+        }
+      }
+    },
+    "fmtwang2__seq-notes-coverage-v1": {
+      "determinism_gate_fresh": true,
+      "engine_version_string": "1.4.sxt028c-tap.dae1aee0",
+      "match": true,
+      "taps_off": {
+        "dry": {
+          "bytes_match_committed": true,
+          "committed_sha256": "12fbca1b65e3733aa9f8caab4d748a5d62efaa2fc69c161a17ea59081934cbe7",
+          "fresh_on_disk_sha256": "12fbca1b65e3733aa9f8caab4d748a5d62efaa2fc69c161a17ea59081934cbe7",
+          "fresh_sidecar_sha256": "12fbca1b65e3733aa9f8caab4d748a5d62efaa2fc69c161a17ea59081934cbe7",
+          "sidecar_matches_committed": true
+        },
+        "wet": {
+          "bytes_match_committed": true,
+          "committed_sha256": "dea2a3350ba0a34ef3de88ac90c7a7572663620249ede962583d625f7b3fac8d",
+          "fresh_on_disk_sha256": "dea2a3350ba0a34ef3de88ac90c7a7572663620249ede962583d625f7b3fac8d",
+          "fresh_sidecar_sha256": "dea2a3350ba0a34ef3de88ac90c7a7572663620249ede962583d625f7b3fac8d",
+          "sidecar_matches_committed": true
+        }
+      },
+      "taps_on": {
+        "dry": {
+          "bytes_match_committed": true,
+          "committed_sha256": "12fbca1b65e3733aa9f8caab4d748a5d62efaa2fc69c161a17ea59081934cbe7",
+          "fresh_on_disk_sha256": "12fbca1b65e3733aa9f8caab4d748a5d62efaa2fc69c161a17ea59081934cbe7",
+          "fresh_sidecar_sha256": "12fbca1b65e3733aa9f8caab4d748a5d62efaa2fc69c161a17ea59081934cbe7",
+          "sidecar_matches_committed": true
+        },
+        "wet": {
+          "bytes_match_committed": true,
+          "committed_sha256": "dea2a3350ba0a34ef3de88ac90c7a7572663620249ede962583d625f7b3fac8d",
+          "fresh_on_disk_sha256": "dea2a3350ba0a34ef3de88ac90c7a7572663620249ede962583d625f7b3fac8d",
+          "fresh_sidecar_sha256": "dea2a3350ba0a34ef3de88ac90c7a7572663620249ede962583d625f7b3fac8d",
+          "sidecar_matches_committed": true
+        }
+      }
+    },
+    "fmtwang2__seq-poly-8-v1": {
+      "determinism_gate_fresh": true,
+      "engine_version_string": "1.4.sxt028c-tap.dae1aee0",
+      "match": true,
+      "taps_off": {
+        "dry": {
+          "bytes_match_committed": true,
+          "committed_sha256": "3e579fbb7e61d0f9e3ada20024052e8a9c8bdc23a4636821441d5b85a80cf59f",
+          "fresh_on_disk_sha256": "3e579fbb7e61d0f9e3ada20024052e8a9c8bdc23a4636821441d5b85a80cf59f",
+          "fresh_sidecar_sha256": "3e579fbb7e61d0f9e3ada20024052e8a9c8bdc23a4636821441d5b85a80cf59f",
+          "sidecar_matches_committed": true
+        },
+        "wet": {
+          "bytes_match_committed": true,
+          "committed_sha256": "2bfc8311ce6db199eeea36c29c4b332a88229b5448256a05cdc9e58da0d3d1c1",
+          "fresh_on_disk_sha256": "2bfc8311ce6db199eeea36c29c4b332a88229b5448256a05cdc9e58da0d3d1c1",
+          "fresh_sidecar_sha256": "2bfc8311ce6db199eeea36c29c4b332a88229b5448256a05cdc9e58da0d3d1c1",
+          "sidecar_matches_committed": true
+        }
+      },
+      "taps_on": {
+        "dry": {
+          "bytes_match_committed": true,
+          "committed_sha256": "3e579fbb7e61d0f9e3ada20024052e8a9c8bdc23a4636821441d5b85a80cf59f",
+          "fresh_on_disk_sha256": "3e579fbb7e61d0f9e3ada20024052e8a9c8bdc23a4636821441d5b85a80cf59f",
+          "fresh_sidecar_sha256": "3e579fbb7e61d0f9e3ada20024052e8a9c8bdc23a4636821441d5b85a80cf59f",
+          "sidecar_matches_committed": true
+        },
+        "wet": {
+          "bytes_match_committed": true,
+          "committed_sha256": "2bfc8311ce6db199eeea36c29c4b332a88229b5448256a05cdc9e58da0d3d1c1",
+          "fresh_on_disk_sha256": "2bfc8311ce6db199eeea36c29c4b332a88229b5448256a05cdc9e58da0d3d1c1",
+          "fresh_sidecar_sha256": "2bfc8311ce6db199eeea36c29c4b332a88229b5448256a05cdc9e58da0d3d1c1",
+          "sidecar_matches_committed": true
+        }
+      }
+    }
+  },
+  "gate_definition": {
+    "file": "oracle/sxt565_equivalence_gate.py",
+    "rule": "taps-on and taps-off fresh renders must reproduce the committed wet and dry WAV sha256 values recomputed from the bytes on disk; the fresh 3x determinism gate must hold; with --baseline-dir the vanilla prebuilt must reproduce them too",
+    "sha256": "713d7e2a25562f196e5c3bc4c6526ed9a5255b030acb34ac39f12bd8934dc00b"
+  },
+  "inputs": {
+    "committed_dir": "reports/SXT-028c/fixtures",
+    "fresh_dir": "oracle/build/sxt565-render/chorus-on",
+    "taps_off_dir": "oracle/build/sxt565-render/chorus-off"
+  },
+  "leg": "chorus",
+  "matched": "6/6",
+  "mismatched": [],
+  "negative_controls": [
+    {
+      "detected": true,
+      "expected": "wet bytes no longer match the committed sha256 although the sidecar still claims it",
+      "id": "NC-C1-wet-wav-one-bit-flipped"
+    },
+    {
+      "detected": true,
+      "expected": "the sidecar claim disagrees with the committed hash and is reported so (bytes still match)",
+      "id": "NC-C2-sidecar-wrong-hash-right-bytes"
+    }
+  ],
+  "negative_controls_all_detected": true,
+  "schema_version": 2,
+  "tap_streams": {
+    "chorus_ctrl.bin": {
+      "bytes": 2559600,
+      "sha256": "5abafcc29f14678b5d964fb7a59d3f894c7818b90872075b8f276f7ac5e9b61f"
+    },
+    "chorus_time.bin": {
+      "bytes": 45504000,
+      "sha256": "ee835bc8817dece7ad2145d9ab95756a3313c1632758bb38baf0190bbc2400a5"
+    }
+  },
+  "verdict": "PASS"
+}

@@ -13,6 +13,10 @@ is *not* part of this repository; only pins, harness scripts, and evidence are.
 | `oracle_common.py` | Shared harness helpers (pinned-python re-exec, engine env, blob SHA-1 verification, WAV writer). |
 | `run_load_report.py` | Loads all 3,561 census entries into the pinned engine at 48 kHz; writes `reports/sxt-010/load-report.csv` and `load-summary.json`. |
 | `capture_first_note.py` | Renders one note of a simple factory preset through the real engine; writes `reports/sxt-010/first-capture/`. |
+| `sxt028a-tap/`, `sxt028c-tap/` | The DR-0006 / DR-0007 tap instrumentation as **original generator scripts** (rebuilt under #565): `apply_tap_patch.py` patches a clean pinned checkout on a single-commit branch; `build.sh` / `build.json` rebuild it. |
+| `build_tap_oracle.sh` | Builds one tap oracle from pin + generator (SXT-307 method: Release, `-j2`, private sysroot, nothing host-wide). |
+| `tap_oracle_provenance.py`, `package_tap_prebuilt.py`, `fetch_tap_prebuilt.sh` | Record a tap build's identity, package its compiled output as a private prebuilt overlay, and install that overlay from the fleet artifact broker. |
+| `sxt565_equivalence_gate.py` | The #565 equivalence gate: a rebuilt tap oracle against the committed tap evidence, with its negative controls. |
 
 ## Reproduce
 
@@ -97,6 +101,77 @@ distributed; the patch and tree live on the oracle host and only hashes are
 recorded (`reports/SXT-307/artifacts/tap-build-provenance.json`).
 `tools/render_lp24_tap_reference.py` needs `ORACLE_TAP_SURGEPY_DIR`,
 `ORACLE_BASE_SURGEPY_DIR` and `ORACLE_SURGE_DIR` and refuses (exit 3) without them.
+
+### Rebuilt tap oracles: `sxt028a-tap` and `sxt028c-tap` (#565, DR-0006)
+
+The original DR-0006 (AW-49 Galactic) and DR-0007 (Chorus) tap builds existed
+only in a departed maintainer's checkout. Under #565 they are re-derived from
+the reachable pin as **original generator scripts** and rebuilt; the evidence
+record is `reports/SXT-565/EVIDENCE.md`. Licence route: only an original
+script (Apache-2.0) is committed. It writes an original tap header and
+inserts original call lines located by short functional anchors; built into
+the engine they become part of the GPL-3.0-or-later work, which Apache-2.0
+permits. No other Surge code is committed.
+
+```sh
+# 1. Rebuild from pin + generator (external checkout; GPL; never in this repo)
+git clone --recurse-submodules https://github.com/surge-synthesizer/surge oracle/build/surge
+git -C oracle/build/surge checkout 58914e59c608ed4384ba6002e44c3465c58b2e71
+git -C oracle/build/surge submodule update --init --recursive
+oracle/fetch-and-build.sh --verify-only                 # pin + submodule gate
+python3 oracle/sxt028a-tap/apply_tap_patch.py --commit  # --engine-dir / $ORACLE_SURGE_DIR
+export ORACLE_SURGE_DIR="$PWD/oracle/build/surge" ORACLE_PYTHON=<CPython 3.11 with numpy 1.26.4>
+export ORACLE_SYSROOT=<private dpkg -x sysroot with the X11/ALSA/curl -dev headers>
+oracle/sxt028a-tap/build.sh        # -> <engine>/build-py311-aw49, version 1.4.sxt028a-tap.<commit>
+# (the same with oracle/sxt028c-tap/; -> build-py311-sxt028c-tap)
+
+# 2. Use the private prebuilt overlay instead of building (broker, never public)
+ORACLE_PREBUILT_URL=<private store> oracle/fetch-and-build.sh --prebuilt   # vanilla root first
+oracle/fetch_tap_prebuilt.sh sxt028a-tap            # -> build-py311-aw49
+oracle/fetch_tap_prebuilt.sh sxt028c-tap            # -> build-py311-sxt028c-tap (the #94 Chorus re-render build)
+# both verified by archive sha256, member list, unpacked module digest, BUILDINFO, the
+# engine's own version string and 48 kHz; a refused overlay is removed again (#305)
+
+# 3. The equivalence gate and its negative controls
+python3 oracle/sxt565_equivalence_gate.py aw49   --fresh-dir <tapped render dir> --out <json>
+python3 oracle/sxt565_equivalence_gate.py chorus --fresh-dir <taps-on> --taps-off-dir <taps-off> --out <json>
+```
+
+- The generator refuses any tree that is not exactly at the pin with a clean
+  working tree, requires every anchor to occur exactly once, and verifies
+  that the resulting branch is one commit whose diff touches only the tap
+  header and the instrumented files. The tap is enabled only when
+  `SXT028A_TAP_DIR` / `SXT028C_TAP_DIR` names a directory.
+- The prebuilts are pinned in `oracle/manifest.json` under
+  `prebuilt_tap.<variant>.linux-x86_64`: artifact name (the tap commit),
+  sha256, size and the broker `artifact:` URI held in
+  `manifests/artifacts/surge-oracle-tap-prebuilt-<variant>.manifest.json`.
+  The overlay adds the tap build directory to the vanilla install root; it
+  never replaces the vanilla `build-py311/` or `resources/`, and the baseline
+  pin and drift gate of `fetch-and-build.sh` are untouched. Selection is
+  explicit by variant (`tools/render_aw49_reference.py` selects
+  `build-py311-aw49` by default; nothing selects `build-py311-sxt028c-tap`
+  by default — `tools/render_chorus_fixtures.py` and every other tool take
+  `ORACLE_BUILD_DIR_REL=build-py311-sxt028c-tap`).
+- `fetch_tap_prebuilt.sh` fails closed, exit 2, and a refusal holds: before
+  unpacking it checks the archive sha256 against the manifest (a mismatch
+  deletes the download) and the member list against exactly the two files;
+  before the engine is loaded it checks the unpacked module's sha256 against
+  the manifest's `surgepy_sha256` and the shipped `BUILDINFO-<variant>.json`
+  against the manifest's `engine_commit` / `tap_branch_commit` /
+  `tap_version_string` / `surgepy_sha256`; through the engine it checks the
+  version string, the load origin and 48 kHz. Any refusal after unpacking
+  has begun removes the overlay, so a baseline-only or wrong-tap build is
+  never left under the build directory a later `ORACLE_BUILD_DIR_REL` would
+  load; a second install refuses to overwrite. The refusals are exercised
+  hermetically by `tests/test_sxt305.py` and were demonstrated live on a
+  fresh dispatch worker (`reports/SXT-305/EVIDENCE.md`, which also records
+  the pre-#305 behaviour this replaced).
+- A rebuilt oracle is not the oracle of record for any re-grade until
+  DR-0006's amendment is ratified (#888); see `reports/SXT-565/EVIDENCE.md`
+  for the gate result and what it does not establish. Availability of the
+  `sxt028c-tap` overlay to a fresh worker is recorded separately in
+  `reports/SXT-305/EVIDENCE.md`; that record establishes availability only.
 
 ## Semantics pinned by this oracle
 
