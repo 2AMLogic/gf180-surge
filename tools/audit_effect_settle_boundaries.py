@@ -1710,7 +1710,7 @@ def audit_row(runner, carrier, work_root, oracle, surgepy=None,
     # --- E (#372): effect-input-only observation, recorded beside A/B -----
     row["E_effect_input_observation"] = observe_effect_input(
         carrier, oracle, tap_bundle, runner=runner, sidecar=sidecar,
-        a0=row["A0_repeatability"])
+        a0=row["A0_repeatability"], sidecar_sha256=row["fixture"]["sidecar_sha256"])
     row["status"] = vstat
     row["coverage"] = ("A,B,C" if ab_status == "MEASURED" else "C only")
     if row["D_settle_tracking"]["status"] == "MEASURED":
@@ -1904,8 +1904,9 @@ def escalation(vstat, baseline, c, declared, src=None):
 #      and every one of them is mandatory. Every observation's build identity
 #      (engine pin, manifest submodule digest, tap patch sha256) must equal
 #      the oracle's BUILDINFO tap identity and be equal across settle
-#      lengths; the neutrality record must carry that same build identity
-#      and the same environment as the observations.
+#      lengths. Every observation and the neutrality record must identify the
+#      row's carrier, sequence and SHA-256 of the exact fixture sidecar bytes,
+#      and name the same build and environment.
 #   1. "repeatable" is THIS audit's own A0 leg on the tap-capable oracle that
 #      ran it (never a bundle field), and is only accepted for a capture whose
 #      environment (platform, machine) equals the host that measured A0;
@@ -1921,21 +1922,18 @@ def escalation(vstat, baseline, c, declared, src=None):
 #      else NO_VERDICT "INPUT_DIFFERS" (the synth confound survives; the
 #      native signal path is NOT altered to force equality -- controlled
 #      replay would be a separately identified diagnostic).
-#   4. with identical inputs: identical audio+tail OUTPUT hashes and no
-#      processing call during the settle -> ZERO (effect did not advance);
-#      identical outputs although it processed silence -> ZERO_OUTPUT_ONLY
-#      (output invariance only, not every internal state variable);
-#      different outputs while it processed the settle -> NONZERO (the
-#      effect advances; the boundary is the settle length); different outputs
-#      without any settle processing -> NO_VERDICT (contradictory record).
-#   5. the settle lengths must include the early (2) and the fixture (375)
-#      settle, so A_early's early-convergence case is distinguishable from
-#      absence of advancement; otherwise NOT_MEASURED.
+#   4. with identical graded inputs, declare zero only on matching graded
+#      outputs including a measured zero-settle run (ZERO_OUTPUT_ONLY).
+#      Process-call flags do not observe control/init state. If graded
+#      outputs differ after processing silence, use the fixture settle
+#      (NONZERO) unless zero itself also reproduces the fixture output.
+#   5. missing the early (2) or fixture (375) settle -> NOT_MEASURED.
+#      Agreement at positive settles alone leaves zero at NO_VERDICT.
 #   6. per-instance: every expected instance of the leaf's effect (e.g. both
 #      Delay slots of `metallic`) is inferred separately; the row is only
 #      MEASURED when every instance is RESOLVED.
 
-TAP_SCHEMA = "sxt372-effect-tap-v1"
+TAP_SCHEMA = "sxt372-effect-tap-v2"
 TAP_PHASES = ("init", "settle", "audio", "tail")
 E_REQUIRED_SETTLES = (EARLY_SETTLE_BLOCKS, SETTLE_BLOCKS_FIXTURE)
 TAP_CHANNELS = 2
@@ -1944,8 +1942,10 @@ TAP_CHANNELS = 2
 # channel-major (L block then R block). A bit-silent block is all-zero bytes.
 TAP_SILENT_BLOCK_SHA256 = hashlib.sha256(
     bytes(BLOCK * TAP_CHANNELS * 4)).hexdigest()
-# Surge XT FX slot numbering (16 slots) -> chain group, its scene, and the
-# processing position of each slot inside its group.
+# At ENGINE_PIN, src/common/SurgeStorage.h (fxslot_positions) defines the
+# indices, and src/common/SurgeSynthesizer.cpp (SurgeSynthesizer::process)
+# defines group order. Sends are parallel: their position indexes a send.
+# DR-0022 records the sources for this mapping of the index convention.
 FX_SLOT_GROUPS = {"ains": ("A", (0, 1, 8, 9)),
                   "bins": ("B", (2, 3, 10, 11)),
                   "sends": ("global", (4, 5, 12, 13)),
@@ -1958,7 +1958,7 @@ LEAF_TAP_EFFECT = {"SXT-023 (fx:Delay)": "delay",
                    "SXT-028f (fx:Reverb 2)": "reverb2",
                    "SXT-028e-sse (fx:Distortion, SSE models)": "distortion"}
 TAP_EXPECT_KEYS = ("settle_blocks", "slot", "scene", "chain_position",
-                   "effect_type", "channels", "audio_blocks", "tail_blocks")
+                   "effect_type", "channels", "audio_blocks", "tail_blocks", "capture")
 TAP_BUILD_KEYS = ("engine_commit", "submodules_sha256", "patch_sha256")
 # Bundle fields this audit derives itself and refuses to take on trust.
 TAP_SELF_ATTESTED = ("expect", "repeatable")
@@ -2095,7 +2095,13 @@ def _check_env(env, what):
                            % what)
 
 
-def validate_tap_neutrality(n, tap_identity):
+def _check_capture(record, expected, what):
+    if record.get("capture") != expected:
+        raise AuditRefused("%s capture %r differs from audit row %r"
+                           % (what, record.get("capture"), expected))
+
+
+def validate_tap_neutrality(n, tap_identity, capture):
     """Both neutrality comparisons must be bit-identical in ONE environment
     and ONE build: tap-on vs tap-off in the patched build, and patched-off
     vs unpatched. The record must name the build (the oracle's tap identity)
@@ -2107,6 +2113,7 @@ def validate_tap_neutrality(n, tap_identity):
     for k in keys[:4]:
         if not _is_sha(n[k]):
             raise AuditRefused("neutrality %s is not a sha256" % k)
+    _check_capture(n, capture, "neutrality record")
     _check_env(n["environment"], "neutrality record")
     _check_build(n["build"], tap_identity, "neutrality record")
     if n["tap_on_sha256"] != n["tap_off_sha256"]:
@@ -2114,7 +2121,8 @@ def validate_tap_neutrality(n, tap_identity):
     if n["patched_off_sha256"] != n["unpatched_sha256"]:
         raise AuditRefused("neutrality FAILED: patched-off differs from "
                            "unpatched")
-    return {"status": "PASS", "environment": dict(n["environment"]),
+    return {"status": "PASS", "capture": dict(capture),
+            "environment": dict(n["environment"]),
             "build": {k: n["build"][k] for k in TAP_BUILD_KEYS},
             "sha256": n["tap_on_sha256"]}
 
@@ -2131,6 +2139,7 @@ def validate_tap_observation(obs, expect, tap_identity):
                            "counts are mandatory)" % missing)
     if not isinstance(obs, dict) or obs.get("schema") != TAP_SCHEMA:
         raise AuditRefused("tap record is not schema %s" % TAP_SCHEMA)
+    _check_capture(obs, expect["capture"], "tap record")
     b = obs.get("build") or {}
     _check_build(b, tap_identity, "tap build")
     if b.get("sample_rate") != SR:
@@ -2220,6 +2229,9 @@ def infer_effect_boundary(observations, repeatable, neutrality):
                           % missing}
     ref = observations[SETTLE_BLOCKS_FIXTURE]
     for n, o in sorted(observations.items()):
+        if o["capture"] != neutrality["capture"]:
+            return nv("settle %d: observation capture differs from the "
+                      "neutrality record's carrier, sequence or sidecar" % n)
         if {k: o["build"].get(k) for k in TAP_BUILD_KEYS} \
                 != neutrality.get("build"):
             return nv("settle %d: observation build identity differs from "
@@ -2240,24 +2252,25 @@ def infer_effect_boundary(observations, repeatable, neutrality):
                           "unidentifiable by this method (native path not "
                           "altered to force equality)"
                           % (w, n, SETTLE_BLOCKS_FIXTURE))
-    outs_same = all(_window(o, w, "out_sha256") == _window(ref, w,
-                                                           "out_sha256")
-                    for o in observations.values() for w in GRADED_WINDOWS)
+    matching_settles = {
+        n for n, obs in observations.items()
+        if all(_window(obs, w, "out_sha256") == _window(ref, w, "out_sha256")
+               for w in GRADED_WINDOWS)
+    }
     processed = any(r["processed"] for o in observations.values()
                     for r in o["blocks"] if r["phase"] == "settle")
-    if outs_same and not processed:
-        return {"status": "RESOLVED", "boundary": "ZERO",
-                "declared_preroll_blocks": 0, "scope": "state",
-                "reason": "effect input identical (audio and tail), no "
-                          "processing call during the settle: the effect "
-                          "starts the audio in its init state"}
-    if outs_same:
+    if matching_settles == observations.keys():
+        if 0 not in observations:
+            return nv("graded outputs agree at observed positive settles, "
+                      "but the zero-settle output was not measured")
         return {"status": "RESOLVED", "boundary": "ZERO_OUTPUT_ONLY",
                 "declared_preroll_blocks": 0, "scope": "output",
-                "reason": "effect processed the silent settle but the "
-                          "wet output is identical for every settle: "
-                          "output invariance only, not every internal "
-                          "state variable"}
+                "settle_processing_observed": processed,
+                "reason": "identical effect input and output over audio and "
+                          "tail at every observed settle, including zero"}
+    if 0 in matching_settles:
+        return nv("zero matches the fixture output but another measured "
+                  "settle differs")
     if processed:
         return {"status": "RESOLVED", "boundary": "NONZERO",
                 "declared_preroll_blocks": SETTLE_BLOCKS_FIXTURE,
@@ -2281,7 +2294,8 @@ def a0_repeatable(a0):
 
 
 def observe_effect_input(carrier, oracle, bundle=None, runner=None,
-                         sidecar=None, a0=None, host_env=None):
+                         sidecar=None, a0=None, host_env=None,
+                         sidecar_sha256=None):
     """Adapter: leg E for one carrier row. Never alters the A0/A/A_early/B
     decision; it is recorded beside it.
 
@@ -2310,6 +2324,10 @@ def observe_effect_input(carrier, oracle, bundle=None, runner=None,
             raise AuditRefused("no audit inventory (runner + committed "
                                "fixture sidecar) to derive the expected "
                                "instance identity and block counts from")
+        if not _is_sha(sidecar_sha256):
+            raise AuditRefused("audit row lacks a valid fixture sidecar sha256")
+        capture = {"carrier": carrier["slug"], "sequence": carrier["seq"],
+                   "sidecar_sha256": sidecar_sha256}
         insts = expected_tap_instances(runner, carrier, sidecar)
         blocks = expected_tap_blocks(sidecar)
         if not isinstance(bundle, dict):
@@ -2318,7 +2336,7 @@ def observe_effect_input(carrier, oracle, bundle=None, runner=None,
             if k in bundle:
                 raise AuditRefused("bundle self-attests %r; this audit "
                                    "derives it and does not accept it" % k)
-        neutrality = validate_tap_neutrality(bundle.get("neutrality"), tap)
+        neutrality = validate_tap_neutrality(bundle.get("neutrality"), tap, capture)
         got = bundle.get("instances")
         if not isinstance(got, dict):
             raise AuditRefused("bundle has no per-instance observations")
@@ -2331,7 +2349,7 @@ def observe_effect_input(carrier, oracle, bundle=None, runner=None,
         for i in insts:
             per = {}
             for n, rec in (got[str(i["slot"])] or {}).items():
-                ex = dict(i, settle_blocks=int(n), **blocks)
+                ex = dict(i, settle_blocks=int(n), capture=capture, **blocks)
                 per[int(n)] = validate_tap_observation(rec, ex, tap)
             obs[i["slot"]] = per
     except (AuditRefused, KeyError, TypeError, ValueError,

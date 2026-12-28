@@ -718,6 +718,10 @@ BUILD = {"engine_commit": aud.ENGINE_PIN, "patch_sha256": PATCH,
          "submodules_sha256": SUBM}
 
 
+CAPTURE = {"carrier": "dexie", "sequence": "seq-notes-coverage-v1",
+           "sidecar_sha256": _h("synthetic fixture bytes")}
+
+
 def _obs(settle, audio_in="a", audio_out="b", processed=False,
          silent=True, tail_out="t", tail_in=None, n_audio=3, n_tail=2,
          slot=0, **over):
@@ -742,7 +746,7 @@ def _obs(settle, audio_in="a", audio_out="b", processed=False,
         b["block"] = i
     rec = {"schema": aud.TAP_SCHEMA,
            "build": dict(BUILD, sample_rate=48000, tap_enabled=True),
-           "environment": dict(ENV),
+           "environment": dict(ENV), "capture": dict(CAPTURE),
            "instance": {"slot": slot, "scene": sid[1], "effect_type": "delay",
                         "channels": 2, "chain_position": sid[2]},
            "blocks": blocks}
@@ -751,10 +755,10 @@ def _obs(settle, audio_in="a", audio_out="b", processed=False,
 
 
 EXP = {"slot": 0, "scene": "A", "chain_position": 0, "effect_type": "delay",
-       "channels": 2, "audio_blocks": 3, "tail_blocks": 2}
+       "channels": 2, "audio_blocks": 3, "tail_blocks": 2, "capture": CAPTURE}
 NEUTRAL = {"tap_on_sha256": _h("1"), "tap_off_sha256": _h("1"),
            "patched_off_sha256": _h("2"), "unpatched_sha256": _h("2"),
-           "environment": dict(ENV), "build": dict(BUILD)}
+           "environment": dict(ENV), "build": dict(BUILD), "capture": CAPTURE}
 
 
 def _v(o, n):
@@ -762,23 +766,50 @@ def _v(o, n):
 
 
 def _validated(**kw):
-    return {n: _v(_obs(n, **kw), n) for n in (2, 375)}
+    return {n: _v(_obs(n, **kw), n) for n in (0, 2, 375)}
 
 
 def _neutral():
-    return aud.validate_tap_neutrality(NEUTRAL, TAP)
+    return aud.validate_tap_neutrality(NEUTRAL, TAP, CAPTURE)
 
 
-def test_leg_e_zero_boundary_when_effect_not_advanced():
-    r = aud.infer_effect_boundary(_validated(), True, _neutral())
-    assert (r["status"], r["boundary"], r["declared_preroll_blocks"]) == \
-        ("RESOLVED", "ZERO", 0)
+@pytest.mark.parametrize("processed", [False, True])
+def test_leg_e_zero_boundary_is_limited_to_observed_output(processed):
+    r = aud.infer_effect_boundary(_validated(processed=processed), True, _neutral())
+    assert (r["status"], r["boundary"], r["declared_preroll_blocks"],
+            r["scope"]) == ("RESOLVED", "ZERO_OUTPUT_ONLY", 0, "output")
+    assert r["settle_processing_observed"] is processed
 
 
-def test_leg_e_processed_silence_with_same_output_is_output_only():
-    r = aud.infer_effect_boundary(_validated(processed=True), True,
-                                  _neutral())
-    assert r["boundary"] == "ZERO_OUTPUT_ONLY" and r["scope"] == "output"
+@pytest.mark.parametrize("processed", [False, True])
+def test_positive_settles_alone_cannot_establish_zero(processed):
+    obs = _validated(processed=processed)
+    del obs[0]
+    r = aud.infer_effect_boundary(obs, True, _neutral())
+    assert r["status"] == "NO_VERDICT" and r["declared_preroll_blocks"] is None
+    assert "zero-settle" in r["reason"]
+
+
+def test_early_convergence_with_different_zero_settle_tail():
+    obs = _validated(processed=True)
+    obs[0] = _v(_obs(0, tail_out="before convergence"), 0)
+    r = aud.infer_effect_boundary(obs, True, _neutral())
+    assert (r["boundary"], r["declared_preroll_blocks"]) == ("NONZERO", 375)
+
+
+def test_zero_settle_input_must_match_even_if_outputs_agree():
+    obs = _validated()
+    obs[0] = _v(_obs(0, tail_in="different release"), 0)
+    r = aud.infer_effect_boundary(obs, True, _neutral())
+    assert r["status"] == "NO_VERDICT" and r["declared_preroll_blocks"] is None
+    assert "INPUT_DIFFERS" in r["reason"]
+
+
+def test_zero_and_fixture_match_but_another_settle_differs():
+    obs = _validated(processed=True)
+    obs[2] = _v(_obs(2, processed=True, audio_out="transient"), 2)
+    r = aud.infer_effect_boundary(obs, True, _neutral())
+    assert r["status"] == "NO_VERDICT" and r["declared_preroll_blocks"] is None
 
 
 def test_leg_e_nonzero_when_output_differs_with_identical_input():
@@ -854,14 +885,14 @@ def test_leg_e_refuses_without_a0_or_neutrality(rep, neu):
     {"build": {k: v for k, v in BUILD.items() if k != "engine_commit"}}])
 def test_neutrality_failures_are_refused(bad):
     with pytest.raises(aud.AuditRefused):
-        aud.validate_tap_neutrality(dict(NEUTRAL, **bad), TAP)
+        aud.validate_tap_neutrality(dict(NEUTRAL, **bad), TAP, CAPTURE)
 
 
 def test_neutrality_without_build_is_refused():
     n = dict(NEUTRAL)
     del n["build"]
     with pytest.raises(aud.AuditRefused):
-        aud.validate_tap_neutrality(n, TAP)
+        aud.validate_tap_neutrality(n, TAP, CAPTURE)
 
 
 def _mut(f):
@@ -993,24 +1024,26 @@ def test_observe_without_tap_is_blocked_never_pass():
     assert r["status"] == "NOT_RUN"
 
 
-def _bundle(slots=(0,), **kw):
-    b = {"neutrality": NEUTRAL,
-         "instances": {str(s): {"2": _obs(2, slot=s), "375": _obs(375,
-                                                                  slot=s)}
-                       for s in slots}}
+def _bundle(slots=(0,), capture=CAPTURE, **kw):
+    b = {"neutrality": dict(NEUTRAL, capture=dict(capture)),
+         "instances": {
+             str(s): {str(n): _obs(n, slot=s, capture=dict(capture))
+                      for n in (0, 2, 375)}
+             for s in slots}}
     b.update(kw)
     return b
 
 
 def _observe(bundle, carrier=CARRIER, a0=A0_OK, env=ENV, sidecar=SMALL_SC):
-    return aud.observe_effect_input(carrier, TAP_ORACLE, bundle, runner=FX,
-                                    sidecar=sidecar, a0=a0, host_env=env)
+    return aud.observe_effect_input(
+        carrier, TAP_ORACLE, bundle, runner=FX, sidecar=sidecar,
+        sidecar_sha256=CAPTURE["sidecar_sha256"], a0=a0, host_env=env)
 
 
 def test_observe_valid_bundle_is_measured_and_refusals_are_no_verdict():
     r = _observe(_bundle())
     assert r["status"] == "MEASURED"
-    assert r["inference"]["per_instance"]["0"]["boundary"] == "ZERO"
+    assert r["inference"]["per_instance"]["0"]["boundary"] == "ZERO_OUTPUT_ONLY"
     assert "not a repeatability measurement of the tap capture" in \
         r["repeatability_source"]
     bad = _bundle(neutrality=dict(NEUTRAL, tap_off_sha256=_h("9")))
@@ -1042,11 +1075,90 @@ def test_observe_refuses_self_attested_expectation_and_wrong_slot():
 
 
 def test_observe_requires_every_instance_of_the_inventory():
-    r = _observe(_bundle(slots=(0,)), carrier=METALLIC)
+    capture = dict(CAPTURE, carrier=METALLIC["slug"])
+    r = _observe(_bundle(slots=(0,), capture=capture), carrier=METALLIC)
     assert r["status"] == "NO_VERDICT" and "missing or extra" in r["reason"]
-    r = _observe(_bundle(slots=(0, 4)), carrier=METALLIC)
+    r = _observe(_bundle(slots=(0, 4), capture=capture), carrier=METALLIC)
     assert r["status"] == "MEASURED"
     assert sorted(r["inference"]["per_instance"]) == ["0", "4"]
+
+
+@pytest.mark.parametrize("field,value", [
+    ("carrier", "dexie"), ("sequence", "seq-poly-8-v1"),
+    ("sidecar_sha256", _h("another sidecar")),
+])
+def test_one_settle_of_second_instance_from_another_capture_is_refused(field, value):
+    b = _bundle(slots=(0, 4), capture=dict(CAPTURE, carrier="metallic"))
+    b["instances"]["4"]["2"]["capture"][field] = value
+    r = _observe(b, carrier=METALLIC)
+    assert r["status"] == "NO_VERDICT" and "tap record capture" in r["reason"]
+
+
+@pytest.mark.parametrize("source", ["neutrality", "observation"])
+def test_capture_identity_is_required(source):
+    b = _bundle()
+    record = b["neutrality"] if source == "neutrality" else b["instances"]["0"]["0"]
+    del record["capture"]
+    r = _observe(b)
+    assert r["status"] == "NO_VERDICT" and "capture" in r["reason"]
+
+
+def test_infer_refuses_individually_validated_captures_from_different_rows():
+    obs = _validated()
+    other = dict(CAPTURE, sequence="seq-poly-8-v1")
+    obs[2] = aud.validate_tap_observation(
+        _obs(2, capture=other), dict(EXP, capture=other, settle_blocks=2), TAP)
+    r = aud.infer_effect_boundary(obs, True, _neutral())
+    assert r["status"] == "NO_VERDICT" and "capture" in r["reason"]
+
+
+def test_audit_row_refuses_mystical_capture_on_same_layout_moire1_row(monkeypatch):
+    runner = "run_reverb2_model.py"
+    seq = "seq-notes-coverage-v1"
+    carriers = {c["slug"]: c for c in aud.RUNNERS[runner]["carriers"]
+                if c["seq"] == seq}
+    captures = {}
+    for slug in ("moire1", "mystical"):
+        path = os.path.join(REPO, aud.RUNNERS[runner]["report"], "fixtures",
+                            f"{slug}__{seq}.json")
+        captures[slug] = {"carrier": slug, "sequence": seq,
+                          "sidecar_sha256": aud.sha256_file(path)}
+    moire = _fixture(runner, carriers["moire1"])
+    mystical = _fixture(runner, carriers["mystical"])
+    assert moire["reverb2_slots"] == mystical["reverb2_slots"] == [7]
+    counts = aud.expected_tap_blocks(moire)
+    assert counts == aud.expected_tap_blocks(mystical)
+    monkeypatch.setattr(aud, "host_environment", lambda: ENV)
+    monkeypatch.setattr(aud, "live_ab_factory", lambda *args, **kw: {
+        "source": "synthetic", "A0_repeatability": A0_OK,
+        "A": {"status": "NOT_RUN"}, "A_early": {"status": "NOT_RUN"},
+        "B": {"status": "NOT_RUN"}})
+    metrics = chorus_baseline_metrics()
+    c = stub_c(metrics, metrics, 375, 0, sensitive=False)
+
+    def run(bundle):
+        return aud.audit_row(runner, carriers["moire1"], "/unused", TAP_ORACLE,
+                             surgepy=object(), c_runner=lambda *_: c,
+                             tap_bundle=bundle)["E_effect_input_observation"]
+
+    b = _bundle(slots=(7,), capture=captures["moire1"])
+    for n in (0, 2, 375):
+        obs = _obs(n, slot=7, capture=captures["moire1"],
+                   n_audio=counts["audio_blocks"], n_tail=counts["tail_blocks"])
+        obs["instance"]["effect_type"] = "reverb2"
+        b["instances"]["7"][str(n)] = obs
+    assert run(b)["status"] == "MEASURED"
+
+    b["neutrality"]["capture"] = captures["mystical"]
+    refused = run(b)
+    assert refused["status"] == "NO_VERDICT"
+    assert "neutrality record capture" in refused["reason"]
+    for obs in b["instances"]["7"].values():
+        obs["capture"] = captures["mystical"]
+    assert run(b)["status"] == "NO_VERDICT"
+    b["neutrality"]["capture"] = captures["moire1"]
+    refused = run(b)
+    assert refused["status"] == "NO_VERDICT" and "tap record capture" in refused["reason"]
 
 
 def test_observe_without_inventory_is_refused():
