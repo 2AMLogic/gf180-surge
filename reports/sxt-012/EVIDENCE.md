@@ -89,10 +89,11 @@ batch job records and retained shard observations:
 `batch-shard-log.json`, `shards/`, `original-wet/`, `batch/job-1/`,
 `batch/job-2/`).
 
-- **Diagnostic result, NO_VERDICT.** The corrected coordinator reassembled
-  the retained observations and flagged `drift_all_osc` as incomplete. The
-  previous run looked for drift on each oscillator. The native binding places
-  drift on each scene. Both drift shards recorded `applied: false` and an
+- **Diagnostic result, NO_VERDICT.** Job 2 retained only the final render's
+  parameter read-back in each shard, taken before the engine processed the
+  settle blocks. All 19 factors lack the settled state needed for attribution.
+  The previous run also looked for drift on each oscillator. The native
+  binding places drift on each scene. Both drift shards recorded `applied: false` and an
   empty declaration. Their 3x gates and 20-repeat hashes remain in the
   transcript as observations of the unmodified parameter state.
 - **Live rerun, BLOCKED.** The coordinator's probe returned
@@ -104,22 +105,23 @@ batch job records and retained shard observations:
   screen. The next batch must read both scenes on each fresh instance,
   zero both as one factor, and record the actual before/after values.
 - **Observed interventions in job 2.** Each shard records the normalized
-  read-back in `readback.declared`. The coordinator used the engine's
-  parameter metadata for unison voices and LFO shapes.
-  - **9 effective interventions, dry bus still 20/20 distinct and the 3x gate
-    still refusing on both sequences:** `osc_type_s0_o0` and `osc_type_s0_o1`
-    (Window -> Sine), `osc_type_s1_o0` (Audio In -> Sine),
+  pre-settle read-back in `readback.declared`. The coordinator used the
+  engine's parameter metadata for unison voices and LFO shapes.
+  - **9 factors changed a declared value before settle.** The dry bus had
+    20/20 distinct buffers and failed the 3x gate on both sequences for
+    `osc_type_s0_o0` and `osc_type_s0_o1` (Window -> Sine), `osc_type_s1_o0` (Audio In -> Sine),
     `unison_voices_s0_o0` and `unison_voices_s0_o1` (2 -> 1 voice),
     `noise_level_s1` (0 dB -> -inf), `noise_colour_s0` (6.22 % -> 0 %),
     `lfo_random_s0` (LFO 1 and Scene LFO 4, Noise -> Sine) and `lfo_random_s1`
-    (Scene LFO 6, Noise -> Sine). Each shard retained the read-back of its
-    final render. Those read-backs showed no loader-dependent changes to the
-    watched oscillator slots or LFO parameters.
-  - **8 no-ops on this carrier (setter invoked, read-back before == after):**
+    (Scene LFO 6, Noise -> Sine). For the first Window oscillator the final
+    read-back still showed two unison voices immediately after the type setter.
+    Its voice count after the queued type reload is unknown.
+  - **8 factors already at the target before settle.** The immediate
+    read-back matched the initial value for
     `osc_type_s0_o2`, `osc_type_s1_o1`, `osc_type_s1_o2` (already Sine),
     `noise_level_s0` (already -inf dB), `noise_colour_s1` (already 0 %),
     `unison_voices_s0_o2`, `unison_voices_s1_o1`, `unison_voices_s1_o2`
-    (already 1 voice). They were tried and could not have had an effect.
+    (already 1 voice).
   - **One unavailable parameter.** The Audio In oscillator has no
     `Unison Voices` parameter (`unison_voices_s1_o0`). Its shard records
     the exposed oscillator controls.
@@ -140,8 +142,9 @@ batch job records and retained shard observations:
   controls and two with the failed drift lookup. It also returned two
   original shards, two Lap Harp shards and one positive-control shard.
   The positive controls ran last, as recorded in the instance log.
-- **Agreement.** All nine effective interventions left the dry bus unstable
-  on both sequences. The effect of zeroing scene drift is unknown.
+- **Agreement.** The dry gate and stress hashes show variation on both
+  sequences for all nine factors with observed pre-settle changes. The effect
+  of zeroing scene drift is unknown.
 - **Route.** Rendered on the Spot batch fleet through the `repo-script` job
   kind (2am#6381), never on a dispatch worker: `tools/diagnose_carrier_variation_stage.sh`
   cuts the committed harness subset plus the manifest-pinned prebuilt oracle
@@ -181,14 +184,18 @@ batch job records and retained shard observations:
     for each job, and a shard counts as completed only when it holds its
     control rows or gate/stress observations (and, for the original, its wet
     references). The coordinator checks that all original and variant renders
-    for each sequence start from the same watched parameter values. It records
-    which read-back groups show a dependent change and excludes that factor
-    from single-factor attribution.
-    `assemble` allows a contributing-factor claim only when the plan and every
-    returned file match one batch log. The historical records hold the last
-    read-back only and ran the earlier plan, so `transcript.json` carries
-    `batch_binding: NO_VERDICT`. The next run needs a fresh staged tree to
-    preserve both original wet references and the historical observations.
+    for each sequence start from the same watched parameter values. It reads
+    them again immediately after the setter (`candidates_after`) and after
+    settle, before the first event (`candidates_after_settle`).
+    Assembly compares the settled variant with the settled original, checks
+    every planned target, and reports which render groups changed another
+    watched control. For a scene's LFOs it checks the settled numeric values
+    and shape displays for both replaced and skipped sources.
+    A contributing-factor claim requires the logged execution order to match
+    the frozen plan, including positive controls first, and the returned files
+    to match their logged digests. Job 2 ran the controls last and recorded
+    pre-settle state only. Its 43 shards and 46 original wet buffers remain
+    available for inspection. The next run needs a fresh staged tree.
 - **Provenance of the shard records.** Each shard's `provenance.repo_commit`
   is the batch runner's synthetic local commit of the job tree (2am#6911), by
   design of the route; the submitted commits are `source.repo_commit` in each

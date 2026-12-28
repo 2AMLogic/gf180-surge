@@ -134,7 +134,7 @@
       "status": "PASS",
       "note": "Landed PR #32. 30 fixtures wet+dry; repeatability 20/30 bit-identical, 10/30 quantified variation (RNG+free-phase); tempo NO_VERDICT recorded.",
       "evidence": "reports/sxt-012/EVIDENCE.md",
-      "evidence_sha256": "ae239c17f593bfb77c4416a2572292cdb9c5cf22966c1b05501c94578581eee3"
+      "evidence_sha256": "1ea66eaeefcb2f2b28c61f4b663a2a5bbfd34bcb8eb8c51747959d322f3c79d5"
     },
     {
       "id": 8,

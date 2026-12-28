@@ -295,12 +295,81 @@ def changed_candidates(before, after):
         key for key in before.keys() & after.keys() if before[key] != after[key]}
 
 
-def isolation_audit(readback):
-    """Identify the declared and dependent changes in one normalized state."""
-    declared = readback["declared"]
-    changed = changed_candidates(readback["candidates_before"], readback["candidates_after"])
-    return {"effective": bool(changed & declared.keys()), "not_exposed": not declared,
-            "loader_dependent_changes": sorted(changed - declared.keys())}
+def isolation_audit(readback, settled_original=None, factor=None):
+    """Distinguish the requested changes from changes to other watched controls."""
+    targeted = {k for k, pair in readback["declared"].items() if "skipped" not in pair}
+    before, after = readback["candidates_before"], readback["candidates_after"]
+    immediate = changed_candidates(before, after)
+    # Direct apply_factor callers can inspect the setter alone. Attribution
+    # separately requires an actual post-settle snapshot for every render.
+    settled = readback.get("candidates_after_settle", after)
+    final = changed_candidates(before if settled_original is None else settled_original, settled)
+    failure = target_error(factor, readback) if factor is not None else None
+    return {"effective": failure is None and bool(final & targeted),
+            "target_error": failure, "not_exposed": not readback["declared"],
+            "loader_dependent_changes": sorted((immediate | final) - targeted)}
+
+
+def intended_handles(factor, before, declared):
+    kind = factor["kind"]
+    if kind == "drift":
+        return {f"s{sc}.drift" for sc in SCENES}
+    scene = f"s{factor['scene']}"
+    if kind == "lfo_random":
+        return {k for k in before if re.fullmatch(rf"{scene}\.lfo[0-9]+\.shape", k)}
+    if kind == "osc_type":
+        return {f"{scene}.o{factor['osc']}.type"}
+    if kind == "unison":
+        # The slot varies by oscillator. Require a single native name at
+        # the planned oscillator, as recorded during handle resolution.
+        scope = f"{scene}.o{factor['osc']}."
+        if len(declared) == 1:
+            name, pair = next(iter(declared.items()))
+            if name.startswith(scope) and is_unison_name(pair.get("parameter_name")):
+                return {name}
+        return set()
+    key = "level_noise" if kind == "noise_level" else "noise_colour"
+    return {f"{scene}.{key}"}
+
+
+def target_error(factor, rb):
+    """Check the planned handles and their targets against the state used for playback."""
+    kind, declared = factor["kind"], rb["declared"]
+    before, settled = rb["candidates_before"], rb["candidates_after_settle"]
+    if not declared and kind != "drift":
+        # A recorded unexposed parameter is ineligible (effective is false).
+        return None
+    expected = intended_handles(factor, before, declared)
+    if not expected or expected != declared.keys():
+        return f"expected handles {sorted(expected)}, got {sorted(declared)}"
+
+    # Numeric targets come from the frozen plan. Symbolic targets also
+    # retain the numeric value resolved by the pinned binding before any set.
+    target = rb.get("target_value")
+    if type(target) not in (int, float):
+        return f"missing numeric target for {factor['target']}"
+    if not isinstance(factor["target"], str) and target != factor["target"]:
+        return f"recorded target {target} differs from planned value {factor['target']}"
+    failures = []
+    for name, pair in declared.items():
+        wanted = target
+        if kind == "lfo_random":
+            display = pair.get("display_before")
+            if not isinstance(display, str) or not display:
+                failures.append(f"{name} has no initial shape display")
+                continue
+            random_source = display in factor["random_sources"]
+            if ("skipped" not in pair) != random_source:
+                failures.append(f"{name} selection disagrees with the initial shape {display!r}")
+            wanted_display = factor["target"] if random_source else display
+            observed_display = pair.get("display_after_settle")
+            if observed_display != wanted_display:
+                failures.append(f"{name} displayed {observed_display!r}, expected {wanted_display!r}")
+            if not random_source:
+                wanted = before[name]
+        if settled.get(name) != wanted:
+            failures.append(f"{name} read {settled.get(name)!r}, expected {wanted}")
+    return ", ".join(failures) or None
 
 
 def valid_readback(rb, original=False):
@@ -329,13 +398,14 @@ def render_ids():
 
 
 def readback_groups(row, original):
-    """Validated (state, location) pairs. Legacy records have one unlocated state."""
+    """Every render must have a located read-back taken through settle."""
     last = row.get("readback")
     invalid = "missing or modified original read-back" if original else "invalid read-back"
     if not valid_readback(last, original):
         raise ValueError(invalid)
     if "readbacks" not in row:
-        return [(last, "")]
+        raise ValueError("missing per-render read-backs" if "candidates_after_settle" in last else
+                         "only the final pre-settle read-back was retained")
 
     planned = render_ids()
     remaining = set(planned)
@@ -363,13 +433,16 @@ def readback_groups(row, original):
         where = f" ({first['bus']} bus, {first['phase']} repetition {first['rep']})"
         if not valid_readback(rb, original):
             raise ValueError(invalid + where)
+        settled = rb.get("candidates_after_settle")
+        if not isinstance(settled, dict) or not settled:
+            raise ValueError("missing post-settle read-back" + where)
         groups.append((rb, where))
     if remaining:
         raise ValueError("per-render read-backs do not cover every render exactly once")
     return groups
 
 
-def audit_readbacks(row, *, original=False, baseline=None, drift=False):
+def audit_readbacks(row, *, original=False, baseline=None, factor=None):
     """Audit each distinct state before allowing its renders to support attribution."""
     try:
         groups = readback_groups(row, original)
@@ -377,35 +450,40 @@ def audit_readbacks(row, *, original=False, baseline=None, drift=False):
         return None, str(exc)
     last = row["readback"]
     if original:
-        baseline = last["candidates_before"]
-    audits = [isolation_audit(rb) for rb, _ in groups]
+        baseline = last
+    settled_original = baseline["candidates_after_settle"] if baseline is not None else None
+    audits = [isolation_audit(rb, settled_original, factor) for rb, _ in groups]
     isolation = {
         "effective": all(a["effective"] for a in audits),
         "not_exposed": all(a["not_exposed"] for a in audits),
         "loader_dependent_changes": sorted({key for a in audits
                                             for key in a["loader_dependent_changes"]}),
     }
-    if isolation["loader_dependent_changes"] and "readbacks" in row:
+    if isolation["loader_dependent_changes"]:
         isolation["dependent_changes_by_group"] = [
             {"first_render": group["renders"][0], "parameters": audit["loader_dependent_changes"]}
             for group, audit in zip(row["readbacks"], audits) if audit["loader_dependent_changes"]]
-    for rb, where in groups:
-        if drift:
-            if rb["declared"].keys() != {f"s{sc}.drift" for sc in SCENES}:
-                return isolation, "both scene drift read-backs required" + where
-            if any(pair["after"] != 0.0 for pair in rb["declared"].values()):
-                return isolation, "scene drift did not read back as zero in both scenes" + where
-        if baseline is not None and rb["candidates_before"] != baseline:
-            changed = sorted(changed_candidates(baseline, rb["candidates_before"]))
-            return isolation, f"watched baseline differs from the original for {changed}{where}"
-        for side in ("candidates_before", "candidates_after"):
+    for (rb, where), audit in zip(groups, audits):
+        for side in ("candidates_before", "candidates_after", "candidates_after_settle"):
             unreadable = [name for name, value in rb[side].items() if type(value) not in (int, float)]
             if unreadable:
                 return isolation, f"unreadable watched parameters in {side}: {unreadable}{where}"
+        if baseline is not None and rb["candidates_before"] != baseline["candidates_before"]:
+            changed = sorted(changed_candidates(baseline["candidates_before"], rb["candidates_before"]))
+            return isolation, f"watched baseline differs from the original for {changed}{where}"
+        if original and rb["candidates_after_settle"] != settled_original:
+            changed = sorted(changed_candidates(settled_original, rb["candidates_after_settle"]))
+            return isolation, f"settled original differs between renders for {changed}{where}"
+        if settled_original is not None:
+            missing = rb["declared"].keys() - settled_original.keys()
+            if missing:
+                return isolation, f"no settled original value for {sorted(missing)}{where}"
+        if audit["target_error"]:
+            return isolation, audit["target_error"] + where
+        if rb.get("target_value") != last.get("target_value"):
+            return isolation, "resolved target differs between renders" + where
         if rb["declared"] != last["declared"]:
             return isolation, "declared read-back differs between renders" + where
-    if drift and "readbacks" not in row:
-        return isolation, "missing per-render read-backs"
     return isolation, None
 
 
@@ -429,24 +507,25 @@ def reference_error(row, directory, base):
     return None
 
 
-def evaluate_variant_sequence(entry, baseline, original_error, kind):
+def evaluate_variant_sequence(entry, baseline, original_error, factor):
     # Return the observations even when the comparison cannot identify a cause.
     if not isinstance(entry, dict):
         return {"status": "NOT_RUN", "reason": "missing shard"}
     result = {k: entry[k] for k in ("readback", "readbacks", "gate_3x", "dry", "wet") if k in entry}
     error = observation_error(entry)
-    if not error:
-        isolation, error = audit_readbacks(entry, baseline=baseline, drift=kind == "drift")
-        if isolation and (not error or isolation["loader_dependent_changes"]):
-            result["isolation"] = isolation
-        error = original_error or error
     if error:
         return dict(result, status="NO_VERDICT" if entry else "NOT_RUN", reason=error)
     gate = entry["gate_3x"]["dry"]
     stable = bus_stable(entry["dry"])
-    return dict(result, status="PASS", dry_stable=stable,
-                repeatable_dry=(stable and gate["bit_identical"]
-                                and gate["hashes"][0] in entry["dry"]["buffer_counts"]))
+    result["dry_stable"] = stable
+    result["repeatable_dry"] = (stable and gate["bit_identical"]
+                                and gate["hashes"][0] in entry["dry"]["buffer_counts"])
+    isolation, error = audit_readbacks(entry, baseline=baseline, factor=factor)
+    if isolation:
+        result["isolation"] = isolation
+    if error or original_error:
+        return dict(result, status="NO_VERDICT", reason=error or original_error)
+    return dict(result, status="PASS")
 
 
 def evaluate(shards, plan_doc=None, base=REPO):
@@ -485,7 +564,9 @@ def evaluate(shards, plan_doc=None, base=REPO):
             return no_verdict(f"original:{seq}: {error}")
         _, error = audit_readbacks(row, original=True)
         original_errors[seq] = f"original:{seq}: {error}" if error else None
-        baselines[seq] = None if error else row["readback"]["candidates_before"]
+        if error:
+            out["limits"].append(original_errors[seq])
+        baselines[seq] = None if error else row["readback"]
         error = reference_error(row, dirs.get(seq), base)
         if error:
             return no_verdict(f"original:{seq}: {error}")
@@ -498,14 +579,18 @@ def evaluate(shards, plan_doc=None, base=REPO):
         fid = v["id"]
         per = vres.get(fid, {})
         results = {s: evaluate_variant_sequence(per.get(s), baselines[s], original_errors[s],
-                                                v["factors"][0]["kind"]) for s in SEQUENCES}
+                                                v["factors"][0]) for s in SEQUENCES}
         row = {"factor": fid, "sequences": results}
         dependent = sorted({name for r in results.values()
                             for name in r.get("isolation", {}).get("loader_dependent_changes", [])})
         if dependent:
             out["limits"].append(f"{fid}: loader-dependent changes to {', '.join(dependent)}, "
                                  "cause not isolated to a scalar")
-        if any(r["status"] == "PASS" and r["readback"]["applied"] for r in results.values()):
+        # Coverage counts recorded setter attempts even when a later check
+        # rules out attribution (including legacy pre-settle-only records).
+        if any("dry_stable" in r and valid_readback(r.get("readback"))
+               and any("skipped" not in pair for pair in r["readback"]["declared"].values())
+               for r in results.values()):
             tried.append(fid)
         if any(r["status"] != "PASS" for r in results.values()):
             incomplete.append(fid)
@@ -514,10 +599,7 @@ def evaluate(shards, plan_doc=None, base=REPO):
             ok = all(r["repeatable_dry"] and r["isolation"]["effective"]
                      for r in results.values())
             row["verdict"] = "REPEATABLE_DRY" if ok else "STILL_UNSTABLE_OR_INEFFECTIVE"
-            if ok and not all("readbacks" in per[s] and "readbacks" in orig[s] for s in SEQUENCES):
-                incomplete.append(fid)
-                row.update(verdict="NO_VERDICT", reason="missing per-render read-backs")
-            elif ok and dependent:
+            if ok and dependent:
                 row.update(verdict="NO_VERDICT", reason="watched parameters also changed")
             elif ok:
                 identified.append(fid)
@@ -620,8 +702,12 @@ def _param_display(s, h):
         return None
 
 
-def _named_slot(s, osc, sc, o, want):
-    """The p-slot or top-level key of one oscillator the engine names `want`.
+def is_unison_name(name):
+    return isinstance(name, str) and (name == UNISON_NAME or name.endswith(" " + UNISON_NAME))
+
+
+def _unison_slot(s, osc, sc, o):
+    """The p-slot or top-level key the engine names Unison Voices.
 
     Returns (key, handle) with the key read_candidates() uses, or None.
     """
@@ -629,7 +715,7 @@ def _named_slot(s, osc, sc, o, want):
     slots += [(f"s{sc}.o{o}.{k}", osc[k]) for k in osc if k != "p"]
     for key, h in slots:
         name = _param_name(s, h)
-        if name is not None and (name == want or name.endswith(" " + want)):
+        if is_unison_name(name):
             return key, h
     return None
 
@@ -650,7 +736,7 @@ def _resolve(s, patch, f):
             if kind == "osc_type":
                 handles[f"s{sc}.o{o}.type"] = osc["type"]
             else:
-                found = _named_slot(s, osc, sc, o, UNISON_NAME)
+                found = _unison_slot(s, osc, sc, o)
                 if found is not None:
                     handles[found[0]] = found[1]
         elif kind in ("noise_level", "noise_colour"):
@@ -741,7 +827,6 @@ def apply_factor(s, constants, f):
                 "candidates_after": before, "applied": False}
     patch = s.getPatch()
     handles = _resolve(s, patch, f)
-    declared = {}
     incomplete_drift = f["kind"] == "drift" and (
         len(handles) != len(SCENES) or
         any(type(before.get(name)) not in (int, float) for name in handles))
@@ -755,27 +840,29 @@ def apply_factor(s, constants, f):
         return {"declared": {}, "candidates_before": before,
                 "candidates_after": before, "applied": False,
                 "limit": limit, "exposed": _exposed_names(s, patch, f)}
+    # Determine the full intervention on the untouched patch. A setter may
+    # change the displayed shape of a handle later in iteration order.
+    declared = {name: {"before": before.get(name)} for name in handles}
     if f["kind"] == "lfo_random":
-        # only LFOs whose shape the engine displays as a random source are touched
         tv = _replacement_value(s, patch, f)
         for name, h in handles.items():
-            declared[name] = {"before": before.get(name),
-                              "display_before": _param_display(s, h)}
-            if _param_display(s, h) not in f["random_sources"]:
-                declared[name]["after"] = before.get(name)
+            display = _param_display(s, h)
+            declared[name]["display_before"] = display
+            if display not in f["random_sources"]:
                 declared[name]["skipped"] = "not a random source"
-                continue
-            s.setParamVal(h, tv)
     else:
         tv = _target_value(constants, f)
-        for name, h in handles.items():
-            declared[name] = {"before": before.get(name)}
+        if f["kind"] == "unison":
+            for name, h in handles.items():
+                declared[name]["parameter_name"] = _param_name(s, h)
+    for name, h in handles.items():
+        if "skipped" not in declared[name]:
             s.setParamVal(h, tv)
     after = read_candidates(s)
-    for name in declared:
-        declared[name].setdefault("after", after.get(name))
+    for name, pair in declared.items():
+        pair["after"] = after.get(name)
     return {"declared": declared, "candidates_before": before,
-            "candidates_after": after, "applied": True}
+            "candidates_after": after, "target_value": tv, "applied": True}
 
 
 def _render_once(surgepy, rfx, preset_abs, seq, fx_off, factor):
@@ -799,6 +886,16 @@ def _render_once(surgepy, rfx, preset_abs, seq, fx_off, factor):
         bs = int(s.getBlockSize())
         sbuf = s.createMultiBlock(int(seq.get("settle_s", 0.25) * SR) // bs)
         s.processMultiBlock(sbuf)
+        # Type setters can queue a reload. Observe the state after processing
+        # it, before the scheduler delivers the first event, on both buses.
+        settled = read_candidates(s)
+        rb["candidates_after_settle"] = settled
+        rb["changes_during_settle"] = sorted(changed_candidates(rb["candidates_after"], settled))
+        if factor and factor["kind"] == "lfo_random":
+            handles = _resolve(s, s.getPatch(), factor)
+            for name, pair in rb["declared"].items():
+                pair["display_after_settle"] = (
+                    _param_display(s, handles[name]) if name in handles else None)
         if fx_off:
             types = [int(s.getParamVal(s.getPatch()["fx"][i]["type"]))
                      for i in range(FX_SLOTS)]
@@ -966,6 +1063,7 @@ def read_batch_log(plan_doc, base=REPO):
     directory = Path(base, control["output"]).parent.parent
     try:
         log = json.loads((directory / "batch-shard-log.json").read_bytes())
+        order = [e["job_id"] for e in log["shards"]]
         digests = {e["job_id"]: (e["output"], e["output_sha256"])
                    for e in log["shards"] if e["exit_code"] == 0}
         plan_sha = log["inputs"]["plan_sha256"]
@@ -977,7 +1075,16 @@ def read_batch_log(plan_doc, base=REPO):
                 and json.loads(data) == plan_doc)
     except (OSError, ValueError):
         same = False
-    return digests, None if same else "the batch run did not execute this plan"
+    planned = [sh["job_id"] for sh in plan_doc["shards"]]
+    frozen = [sh["job_id"] for sh in plan()["shards"]]
+    errors = []
+    if not same:
+        errors.append("the batch run did not execute this plan")
+    if order != planned or planned != frozen:
+        errors.append("logged execution must match the frozen shard order with positive controls first")
+    if len(digests) != len(planned):
+        errors.append("missing successful shard entries")
+    return digests, "; ".join(errors) or None
 
 
 def load_shards(plan_doc, base=REPO, digests=None, rejected=None):

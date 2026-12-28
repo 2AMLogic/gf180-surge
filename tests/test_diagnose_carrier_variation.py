@@ -15,6 +15,8 @@ import hashlib
 import importlib.util
 import json
 import os
+import sys
+from types import SimpleNamespace
 from pathlib import Path
 
 import numpy as np
@@ -53,14 +55,16 @@ def per_render(rb):
                                          for p, b, n in dcv.render_ids()]}]
 
 
-def entry(dry_n, wet_n=2, effective=True, dep=(), original=False):
-    before = {"a": 1.0, "s0.o0.type": 7.0, "s0.drift": 0.01, "s1.drift": 0.0}
-    after = dict(before, a=0.0 if effective and not original else 1.0)
-    for d in dep:
-        after[d] = 1.0
-    declared = {} if original else {"a": {"before": 1.0, "after": after["a"]}}
-    rb = {"declared": declared, "applied": not original,
-          "candidates_before": before, "candidates_after": after}
+def entry(dry_n, wet_n=2, *, factor=None, ineffective=False, dep=()):
+    synth = RenderSurge(ineffective=ineffective)
+    rb = dcv.apply_factor(synth, Consts, factor)
+    for name in dep:
+        rb["candidates_after"][name] = 1.0
+    # A synchronous test binding has finished all writes at the settle boundary.
+    rb["candidates_after_settle"] = rb["candidates_after"].copy()
+    if factor and factor["kind"] == "lfo_random":
+        for name, h in dcv._resolve(synth, synth.getPatch(), factor).items():
+            rb["declared"][name]["display_after_settle"] = synth.getParamDisplay(h)
     return {"status": "PASS", "dry": bus(dry_n), "wet": bus(wet_n),
             "gate_3x": {"dry": gate(dry_n), "wet": gate(wet_n)},
             "readback": rb, "readbacks": per_render(rb)}
@@ -79,22 +83,14 @@ def positive_rows():
 
 
 def drift_entry(dry_n, effective=True):
-    row = entry(dry_n)
-    rb = row["readback"]
-    before = rb["candidates_before"]
-    after = before.copy()
-    names = ("s0.drift", "s1.drift")
-    if effective:
-        after.update(dict.fromkeys(names, 0.0))
-    rb.update(candidates_after=after,
-              declared={k: {"before": before[k], "after": after[k]} for k in names})
-    return row
+    f = next(f for f in dcv.FACTORS if f["kind"] == "drift")
+    return entry(dry_n, factor=f, ineffective=not effective)
 
 
 def good_shards(base, stable_factor=None):
     s = {"positive_control": positive_rows(),
          "flake_control": {q: dict(entry(1), sequence=q) for q in SEQS},
-         "variants": {"original": {q: entry(5, original=True) for q in SEQS}}}
+         "variants": {"original": {q: entry(5) for q in SEQS}}}
     for sh in dcv.plan()["shards"]:
         if "original_wet_dir" not in sh:
             continue
@@ -109,8 +105,7 @@ def good_shards(base, stable_factor=None):
         s["variants"]["original"][sh["sequence"]]["original_wet_references"] = refs
     for v in dcv.build_variants()[1:]:
         n = 1 if v["id"] == stable_factor else 4
-        make_entry = drift_entry if v["id"] == "drift_all_osc" else entry
-        s["variants"][v["id"]] = {q: make_entry(n) for q in SEQS}
+        s["variants"][v["id"]] = {q: entry(n, factor=v["factors"][0]) for q in SEQS}
     return s
 
 
@@ -221,10 +216,52 @@ class FakeSurge:
 
 
 class Consts:
+    fxt_off = 0.0
     ot_sine = 1.0
     ls_sine = 0.0
     ls_noise = 5.0
     ls_snh = 6.0
+
+
+class RenderSurge(FakeSurge):
+    """Minimal block-processing binding for the production render path."""
+
+    def __init__(self, fault=None, **kwargs):
+        super().__init__(**kwargs)
+        self.fault = fault
+        self.queued = False
+        self.patch["fx"] = [{"type": ("fx", i)} for i in range(dcv.FX_SLOTS)]
+        self.vals.update({("t", 0, 0): 7.0, ("p", 0, 0, 6): 2.0,
+                          ("d", 0): 0.01, ("d", 1): 0.0,
+                          ("lfo", 0, 1): Consts.ls_snh, ("lfo", 0, 2): Consts.ls_sine})
+
+    def setParamVal(self, handle, value):
+        if self.fault == "partial_lfo" and handle == ("lfo", 0, 1):
+            return
+        if self.fault == "changed_skipped_shape" and handle == ("lfo", 0, 0):
+            self.vals["lfo", 0, 2] = Consts.ls_noise
+        super().setParamVal(handle, value)
+        if self.fault == "queued_reset" and handle == ("t", 0, 0):
+            self.queued = True
+
+    def processMultiBlock(self, buffer, *segment):
+        if self.queued:
+            self.vals["p", 0, 0, 6] = 1.0
+            self.queued = False
+
+    def getBlockSize(self):
+        return dcv.BLOCK
+
+    def createMultiBlock(self, count):
+        return np.zeros((2, count * dcv.BLOCK), dtype="<f4")
+
+    def loadPatch(self, path):
+        return True
+
+    def ignore(self, *args):
+        pass
+
+    pitchBend = channelController = channelAftertouch = allNotesOff = ignore
 
 
 def test_apply_factor_changes_only_declared_params():
@@ -264,8 +301,8 @@ def test_loader_dependent_change_is_disclosed():
 
 def test_loader_dependent_surfaces_in_limits(tmp_path):
     s = good_shards(tmp_path, "drift_all_osc")
-    s["variants"]["unison_voices_s0_o0"] = {
-        q: entry(4, dep=("s0.o0.type",)) for q in SEQS}
+    f = next(f for f in dcv.FACTORS if f["id"] == "unison_voices_s0_o0")
+    s["variants"][f["id"]] = {q: entry(4, factor=f, dep=("s0.o0.type",)) for q in SEQS}
     r = dcv.evaluate(s, base=tmp_path)
     assert any("unison_voices_s0_o0" in m and "not isolated" in m
                for m in r["limits"])
@@ -275,7 +312,8 @@ def test_unison_resolves_by_the_engines_own_parameter_name():
     f = next(x for x in dcv.FACTORS if x["id"] == "unison_voices_s0_o1")
     rb = dcv.apply_factor(FakeSurge(), Consts, f)
     assert rb["applied"] and list(rb["declared"]) == ["s0.o1.p6"]
-    assert rb["declared"]["s0.o1.p6"] == {"before": 5.0, "after": 1.0}
+    assert rb["declared"]["s0.o1.p6"] == {
+        "before": 5.0, "after": 1.0, "parameter_name": "A Osc 2 Unison Voices"}
     # an oscillator the engine does not name 'Unison Voices' (audio input) is a
     # recorded limit carrying what IS exposed, never a silent skip
     f = next(x for x in dcv.FACTORS if x["id"] == "unison_voices_s1_o0")
@@ -422,6 +460,7 @@ def test_incomplete_scene_drift_cannot_establish_a_contribution(tmp_path, defect
         del rb["declared"]["s1.drift"]
     elif defect == "nonzero":
         rb["declared"]["s1.drift"]["after"] = rb["candidates_after"]["s1.drift"] = 0.1
+        rb["candidates_after_settle"]["s1.drift"] = 0.1
     else:
         rb["declared"]["s0.drift"]["before"] = rb["candidates_before"]["s0.drift"] = 0.2
     result = dcv.evaluate(shards, base=tmp_path)
@@ -679,6 +718,161 @@ def test_a_contribution_needs_one_runs_logged_outputs_and_plan(tmp_path, defect)
     assert "contributing_factors" not in result
     if defect != "copied_control":
         assert result["factors"]  # historical observations stay reported
+
+
+@pytest.mark.parametrize("fid,fault", [
+    ("osc_type_s0_o0", "queued_reset"),
+    ("lfo_random_s0", "partial_lfo"),
+    ("lfo_random_s0", "changed_skipped_shape"),
+    ("osc_type_s0_o0", None),
+    ("lfo_random_s0", None),
+])
+def test_settled_intervention_through_render_and_assemble(tmp_path, monkeypatch, fid, fault):
+    f = next(f for f in dcv.FACTORS if f["id"] == fid)
+    binding = SimpleNamespace(constants=Consts, createSurge=lambda sr: RenderSurge(fault))
+    monkeypatch.setitem(sys.modules, "surgepy", binding)
+    monkeypatch.setitem(sys.modules, "surgepy.constants", Consts)
+    def dispatch(s, events, block, quant):
+        # A snapshot taken after the first event would see this value.
+        s.vals["p", 0, 0, 6] = 91.0
+        return len(events)
+
+    rfx = SimpleNamespace(rf=SimpleNamespace(dispatch=dispatch))
+    seq = {"settle_s": 0.001, "tail_s": 0.001, "events": [{"type": "note_on", "t": 0}]}
+
+    def render(dry, factor):
+        return dcv._render_once(binding, rfx, "synthetic", seq, dry, factor)
+
+    data = good_shards(tmp_path, fid)
+    for name in SEQS:
+        original = data["variants"]["original"][name]
+        _, original["readback"] = render(False, None)
+        original["readbacks"] = per_render(original["readback"])
+        assert original["readback"]["candidates_after_settle"]["s0.o0.p6"] == 2.0
+        dcv.render_observations(data["variants"][fid][name],
+                                lambda dry: render(dry, f), lambda: None)
+    pd = dcv.plan()
+    write_run(tmp_path, pd, data)
+    result = dcv.assemble(pd, base=tmp_path)
+    assert result["batch_binding"]["status"] == "PASS"
+    if fault is None:
+        assert result["contributing_factors"] == [fid]
+        return
+    assert result["status"] == "NO_VERDICT" and result["conclusion"] is None
+    factor = next(r for r in result["factors"] if r["factor"] == fid)
+    for name, observed in factor["sequences"].items():
+        assert observed["dry"] == data["variants"][fid][name]["dry"]
+        rb = observed["readback"]
+        if fault == "queued_reset":
+            assert rb["candidates_after"]["s0.o0.p6"] == 2.0
+            assert rb["candidates_after_settle"]["s0.o0.p6"] == 1.0
+            assert rb["changes_during_settle"] == ["s0.o0.p6"]
+            assert "s0.o0.p6" in observed["isolation"]["loader_dependent_changes"]
+        elif fault == "changed_skipped_shape":
+            pair = rb["declared"]["s0.lfo2.shape"]
+            assert pair["display_before"] == "Sine" and "skipped" in pair
+            assert pair["after"] == Consts.ls_noise
+            assert "s0.lfo2.shape" in observed["reason"]
+            assert "s0.lfo2.shape" in observed["isolation"]["loader_dependent_changes"]
+        else:
+            assert rb["declared"]["s0.lfo0.shape"]["display_after_settle"] == "Sine"
+            assert rb["declared"]["s0.lfo1.shape"]["display_after_settle"] == "Sample & Hold"
+            assert "s0.lfo1.shape" in observed["reason"]
+            assert observed["isolation"]["effective"] is False
+
+
+@pytest.mark.parametrize("defect", ["controls_last", "reordered_plan", "duplicate", "swapped_variants"])
+def test_execution_order_qualifies_the_observations(tmp_path, defect):
+    pd = dcv.plan()
+    data = good_shards(tmp_path, "drift_all_osc")
+    write_run(tmp_path, pd, data)
+    path = tmp_path / NOVUO / "batch-shard-log.json"
+    log = json.loads(path.read_bytes())
+    jobs = log["shards"]
+    if defect == "duplicate":
+        jobs.insert(1, jobs[0])
+    elif defect == "swapped_variants":
+        jobs[3], jobs[4] = jobs[4], jobs[3]
+    else:
+        jobs.append(jobs.pop(0))
+        if defect == "reordered_plan":
+            pd["shards"].append(pd["shards"].pop(0))
+            plan_path = path.with_name("plan.json")
+            dcv._write(plan_path, pd)
+            log["inputs"]["plan_sha256"] = dcv.sha256_file(plan_path)
+    dcv._write(path, log)
+    result = dcv.assemble(pd, base=tmp_path)
+    assert result["batch_binding"]["status"] == result["status"] == "NO_VERDICT"
+    assert "order" in result["batch_binding"]["reason"]
+    assert result["conclusion"] is None and "contributing_factors" not in result
+    drift = next(row for row in result["factors"] if row["factor"] == "drift_all_osc")
+    for name, observed in drift["sequences"].items():
+        assert observed["dry"] == data["variants"]["drift_all_osc"][name]["dry"]
+
+
+@pytest.mark.parametrize("who", ["original", "drift_all_osc"])
+def test_pre_settle_observations_preserve_coverage_but_cannot_qualify_a_render(tmp_path, who):
+    data = good_shards(tmp_path, "drift_all_osc")
+    row = data["variants"][who][SEQS[0]]
+    del row["readback"]["candidates_after_settle"]
+    result = dcv.evaluate(data, base=tmp_path)
+    assert result["status"] == "NO_VERDICT" and result["conclusion"] is None
+    assert "drift_all_osc" in result["factors_tried"]
+    drift = next(r for r in result["factors"] if r["factor"] == "drift_all_osc")
+    observed = drift["sequences"][SEQS[0]]
+    assert observed["repeatable_dry"] and "missing post-settle" in observed["reason"]
+
+
+@pytest.mark.parametrize("fid,key", [
+    ("osc_type_s0_o0", "s0.o0.type"),
+    ("unison_voices_s0_o0", "s0.o0.p6"),
+    ("noise_level_s0", "s0.level_noise"),
+    ("noise_colour_s0", "s0.noise_colour"),
+    ("drift_all_osc", "s0.drift"),
+])
+def test_changed_scalar_that_misses_the_target_is_ineligible(tmp_path, fid, key):
+    data = good_shards(tmp_path, fid)
+    rb = data["variants"][fid][SEQS[1]]["readback"]
+    rb["candidates_after_settle"][key] = 0.75
+    result = dcv.evaluate(data, base=tmp_path)
+    assert result["status"] == "NO_VERDICT"
+    factor = next(r for r in result["factors"] if r["factor"] == fid)
+    assert f"{key} read 0.75, expected" in factor["sequences"][SEQS[1]]["reason"]
+
+
+@pytest.mark.parametrize("defect", ["omitted", "false_skip", "wrong_display"])
+def test_lfo_selection_covers_the_watched_shapes_in_the_planned_scene(tmp_path, defect):
+    fid = "lfo_random_s0"
+    data = good_shards(tmp_path, fid)
+    rb = data["variants"][fid][SEQS[0]]["readback"]
+    key = "s0.lfo1.shape"
+    if defect == "omitted":
+        del rb["declared"][key]
+    elif defect == "false_skip":
+        rb["declared"][key]["skipped"] = "not a random source"
+    else:
+        rb["declared"][key]["display_after_settle"] = "Other"
+    result = dcv.evaluate(data, base=tmp_path)
+    assert result["status"] == "NO_VERDICT" and result["conclusion"] is None
+    factor = next(r for r in result["factors"] if r["factor"] == fid)
+    assert key in factor["sequences"][SEQS[0]]["reason"]
+
+
+def test_settle_changes_common_to_original_and_variant_are_compared_at_the_same_boundary(tmp_path):
+    data = good_shards(tmp_path, "drift_all_osc")
+    for runs in data["variants"].values():
+        for row in runs.values():
+            row["readback"]["candidates_after_settle"]["s0.o0.p3"] = 8.0
+    assert dcv.evaluate(data, base=tmp_path)["contributing_factors"] == ["drift_all_osc"]
+    original = data["variants"]["original"][SEQS[0]]
+    first = copy.deepcopy(original["readback"])
+    first["candidates_after_settle"]["s0.o0.p3"] = 9.0
+    renders = original["readbacks"][0]["renders"]
+    original["readbacks"] = [{"renders": renders[:1], "readback": first},
+                             {"renders": renders[1:], "readback": original["readback"]}]
+    result = dcv.evaluate(data, base=tmp_path)
+    assert result["status"] == "NO_VERDICT"
+    assert any("settled original" in limit and "s0.o0.p3" in limit for limit in result["limits"])
 
 
 @pytest.mark.parametrize("unapplied", [1, 45])
