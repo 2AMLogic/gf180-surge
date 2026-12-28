@@ -30,6 +30,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -200,9 +201,21 @@ def compare_audit_row(old, new):
     return out
 
 
+def neutrality_hashes(row, source):
+    neutrality = row.get("neutrality")
+    hashes = {}
+    for key in NEUTRALITY_KEYS:
+        digest = neutrality.get(key) if isinstance(neutrality, dict) else None
+        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            label = row_key(row["runner"], row["carrier"], row["sequence"])
+            raise SystemExit(f"{source} {label}: expected a SHA-256 digest for {key}")
+        hashes[key] = digest
+    return hashes
+
+
 def compare_capture_row(old, new):
-    n_old = {k: old["neutrality"].get(k) for k in NEUTRALITY_KEYS}
-    n_new = {k: new["neutrality"].get(k) for k in NEUTRALITY_KEYS}
+    n_old = neutrality_hashes(old, "original")
+    n_new = neutrality_hashes(new, "recapture")
     w_old, w_new = window_observations(old), window_observations(new)
     diff_obs = sorted("%s@%s" % k for k in set(w_old) | set(w_new)
                       if w_old.get(k) != w_new.get(k))

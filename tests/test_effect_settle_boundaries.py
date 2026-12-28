@@ -1895,6 +1895,27 @@ def test_committed_generator_is_the_evidence_build_generator():
 
 
 # --- replay acceptance: completeness, neutrality, controls, binding -------
+@pytest.mark.parametrize("source", ["original", "recapture"])
+@pytest.mark.parametrize("bad_digest", [None, "a" * 63, "z" * 64, 0])
+def test_summary_comparison_refuses_invalid_neutrality(tmp_path, source, bad_digest):
+    import importlib
+    compare = importlib.import_module(
+        "reports.SXT-372.artifacts.fixture-v3-recapture.compare_with_original")
+    group = "fixture-v3" if source == "original" else "fixture-v3-recapture"
+    capture = committed(f"reports/SXT-372/artifacts/{group}/capture-run.json")
+    row = capture["rows"][0]
+    if bad_digest is None:
+        row["neutrality"].clear()
+    else:
+        row["neutrality"]["unpatched_sha256"] = bad_digest
+    modified = tmp_path / "capture.json"
+    modified.write_text(json.dumps(capture))
+    out = tmp_path / "comparison.json"
+    with pytest.raises(SystemExit, match=f"{source}.*{row['carrier']}.*sha256"):
+        compare.main([f"--{source}-capture", str(modified), "--out", str(out)])
+    assert not out.exists()
+
+
 @pytest.mark.parametrize("missing", ["0", "375"])
 def test_incomplete_undeclared_capture_is_refused(missing):
     b = _bundle()

@@ -34,7 +34,7 @@ The capture and audit records above were produced by the tool revision at `9f682
 
 ## Recapture and store replay on a second host, 2026-12-28
 
-[#908](https://github.com/2AMLogic/gf180-surge/issues/908) closes the gap above by the second route. The original fixture-v3 bytes are not available to this change: no copy was found on the recapture host, and the issue records none elsewhere. They remain unpublished, their publication stays **BLOCKED**, and the records under `artifacts/fixture-v3/` are kept as the first observation of the fixture schedule. They are not replayable. **The current capture is the separately identified recapture under [`artifacts/fixture-v3-recapture/`](artifacts/fixture-v3-recapture/).** Its bundles are in the private store and its replay is recorded below.
+**The current capture is the [fixture-v3 recapture](artifacts/fixture-v3-recapture/).** Its 15 observation bundles were retained in the private store and replayed on `loom-crew-1` using the build that made them. **Replay from a fresh checkout is BLOCKED.** The manifest restores the bundles. The only documented location for the matching tap checkout and module is the builder’s scratch directory. [#908](https://github.com/2AMLogic/gf180-surge/issues/908) remains open for recovery of that build and a dexie pilot from restored inputs on the recorded host. The original `artifacts/fixture-v3/` records remain the first observation. Publication of those original bundles is still **BLOCKED**.
 
 | | Original fixture-v3 | Recapture |
 |---|---|---|
@@ -144,15 +144,32 @@ done
 "$ORACLE_PYTHON" tools/audit_effect_settle_boundaries.py table --out "$FRESH_AUDIT"
 ```
 
-To replay the recapture instead of capturing again, `ORACLE_SURGE_DIR` must be a tap checkout whose BUILDINFO is the committed [recapture BUILDINFO](artifacts/fixture-v3-recapture/tap-build-identity.json): the audit ties every bundle to the live tap commit and module, so another rebuild cannot replay these bundles. Fetch the bundles from the store first.
+### Replay prerequisites for the retained bundles
+
+The [build log](artifacts/fixture-v3-recapture/tap-build.log) locates the tap checkout at `/home/ubuntu/.cache/issue-908-scratch/surge` on `loom-crew-1`. The [recapture manifest](../../manifests/artifacts/sxt-372-captures-fixture-v3-recapture.manifest.json) contains 15 observation JSONs. The registered private tap prebuilts cover `sxt028a-tap` and `sxt028c-tap`. There is no recorded restore source for this `sxt372-effect-tap` checkout and its built module.
+
+Restoring this run requires the clean `sxt372-effect-tap` branch at the exact tap commit in [BUILDINFO](artifacts/fixture-v3-recapture/tap-build-identity.json), the pinned submodules and engine data, and the recorded build directory with its module and CMake cache. The writer probes the compiler and the pinned CPython/NumPy runtime. The A0 gate also compares hostname, machine and platform with the [capture record](artifacts/fixture-v3-recapture/capture-run.json) (`loom-crew-1`, `x86_64`, `Linux-7.0.0-1018-aws-x86_64-with-glibc2.39`). Building the patch again can produce a different tap commit and module digest.
+
+The commands below apply on that host with the matching build and pinned interpreter available. The recorded pilot used the scratch build. A dexie pilot after restoring the build and bundles from retained inputs is **NOT_RUN**. To complete #908, retain the matching build and checkout in the approved private store, document their restoration in the recorded environment, and record that pilot with a fresh A0.
 
 ```sh
+set -eu
+scratch=/home/ubuntu/.cache/issue-908-scratch
+runtime="$scratch/oracle-root/58914e59c608ed4384ba6002e44c3465c58b2e71"
+export ORACLE_SURGE_DIR="$scratch/surge"
+export ORACLE_BUILD_DIR_REL=build-py311-sxt372-effect-tap
+export ORACLE_PYTHON="$runtime/venv/bin/python"
+export LD_LIBRARY_PATH="$runtime/cpython-3.11.16/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 MANIFEST=manifests/artifacts/sxt-372-captures-fixture-v3-recapture.manifest.json
+FETCHED=$(mktemp -d)
+FRESH_AUDIT=$(mktemp -d)
 unset SXT372_TAP_DIR
-klt artifact verify "$MANIFEST"
-klt artifact get --all -o "$FETCHED" "$MANIFEST"
+cmp reports/SXT-372/artifacts/fixture-v3-recapture/tap-build-identity.json \
+    "$ORACLE_SURGE_DIR/BUILDINFO.json"
 "$ORACLE_PYTHON" oracle/sxt372-effect-tap/build_identity.py \
     --engine-dir "$ORACLE_SURGE_DIR" --python "$ORACLE_PYTHON" --check
+klt artifact verify "$MANIFEST"
+klt artifact get --all -o "$FETCHED" "$MANIFEST"
 "$ORACLE_PYTHON" oracle/sxt372-effect-tap/capture_effect_tap.py \
     --out "$FETCHED" --check --carrier dexie__seq-notes-coverage-v1
 for runner in run_fx_model.py run_chorus_model.py run_reverb2_model.py; do
