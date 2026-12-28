@@ -343,6 +343,80 @@ def test_drift_gate_status_fail_dominates_incomplete_coverage(corpus):
 
 
 # ---------------------------------------------------------------------------
+# Shared original-carrier eligibility report (#905): the one classifier the
+# per-leaf screens use, derived only from assert_drift_gate_passed
+# ---------------------------------------------------------------------------
+
+NOT_ESTABLISHED = ("NOT_ESTABLISHED (drift 0 is necessary, never sufficient)")
+
+
+def test_original_eligibility_absent_original_is_not_in_the_denominator():
+    assert cds.original_eligibility(None) == {
+        "drift_screen": "NOT_IN_DENOMINATOR", "render_eligible": False}
+
+
+def test_original_eligibility_passing_original_is_not_render_eligibility(
+        corpus):
+    doc = run(corpus([graph("a")]), FakeLoader({"p/a.fxp": vals()}))
+    assert cds.assert_drift_gate_passed(by_path(doc)["p/a.fxp"])
+    assert cds.original_eligibility(by_path(doc)["p/a.fxp"]) == {
+        "drift_screen": "PASS", "render_eligible": NOT_ESTABLISHED}
+
+
+def test_original_eligibility_failed_original_keeps_the_gate_reason(corpus):
+    kw = corpus([graph("a")])
+    doc = run(kw, FakeLoader({"p/a.fxp": vals(mode=0, a=0.1875)}))
+    assert cds.original_eligibility(by_path(doc)["p/a.fxp"]) == {
+        "drift_screen": "FAIL", "render_eligible": False,
+        "reason": "p/a.fxp: drift gate FAIL {'A': 0.1875}"}
+
+
+@pytest.mark.parametrize("load_refusal,census_over,expected", [
+    (True, {},
+     "p/a.fxp: not screened ({'code': 'native_load_failed', "
+     "'detail': 'loadPatch failed'})"),
+    (False, {"p/a.fxp": {"content_verified": "False"}},
+     "p/a.fxp: not screened ({'code': 'census_content_not_verified', "
+     "'detail': 'census content not verified: p/a.fxp'})"),
+])
+def test_original_eligibility_refused_original_keeps_the_refusal_reason(
+        corpus, load_refusal, census_over, expected):
+    kw = corpus([graph("a"), graph("c")], census_over=census_over)
+    table = {"p/c.fxp": vals()}
+    if load_refusal:
+        table["p/a.fxp"] = cds.LoadRefusal(cds.R_LOAD_FAILED,
+                                           "loadPatch failed")
+    doc = run(kw, FakeLoader(table))
+    r = by_path(doc)["p/a.fxp"]
+    assert r["screened"] is False
+    assert cds.original_eligibility(r) == {
+        "drift_screen": "REFUSED", "render_eligible": False,
+        "reason": expected}
+
+
+def test_control_bypassed_gate_fails_the_failed_original_report(
+        corpus, monkeypatch):
+    kw = corpus([graph("a")])
+    table = {"p/a.fxp": vals(mode=0, a=0.1875)}
+
+    def nonzero_drift_original_is_ineligible(doc):
+        el = cds.original_eligibility(by_path(doc)["p/a.fxp"])
+        assert el["drift_screen"] == "FAIL" and el["render_eligible"] is False
+
+    nonzero_drift_original_is_ineligible(run(kw, FakeLoader(table)))   # real
+    with monkeypatch.context() as mp:
+        mp.setattr(cds, "assert_drift_gate_passed", lambda rec: True)  # bypass
+        doc = run(kw, FakeLoader(table))
+        assert by_path(doc)["p/a.fxp"]["determinism_gate"]["status"] == "FAIL"
+        assert cds.original_eligibility(by_path(doc)["p/a.fxp"]) == {
+            "drift_screen": "PASS", "render_eligible": NOT_ESTABLISHED}
+        with pytest.raises(AssertionError):                         # caught
+            nonzero_drift_original_is_ineligible(doc)
+    restored = run(kw, FakeLoader(table))
+    nonzero_drift_original_is_ineligible(restored)                 # restored
+
+
+# ---------------------------------------------------------------------------
 # Unexpected caller exceptions become per-candidate refusals
 # ---------------------------------------------------------------------------
 
