@@ -589,37 +589,6 @@ def main(argv=None):
     return 0
 
 
-def markdown_table(doc, multiplier="M32", e_model="E1"):
-    """Pareto view: rows uncombined, no single score (plan section 5)."""
-    out = ["| Bundle | supported | worst probe-only cyc/frame | worst mixed "
-           "cyc/frame | %s |" % " | ".join(
-               "@%dM" % (c // 1_000_000) for c in CLOCK_CANDIDATES_HZ),
-           "|---|---:|---:|---:|" + "---|" * len(CLOCK_CANDIDATES_HZ)]
-    for b in doc["bundles"]:
-        rows = {g["clock_hz"]: g for g in b["grid"]
-                if g["multiplier"] == multiplier
-                and g["memory_implementation"] == e_model}
-        if not rows:
-            continue
-        any_row = rows[CLOCK_CANDIDATES_HZ[0]]
-        cells = []
-        for c in CLOCK_CANDIDATES_HZ:
-            g = rows[c]
-            short = {VERDICT_OVERFLOW_CONCLUSIVE: "OVERFLOW*",
-                     VERDICT_OVERFLOW_PLACEHOLDER: "overflow?",
-                     VERDICT_NO_VERDICT: "NO_VERDICT",
-                     VERDICT_WITHIN: "within"}.get(g["verdict"], g["verdict"])
-            lanes = g["lanes_required_floor_probe_only"]
-            cells.append("%s (lanes>=%s)"
-                         % (short, "n/a: budget<=0" if lanes is None else lanes))
-        out.append("| %s | %d | %.0f | %.0f | %s |"
-                   % (b["bundle_id"], b["predicted_supported_count"],
-                      any_row["worst_probe_only_cycles_per_frame"],
-                      any_row["worst_mixed_cycles_per_frame"],
-                      " | ".join(cells)))
-    return "\n".join(out)
-
-
 if __name__ == "__main__":
     try:
         sys.exit(main())
