@@ -54,6 +54,7 @@ Original tool, Apache-2.0. Drives the GPL engine (live A/B only) through
 import argparse
 import ast
 import hashlib
+import importlib
 import json
 import os
 import platform
@@ -613,6 +614,25 @@ def metrics_equal(a, b):
 # Offline leg C: adapters (subprocess-isolated) + the leaf's comparator
 # --------------------------------------------------------------------------
 
+def _scratch_settle_check(sidecar_path):
+    """The Delay/EQ runner's #16 settle guard, for a scratch candidate leg.
+
+    `run_fx_model.check_settle_against_sidecar` fails closed unless the
+    fixture settle equals the runner's SETTLE_BLOCKS -- right for production,
+    where it stops a silent pre-roll mismatch, but a candidate pre-roll other
+    than the fixture settle is the whole point of this leg. In the scratch
+    interpreter only (the runner source is never written) keep its block-size
+    check and return the fixture settle.
+    """
+    with open(sidecar_path) as f:
+        r = json.load(f)["render"]
+    bs = int(r["block_size"])
+    if bs != BLOCK:
+        raise ValueError("%s: fixture block size %d != %d" % (sidecar_path,
+                                                              bs, BLOCK))
+    return int(float(r["settle_s"]) * int(r["sample_rate"])) // bs
+
+
 def _leg_main(argv):
     """Internal: run ONE runner with an in-memory pre-roll override.
 
@@ -639,6 +659,9 @@ def _leg_main(argv):
     if a.runner == "run_fx_model.py":
         m = importlib.import_module(mod_name)
         m.SETTLE_BLOCKS = a.pre
+        # see _scratch_settle_check: the #16 guard would refuse every
+        # candidate but the fixture settle, so no leg C / NC-C could run
+        m.check_settle_against_sidecar = _scratch_settle_check
         sys.argv = [m.__file__, "--slug", a.slug, "--fixtures-dir",
                     a.fixtures_dir, "--out-dir", a.out_dir]
         m.main()
@@ -920,20 +943,36 @@ def oracle_status():
         info.update(available=False, reason=(
             "no surgepy build under %s" % so_dir))
         return info
-    p = subprocess.run([sys.executable, "-c",
-                        "import sys; sys.path.insert(0, %r); import surgepy; "
-                        "print(surgepy.getVersion())" % so_dir],
+    probe = ("import sys, os, hashlib, json; sys.path.insert(0, %r); "
+             "import surgepy; print(json.dumps({'version': surgepy.getVersion(), "
+             "'module': os.path.realpath(surgepy.__file__), 'sha256': "
+             "hashlib.sha256(open(surgepy.__file__, 'rb').read()).hexdigest()}))"
+             % so_dir)
+    p = subprocess.run([sys.executable, "-c", probe],
                        capture_output=True, text=True)
     info["surgepy_importable"] = p.returncode == 0
     info["available"] = p.returncode == 0
     info["reason"] = (p.stdout.strip() if p.returncode == 0
                       else p.stderr.strip()[-300:])
+    if p.returncode == 0:
+        # the engine's own version string and the sha256 of the module that
+        # was actually loaded (an effect-tap build is tied to its BUILDINFO
+        # by both; a vanilla build by the version naming the pin)
+        try:
+            got = json.loads(info["reason"])
+            info["reason"] = str(got["version"])
+            info["surgepy_module_sha256"] = got["sha256"]
+            info["surgepy_module"] = _home(got["module"])
+        except (ValueError, KeyError, TypeError):
+            info.update(available=False, reason=(
+                "surgepy probe printed no identity: %r" % info["reason"][:200]))
     info["identity"] = oracle_identity(oc.engine_dir())
-    if info["available"] and ENGINE_PIN[:9] not in info["reason"]:
-        info["identity"]["mismatches"].append(
-            "surgepy version %r does not name the pinned commit"
-            % info["reason"])
-        info["identity"]["matches_manifest"] = False
+    if info["available"]:
+        info["identity"]["mismatches"].extend(version_identity_mismatches(
+            info["reason"], info["identity"],
+            info.get("surgepy_module_sha256")))
+        if info["identity"]["mismatches"]:
+            info["identity"]["matches_manifest"] = False
     if info["available"] and not info["identity"]["matches_manifest"]:
         info.update(available=False, reason=(
             "oracle present but its identity does not match "
@@ -948,13 +987,73 @@ def _home(path):
         else path
 
 
+def _is_git_sha(x):
+    return isinstance(x, str) and len(x) == 40 and set(x) <= _HEX64
+
+
+def tap_build_identity(engine_dir, b, tap):
+    """Compare the record to the exact generated source and live submodule HEADs."""
+    writer = importlib.import_module("oracle.sxt372-effect-tap.build_identity")
+    mismatches = []
+    if b.get("engine_commit") != ENGINE_PIN or b.get("kind") != "effect-tap":
+        mismatches.append("BUILDINFO kind or engine_commit differs from the effect-tap pin")
+    try:
+        writer.check_build_metadata(tap)
+    except writer.Refuse as exc:
+        mismatches.append(str(exc))
+    try:
+        source = writer.source_identity(engine_dir)
+    except (writer.Refuse, OSError, subprocess.CalledProcessError) as exc:
+        return mismatches + [str(exc)]
+    return mismatches + [f"BUILDINFO {key} differs from the verified checkout: {value}"
+                         for key, value in source.items() if tap.get(key) != value]
+
+
+def version_identity_mismatches(version, identity, module_sha256=None):
+    """Does the engine's own version string name the build the identity
+    describes? A vanilla/prebuilt build must name the pin; an effect-tap
+    build must name the BUILDINFO tap commit (whose parent the identity has
+    just verified to be the pin) and the LOADED module must be the one the
+    build recorded."""
+    out = []
+    bi = (identity or {}).get("buildinfo")
+    tap = bi.get("effect_tap") if isinstance(bi, dict) else None
+    short = str(version).rsplit(".", 1)[-1]
+    if isinstance(tap, dict):
+        tc = tap.get("tap_commit")
+        if (version != tap.get("version_string") or not isinstance(tc, str)
+                or len(short) < 7 or not tc.startswith(short)):
+            out.append("surgepy version %r does not name the BUILDINFO tap "
+                       "commit %r (an effect-tap build reports the tap "
+                       "commit; its parent is verified to be the pin)"
+                       % (version, tc))
+        if not _is_sha(tap.get("surgepy_sha256")) \
+                or module_sha256 != tap["surgepy_sha256"]:
+            out.append("loaded surgepy sha256 %r != BUILDINFO effect_tap "
+                       "surgepy_sha256 %r (another binary under the build "
+                       "directory)" % (module_sha256, tap.get("surgepy_sha256")))
+    elif ENGINE_PIN[:9] not in str(version):
+        out.append("surgepy version %r does not name the pinned commit"
+                   % version)
+    return out
+
+
 def oracle_identity(engine_dir):
     """Tie the oracle that ran to oracle/manifest.json (fail-closed).
 
-    For a prebuilt install (#232) the install root carries BUILDINFO.json and
-    .installed-sha256 (the artifact sha256 verified before unpacking). Their
-    engine commit and artifact sha must equal the manifest's pins, or the
-    oracle is treated as unavailable.
+    Three kinds, told apart by the install root:
+
+    * prebuilt (#232): BUILDINFO.json + `.installed-sha256` (the artifact
+      sha256 verified before unpacking). Engine commit and artifact sha must
+      equal the manifest's pins, or the oracle is treated as unavailable.
+    * effect-tap build (#372): BUILDINFO.json carrying `effect_tap`, the pin
+      plus one observation-only commit; its source identity is derived from
+      the checkout (`tap_build_identity`). The stated difference from the
+      prebuilt rule: no `.installed-sha256` (nothing was installed; the
+      loaded module is checked by sha256 in `oracle_status`) and the engine's
+      version string names the tap commit instead of the pin.
+    * source build without BUILDINFO.json: drift gate is
+      oracle/fetch-and-build.sh.
     """
     man = json.load(open(os.path.join(REPO, "oracle", "manifest.json")))
     out = {"manifest_engine_commit": man["engine"]["commit"],
@@ -964,6 +1063,14 @@ def oracle_identity(engine_dir):
     if os.path.exists(bi):
         b = json.load(open(bi))
         out["buildinfo"] = b
+        if isinstance(b, dict) and isinstance(b.get("effect_tap"), dict):
+            out["kind"] = ("effect-tap build (#372: the pin plus one "
+                           "observation-only commit, built from source; "
+                           "identity re-derived live)")
+            out["mismatches"] = tap_build_identity(engine_dir, b,
+                                                   b["effect_tap"])
+            out["matches_manifest"] = not out["mismatches"]
+            return out
         plat = b.get("platform")
         pre = (man.get("prebuilt") or {}).get(plat) or {}
         out["manifest_prebuilt_platform"] = plat
@@ -1530,7 +1637,7 @@ def attribute_a_early(ae):
 
 
 def audit_row(runner, carrier, work_root, oracle, surgepy=None,
-              c_runner=offline_c, tap_bundle=None):
+              c_runner=offline_c, tap_bundle=None, tap_bundle_path=None):
     d = RUNNERS[runner]
     prod = resolve_preroll(runner)
     sc_path = os.path.join(REPO, d["report"], "fixtures",
@@ -1683,9 +1790,21 @@ def audit_row(runner, carrier, work_root, oracle, surgepy=None,
         "SENSITIVE" if c["model_output_preroll_sensitive"] else "INSENSITIVE")
     row["source_reconciliation"] = source_reconciliation(
         prod["blocks"], row["fixture"]["settle_blocks"])
-    row["nc_c_control"] = nc_c_control(bstat, declared, prod["blocks"], c)
-    row["escalation"] = escalation(vstat, row["baseline"], c, declared,
-                                   row["source_reconciliation"])
+    # --- E (#372): effect-input-only observation, recorded beside A/B -----
+    # Computed before the controls below, which it can designate (NC-C,
+    # escalation); it never edits the A0/A/A_early/B decision or row verdict.
+    row["E_effect_input_observation"] = observe_effect_input(
+        carrier, oracle, tap_bundle, runner=runner, sidecar=sidecar,
+        a0=row["A0_repeatability"],
+        sidecar_sha256=row["fixture"]["sidecar_sha256"],
+        bundle_path=tap_bundle_path)
+    row["leg_e_runner_verdict"] = leg_e_runner_verdict(
+        row["E_effect_input_observation"], prod["blocks"])
+    row["nc_c_control"] = nc_c_control(bstat, declared, prod["blocks"], c,
+                                       row["E_effect_input_observation"])
+    row["escalation"] = escalation(
+        vstat, row["baseline"], c, declared, row["source_reconciliation"],
+        e=row["E_effect_input_observation"], prod=prod["blocks"])
     v1 = row["boundary"]["probe_rule_v1"]
     if v1["runner_verdict_under_v1"] != vstat:
         row["probe_rule_v1_reading_changed"] = {
@@ -1707,12 +1826,10 @@ def audit_row(runner, carrier, work_root, oracle, surgepy=None,
                       "no pre-roll is chosen by score."
                       % (v1["runner_verdict_under_v1"],
                          ae.get("attribution", "n/a"))}
-    # --- E (#372): effect-input-only observation, recorded beside A/B -----
-    row["E_effect_input_observation"] = observe_effect_input(
-        carrier, oracle, tap_bundle, runner=runner, sidecar=sidecar,
-        a0=row["A0_repeatability"], sidecar_sha256=row["fixture"]["sidecar_sha256"])
     row["status"] = vstat
     row["coverage"] = ("A,B,C" if ab_status == "MEASURED" else "C only")
+    if row["E_effect_input_observation"].get("validated_observations", 0):
+        row["coverage"] += ", E"
     if row["D_settle_tracking"]["status"] == "MEASURED":
         row["coverage"] += " (+D diagnostic)"
     return row
@@ -1801,28 +1918,106 @@ def ab_only_row(runner, carrier, work_root, oracle, surgepy=None):
     return row
 
 
-def nc_c_control(bstat, declared, prod, c):
-    """NC-C shape: the WRONG boundary must FAIL the declared comparison."""
+def nc_c_control(bstat, declared, prod, c, e_inference=None):
+    """NC-C shape: the WRONG boundary must FAIL the declared comparison.
+
+    The boundary comes from the A/B legs when they RESOLVED, else from a
+    RESOLVED leg-E inference (#372: the per-instance effect-input
+    observation, which can resolve what A/A_early cannot attribute). Leg E
+    never edits the A/B decision or the row verdict; it only designates the
+    wrong-boundary legs of the already-recorded leg C here.
+    """
     if not c["model_output_preroll_sensitive"]:
         return {"status": "NOT_RUN", "reason": (
             "not applicable: the model output is byte-identical for every "
             "candidate pre-roll (measured), so no wrong-boundary control can "
             "discriminate; insensitivity is the recorded fact")}
+    src = "A0/A/A_early/B"
     if bstat != "RESOLVED":
-        return {"status": "NOT_RUN", "reason": (
-            "the wrong boundary is not yet known (boundary %s); each "
-            "candidate's comparator verdict is already recorded under C so "
-            "the control is designated, not re-run, once A/B resolve" % bstat)}
+        e = leg_e_boundary(e_inference)
+        if e is None:
+            return {"status": "NOT_RUN", "reason": (
+                "the wrong boundary is not yet known (boundary %s; leg E %s); "
+                "each candidate's comparator verdict is already recorded "
+                "under C so the control is designated, not re-run, once a "
+                "boundary resolves" % (bstat, leg_e_status(e_inference)))}
+        declared, src = e, "leg E (#372 effect-input observation)"
+    out = dict(_wrong_boundary_control(declared, c), boundary_source=src)
+    e = leg_e_boundary(e_inference)
+    if bstat == "RESOLVED" and e is not None and e != declared:
+        # keep the A/B record; a control that holds for only one of two
+        # disagreeing boundaries has not discriminated anything
+        other = _wrong_boundary_control(e, c)
+        out["leg_e_control"] = dict(
+            other, boundary_source="leg E (#372 effect-input observation)")
+        out["boundary_disagreement"] = {"ab_preroll_blocks": declared,
+                                        "leg_e_preroll_blocks": e}
+        ab_status = out["status"]
+        if other["status"] != "PASS":
+            out["status"] = other["status"]
+        out["reason"] = (
+            "A/B boundary %d and leg-E boundary %d disagree: control under "
+            "A/B is %s, under leg E is %s; PASS needs both"
+            % (declared, e, ab_status, other["status"]))
+    return out
+
+
+def _wrong_boundary_control(declared, c):
     wrong = [k for k, leg in c["legs"].items()
              if leg["silent_preroll_blocks"] != declared]
     res = {k: c["legs"][k]["metrics"]["verdict_class"] for k in wrong}
-    ok = all(v == "FAIL" for v in res.values())
+    ok = bool(wrong) and all(v == "FAIL" for v in res.values())
     return {"status": "PASS" if ok else "FAIL",
+            "declared_preroll_blocks": declared,
             "wrong_boundary_verdicts": res,
             "reason": ("every wrong-boundary leg FAILs the declared "
                        "comparison" if ok else
-                       "a wrong-boundary leg does not FAIL: the comparison "
-                       "cannot discriminate the boundary on this carrier")}
+                       "a wrong-boundary leg does not FAIL (or no wrong-"
+                       "boundary leg was recorded): the comparison cannot "
+                       "discriminate the boundary on this carrier")}
+
+
+def leg_e_status(e):
+    return (e or {}).get("status", "NOT_RUN")
+
+
+def leg_e_boundary(e):
+    """The declared pre-roll of a RESOLVED leg-E inference, else None.
+
+    RESOLVED only when EVERY inventory instance of the leaf's effect resolved
+    to the same boundary; a row with one unresolved or disagreeing instance
+    designates no boundary.
+    """
+    e = e or {}
+    inf = e.get("inference") or {}
+    if e.get("status") not in ("MEASURED", "RESOLVED") \
+            or inf.get("status") != "RESOLVED":
+        return None
+    vals = [v.get("declared_preroll_blocks") for v in
+            (inf.get("per_instance") or {}).values()]
+    if not vals or any(v is None for v in vals) or len(set(vals)) != 1:
+        return None
+    return vals[0]
+
+
+def leg_e_runner_verdict(e, prod):
+    """Does the runner's production pre-roll equal a RESOLVED leg-E boundary?"""
+    b = leg_e_boundary(e)
+    if b is None:
+        return {"status": "NOT_RUN" if leg_e_status(e) in ("NOT_RUN", "BLOCKED")
+                else "NO_VERDICT",
+                "reason": "leg E is %s: no boundary to check the runner against"
+                          % leg_e_status(e)}
+    if prod == b:
+        return {"status": "PASS", "declared_preroll_blocks": b,
+                "reason": "runner pre-roll %d equals the leg-E boundary %d "
+                          "(%s)" % (prod, b, e["inference"]["per_instance"] and
+                                    "; ".join("%s: %s" % (s, v.get("boundary"))
+                                              for s, v in sorted(
+                                                  e["inference"]["per_instance"].items())))}
+    return {"status": "FAIL", "declared_preroll_blocks": b,
+            "reason": "runner pre-roll %d but the leg-E boundary is %d"
+                      % (prod, b)}
 
 
 def source_reconciliation(prod, fixture_settle):
@@ -1853,33 +2048,94 @@ def source_reconciliation(prod, fixture_settle):
     }
 
 
-def escalation(vstat, baseline, c, declared, src=None):
-    if vstat != "FAIL" and src is not None and src["status"] == "FAIL":
-        return {"route": "#12 (SXT-017)",
-                "trigger": "runner pre-roll matches neither candidate "
-                           "boundary (source reconciliation FAIL); the "
-                           "boundary itself is not measured",
-                "committed_verdict": baseline.get("committed_verdict_class"),
-                "verdict_by_candidate_preroll": {
-                    k: v["metrics"]["verdict_class"]
-                    for k, v in c["legs"].items()
-                    if int(k) in src["candidates"]},
-                "reason": "the committed numbers were produced at a "
-                          "boundary no measurement can declare; both "
-                          "candidate results are retained here and the "
-                          "committed record is NOT replaced by this audit"}
+def _with_leg_e_disagreement(out, baseline, c, declared, e, prod):
+    """Keep both boundary readings when A/B and a RESOLVED leg E differ."""
+    eb = leg_e_boundary(e)
+    if eb is None or eb == declared:
+        return out
+    verdicts = {str(k): c["legs"][str(k)]["metrics"]["verdict_class"]
+                for k in (prod, declared, eb) if str(k) in c["legs"]}
+    return dict(
+        out, boundaries_disagree=True,
+        ab_declared_preroll_blocks=declared,
+        leg_e_declared_preroll_blocks=eb,
+        runner_preroll_blocks=prod,
+        verdict_by_candidate_preroll=verdicts,
+        committed_pass_moves=(
+            baseline.get("committed_verdict_class") == "PASS"
+            and any(verdicts.get(str(k), "PASS") != "PASS"
+                    for k in (declared, eb))),
+        reason=out["reason"] + "; A/B declares %s and leg E resolves %d: "
+                               "both readings are retained" % (declared, eb))
+
+
+def escalation(vstat, baseline, c, declared, src=None, e=None, prod=None):
     if vstat != "FAIL":
+        # leg E (#372): a RESOLVED effect-input observation can designate the
+        # boundary the A0/A/A_early/B legs left UNRESOLVED. It never edits
+        # that decision; it routes the runner's pre-roll to #12 with both
+        # numbers when it is not that boundary.
+        ev = leg_e_runner_verdict(e, prod) if e is not None else None
+        if ev and ev["status"] == "FAIL":
+            eb = ev["declared_preroll_blocks"]
+            right = c["legs"].get(str(eb))
+            right_v = right["metrics"]["verdict_class"] if right else None
+            out = {"route": "#12 (SXT-017)",
+                    "trigger": "leg E (#372) RESOLVED the effect-input "
+                               "boundary the A/B legs could not, and the "
+                               "runner's pre-roll is not that boundary",
+                    "boundary_source": "leg E (#372 effect-input observation)",
+                    "declared_preroll_blocks": eb,
+                    "runner_preroll_blocks": prod,
+                    "leg_e_per_instance": {
+                        s: {k: v.get(k) for k in (
+                            "status", "boundary", "declared_preroll_blocks")}
+                        for s, v in sorted((e["inference"]["per_instance"])
+                                           .items())},
+                    "committed_verdict": baseline.get("committed_verdict_class"),
+                    "verdict_by_candidate_preroll": {
+                        k: c["legs"][k]["metrics"]["verdict_class"]
+                        for k in (str(prod), str(eb)) if k in c["legs"]},
+                    "correct_boundary_verdict": right_v,
+                    "committed_pass_moves": (
+                        baseline.get("committed_verdict_class") == "PASS"
+                        and right_v is not None and right_v != "PASS"),
+                    "model_output_preroll_sensitive":
+                        c["model_output_preroll_sensitive"],
+                    "reason": "the runner's pre-roll is measured wrong by "
+                              "leg E; both numbers are retained here and "
+                              "the committed record is NOT replaced by this "
+                              "audit"}
+            if declared is None:
+                return out
+            return _with_leg_e_disagreement(out, baseline, c, declared, e, prod)
+        if src is not None and src["status"] == "FAIL":
+            return {"route": "#12 (SXT-017)",
+                    "trigger": "runner pre-roll matches neither candidate "
+                               "boundary (source reconciliation FAIL); the "
+                               "boundary itself is not measured",
+                    "committed_verdict": baseline.get("committed_verdict_class"),
+                    "verdict_by_candidate_preroll": {
+                        k: v["metrics"]["verdict_class"]
+                        for k, v in c["legs"].items()
+                        if int(k) in src["candidates"]},
+                    "reason": "the committed numbers were produced at a "
+                              "boundary no measurement can declare; both "
+                              "candidate results are retained here and the "
+                              "committed record is NOT replaced by this audit"}
         return None
     right = c["legs"].get(str(declared))
     if right is None:
-        return {"route": "#12", "reason": "runner boundary measured wrong; "
-                "correct-boundary leg not in C"}
-    return {"route": "#12 (SXT-017)",
-            "committed_verdict": baseline.get("committed_verdict_class"),
-            "correct_boundary_verdict": right["metrics"]["verdict_class"],
-            "reason": "the runner's pre-roll is measured wrong; both numbers "
-                      "are retained here and the committed record is NOT "
-                      "replaced by this audit"}
+        out = {"route": "#12", "reason": "runner boundary measured wrong; "
+               "correct-boundary leg not in C"}
+    else:
+        out = {"route": "#12 (SXT-017)",
+               "committed_verdict": baseline.get("committed_verdict_class"),
+               "correct_boundary_verdict": right["metrics"]["verdict_class"],
+               "reason": "the runner's pre-roll is measured wrong; both "
+                         "numbers are retained here and the committed record "
+                         "is NOT replaced by this audit"}
+    return _with_leg_e_disagreement(out, baseline, c, declared, e, prod)
 
 
 # --------------------------------------------------------------------------
@@ -1933,8 +2189,8 @@ def escalation(vstat, baseline, c, declared, src=None):
 #      Delay slots of `metallic`) is inferred separately; the row is only
 #      MEASURED when every instance is RESOLVED.
 
-TAP_SCHEMA = "sxt372-effect-tap-v2"
-TAP_PHASES = ("init", "settle", "audio", "tail")
+TAP_SCHEMA = "sxt372-effect-tap-v3"
+TAP_PHASES = ("settle", "audio", "tail")
 E_REQUIRED_SETTLES = (EARLY_SETTLE_BLOCKS, SETTLE_BLOCKS_FIXTURE)
 TAP_CHANNELS = 2
 # Schema definition of a block hash: sha256 over the block's effect input
@@ -1959,7 +2215,8 @@ LEAF_TAP_EFFECT = {"SXT-023 (fx:Delay)": "delay",
                    "SXT-028e-sse (fx:Distortion, SSE models)": "distortion"}
 TAP_EXPECT_KEYS = ("settle_blocks", "slot", "scene", "chain_position",
                    "effect_type", "channels", "audio_blocks", "tail_blocks", "capture")
-TAP_BUILD_KEYS = ("engine_commit", "submodules_sha256", "patch_sha256")
+TAP_BUILD_KEYS = ("engine_commit", "submodules_sha256", "patch_sha256",
+                  "tap_commit", "surgepy_sha256", "engine_version_string")
 # Bundle fields this audit derives itself and refuses to take on trust.
 TAP_SELF_ATTESTED = ("expect", "repeatable")
 _HEX64 = frozenset("0123456789abcdef")
@@ -2057,7 +2314,11 @@ def tap_availability(oracle):
     """
     if not (oracle and oracle.get("available")):
         return {"status": "BLOCKED", "reason": ORACLE_DEPENDENCY}
-    bi = ((oracle.get("identity") or {}).get("buildinfo") or {})
+    idn = oracle.get("identity") or {}
+    if idn.get("matches_manifest") is False:
+        return {"status": "BLOCKED", "reason": (
+            "oracle identity is refused: %s" % idn.get("mismatches"))}
+    bi = idn.get("buildinfo") or {}
     tap = bi.get("effect_tap")
     if not isinstance(tap, dict) or not _is_sha(tap.get("patch_sha256")):
         return {"status": "BLOCKED", "reason": (
@@ -2086,6 +2347,38 @@ def _check_build(b, tap_identity, what):
         raise AuditRefused("%s patch_sha256 %s != oracle BUILDINFO "
                            "effect_tap patch %r (wrong tap build)"
                            % (what, b["patch_sha256"], want))
+    for key, authoritative in (("tap_commit", "tap_commit"),
+                               ("surgepy_sha256", "surgepy_sha256"),
+                               ("engine_version_string", "version_string")):
+        if not tap_identity.get(authoritative) or b.get(key) != tap_identity[authoritative]:
+            raise AuditRefused(f"{what} {key} differs from the verified tap binary")
+
+
+def manifest_runtime():
+    """The pinned evidence runtime of oracle/manifest.json."""
+    with open(os.path.join(REPO, "oracle", "manifest.json")) as f:
+        pre = json.load(f)["prebuilt"]["linux-x86_64"]
+    return {"python": pre["python"]["version"], "numpy": pre["numpy"]}
+
+
+def check_runtime(env, what):
+    want = manifest_runtime()
+    got = {k: env.get(k) for k in want}
+    if got != want:
+        raise AuditRefused("%s runtime %s is not the oracle/manifest.json "
+                           "pin %s" % (what, got, want))
+
+
+def check_fixture_sequence(sidecar, seq_id):
+    """The sidecar, the row and the committed sequence file must name the
+    same event sequence bytes."""
+    path = os.path.join(REPO, "fixtures", "sequences", seq_id + ".json")
+    want = {"id": seq_id, "sha256": sha256_file(path)}
+    got = sidecar.get("sequence") or {}
+    if {k: got.get(k) for k in want} != want:
+        raise AuditRefused("fixture sidecar sequence %r differs from the "
+                           "loaded sequence %r" % (got, want))
+    return want
 
 
 def _check_env(env, what):
@@ -2093,6 +2386,7 @@ def _check_env(env, what):
             or not env.get("machine"):
         raise AuditRefused("%s names no environment (platform, machine)"
                            % what)
+    check_runtime(env, what)
 
 
 def _check_capture(record, expected, what):
@@ -2101,10 +2395,13 @@ def _check_capture(record, expected, what):
                            % (what, record.get("capture"), expected))
 
 
+class NeutralityFailed(AuditRefused):
+    """A measured neutrality mismatch: the leg is BLOCKED (#444)."""
+
+
 def validate_tap_neutrality(n, tap_identity, capture):
-    """Both neutrality comparisons must be bit-identical in ONE environment
-    and ONE build: tap-on vs tap-off in the patched build, and patched-off
-    vs unpatched. The record must name the build (the oracle's tap identity)
+    """All four renders of the one schedule must be bit-identical in ONE
+    environment and ONE build: tap-on, tap-off, patched-off and unpatched. The record must name the build (the oracle's tap identity)
     and environment it was measured in."""
     keys = ("tap_on_sha256", "tap_off_sha256", "patched_off_sha256",
             "unpatched_sha256", "environment", "build")
@@ -2117,10 +2414,13 @@ def validate_tap_neutrality(n, tap_identity, capture):
     _check_env(n["environment"], "neutrality record")
     _check_build(n["build"], tap_identity, "neutrality record")
     if n["tap_on_sha256"] != n["tap_off_sha256"]:
-        raise AuditRefused("neutrality FAILED: tap-on differs from tap-off")
+        raise NeutralityFailed("neutrality FAILED: tap-on differs from tap-off")
     if n["patched_off_sha256"] != n["unpatched_sha256"]:
-        raise AuditRefused("neutrality FAILED: patched-off differs from "
-                           "unpatched")
+        raise NeutralityFailed("neutrality FAILED: patched-off differs from "
+                               "unpatched")
+    if n["tap_on_sha256"] != n["unpatched_sha256"]:
+        raise NeutralityFailed("neutrality FAILED: tap-on differs from "
+                               "unpatched")
     return {"status": "PASS", "capture": dict(capture),
             "environment": dict(n["environment"]),
             "build": {k: n["build"][k] for k in TAP_BUILD_KEYS},
@@ -2185,9 +2485,12 @@ def validate_tap_observation(obs, expect, tap_identity):
                                   TAP_SILENT_BLOCK_SHA256))
     count = {ph: sum(1 for r in blocks if r["phase"] == ph)
              for ph in TAP_PHASES}
-    if count["init"] < 1:
-        raise AuditRefused("no init observation: zero and nonzero "
-                           "boundaries cannot be distinguished")
+    if (type(obs.get("init_block")) is not int or obs["init_block"] != 0
+            or type(obs.get("settle_blocks")) is not int
+            or obs["settle_blocks"] != expect["settle_blocks"]):
+        raise AuditRefused("missing block-zero initialization or inconsistent fixture settle")
+    if not _is_sha(obs.get("wet_sha256")):
+        raise AuditRefused("tap record lacks the render wet-bus sha256")
     for ph, key in (("settle", "settle_blocks"), ("audio", "audio_blocks"),
                     ("tail", "tail_blocks")):
         if count[ph] != expect[key]:
@@ -2240,6 +2543,7 @@ def infer_effect_boundary(observations, repeatable, neutrality):
         if o.get("environment") != neutrality.get("environment"):
             return nv("settle %d: observation environment differs from the "
                       "neutrality record's environment" % n)
+    for n, o in sorted(observations.items()):
         if not all(r["in_sha256"] == TAP_SILENT_BLOCK_SHA256
                    for r in o["blocks"] if r["phase"] == "settle"):
             return nv("settle %d: the effect input is not bit-silent during "
@@ -2284,7 +2588,7 @@ def infer_effect_boundary(observations, repeatable, neutrality):
 
 
 def host_environment():
-    return {"platform": platform.platform(), "machine": platform.machine()}
+    return {"platform": platform.platform(), "machine": platform.machine(), "hostname": platform.node()}
 
 
 def a0_repeatable(a0):
@@ -2295,7 +2599,7 @@ def a0_repeatable(a0):
 
 def observe_effect_input(carrier, oracle, bundle=None, runner=None,
                          sidecar=None, a0=None, host_env=None,
-                         sidecar_sha256=None):
+                         sidecar_sha256=None, bundle_path=None):
     """Adapter: leg E for one carrier row. Never alters the A0/A/A_early/B
     decision; it is recorded beside it.
 
@@ -2310,6 +2614,33 @@ def observe_effect_input(carrier, oracle, bundle=None, runner=None,
     base = {"carrier": carrier["slug"], "sequence": carrier["seq"],
             "inference_rule": "audit_effect_settle_boundaries.py "
                               "(Leg E rule, before C is graded)"}
+    # `bundle_path` (the `run --tap-bundles` input) loads the bundle and
+    # records its sha256 beside the result; the path layout is
+    # <dir>/<leaf_file>/<slug>__<seq>.json (what the capture tool writes).
+    if bundle_path is not None:
+        if bundle is not None:
+            return dict(base, status="NO_VERDICT", coverage="refused",
+                        reason="refused: bundle given twice (object and path)")
+        base["bundle_path"] = rel(bundle_path)
+        try:
+            with open(bundle_path, "rb") as f:
+                raw = f.read()
+        except FileNotFoundError:
+            return dict(base, status="NOT_RUN", coverage="none",
+                        reason=f"no capture bundle at {rel(bundle_path)} for this carrier (--tap-bundles)")
+        except OSError as exc:
+            return dict(base, status="NO_VERDICT", coverage="refused",
+                        reason=f"cannot read capture bundle: {exc}")
+        base["bundle_sha256"] = hashlib.sha256(raw).hexdigest()
+        try:
+            bundle = json.loads(raw)
+        except (ValueError, RecursionError) as exc:
+            return dict(base, status="NO_VERDICT", coverage="refused",
+                        reason=f"refused: capture bundle is not JSON ({exc})")
+        if bundle is None:
+            return dict(base, status="NO_VERDICT", coverage="refused",
+                        reason="refused: capture bundle %s holds no bundle "
+                               "object" % rel(bundle_path))
     avail = tap_availability(oracle)
     if avail["status"] != "AVAILABLE":
         return dict(base, **avail, coverage="none")
@@ -2330,6 +2661,7 @@ def observe_effect_input(carrier, oracle, bundle=None, runner=None,
                    "sidecar_sha256": sidecar_sha256}
         insts = expected_tap_instances(runner, carrier, sidecar)
         blocks = expected_tap_blocks(sidecar)
+        check_fixture_sequence(sidecar, carrier["seq"])
         if not isinstance(bundle, dict):
             raise AuditRefused("capture bundle is not an object")
         for k in TAP_SELF_ATTESTED:
@@ -2345,15 +2677,44 @@ def observe_effect_input(carrier, oracle, bundle=None, runner=None,
             raise AuditRefused("bundle instances %s != inventory slots %s "
                                "(missing or extra effect instance)"
                                % (sorted(got), sorted(want)))
+        # an undeclared bundle claims the collector's full schedule; partial
+        # data (DR-0022) has to say so
+        full = (0,) + E_REQUIRED_SETTLES
+        declared = bundle.get("settles", list(full))
+        if not isinstance(declared, list) or not declared \
+                or any(type(n) is not int or n not in full for n in declared) \
+                or len(set(declared)) != len(declared):
+            raise AuditRefused("bundle declares an invalid settle schedule %r"
+                               % (declared,))
         obs = {}
         for i in insts:
             per = {}
-            for n, rec in (got[str(i["slot"])] or {}).items():
+            records = got[str(i["slot"])] or {}
+            if set(records) != {str(n) for n in declared}:
+                raise AuditRefused("slot %s has settle observations %s, the "
+                                   "declared schedule is %s (incomplete or "
+                                   "undeclared capture)"
+                                   % (i["slot"], sorted(records), declared))
+            for n, rec in records.items():
                 ex = dict(i, settle_blocks=int(n), capture=capture, **blocks)
                 per[int(n)] = validate_tap_observation(rec, ex, tap)
+                if rec["environment"] != bundle["neutrality"]["environment"]:
+                    raise AuditRefused("settle %s: observation environment "
+                                       "differs from the neutrality record's "
+                                       "environment" % n)
+                if int(n) == SETTLE_BLOCKS_FIXTURE and rec["wet_sha256"] != neutrality["sha256"]:
+                    raise AuditRefused("fixture observation differs from the tap-on neutrality render")
+                if a0_repeatable(a0) and int(n) in E_REQUIRED_SETTLES:
+                    wet = f"wet_{int(n)}"
+                    hashes = a0.get("per_bus", {}).get(wet, {}).get("sha256_all")
+                    if not hashes or any(h != rec["wet_sha256"] for h in hashes):
+                        raise AuditRefused(f"capture wet bus differs from A0 {wet} at the fixture event position")
             obs[i["slot"]] = per
+    except NeutralityFailed as e:
+        return dict(base, status="BLOCKED", coverage="refused",
+                    reason="refused: %s" % e)
     except (AuditRefused, KeyError, TypeError, ValueError,
-            AttributeError) as e:
+            AttributeError, OSError) as e:
         return dict(base, status="NO_VERDICT", coverage="refused",
                     reason="refused: %s" % e)
     rep = a0_repeatable(a0)
@@ -2378,10 +2739,12 @@ def observe_effect_input(carrier, oracle, bundle=None, runner=None,
            "declared_preroll_blocks": (
                max(v["declared_preroll_blocks"] for v in per.values())
                if st == "MEASURED" else None)}
+    measured_settles = sorted({n for o in obs.values() for n in o})
     return dict(base, neutrality=neutrality, inference=inf, status=st,
                 repeatability_source=rep_scope,
+                validated_observations=sum(len(o) for o in obs.values()),
                 coverage="E (instances %s; settle lengths %s)"
-                % (sorted(per), sorted({n for o in obs.values() for n in o})))
+                % (sorted(per), measured_settles) if measured_settles else "none")
 
 
 # --------------------------------------------------------------------------
@@ -2446,12 +2809,23 @@ def cmd_inventory(args):
 
 
 def cmd_run(args):
+    if args.tap_bundles:
+        historical = os.path.realpath(DEFAULT_OUT)
+        if os.path.commonpath([historical, os.path.realpath(args.out)]) == historical:
+            raise AuditRefused("--tap-bundles requires a distinct --out outside the historical audit directory")
     inventory()                       # refuses on an unaudited runner
+    if args.tap_bundles:
+        check_runtime(environment(), "this audit's")
     oracle = oracle_status()
     surgepy = None
     if oracle.get("available"):
         import oracle_common as oc  # noqa: PLC0415
         surgepy = oc.import_surgepy()
+        binding = oc.binding_provenance(surgepy)
+        mismatches = version_identity_mismatches(surgepy.getVersion(), oracle["identity"],
+                                                 binding["module_sha256"])
+        if mismatches:
+            raise AuditRefused(f"A0 binding differs from the verified oracle: {mismatches}")
         oc.apply_engine_env()
     env = environment()
     runners = [args.runner] if args.runner else list(RUNNERS)
@@ -2464,8 +2838,13 @@ def cmd_run(args):
                     not in args.carrier:
                 continue
             try:
-                rows.append(audit_row(runner, c, os.path.join(
-                    work, leaf_file(runner)), oracle, surgepy))
+                rows.append(audit_row(
+                    runner, c, os.path.join(work, leaf_file(runner)),
+                    oracle, surgepy,
+                    tap_bundle_path=(os.path.join(
+                        args.tap_bundles, leaf_file(runner),
+                        "%s__%s.json" % (c["slug"], c["seq"]))
+                        if args.tap_bundles else None)))
             except AuditRefused as e:
                 rows.append({"leaf": c["leaf"], "carrier": c["slug"],
                              "sequence": c["seq"], "status": "NO_VERDICT",
@@ -2539,8 +2918,9 @@ def cmd_table(args):
              "C mono rms dBFS / max LSB by pre-roll | "
              "C comparator verdict by pre-roll | committed record | "
              "D (diagnostic) verdicts [settle 375, 3750] by pre-roll | "
-             "pre-roll in {0, settle}? | runner verdict | coverage |",
-             "|" + "---|" * 17]
+             "pre-roll in {0, settle}? | runner verdict | coverage | "
+             "E (#372 effect input) per instance | E runner pre-roll | NC-C |",
+             "|" + "---|" * 20]
     for runner in RUNNERS:
         p = os.path.join(args.out, "%s.json" % leaf_file(runner))
         if not os.path.exists(p):
@@ -2590,8 +2970,19 @@ def cmd_table(args):
             else:
                 ds = dd.get("status", "NOT_RUN")
             src = (r.get("source_reconciliation") or {}).get("status", "-")
+            ee = r.get("E_effect_input_observation") or {}
+            per = ((ee.get("inference") or {}).get("per_instance") or {})
+            es = ("%s [%s]" % (ee.get("status", "NOT_RUN"), "; ".join(
+                "slot %s: %s %s" % (s, v.get("status"),
+                                    v.get("boundary") or
+                                    (v.get("reason") or "").split(":")[0][:40])
+                for s, v in sorted(per.items(), key=lambda kv: int(kv[0]))))
+                   if per else "%s (%s)" % (ee.get("status", "NOT_RUN"),
+                                            (ee.get("reason") or "")[:60]))
+            ev = r.get("leg_e_runner_verdict") or {}
+            nc = r.get("nc_c_control") or {}
             lines.append("| %s | %s%s | %s | %s | %s | %s | %s | %s | %s | %s "
-                         "| %s | %s | %s | %s | %s | %s | %s |" % (
+                         "| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
                              r["leaf"], r["carrier"],
                              (" / " + r["sequence"]) if r.get("sequence")
                              else "",
@@ -2601,7 +2992,12 @@ def cmd_table(args):
                              a0s, ab(a), ab(ae), ab(b),
                              (r.get("boundary") or {}).get("status", "-"),
                              sens, cm, cv, bls, ds, src, r["status"],
-                             r.get("coverage", "-")))
+                             r.get("coverage", "-"), es,
+                             ev.get("status", "-"),
+                             "%s (%s)" % (nc.get("status", "-"),
+                                          nc.get("boundary_source", "-"))
+                             if nc.get("status") in ("PASS", "FAIL")
+                             else nc.get("status", "-")))
     out = os.path.join(args.out, "audit-table.md")
     with open(out, "w") as f:
         f.write("<!-- generated by tools/audit_effect_settle_boundaries.py "
@@ -2626,6 +3022,10 @@ def main(argv=None):
                             help="slug__seq (repeatable); default all")
             sp.add_argument("--work", help="scratch dir for model renders "
                                            "(default: a fresh temp dir)")
+            sp.add_argument("--tap-bundles", help="#372 leg E: directory of "
+                            "capture bundles, <dir>/<leaf>/<slug>__<seq>.json "
+                            "as written by oracle/sxt372-effect-tap/"
+                            "capture_effect_tap.py; absent -> leg E NOT_RUN")
     args = ap.parse_args(argv)
     return {"inventory": cmd_inventory, "run": cmd_run,
             "table": cmd_table, "rederive": cmd_rederive}[args.cmd](args)

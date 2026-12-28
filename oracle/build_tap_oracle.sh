@@ -6,8 +6,17 @@
 # installs (no apt install, no uv tool, no pip --user).
 #
 # Usage:
-#   oracle/build_tap_oracle.sh <variant>        (sxt028a-tap | sxt028c-tap)
+#   oracle/build_tap_oracle.sh <variant>   (sxt028a-tap | sxt028c-tap | sxt372-effect-tap)
 #     or through the per-variant wrapper oracle/<variant>/build.sh
+#
+# For sxt372-effect-tap (DR-0022, #372/#444) the script additionally verifies
+# every submodule against oracle/manifest.json on the tap branch and, after
+# the smoke import, writes <engine>/BUILDINFO.json through
+# oracle/sxt372-effect-tap/build_identity.py: the `effect_tap` identity
+# (patch sha256 of the committed diff, generator / header sha256, submodule
+# digest, surgepy sha256, engine version string) that
+# tools/audit_effect_settle_boundaries.py re-derives live before accepting
+# any observation.
 #
 # Required environment:
 #   ORACLE_SURGE_DIR   external engine checkout (GPL-3.0-or-later; never in
@@ -36,8 +45,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 VARIANT="${1:-}"
 case "$VARIANT" in
-  sxt028a-tap|sxt028c-tap) ;;
-  *) echo "build_tap_oracle: usage: $0 <sxt028a-tap|sxt028c-tap>" >&2; exit 2 ;;
+  sxt028a-tap|sxt028c-tap|sxt372-effect-tap) ;;
+  *) echo "build_tap_oracle: usage: $0 <sxt028a-tap|sxt028c-tap|sxt372-effect-tap>" >&2; exit 2 ;;
 esac
 VARIANT_DIR="$REPO_ROOT/oracle/$VARIANT"
 GENERATOR="$VARIANT_DIR/apply_tap_patch.py"
@@ -153,6 +162,14 @@ PYEOF
 
 ARTIFACT="$(ls "$SO_DIR"/surgepy*.so 2>/dev/null | head -1)"
 [ -n "$ARTIFACT" ] || die "no surgepy extension under $SO_DIR"
+
+# ---- effect-tap build: write the BUILDINFO identity the audit re-derives live
+BUILDINFO_KIND="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("buildinfo_kind",""))' "$VARIANT_DIR/build.json")"
+if [ "$BUILDINFO_KIND" = "effect-tap" ]; then
+  python3 "$VARIANT_DIR/build_identity.py" --engine-dir "$ENGINE" --python "$PYTHON_BIN" \
+      || die "effect-tap build identity refused (no BUILDINFO.json written)"
+fi
+
 info "OK: tap oracle built"
 echo "export ORACLE_SURGE_DIR=$ENGINE"
 echo "export ORACLE_BUILD_DIR_REL=$BUILD_DIR_REL"

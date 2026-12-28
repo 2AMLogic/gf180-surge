@@ -336,6 +336,20 @@
     },
     {
       "covers": [
+        "oracle/sxt372-effect-tap/apply_tap_patch.py"
+      ],
+      "freshness_test": "tests/test_effect_settle_boundaries.py",
+      "leaf": "SXT-372 effect-tap oracle generator (#372/#444)",
+      "mechanism": "manifest_entry",
+      "pin": "oracle/sxt372-effect-tap/build.json::evidence_build_identity.generator_sha256",
+      "recorded_in": [
+        "oracle/sxt372-effect-tap/build.json",
+        "reports/SXT-372/artifacts/tap-build-identity.json"
+      ],
+      "sha256": "a2e8cdc20f287c418d3d9540088057d5b7b7d1776a1d9e9b5a9bad982b130c34"
+    },
+    {
+      "covers": [
         "model/voice/playmode/fixture_config.py"
       ],
       "freshness_test": "tests/test_sxt043_fixture_rev2.py",

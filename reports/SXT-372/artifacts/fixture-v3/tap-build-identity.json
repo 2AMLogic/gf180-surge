@@ -1,0 +1,127 @@
+{
+  "effect_tap": {
+    "build_dir_rel": "build-py311-sxt372-effect-tap",
+    "build_type": "Release",
+    "built": "2026-12-28T09:49:54Z",
+    "cmake_generator": "Unix Makefiles",
+    "commits_on_top_of_pin": 1,
+    "engine_block_size": 32,
+    "engine_sample_rate": 48000.0,
+    "generator": "oracle/sxt372-effect-tap/apply_tap_patch.py",
+    "generator_sha256": "a2e8cdc20f287c418d3d9540088057d5b7b7d1776a1d9e9b5a9bad982b130c34",
+    "header_rel": "src/common/sxt372_effect_tap.h",
+    "header_sha256": "3983dae4c467937ff8c623f16b9067e395538bc2c7a373338069d0a30a66740c",
+    "note": "",
+    "parent_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+    "patch_files": [
+      "src/common/SurgeSynthesizer.cpp",
+      "src/common/dsp/Effect.cpp",
+      "src/common/sxt372_effect_tap.h"
+    ],
+    "patch_sha256": "7ebe0f251cb73e93c4ef6a9de7317e47d1225527d0933962f9d541ff1cfc2ec6",
+    "schema": "sxt372-effect-tap-v3",
+    "submodules": [
+      {
+        "commit": "a8c7c714c7564b9248749e1e8cefcc5ef2b6f0cc",
+        "path": "libs/JUCE"
+      },
+      {
+        "commit": "64af78c6a7959cd5753ad165ec9f65591aa96f2d",
+        "path": "libs/PEGTL"
+      },
+      {
+        "commit": "16e9d4ca7b1e86c76e04584b2c08e85a764bcda8",
+        "path": "libs/clap-juce-extensions"
+      },
+      {
+        "commit": "888298b0e3ec5daabf96c5ab912ffc42825a2b4c",
+        "path": "libs/eurorack/eurorack"
+      },
+      {
+        "commit": "e424e3f2e607da02742f73db84873b8084fc714c",
+        "path": "libs/fmt"
+      },
+      {
+        "commit": "18b087cd2cd4ddc4a79782bf155383a689d5093d",
+        "path": "libs/luajitlib/LuaJIT"
+      },
+      {
+        "commit": "b859bf0ffd1ca447b09a6384c99846fcfe3e27b7",
+        "path": "libs/luajitlib/cmake"
+      },
+      {
+        "commit": "9e91e4e3d6cc41688c8d2108ef7ed33c1a90dcc9",
+        "path": "libs/melatonin_inspector"
+      },
+      {
+        "commit": "ec13f5749ea8c4ad45158477ce284082f3ce4e0d",
+        "path": "libs/oddsound-mts/MTS-ESP"
+      },
+      {
+        "commit": "d027f2a290ca0047d95513c2a20570d13557e381",
+        "path": "libs/pffft"
+      },
+      {
+        "commit": "7c33cdc2d39c7b99a122579f53bc94c8eb3332ff",
+        "path": "libs/pybind11"
+      },
+      {
+        "commit": "b3f0753d90b3325b8ea8a08fd699e8e6db26e5b5",
+        "path": "libs/r8brain-free-src"
+      },
+      {
+        "commit": "71fd833d9666141edcd1d3c109a80e228303d8d7",
+        "path": "libs/simde"
+      },
+      {
+        "commit": "a32b8aec14d661e415bb676bb2e2a0a4da4efc96",
+        "path": "libs/sst/sst-basic-blocks"
+      },
+      {
+        "commit": "49008aacfe82507be59b08f25809cc271cdc0bf6",
+        "path": "libs/sst/sst-cmake"
+      },
+      {
+        "commit": "52c4b749c0e155077ee1df79fee5d237bef7a1a8",
+        "path": "libs/sst/sst-cpputils"
+      },
+      {
+        "commit": "adcac6950292dacc529651093e7ece2d1c8c0d4b",
+        "path": "libs/sst/sst-effects"
+      },
+      {
+        "commit": "e92d93a92beabde03fa4ab767b285fa21c6608d6",
+        "path": "libs/sst/sst-filters"
+      },
+      {
+        "commit": "ebdaf5e936361994a30b0d51d2ff6cb750232d4b",
+        "path": "libs/sst/sst-plugininfra"
+      },
+      {
+        "commit": "dd12f31a5a9016c9895e52d1a00eee0e1eebe6ce",
+        "path": "libs/sst/sst-waveshapers"
+      },
+      {
+        "commit": "5a18353a0444caa068b648383cae37d156b97e1c",
+        "path": "libs/tuning-library"
+      },
+      {
+        "commit": "92505deb29bc17fe014ed918e67f15a84d70b230",
+        "path": "libs/zstd"
+      }
+    ],
+    "submodules_sha256": "61823b187e8751bc043541753f7eb35ea0977e16e20c8eda57dff1d94782a553",
+    "surgepy_bytes": 9336840,
+    "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+    "surgepy_sha256": "874e88c1e3b4928982ec2527c20e94fe5bb9c55beac81ab0df5c81d018432d65",
+    "tap_branch": "sxt372-effect-tap",
+    "tap_commit": "fb8b20e77518a441a374f9602db267fc7b077acb",
+    "tap_env_var": "SXT372_TAP_DIR",
+    "tree_clean": true,
+    "version_string": "1.4.sxt372-effect-tap.fb8b20e"
+  },
+  "engine_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+  "kind": "effect-tap",
+  "license_route": "DR-0022: ONLY an original generator script (Apache-2.0, this repository) is committed; it writes an original tap header and inserts original call lines located by short functional anchors into the external GPL-3.0-or-later engine checkout. Built into the engine they become part of that work, which Apache-2.0 permits. No Surge source, patch text or binary is committed.",
+  "platform": "linux-x86_64"
+}

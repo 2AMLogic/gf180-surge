@@ -1,0 +1,23 @@
+{
+  "branch": "sxt372-effect-tap",
+  "build_dir_rel": "build-py311-sxt372-effect-tap",
+  "header_rel": "src/common/sxt372_effect_tap.h",
+  "tap_env_var": "SXT372_TAP_DIR",
+  "tap_stream": "effect_tap.bin",
+  "record_schema": "sxt372-effect-tap-v3",
+  "buildinfo_kind": "effect-tap",
+  "render_tool": "oracle/sxt372-effect-tap/capture_effect_tap.py",
+  "build_dir_rel_note": "a sibling of the vanilla build-py311 so the two never share object files; select it with ORACLE_BUILD_DIR_REL=build-py311-sxt372-effect-tap",
+  "evidence_build_identity": {
+    "note": "historical build identity for the shifted-v2 capture in reports/SXT-372. The corrected fixture-schedule run records its own BUILDINFO. A rebuild from the same generator reproduces the header and the patch bytes (sha256) deterministically; the tap commit hash also depends on the commit's author and time.",
+    "tap_commit": "84cc3100bc52860504e9afcae9f0f505d4e1d183",
+    "parent_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+    "header_sha256": "3983dae4c467937ff8c623f16b9067e395538bc2c7a373338069d0a30a66740c",
+    "patch_sha256": "7ebe0f251cb73e93c4ef6a9de7317e47d1225527d0933962f9d541ff1cfc2ec6",
+    "generator_sha256": "a2e8cdc20f287c418d3d9540088057d5b7b7d1776a1d9e9b5a9bad982b130c34",
+    "submodules_sha256": "61823b187e8751bc043541753f7eb35ea0977e16e20c8eda57dff1d94782a553",
+    "surgepy_sha256": "4076b40cd86174321b6eba0bb09222d9ff02253798689c6f0ff67b4c5dde51b6",
+    "version_string": "1.4.sxt372-effect-tap.84cc310",
+    "built": "2026-12-28T07:41:24Z"
+  }
+}
