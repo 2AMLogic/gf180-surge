@@ -47,7 +47,9 @@ AB_KEYS = {"focused": {"A": "A", "A_early": "A_early", "B": "B",
                    "A_early": "A_early_settle_invariance",
                    "B": "B_construction_invariance",
                    "A0": "A0_repeatability"}}
-STATUSES = ("boundary", "leg_e_runner_verdict", "nc_c_control")
+# the audit emits the A/B-leg runner decision and the leg-E one separately
+STATUSES = ("boundary", "runner_boundary_verdict", "leg_e_runner_verdict",
+            "nc_c_control")
 
 
 def sha256_file(path):
@@ -153,6 +155,20 @@ def baseline_facts(audit_row):
     b = audit_row.get("baseline") or {}
     return {"state": b.get("status"),
             "committed_verdict_class": b.get("committed_verdict_class")}
+
+
+def require_bound_audit_row(key, audit_row, capture_row, source):
+    """Refuse an audit row that did not measure this side's capture bundle.
+
+    Rows are joined on runner, carrier and sequence, which a different
+    capture of the same case shares.
+    """
+    measured = (audit_row.get("E_effect_input_observation") or {}).get(
+        "bundle_sha256")
+    captured = (capture_row or {}).get("bundle_sha256")
+    if not measured or measured != captured:
+        raise SystemExit(f"{source} {key}: audit row bundle_sha256 {measured} "
+                         f"does not match the capture's {captured}")
 
 
 def compare_audit_row(old, new):
@@ -292,6 +308,10 @@ def main(argv=None):
                          "original_audit": k in oa_rows, "recapture_audit": k in na_rows}}
         if k in o_rows and k in n_rows:
             r["capture"] = compare_capture_row(o_rows[k], n_rows[k])
+        if k in oa_rows:
+            require_bound_audit_row(k, oa_rows[k], o_rows.get(k), "original")
+        if k in na_rows:
+            require_bound_audit_row(k, na_rows[k], n_rows.get(k), "recapture")
         if k in oa_rows and k in na_rows:
             r["audit"] = compare_audit_row(oa_rows[k], na_rows[k])
         rows[k] = r

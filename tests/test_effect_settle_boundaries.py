@@ -1916,6 +1916,65 @@ def test_summary_comparison_refuses_invalid_neutrality(tmp_path, source, bad_dig
     assert not out.exists()
 
 
+def _summary_inputs(source):
+    """(comparator module, one side's audit option, its committed rows)."""
+    import importlib
+    compare = importlib.import_module(
+        "reports.SXT-372.artifacts.fixture-v3-recapture.compare_with_original")
+    if source == "original":
+        return compare, "--original-audit", committed(
+            "reports/SXT-372/artifacts/fixture-v3/audit.json")
+    return compare, "--recapture-replay", committed(
+        "reports/SXT-372/artifacts/fixture-v3-recapture/replay/fx.json")
+
+
+@pytest.mark.parametrize("source", ["original", "recapture"])
+@pytest.mark.parametrize("binding", ["other_capture", "missing"])
+def test_summary_comparison_refuses_unbound_audit_row(tmp_path, source, binding):
+    compare, option, audit = _summary_inputs(source)
+    # dexie is an fx row, so both sides' loaded documents hold it
+    index, row = next((i, r) for i, r in enumerate(audit["rows"])
+                      if r["carrier"].startswith("dexie"))
+    observation = row["E_effect_input_observation"]
+    if binding == "missing":
+        del observation["bundle_sha256"]
+    else:
+        # the same case measured on the other capture: the real row
+        _, _, other = _summary_inputs(
+            "recapture" if source == "original" else "original")
+        def key(r):  # the two audit writers spell ``runner`` differently
+            return compare.row_key(r["runner"], r["carrier"], r["sequence"])
+
+        match = next(r for r in other["rows"] if key(r) == key(row))
+        audit["rows"][index] = match
+    modified = tmp_path / "audit.json"
+    modified.write_text(json.dumps(audit))
+    paths = [str(modified)]
+    if source == "recapture":
+        paths += [os.path.join(compare.RECAPTURE, "replay", f"{leaf}.json")
+                  for leaf in ("chorus", "reverb2")]
+    out = tmp_path / "comparison.json"
+    with pytest.raises(SystemExit, match=f"{source} .*{row['carrier']}.*bundle"):
+        compare.main([option, *paths, "--out", str(out)])
+    assert not out.exists()
+
+
+@pytest.mark.parametrize("decision", ["runner_boundary_verdict",
+                                      "leg_e_runner_verdict"])
+def test_summary_comparison_reports_each_runner_decision(tmp_path, decision):
+    compare, option, audit = _summary_inputs("original")
+    audit["rows"][0][decision]["status"] = "FAIL"
+    modified = tmp_path / "audit.json"
+    modified.write_text(json.dumps(audit))
+    out = tmp_path / "comparison.json"
+    assert compare.main([option, str(modified), "--out", str(out)]) == 0
+    summary = json.loads(out.read_text())["summary"]["audit"]
+    total = summary["rows_compared"]
+    assert summary["statuses_same"] == {
+        k: total - (k == decision) for k in compare.STATUSES}
+    assert summary["all_compared_fields_same"] == total - 1
+
+
 @pytest.mark.parametrize("missing", ["0", "375"])
 def test_incomplete_undeclared_capture_is_refused(missing):
     b = _bundle()
