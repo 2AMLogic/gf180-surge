@@ -133,12 +133,19 @@ def test_plan_freezes_reps_jobs_and_covers_both_sequences():
 
 
 class FakeSurge:
-    """Binding stand-in: params on a dict; optional loader side-effect."""
+    """Binding stand-in: params on a dict; optional loader side-effect.
 
-    def __init__(self, dependent=False, ineffective=False, exposed=True):
+    Metadata mirrors the real binding's contract (oracle_common/surgepy at the
+    pin): getParamInfo names the p-slot the engine calls 'Unison Voices' (index
+    6; the real Window/sine oscillators name p[6] so, the audio-input oscillator
+    names no such slot), and getParamDisplay names the LFO shape values.
+    """
+
+    def __init__(self, dependent=False, ineffective=False, exposed=True, audio_input=False):
         self.vals = {}
         self.dependent, self.ineffective, self.exposed = \
             dependent, ineffective, exposed
+        self.audio_input = audio_input
         scene = []
         for sc in range(2):
             oscs = [{"type": ("t", sc, o), "drift": ("d", sc, o),
@@ -168,6 +175,22 @@ class FakeSurge:
 
     def getParamVal(self, h):
         return self.vals[h]
+
+    def getParamInfo(self, h):
+        if h[0] == "p":
+            name = "Unison Voices" if h[3] == 6 and not (self.audio_input and (h[1], h[2]) == (1, 0)) \
+                else f"Param {h[3]}"
+            return f"Parameter name: {'AB'[h[1]]} Osc {h[2] + 1} {name}\nParameter value type: int\n"
+        if h[0] == "d":
+            return f"Parameter name: {'AB'[h[1]]} Osc {h[2] + 1} Drift\n"
+        return "Parameter name: X\n"
+
+    def getParamDisplay(self, h):
+        return {Consts.ls_sine: "Sine", Consts.ls_noise: "Noise",
+                Consts.ls_snh: "Sample & Hold"}.get(self.vals[h], "Other")
+
+    def getParamMin(self, h):
+        return Consts.ls_sine
 
     def setParamVal(self, h, v):
         if self.ineffective:
@@ -226,6 +249,83 @@ def test_loader_dependent_surfaces_in_limits(tmp_path):
     r = dcv.evaluate(s, base=tmp_path)
     assert any("unison_voices_s0_o0" in m and "not isolated" in m
                for m in r["limits"])
+
+
+def test_unison_resolves_by_the_engines_own_parameter_name():
+    f = next(x for x in dcv.FACTORS if x["id"] == "unison_voices_s0_o1")
+    rb = dcv.apply_factor(FakeSurge(), Consts, f)
+    assert rb["applied"] and list(rb["declared"]) == ["s0.o1.p6"]
+    assert rb["declared"]["s0.o1.p6"] == {"before": 5.0, "after": 1.0}
+    # an oscillator the engine does not name 'Unison Voices' (audio input) is a
+    # recorded limit carrying what IS exposed, never a silent skip
+    f = next(x for x in dcv.FACTORS if x["id"] == "unison_voices_s1_o0")
+    rb = dcv.apply_factor(FakeSurge(audio_input=True), Consts, f)
+    assert rb["applied"] is False and rb["declared"] == {}
+    assert rb["limit"] == ("no parameter the engine names 'Unison Voices' on "
+                           "the targeted oscillator(s)")
+    assert rb["exposed"] == ["s1.o0: " + ", ".join(f"Param {i}" for i in range(12) if i != 6)]
+    assert dcv.isolation_audit(rb)["not_exposed"]
+
+
+def test_drift_absent_from_the_binding_is_a_limit_naming_what_is_exposed():
+    class NoDrift(FakeSurge):
+        def getPatch(self):
+            patch = super().getPatch()
+            for sc in range(2):
+                for o in range(3):
+                    patch["scene"][sc]["osc"][o].pop("drift")
+            return patch
+
+    f = next(x for x in dcv.FACTORS if x["id"] == "drift_all_osc")
+    rb = dcv.apply_factor(NoDrift(), Consts, f)
+    assert rb["applied"] is False and rb["candidates_before"] == rb["candidates_after"]
+    assert rb["limit"] == "no parameter the engine names 'Drift' on the targeted oscillator(s)"
+    assert len(rb["exposed"]) == 6 and rb["exposed"][0].startswith("s0.o0: ")
+    # a binding without any metadata is the same limit, not a crash
+    class Blind(FakeSurge):
+        def getParamInfo(self, h):
+            raise TypeError("no metadata")
+
+        def getParamDisplay(self, h):
+            raise TypeError("no metadata")
+
+    rb = dcv.apply_factor(Blind(), Consts, f)  # drift still resolves through its key
+    assert rb["applied"]
+    f = next(x for x in dcv.FACTORS if x["id"] == "unison_voices_s0_o0")
+    rb = dcv.apply_factor(Blind(), Consts, f)
+    assert rb["applied"] is False and "Unison Voices" in rb["limit"]
+    assert all(n.endswith(": ?") or "?" in n for n in rb["exposed"])
+
+
+def test_random_lfo_shapes_are_replaced_by_the_shape_the_engine_displays_as_sine():
+    s = FakeSurge()
+    shapes = [Consts.ls_noise, Consts.ls_sine, Consts.ls_snh, 3.0, Consts.ls_sine, 9.0]
+    for i, v in enumerate(shapes):
+        s.vals[("lfo", 0, i)] = v
+    f = next(x for x in dcv.FACTORS if x["id"] == "lfo_random_s0")
+    assert f["target"] == "Sine" and "Noise" in f["random_sources"]
+    rb = dcv.apply_factor(s, Consts, f)
+    d = rb["declared"]
+    assert d["s0.lfo0.shape"] == {"before": Consts.ls_noise, "display_before": "Noise",
+                                  "after": Consts.ls_sine}
+    assert d["s0.lfo2.shape"] == {"before": Consts.ls_snh, "display_before": "Sample & Hold",
+                                  "after": Consts.ls_sine}
+    assert d["s0.lfo1.shape"]["skipped"] == "not a random source"
+    assert d["s0.lfo1.shape"]["before"] == d["s0.lfo1.shape"]["after"] == Consts.ls_sine
+    assert dcv.isolation_audit(rb)["effective"]
+    # with no sine LFO anywhere, the replacement is the engine's own minimum
+    for i in range(6):
+        s.vals[("lfo", 0, i)] = Consts.ls_noise
+        s.vals[("lfo", 1, i)] = Consts.ls_noise
+    rb = dcv.apply_factor(s, Consts, f)
+    assert all(v["after"] == Consts.ls_sine for v in rb["declared"].values())
+    # surgepy.constants carries no ls_* names at the pin: a string constant target
+    # is still honoured for the oscillator kinds, and never consulted for LFOs
+    class NoLfoConsts:
+        ot_sine = 1.0
+
+    f = next(x for x in dcv.FACTORS if x["id"] == "osc_type_s0_o0")
+    assert dcv.apply_factor(FakeSurge(), NoLfoConsts, f)["applied"]
 
 
 # ---- classification and controls ---------------------------------------
@@ -465,3 +565,201 @@ def test_assemble_verifies_shard_identity_and_status(tmp_path):
         assert dcv.assemble(pd, base=tmp_path)["status"] == "NO_VERDICT"
     pc_path.write_text("{")
     assert dcv.assemble(pd, base=tmp_path)["status"] == "NO_VERDICT"
+
+
+# ---- batch job script (tools/diagnose_carrier_variation_batch.sh) ---------
+#
+# Hermetic: a fake job tree stands in for the Spot instance.  The installer,
+# the binding loader and the coordinator are doubles that record what the job
+# script asked of them; the job script itself is the real one.  Nothing here
+# installs an oracle or renders; these tests pin the routing only.
+
+BATCH = os.path.join(REPO, "tools", "diagnose_carrier_variation_batch.sh")
+STAGE = os.path.join(REPO, "tools", "diagnose_carrier_variation_stage.sh")
+NOVUO = "reports/sxt-012/diagnostics/novuo"
+
+FAKE_INSTALL = r"""#!/usr/bin/env bash
+# double of oracle/fetch-and-build.sh --prebuilt: same output contract, no download
+set -euo pipefail
+[ "${1:-}" = "--prebuilt" ] || { echo "not --prebuilt" >&2; exit 2; }
+echo "fetch-and-build: ok  prebuilt sha256 ${ORACLE_PREBUILT_SHA:0:12} matches the manifest"
+ROOT="$ORACLE_PREBUILT_ROOT/fake/linux-x86_64"
+PYROOT="$ORACLE_PREBUILT_ROOT/fake/cpython-3.11.16"
+VENV="$ORACLE_PREBUILT_ROOT/fake/venv"
+[ "${FAKE_INSTALL_FAIL:-0}" = "0" ] || { echo "fetch-and-build: REFUSING: simulated" >&2; exit 2; }
+mkdir -p "$ROOT/build-py311/src/surge-python" "$PYROOT/lib" "$VENV/bin"
+echo "fake surgepy" > "$ROOT/build-py311/src/surge-python/surgepy.cpython-311-x86_64-linux-gnu.so"
+printf '#!/usr/bin/env bash\nexec /usr/bin/python3 "$@"\n' > "$VENV/bin/python"
+chmod +x "$VENV/bin/python"
+echo "fetch-and-build: OK: prebuilt pinned oracle installed. Export these to use it:"
+echo "export ORACLE_SURGE_DIR=$ROOT"
+echo "export ORACLE_PYTHON=$VENV/bin/python"
+echo "export LD_LIBRARY_PATH=$PYROOT/lib\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}"
+"""
+
+FAKE_COMMON = """class _M:
+    def getVersion(self):
+        return "1.4.fake"
+
+
+def import_surgepy():
+    return _M()
+"""
+
+FAKE_TOOL = """import json, os, sys
+job = sys.argv[sys.argv.index("--job-id") + 1]
+with open("reports/sxt-012/diagnostics/novuo/plan.json") as f:
+    plan = json.load(f)
+out = next(s["output"] for s in plan["shards"] if s["job_id"] == job)
+with open("reports/sxt-012/diagnostics/novuo/calls.txt", "a") as f:
+    f.write(job + "\\n")
+if job == "novuo:explodes:seq-poly-8-v1":
+    print("simulated shard failure", file=sys.stderr)
+    sys.exit(3)
+os.makedirs(os.path.dirname(out), exist_ok=True)
+with open(out, "w") as f:
+    json.dump({"job_id": job, "status": "PASS"}, f)
+"""
+
+
+def fake_job_tree(tmp_path):
+    import shutil
+    import subprocess
+    root = tmp_path / "job"
+    for rel in ("oracle/build/prebuilt", "tools", NOVUO):
+        (root / rel).mkdir(parents=True)
+    manifest = json.loads(Path(REPO, "oracle", "manifest.json").read_text())
+    artifact = b"fake prebuilt artifact bytes"
+    manifest["prebuilt"]["linux-x86_64"]["sha256"] = hashlib.sha256(artifact).hexdigest()
+    name = manifest["prebuilt"]["linux-x86_64"]["artifact"]
+    (root / "oracle/manifest.json").write_text(json.dumps(manifest))
+    (root / "oracle/build/prebuilt" / name).write_bytes(artifact)
+    (root / "oracle/fetch-and-build.sh").write_text(FAKE_INSTALL)
+    (root / "oracle/oracle_common.py").write_text(FAKE_COMMON)
+    (root / "tools/diagnose_carrier_variation.py").write_text(FAKE_TOOL)
+    shutil.copyfile(BATCH, root / "tools/diagnose_carrier_variation_batch.sh")
+    (root / "tools/diagnose_carrier_variation_batch.sh").chmod(0o755)
+    (root / ".gitignore").write_text("oracle/build/\n")
+    git = ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@x"]
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    subprocess.run(git + ["add", "-A"], check=True)
+    subprocess.run(git + ["commit", "-q", "-m", "fake job tree"], check=True)
+    plan = {"shards": [
+        {"job_id": "novuo:original:seq-notes-coverage-v1", "kind": "variant",
+         "output": f"{NOVUO}/original-wet/seq-notes-coverage-v1/shard.json"},
+        {"job_id": "positive-controls", "kind": "positive_control",
+         "output": f"{NOVUO}/shards/positive-controls.json"},
+        {"job_id": "novuo:explodes:seq-poly-8-v1", "kind": "variant",
+         "output": f"{NOVUO}/shards/explodes__seq-poly-8-v1.json"},
+    ]}
+    (root / NOVUO / "plan.json").write_text(json.dumps(plan))
+    return root, plan
+
+
+def run_batch(root, *args, env=None):
+    import subprocess
+    e = dict(os.environ, EDA_JOB_DIR=str(root.parent / "work"),
+             RS_COMMIT="c0ffee", RS_SRC_SHA256="ab" * 32, RS_SYNTHETIC_HEAD="1")
+    e.update(env or {})
+    e.pop("ORACLE_SURGE_DIR", None)
+    e.pop("ORACLE_PYTHON", None)
+    p = subprocess.run(["bash", "tools/diagnose_carrier_variation_batch.sh", *args],
+                       cwd=root, env=e, capture_output=True, text=True)
+    log = json.loads((root / NOVUO / "batch-shard-log.json").read_text())
+    return p, log
+
+
+def test_batch_job_renders_every_plan_shard_and_logs_each(tmp_path):
+    root, plan = fake_job_tree(tmp_path)
+    p, log = run_batch(root)
+    assert p.returncode == 0, p.stderr
+    assert log["status"] == log["summary"]["status"] == "PASS"
+    assert log["summary"] == {"shards_attempted": 3, "shards_failed": 0, "status": "PASS"}
+    assert [s["job_id"] for s in log["shards"]] == [s["job_id"] for s in plan["shards"]]
+    for row in log["shards"]:
+        out = root / row["output"]
+        assert row["exit_code"] == 0 and out.is_file()
+        assert row["output_sha256"] == hashlib.sha256(out.read_bytes()).hexdigest()
+    assert (root / NOVUO / "calls.txt").read_text().splitlines() == \
+        [s["job_id"] for s in plan["shards"]]
+    inst = log["oracle_install"]
+    assert inst["status"] == "PASS" and inst["engine_version"] == "1.4.fake"
+    assert inst["surgepy_sha256"] == hashlib.sha256(b"fake surgepy\n").hexdigest()
+    assert inst["exports"].count("\n") == 2 and "ORACLE_SURGE_DIR=" in inst["exports"]
+    assert log["prebuilt"]["manifest_sha256"] == log["prebuilt"]["staged_sha256"]
+    assert log["inputs"]["script_sha256"] == hashlib.sha256(Path(BATCH).read_bytes()).hexdigest()
+    assert log["inputs"]["tool_sha256"] == \
+        hashlib.sha256((root / "tools/diagnose_carrier_variation.py").read_bytes()).hexdigest()
+    assert log["source"]["repo_commit"] == "c0ffee"
+    assert log["source"]["source_tarball_sha256"] == "ab" * 32
+    assert log["source"]["synthetic_head"] is True
+    # the install lands under the job's work directory, never $HOME
+    assert inst["install_root"] == str(root.parent / "work" / "oracle-root" / "fake" / "linux-x86_64")
+
+
+def test_batch_job_retains_partial_results_when_a_shard_fails(tmp_path):
+    root, _ = fake_job_tree(tmp_path)
+    p, log = run_batch(root)
+    assert p.returncode == 1 and "1 of 3 shard(s) failed" in p.stderr
+    assert log["status"] == "FAIL"
+    assert log["summary"] == {"shards_attempted": 3, "shards_failed": 1, "status": "FAIL"}
+    rows = {s["job_id"]: s for s in log["shards"]}
+    bad = rows["novuo:explodes:seq-poly-8-v1"]
+    assert bad["exit_code"] == 3 and bad["output_sha256"] is None
+    assert "simulated shard failure" in bad["log_tail"]
+    # every other shard still ran and still published its output
+    assert len(log["shards"]) == 3
+    assert all(rows[j]["exit_code"] == 0 for j in rows if j != "novuo:explodes:seq-poly-8-v1")
+    assert (root / NOVUO / "shards/positive-controls.json").is_file()
+
+
+@pytest.mark.parametrize("defect", ["tampered_artifact", "installer_refuses", "missing_artifact"])
+def test_batch_job_is_blocked_before_any_render_when_the_oracle_is_unusable(tmp_path, defect):
+    root, _ = fake_job_tree(tmp_path)
+    name = json.loads((root / "oracle/manifest.json").read_text())["prebuilt"]["linux-x86_64"]["artifact"]
+    artifact = root / "oracle/build/prebuilt" / name
+    env = {}
+    if defect == "tampered_artifact":
+        artifact.write_bytes(b"other bytes")
+        expect = "differs from the manifest"
+    elif defect == "installer_refuses":
+        env["FAKE_INSTALL_FAIL"] = "1"
+        expect = "fetch-and-build.sh --prebuilt failed (exit 2)"
+    else:
+        artifact.unlink()
+        expect = "staged prebuilt oracle missing"
+    p, log = run_batch(root, env=env)
+    assert p.returncode == 3 and expect in p.stderr
+    assert log["status"] == "BLOCKED" and expect in log["reason"]
+    assert log["shards"] == [] and log["summary"] is None
+    assert not (root / NOVUO / "calls.txt").exists()
+    if defect == "installer_refuses":
+        assert log["oracle_install"]["status"] == "BLOCKED"
+        assert log["oracle_install"]["exit_code"] == 2
+        assert "REFUSING: simulated" in log["oracle_install"]["log_tail"]
+
+
+def test_batch_job_argument_selects_a_plan_subset_in_plan_order(tmp_path):
+    root, plan = fake_job_tree(tmp_path)
+    p, log = run_batch(root, plan["shards"][2]["job_id"], plan["shards"][0]["job_id"])
+    assert p.returncode == 1  # the subset includes the exploding shard
+    assert [s["job_id"] for s in log["shards"]] == [plan["shards"][0]["job_id"], plan["shards"][2]["job_id"]]
+    p, log = run_batch(root, "positive-controls", plan["shards"][0]["job_id"])
+    assert p.returncode == 0 and log["summary"] == {"shards_attempted": 2, "shards_failed": 0, "status": "PASS"}
+    p, _ = run_batch(root, "positive-controls", "novuo:not-in-plan:x")
+    assert p.returncode == 2 and "unknown job id" in p.stderr
+
+
+def test_stage_script_refuses_a_missing_or_mismatched_prebuilt_store(tmp_path):
+    import subprocess
+    store = tmp_path / "store"
+    art = json.loads(Path(REPO, "oracle", "manifest.json").read_text())["prebuilt"]["linux-x86_64"]["artifact"]
+    env = dict(os.environ, ORACLE_PREBUILT_URL=str(store))
+    cmd = [STAGE, str(tmp_path / "out.tar.gz")]
+    p = subprocess.run(cmd, env=env, capture_output=True, text=True)
+    assert p.returncode == 2 and "prebuilt oracle not found" in p.stderr
+    store.mkdir()
+    (store / art).write_bytes(b"not the pinned artifact")
+    p = subprocess.run(cmd, env=env, capture_output=True, text=True)
+    assert p.returncode == 2 and "prebuilt sha256 mismatch" in p.stderr
+    assert not (tmp_path / "out.tar.gz").exists()

@@ -185,6 +185,14 @@
       "no reseed call site reachable": {
         "to": "NON_VERDICT",
         "reason": "Free-text source-inventory observation, not a verdict."
+      },
+      "REPEATABLE_DRY": {
+        "to": "NON_VERDICT",
+        "reason": "Per-factor classification in reports/sxt-012/diagnostics/novuo/transcript.json (#382): the factor's isolated removal left one dry-bus hash across the 3x gate and all 20 stress renders on both sequences, under the recorded environment. A reference-vs-reference observation label, not a product verdict; deliberately not mapped to PASS. The transcript's top-level status carries the diagnostic's verdict class."
+      },
+      "STILL_UNSTABLE_OR_INEFFECTIVE": {
+        "to": "NON_VERDICT",
+        "reason": "Per-factor classification in reports/sxt-012/diagnostics/novuo/transcript.json (#382): the dry bus still varied, or the intervention did not change the parameter; the readback and isolation fields say which. An observation label, not a failure verdict; mapped to NON_VERDICT, never to FAIL or PASS."
       }
     },
     "result": {

@@ -70,6 +70,14 @@ STATUSES = ("PASS", "FAIL", "NOT_RUN", "BLOCKED", "NO_VERDICT", "STALE")
 SCENES = (0, 1)
 OSCS = (0, 1, 2)
 
+# Factors are resolved through the ENGINE'S OWN parameter metadata at run
+# time (surgepy getParamInfo / getParamDisplay), never through a slot index
+# or a constant name assumed here: surgepy.constants at the pin carries no
+# LFO-shape names, and an oscillator's p-slots differ by oscillator type.
+NATIVE_NAMES = {"unison": "Unison Voices", "drift": "Drift"}
+LFO_REPLACEMENT = "Sine"
+RANDOM_LFO_SHAPES = ("Noise", "Sample & Hold", "S&H", "Sample and Hold")
+
 
 def _factors():
     out = []
@@ -95,9 +103,11 @@ def _factors():
                         "oscillator (a single named native factor)"})
     for sc in SCENES:
         out.append({"id": f"lfo_random_s{sc}", "kind": "lfo_random",
-                    "scene": sc, "target": "ls_sine",
-                    "note": "every LFO of the scene whose shape is a random "
-                            "or S&H source is replaced by a sine shape"})
+                    "scene": sc, "target": LFO_REPLACEMENT,
+                    "random_sources": list(RANDOM_LFO_SHAPES),
+                    "note": "every LFO of the scene whose shape displays as a "
+                            "random source (engine display value) is replaced "
+                            "by the shape displaying as " + LFO_REPLACEMENT})
     return out
 
 
@@ -499,35 +509,87 @@ def probe_oracle():
     return True, None
 
 
-def _resolve(patch, f):
-    """Return {name: param-handle} for the factor's parameters (may be empty)."""
-    handles = {}
-    kind = f["kind"]
+def _param_name(s, h):
+    """The engine's own parameter name for a handle, or None."""
     try:
-        if kind in ("osc_type", "unison"):
+        m = re.search(r"Parameter name: (.*)", s.getParamInfo(h) or "")
+    except Exception:  # noqa: BLE001  binding without metadata
+        return None
+    return m.group(1).strip() if m else None
+
+
+def _param_display(s, h):
+    """The engine's own display value for a handle (e.g. 'Noise'), or None."""
+    try:
+        return (s.getParamDisplay(h) or "").strip() or None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _named_slot(s, osc, sc, o, want):
+    """The p-slot or top-level key of one oscillator the engine names `want`.
+
+    Returns (key, handle) with the key read_candidates() uses, or None.
+    """
+    slots = [(f"s{sc}.o{o}.p{i}", h) for i, h in enumerate(osc.get("p", []))]
+    slots += [(f"s{sc}.o{o}.{k}", osc[k]) for k in osc if k != "p"]
+    for key, h in slots:
+        name = _param_name(s, h)
+        if name is not None and (name == want or name.endswith(" " + want)):
+            return key, h
+    return None
+
+
+def _resolve(s, patch, f):
+    """Return {name: param-handle} for the factor's parameters (may be empty)."""
+    kind = f["kind"]
+    handles = {}
+    try:
+        if kind == "osc_type":
             osc = patch["scene"][f["scene"]]["osc"][f["osc"]]
-            if kind == "osc_type":
-                handles[f"s{f['scene']}.o{f['osc']}.type"] = osc["type"]
-            else:
-                # canonical name is the p-slot, so the watch list cannot alias it
-                handles[f"s{f['scene']}.o{f['osc']}.p7"] = osc["p"][7]
+            handles[f"s{f['scene']}.o{f['osc']}.type"] = osc["type"]
+        elif kind in NATIVE_NAMES:
+            want = NATIVE_NAMES[kind]
+            targets = ([(sc, o) for sc in SCENES for o in OSCS] if kind == "drift"
+                       else [(f["scene"], f["osc"])])
+            for sc, o in targets:
+                osc = patch["scene"][sc]["osc"][o]
+                found = None
+                if kind == "drift" and "drift" in osc:
+                    # a binding that exposes drift as its own key (none at the pin)
+                    found = (f"s{sc}.o{o}.drift", osc["drift"])
+                else:
+                    found = _named_slot(s, osc, sc, o, want)
+                if found is not None:
+                    handles[found[0]] = found[1]
         elif kind == "noise_level":
             handles[f"s{f['scene']}.level_noise"] = \
                 patch["scene"][f["scene"]]["level_noise"]
         elif kind == "noise_colour":
             handles[f"s{f['scene']}.noise_colour"] = \
                 patch["scene"][f["scene"]]["noise_colour"]
-        elif kind == "drift":
-            for sc in SCENES:
-                for o in OSCS:
-                    handles[f"s{sc}.o{o}.drift"] = \
-                        patch["scene"][sc]["osc"][o]["drift"]
         elif kind == "lfo_random":
             for i, lfo in enumerate(patch["scene"][f["scene"]]["lfo"]):
                 handles[f"s{f['scene']}.lfo{i}.shape"] = lfo["shape"]
     except (KeyError, IndexError, TypeError):
         return {}
     return handles
+
+
+def _exposed_names(s, patch, f):
+    """What the engine does name on the factor's oscillator(s) (for the limit)."""
+    kind = f["kind"]
+    targets = ([(sc, o) for sc in SCENES for o in OSCS] if kind == "drift"
+               else [(f["scene"], f["osc"])])
+    out = []
+    for sc, o in targets:
+        try:
+            osc = patch["scene"][sc]["osc"][o]
+        except (KeyError, IndexError, TypeError):
+            continue
+        names = [_param_name(s, h) for h in osc.get("p", [])]
+        out.append(f"s{sc}.o{o}: " + ", ".join(n or "?" for n in names))
+    return out
 
 
 def _target_value(surgepy_constants, f):
@@ -537,23 +599,40 @@ def _target_value(surgepy_constants, f):
     return float(t)
 
 
+def _replacement_value(s, patch, f):
+    """Value of the shape the engine displays as f['target'] (any scene's
+    LFO), else the minimum of the first targeted handle."""
+    for sc in SCENES:
+        for lfo in patch["scene"][sc]["lfo"]:
+            if _param_display(s, lfo["shape"]) == f["target"]:
+                return float(s.getParamVal(lfo["shape"]))
+    h = _resolve(s, patch, f)
+    if not h:
+        raise KeyError("no LFO shape handle")
+    return float(s.getParamMin(next(iter(h.values()))))
+
+
 def read_candidates(s):
     """Normalized native read-back of every candidate factor."""
     patch = s.getPatch()
     out = {}
     for f in FACTORS:
-        for name, h in _resolve(patch, f).items():
+        for name, h in _resolve(s, patch, f).items():
             out[name] = _read(s, h)
     # dependents watched so loader-induced side effects are visible: every
-    # generic oscillator parameter slot of every oscillator
+    # parameter slot of every oscillator, and every LFO parameter of both
+    # scenes (an LFO shape change may reset the LFO's other parameters)
     for sc in SCENES:
         for o in OSCS:
             try:
-                ps = patch["scene"][sc]["osc"][o]["p"]
+                osc = patch["scene"][sc]["osc"][o]
             except (KeyError, IndexError, TypeError):
                 continue
-            for i, h in enumerate(ps):
+            for i, h in enumerate(osc.get("p", [])):
                 out.setdefault(f"s{sc}.o{o}.p{i}", _read(s, h))
+        for i, lfo in enumerate(patch["scene"][sc].get("lfo", [])):
+            for k, h in lfo.items():
+                out.setdefault(f"s{sc}.lfo{i}.{k}", _read(s, h))
     return out
 
 
@@ -571,24 +650,31 @@ def apply_factor(s, constants, f):
         return {"declared": {}, "candidates_before": before,
                 "candidates_after": before, "applied": False}
     patch = s.getPatch()
-    handles = _resolve(patch, f)
+    handles = _resolve(s, patch, f)
     declared = {}
     if not handles:
+        limit = (f"no parameter the engine names '{NATIVE_NAMES[f['kind']]}' on "
+                 f"the targeted oscillator(s)" if f["kind"] in NATIVE_NAMES
+                 else "parameter not exposed by the binding")
         return {"declared": {}, "candidates_before": before,
                 "candidates_after": before, "applied": False,
-                "limit": "parameter not exposed by the binding"}
-    tv = _target_value(constants, f)
-    for name, h in handles.items():
-        declared[name] = {"before": before.get(name)}
-        if f["kind"] == "lfo_random":
-            # only LFOs whose shape is a random/S&H source are touched
-            rnd = {float(getattr(constants, n)) for n in
-                   ("ls_noise", "ls_snh") if hasattr(constants, n)}
-            if before.get(name) not in rnd:
+                "limit": limit, "exposed": _exposed_names(s, patch, f)}
+    if f["kind"] == "lfo_random":
+        # only LFOs whose shape the engine displays as a random source are touched
+        tv = _replacement_value(s, patch, f)
+        for name, h in handles.items():
+            declared[name] = {"before": before.get(name),
+                              "display_before": _param_display(s, h)}
+            if _param_display(s, h) not in f["random_sources"]:
                 declared[name]["after"] = before.get(name)
                 declared[name]["skipped"] = "not a random source"
                 continue
-        s.setParamVal(h, tv)
+            s.setParamVal(h, tv)
+    else:
+        tv = _target_value(constants, f)
+        for name, h in handles.items():
+            declared[name] = {"before": before.get(name)}
+            s.setParamVal(h, tv)
     after = read_candidates(s)
     for name in declared:
         declared[name].setdefault("after", after.get(name))

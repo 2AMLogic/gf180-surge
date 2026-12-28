@@ -579,9 +579,15 @@
         {
           "id": "lfo_random_s0",
           "kind": "lfo_random",
-          "note": "every LFO of the scene whose shape is a random or S&H source is replaced by a sine shape",
+          "note": "every LFO of the scene whose shape displays as a random source (engine display value) is replaced by the shape displaying as Sine",
+          "random_sources": [
+            "Noise",
+            "Sample & Hold",
+            "S&H",
+            "Sample and Hold"
+          ],
           "scene": 0,
-          "target": "ls_sine"
+          "target": "Sine"
         }
       ],
       "id": "lfo_random_s0",
@@ -592,9 +598,15 @@
         {
           "id": "lfo_random_s1",
           "kind": "lfo_random",
-          "note": "every LFO of the scene whose shape is a random or S&H source is replaced by a sine shape",
+          "note": "every LFO of the scene whose shape displays as a random source (engine display value) is replaced by the shape displaying as Sine",
+          "random_sources": [
+            "Noise",
+            "Sample & Hold",
+            "S&H",
+            "Sample and Hold"
+          ],
           "scene": 1,
-          "target": "ls_sine"
+          "target": "Sine"
         }
       ],
       "id": "lfo_random_s1",
