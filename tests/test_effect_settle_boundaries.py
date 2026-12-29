@@ -18,10 +18,12 @@ What this pins, and what it does NOT:
 """
 
 import argparse
+import hashlib
 import json
 import os
 import struct
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -1928,6 +1930,11 @@ def _summary_inputs(source):
         "reports/SXT-372/artifacts/fixture-v3-recapture/replay/fx.json")
 
 
+def _summary_replay_paths(compare, fx):
+    return [str(fx), *(os.path.join(compare.RECAPTURE, "replay", f"{leaf}.json")
+                       for leaf in ("chorus", "reverb2"))]
+
+
 @pytest.mark.parametrize("source", ["original", "recapture"])
 @pytest.mark.parametrize("binding", ["other_capture", "missing"])
 def test_summary_comparison_refuses_unbound_audit_row(tmp_path, source, binding):
@@ -1949,10 +1956,7 @@ def test_summary_comparison_refuses_unbound_audit_row(tmp_path, source, binding)
         audit["rows"][index] = match
     modified = tmp_path / "audit.json"
     modified.write_text(json.dumps(audit))
-    paths = [str(modified)]
-    if source == "recapture":
-        paths += [os.path.join(compare.RECAPTURE, "replay", f"{leaf}.json")
-                  for leaf in ("chorus", "reverb2")]
+    paths = _summary_replay_paths(compare, modified) if source == "recapture" else [str(modified)]
     out = tmp_path / "comparison.json"
     with pytest.raises(SystemExit, match=f"{source} .*{row['carrier']}.*bundle"):
         compare.main([option, *paths, "--out", str(out)])
@@ -1977,10 +1981,7 @@ def test_summary_comparison_refuses_duplicate_audit_row(tmp_path, source, order)
     audit["rows"].insert(index + (order == "after"), extra)
     modified = tmp_path / "audit.json"
     modified.write_text(json.dumps(audit))
-    paths = [str(modified)]
-    if source == "recapture":
-        paths += [os.path.join(compare.RECAPTURE, "replay", f"{leaf}.json")
-                  for leaf in ("chorus", "reverb2")]
+    paths = _summary_replay_paths(compare, modified) if source == "recapture" else [str(modified)]
     out = tmp_path / "comparison.json"
     with pytest.raises(SystemExit,
                        match=f"duplicate {source} audit row.*{row['carrier']}"):
@@ -2002,6 +2003,89 @@ def test_summary_comparison_reports_each_runner_decision(tmp_path, decision):
     assert summary["statuses_same"] == {
         k: total - (k == decision) for k in compare.STATUSES}
     assert summary["all_compared_fields_same"] == total - 1
+
+
+@pytest.mark.parametrize("source", ["original", "recapture"])
+@pytest.mark.parametrize("decision", ["boundary", "runner_boundary_verdict",
+                                      "leg_e_runner_verdict", "nc_c_control"])
+def test_summary_comparison_refuses_missing_decision_status(tmp_path, source, decision):
+    compare, option, audit = _summary_inputs(source)
+    row = next(r for r in audit["rows"] if r["carrier"] == "dexie")
+    del row[decision]["status"]
+    modified = tmp_path / "audit.json"
+    modified.write_text(json.dumps(audit))
+    paths = _summary_replay_paths(compare, modified) if source == "recapture" else [str(modified)]
+    out = tmp_path / "comparison.json"
+    with pytest.raises(SystemExit, match=rf"{source}.*dexie.*{decision}\.status"):
+        compare.main([option, *paths, "--out", str(out)])
+    assert not out.exists()
+
+
+@pytest.mark.parametrize("source", ["original", "recapture"])
+@pytest.mark.parametrize(("settle", "phase", "field", "value"), [
+    ("2", "settle", "input_sha256", "missing"),
+    ("0", "audio", "output_sha256", "missing"),
+    ("375", "tail", "input_sha256", "g" * 64),
+    ("375", "tail", "output_sha256", None),
+    ("0", "settle", "input_sha256", "missing"),
+    ("0", "settle", "output_sha256", "a" * 64),
+])
+def test_summary_comparison_refuses_invalid_window_digest(tmp_path, source, settle,
+                                                          phase, field, value):
+    compare, _, _ = _summary_inputs(source)
+    group = "fixture-v3" if source == "original" else "fixture-v3-recapture"
+    capture = committed(f"reports/SXT-372/artifacts/{group}/capture-run.json")
+    row = next(r for r in capture["rows"] if r["carrier"] == "dexie")
+    window = row["instances"]["0"]["window_digests"][settle][phase]
+    if value == "missing":
+        del window[field]
+    else:
+        window[field] = value
+    modified = tmp_path / "capture.json"
+    modified.write_text(json.dumps(capture))
+    out = tmp_path / "comparison.json"
+    with pytest.raises(SystemExit, match=rf"{source}.*dexie.*{phase}.*{field}"):
+        compare.main([f"--{source}-capture", str(modified), "--out", str(out)])
+    assert not out.exists()
+
+
+@pytest.mark.parametrize("historical_first", [False, True])
+def test_summary_comparison_hashes_the_replay_bytes_it_parses(tmp_path, monkeypatch,
+                                                       historical_first):
+    compare, _, _ = _summary_inputs("recapture")
+    valid = Path(compare.RECAPTURE, "replay", "fx.json").read_bytes()
+    historical = Path(compare.ORIGINAL_AUDIT).with_name("dexie-full-audit.json").read_bytes()
+    first, second = (historical, valid) if historical_first else (valid, historical)
+    replay, replacement = tmp_path / "fx.json", tmp_path / "replacement.json"
+    replay.write_bytes(first)
+    replacement.write_bytes(second)
+    reads = 0
+
+    def open_then_replace(path, *args, **kwargs):
+        nonlocal reads
+        stream = open(path, *args, **kwargs)
+        if os.fspath(path) == str(replay):
+            reads += 1
+            if reads == 1:
+                replacement.replace(replay)
+        return stream
+
+    monkeypatch.setattr(compare, "open", open_then_replace, raising=False)
+    out = tmp_path / "comparison.json"
+    args = ["--recapture-replay", *_summary_replay_paths(compare, replay),
+            "--out", str(out)]
+    if historical_first:
+        with pytest.raises(SystemExit, match="recapture .*dexie.*bundle_sha256"):
+            compare.main(args)
+        assert not out.exists()
+    else:
+        assert compare.main(args) == 0
+        doc = json.loads(out.read_text())
+        assert doc["inputs_sha256"][os.path.relpath(replay, compare.REPORT)] == (
+            hashlib.sha256(valid).hexdigest())
+        assert doc["summary"]["audit"]["all_compared_fields_same"] == 15
+        assert doc["summary"]["capture"]["observations_same"] == 48
+    assert reads == 1
 
 
 @pytest.mark.parametrize("missing", ["0", "375"])

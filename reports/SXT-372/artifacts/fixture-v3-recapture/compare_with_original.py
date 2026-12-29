@@ -50,19 +50,14 @@ AB_KEYS = {"focused": {"A": "A", "A_early": "A_early", "B": "B",
 # the audit emits the A/B-leg runner decision and the leg-E one separately
 STATUSES = ("boundary", "runner_boundary_verdict", "leg_e_runner_verdict",
             "nc_c_control")
+WINDOW_PHASES = ("settle", "audio", "tail")
+WINDOW_DIGESTS = ("input_sha256", "output_sha256")
 
 
-def sha256_file(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
-def load(path):
-    with open(path, encoding="utf-8") as f:
-        return json.load(f, object_pairs_hook=dict)
+def require_sha256(digest, field):
+    if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise SystemExit(f"{field}: expected a SHA-256 digest")
+    return digest
 
 
 def leaf_file(runner):
@@ -96,10 +91,10 @@ def audit_rows_focused(doc):
     return out
 
 
-def audit_rows_cli(paths):
+def audit_rows_cli(replays):
     out, not_compared = {}, []
-    for p in paths:
-        for r in load(p)["rows"]:
+    for path, doc in replays:
+        for r in doc["rows"]:
             if "runner" not in r:
                 not_compared.append({"leaf": r.get("leaf"),
                                      "carrier": r.get("carrier"),
@@ -107,7 +102,7 @@ def audit_rows_cli(paths):
                                      "reason": r.get("reason")})
                 continue
             k = row_key(r["runner"], r.get("carrier"), r.get("sequence"))
-            add_unique(out, k, r, "recapture audit row (%s)" % p)
+            add_unique(out, k, r, "recapture audit row (%s)" % path)
     return out, not_compared
 
 
@@ -119,12 +114,25 @@ def capture_rows(doc):
     return out
 
 
-def window_observations(row):
-    """{(slot, settle): phase digest dict} of one capture row."""
+def window_observations(row, context):
+    """Index observations only after checking all three windows' digests."""
     out = {}
     for slot, inst in row["instances"].items():
         for settle, digests in inst["window_digests"].items():
-            out[(str(slot), str(settle))] = digests
+            for phase in WINDOW_PHASES:
+                where = f"{context} slot {slot} settle {settle} {phase} window"
+                window = digests.get(phase) if isinstance(digests, dict) else None
+                blocks = window.get("blocks") if isinstance(window, dict) else None
+                empty = phase == "settle" and settle == "0"
+                if type(blocks) is not int or blocks < 0 or (blocks == 0) != empty:
+                    raise SystemExit(f"{where}: invalid or missing block count")
+                for field in WINDOW_DIGESTS:
+                    if empty:
+                        if field not in window or window[field] is not None:
+                            raise SystemExit(f"{where}.{field}: expected explicit null")
+                    else:
+                        require_sha256(window.get(field), f"{where}.{field}")
+            out[slot, settle] = digests
     return out
 
 
@@ -175,7 +183,15 @@ def require_bound_audit_row(key, audit_row, capture_row, source):
                          f"does not match the capture's {captured}")
 
 
-def compare_audit_row(old, new):
+def decision_status(row, decision, context):
+    record = row.get(decision)
+    status = record.get("status") if isinstance(record, dict) else None
+    if not isinstance(status, str) or not status.strip():
+        raise SystemExit(f"{context} {decision}.status: expected a recorded status")
+    return status
+
+
+def compare_audit_row(key, old, new):
     focused_old, focused_new = ab_facts(old, True), ab_facts(new, False)
     # the focused rerun has no row-level status; the CLI row status is
     # recorded for the recapture alone and is not a compared field
@@ -196,11 +212,12 @@ def compare_audit_row(old, new):
         1 for v in out["leg_e"]["per_instance"].values() if v["same"])
     out["leg_e"]["reasons_same"] = sum(
         1 for v in out["leg_e"]["per_instance"].values() if v["reason_same"])
-    out["statuses"] = {k: {"original": (old.get(k) or {}).get("status"),
-                           "recapture": (new.get(k) or {}).get("status")}
-                       for k in STATUSES}
-    for k, v in out["statuses"].items():
-        v["same"] = v["original"] == v["recapture"]
+    out["statuses"] = {}
+    for decision in STATUSES:
+        old_status = decision_status(old, decision, f"original {key}")
+        new_status = decision_status(new, decision, f"recapture {key}")
+        out["statuses"][decision] = {"original": old_status, "recapture": new_status,
+                                     "same": old_status == new_status}
     esc_old, esc_new = old.get("escalation"), new.get("escalation")
     out["escalation"] = {"original": esc_old, "recapture": esc_new,
                          "same": esc_old == esc_new,
@@ -221,22 +238,20 @@ def compare_audit_row(old, new):
     return out
 
 
-def neutrality_hashes(row, source):
+def neutrality_hashes(row, context):
     neutrality = row.get("neutrality")
-    hashes = {}
-    for key in NEUTRALITY_KEYS:
-        digest = neutrality.get(key) if isinstance(neutrality, dict) else None
-        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
-            label = row_key(row["runner"], row["carrier"], row["sequence"])
-            raise SystemExit(f"{source} {label}: expected a SHA-256 digest for {key}")
-        hashes[key] = digest
-    return hashes
+    if not isinstance(neutrality, dict):
+        neutrality = {}
+    return {key: require_sha256(neutrality.get(key), f"{context} neutrality.{key}")
+            for key in NEUTRALITY_KEYS}
 
 
-def compare_capture_row(old, new):
-    n_old = neutrality_hashes(old, "original")
-    n_new = neutrality_hashes(new, "recapture")
-    w_old, w_new = window_observations(old), window_observations(new)
+def compare_capture_row(key, old, new):
+    old_context, new_context = f"original {key}", f"recapture {key}"
+    n_old = neutrality_hashes(old, old_context)
+    n_new = neutrality_hashes(new, new_context)
+    w_old = window_observations(old, old_context)
+    w_new = window_observations(new, new_context)
     diff_obs = sorted("%s@%s" % k for k in set(w_old) | set(w_new)
                       if w_old.get(k) != w_new.get(k))
     inst_meta_same = all(
@@ -297,27 +312,34 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
 
-    oc, oa = load(a.original_capture), load(a.original_audit)
-    nc = load(a.recapture_capture)
-    inputs = {os.path.relpath(p, REPORT): sha256_file(p) for p in (
-        a.original_capture, a.original_audit, a.recapture_capture,
-        *a.recapture_replay)}
+    input_paths = (a.original_capture, a.original_audit, a.recapture_capture,
+                   *a.recapture_replay)
+    original_capture, original_audit, recapture_capture, *replay_paths = map(
+        os.path.abspath, input_paths)
+    inputs, docs = {}, {}
+    for path in dict.fromkeys((original_capture, original_audit, recapture_capture,
+                              *replay_paths)):
+        with open(path, "rb") as f:
+            data = f.read()
+        inputs[os.path.relpath(path, REPORT)] = hashlib.sha256(data).hexdigest()
+        docs[path] = json.loads(data.decode("utf-8"))
+    oc, oa, nc = docs[original_capture], docs[original_audit], docs[recapture_capture]
     o_rows, n_rows = capture_rows(oc), capture_rows(nc)
     oa_rows = audit_rows_focused(oa)
-    na_rows, na_not_compared = audit_rows_cli(a.recapture_replay)
+    na_rows, na_not_compared = audit_rows_cli((path, docs[path]) for path in replay_paths)
 
     rows = {}
     for k in sorted(set(o_rows) | set(n_rows) | set(oa_rows) | set(na_rows)):
         r = {"present": {"original_capture": k in o_rows, "recapture_capture": k in n_rows,
                          "original_audit": k in oa_rows, "recapture_audit": k in na_rows}}
         if k in o_rows and k in n_rows:
-            r["capture"] = compare_capture_row(o_rows[k], n_rows[k])
+            r["capture"] = compare_capture_row(k, o_rows[k], n_rows[k])
         if k in oa_rows:
             require_bound_audit_row(k, oa_rows[k], o_rows.get(k), "original")
         if k in na_rows:
             require_bound_audit_row(k, na_rows[k], n_rows.get(k), "recapture")
         if k in oa_rows and k in na_rows:
-            r["audit"] = compare_audit_row(oa_rows[k], na_rows[k])
+            r["audit"] = compare_audit_row(k, oa_rows[k], na_rows[k])
         rows[k] = r
     cap = [r["capture"] for r in rows.values() if "capture" in r]
     aud = [r["audit"] for r in rows.values() if "audit" in r]
