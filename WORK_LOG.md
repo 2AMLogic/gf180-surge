@@ -9,8 +9,34 @@ Recent merged pull requests and closed issues. Entries record forge events only;
 
 ## Entries
 
+### 2026-12-29
+
+- **PR #919**: chore(loom): resync installed Loom to v0.20.200
+
 ### 2026-12-28
 
+- **PR #918**: chore(loom): resync installed Loom to v0.20.199
+- **PR #915**: Reuse the pinned klt launcher in physical-flow trials and extraction (#907)
+- **PR #914**: Share the LVS request builder across group runs, trials and the tie-cell control (#911)
+- **PR #913**: Record the live Novuo one-factor run: NO_VERDICT, Lap Harp control fired (#382)
+- **PR #912**: chore(loom): resync installed Loom to v0.20.196
+- **PR #909**: docs(sxt-372): reconcile #444 retained artifacts against the #372 acceptance (#372)
+- **PR #910**: refactor: share original-carrier drift eligibility across the carrier screens
+- **PR #904**: SXT-012 #382: correct Novuo scene drift and validate batch records
+- **PR #902**: Apply #372 effect-input observation: effect-tap oracle recipe, live neutrality, leg E on Delay/EQ/Chorus/Reverb 2 rows, leg-E NC-C (#444)
+- **PR #906**: refactor: reuse shared simulator diagnostic helpers in wavetable comparator
+- **PR #901**: refactor: remove uncalled profile_budget.markdown_table and qmath.qround
+- **PR #899**: tests: share the real subprocess substitution fixture across seven RTL harness modules (#897)
+- **PR #880**: chore(loom): resync installed Loom to v0.20.192
+- **PR #446**: SXT-012: one-factor Novuo dry-bus variation diagnostic coordinator (live run BLOCKED) (#382)
+- **PR #445**: feat(audit): effect-input observation method + adapter (#372, part 1)
+- **Issue #907** (closed): Reuse the pinned klt launcher in physical-flow trials and extraction
+- **Issue #911** (closed): Share the LVS request builder across group runs, trials and the tie-cell control
+- **Issue #905** (closed): Share original carrier drift eligibility reporting across the Phaser and RF Global 2 screens
+- **Issue #444** (closed): Apply #372 effect-input observation: external tap build recipe, live neutrality, leg E on Delay/EQ/Chorus/Reverb 2 rows, NC-C
+- **Issue #903** (closed): Reuse shared simulator diagnostic helpers in the wavetable comparator
+- **Issue #900** (closed): Remove 2 unused functions: profile_budget.markdown_table and qmath.qround
+- **Issue #897** (closed): Share the real subprocess substitution fixture across seven RTL harness test modules
 - **PR #896**: test(byte-frozen): audit the Live pins count sentence against the registry (#887)
 - **PR #895**: tests: kt/mw $readmemh-on-STDOUT controls now require the stdout-scan entry
 - **Issue #887** (closed): Live-pins count sentence in docs/byte-frozen-sources.md is not audited against the registry
