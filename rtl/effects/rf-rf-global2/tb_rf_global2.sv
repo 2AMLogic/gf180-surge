@@ -23,7 +23,10 @@
 // Original to this repository (Apache-2.0).
 `timescale 1ns/1ps
 
-module tb_rf_global2;
+module tb_rf_global2 #(
+    // Replay the same timing check on the pre-sharing RTL at 26e2c778.
+    parameter bit BASELINE_TIMING = 0
+);
 
   localparam int BLOCK = 32;
   localparam int CTRL_WORDS = 15;
@@ -62,6 +65,7 @@ module tb_rf_global2;
   logic [31:0] ctrl_mem [0:1 << 20];   // flat: nblocks * CTRL_WORDS
   logic [31:0] in_mem   [0:1 << 22];   // flat: nblocks * IN_WORDS
   integer resetat;
+  integer active_slots, expected_cycles, cycles;
 
   initial begin
     if (!$value$plusargs("CTRLFILE=%s", ctrl_name)) ctrl_name = "";
@@ -106,12 +110,34 @@ module tb_rf_global2;
         in_r[i] = $signed(in_mem[b*IN_WORDS + BLOCK + i]);
       end
 
-      @(negedge clk); start_block = 1'b1;
+      // Already at a falling edge. The first rising edge after the
+      // preceding done pulse can accept the next block.
+      start_block = 1'b1;
       @(negedge clk); start_block = 1'b0;
-      while (!block_done) @(negedge clk);
+      if (block_done !== 1'b0) $fatal(1, "unexpected done on start, block %0d", b);
+
+      active_slots = 0;
+      if (cfg_fx_bypass < 2 && glob_in) begin
+        if (cfg_slot1_occupied && !cfg_fx_disable[6]) active_slots++;
+        if (cfg_slot2_occupied && !cfg_fx_disable[7]) active_slots++;
+      end
+      expected_cycles = BASELINE_TIMING ? (cfg_fx_bypass < 2 ? 66 : 2)
+                                        : 2 + active_slots * BLOCK * 2 * 5;
+      for (cycles = 1; cycles <= expected_cycles; cycles++) begin
+        @(negedge clk); // sample after the rising-edge nonblocking updates
+        if (block_done !== (cycles == expected_cycles))
+          $fatal(1, "block %0d interval %0d/%0d done=%b", b, cycles,
+                 expected_cycles, block_done);
+      end
+      $fwrite(fd_t, "C %0d %0d\n", b, cycles-1);
       dump_checkpoint(b);
     end
 
+    // Drain a full worst-case block with no request to detect a duplicate.
+    repeat (2 + 2 * BLOCK * 2 * 5) begin
+      @(negedge clk);
+      if (block_done !== 1'b0) $fatal(1, "unexpected completion while idle");
+    end
     $fclose(fd_t);
     $display("DONE blocks=%0d", nblocks);
     $finish;
