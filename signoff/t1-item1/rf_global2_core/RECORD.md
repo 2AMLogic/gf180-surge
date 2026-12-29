@@ -44,6 +44,7 @@ directory and the PDK root containing the pinned variant. The run used a
 short private TMPDIR, with `COLUMNS=1000` set by `regen.py`.
 
 ```sh
+scratch=$(mktemp -d "$PWD/.global2-tools.XXXXXXXX")
 uv venv "$scratch/synth"
 uv pip install --python "$scratch/synth/bin/python" klayout-tools==0.9.2
 KLT="$scratch/synth/bin/klt" python3 signoff/t1-item1/regen.py rf_global2_core
@@ -126,6 +127,30 @@ python3 tools/rf_global2_negative_controls.py
 python3 tools/check_rtl_lint.py
 python3 -m pytest -q tests/test_sxt028d.py tests/test_t1_item1_synthesis.py tests/test_byte_frozen_sources.py
 ```
+
+## Verification and attestation
+
+- **PASS** — `tests/test_sxt028d.py`, `tests/test_t1_item1_synthesis.py` and
+  `tests/test_byte_frozen_sources.py` together passed 90 tests and 15 subtests.
+- **PASS** — `tests/test_rtl_lint.py` passed all 46 tests. The two live
+  rf_global2 comparator tests passed, including the audio-rounding mutant.
+- **PASS** — klt 0.8.0 regenerated item 9 with 239/239 checks including the
+  full-suite cold start. The JUnit report recorded 3,379 tests, zero failures,
+  zero errors and 37 skips. Skipped cases are outside the executed coverage.
+  The suite used six pytest workers, the pinned CI dependencies and Icarus
+  `12.0-2build2` with its interpreter path relocated to the extracted package.
+  Reproduction on an installed toolchain:
+
+  ```sh
+  PYTEST_ADDOPTS="-n 6" klt signoff --attest 9 --inventory signoff/t1-item9-inventory.json \
+      -o signoff/t1-item9-attestation.json
+  klt signoff --attest 9 --inventory signoff/t1-item9-inventory.json \
+      --check signoff/t1-item9-attestation.json
+  ```
+
+  The committed envelope matched the fresh check. Re-rendering
+  `signoff/block-manifest.json` reproduced the committed partial verdict
+  byte for byte.
 
 ## Historical #802 guarded re-measurement (2026-11-21)
 
