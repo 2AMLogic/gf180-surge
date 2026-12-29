@@ -9,14 +9,14 @@ supply-spec declares ties[]; and `signoff/block-manifest.json` cites items
 (live negative control included). reverb1_core's place-and-route ran as one
 Spot batch fleet job under the batch image's klt (operator ruling on #554,
 2026-12-21), and its report is bound to that job and to the committed
-netlist; the Phase A groups' P&R reports stay the pinned 0.8.0 local ones.
+netlist; the Phase A group reports retain their measured tool versions.
 The open-pin probe records
 (`<g>/open_pin_probe.json`) are bound by content hash to the committed routed
 stream and carry the pinned tool identity; their input findings are asserted
 only on (instance, pin) identity, never on `$N` net names (klt issue #1063).
 The LVS request the group flow, the bounded trials and the tie-cell control
 hand to `klt lvs` is one definition (`regen.lvs_request`), checked against the
-seven committed `lvs.request.json` artifacts (#911).
+committed `lvs.request.json` artifacts (#911).
 The pinned-klt launch -- the `uvx --from <pin> klt` command, the `PDK`
 override, the text capture and the working directory -- is likewise one
 definition (`regen.klt`) for the group regeneration, the bounded trials and the
@@ -48,6 +48,14 @@ from unittest.mock import patch
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BASE = ROOT / "signoff" / "t1-physical"
 ITEMS = ("2", "3", "4", "11")
+# Producer of the retained local group reports and open-pin/geometry probes.
+PHASE_A_KLT = "0.8.0"
+DENSITY_KLT = "0.10.14"
+PHASE_A_EXT = BASE / "baselines" / "ext_mem_instr" / "klt-0.8.0"
+
+
+def local_producer(group):
+    return DENSITY_KLT if group == "ext_mem_instr" else PHASE_A_KLT
 
 
 def sha(b):
@@ -164,7 +172,14 @@ class T1Physical(unittest.TestCase):
     def test_streams_come_from_committed_netlists(self):
         for g in routed_groups():
             rep = load(g, "pnr.report.json")
-            self.assertEqual(rep["status"], "ok", g)
+            if g == "ext_mem_instr":
+                self.assertEqual(rep["status"], "ok_partial")
+                skips = rep["lef_rule_coverage"]["skipped_rules"]
+                self.assertCountEqual(
+                    [(r["layer"], r["property"], r["code"]) for r in skips],
+                    [(f"Via{i}", "LEF58_EOLENCLOSURE", "ODB-0388") for i in range(1, 5)])
+            else:
+                self.assertEqual(rep["status"], "ok", g)
             self.assertEqual(rep["stage_reached"], "route", g)
             # the routed stream's P&R consumed signoff/t1-item1's netlist bytes
             netlist = (ROOT / "signoff" / "t1-item1" / g / f"{g}_synth.v")
@@ -196,10 +211,10 @@ class T1Physical(unittest.TestCase):
         # The recorded DRC/LVS/ERC outcomes are findings, not waivers: a
         # nonzero tool exit must stay visible in exit_status.json, and a
         # group with one cannot count as passing evidence for the rule.
-        failing = [g for g in routed_groups()
-                   if any(load(g, "exit_status.json")[k] != 0
-                          for k in ("drc", "lvs", "erc"))]
-        self.assertTrue(failing, "expected recorded tool failures at Phase A")
+        records = [*routed_groups(), PHASE_A_EXT]
+        failing = [g for g in records if any(
+            load(g, "exit_status.json")[k] != 0 for k in ("drc", "lvs", "erc"))]
+        self.assertIn(PHASE_A_EXT, failing, "the historical LVS failure must stay visible")
         for g in failing:
             fake = {"evidence": {"3": {"file": "x"}}}
             self.assertFalse(citation_ok(fake, [g], product_groups()))
@@ -258,8 +273,8 @@ def batch_pnr_problems(rep, submit, netlist_sha):
 
 class T1PhysicalPhaseB(unittest.TestCase):
     """#554 Phase B: reverb1_core, place-and-routed as one fleet job under
-    the 2026-12-21 operator ruling; its checks run on this host under the
-    flow pin like the Phase A groups, each recorded as it ended."""
+    the 2026-12-21 operator ruling, with the subsequent local checks
+    recorded under their original producer versions."""
 
     def test_request_declares_the_ruling(self):
         req = json.loads((BASE / BATCH_GROUP / "request.json").read_text())
@@ -286,27 +301,24 @@ class T1PhysicalPhaseB(unittest.TestCase):
         # image ran, which is not the flow pin
         self.assertEqual(rep["environment"]["remote"]["runner_klt_version"],
                          rep["provenance"]["klt_version"])
-        self.assertNotEqual(rep["provenance"]["klt_version"], flow_pin())
+        self.assertEqual(rep["provenance"]["klt_version"], "0.10.0")
         self.assertEqual(rep["provenance"]["deck"]["content_hash"],
                          load("wavetable_core", "pnr.report.json")
                          ["provenance"]["deck"]["content_hash"])
         self.assertEqual(load(BATCH_GROUP, "exit_status.json")["place-and-route"], 0)
 
-    def test_phase_a_pnr_reports_stay_local_on_the_flow_pin(self):
+    def test_local_pnr_reports_retain_their_producer(self):
         for g in ("control_top", "ext_mem_instr", "wavetable_core"):
             rep = load(g, "pnr.report.json")
-            self.assertEqual(rep["provenance"]["klt_version"], flow_pin(), g)
+            self.assertEqual(rep["provenance"]["klt_version"], local_producer(g), g)
             self.assertNotEqual(
                 (rep.get("environment") or {}).get("backend"), "batch", g)
 
-    def test_reverb1_core_checks_stay_on_the_flow_pin(self):
-        # DRC and LVS are 0.8.0 whenever they ran; ERC is the 0.9.2 override
-        # (test_erc_bound_to_mapped_spec_and_092_version covers it).
+    def test_local_drc_and_lvs_reports_retain_their_producer(self):
         for name in ("drc.report.json", "lvs.report.json"):
-            if has_report(BATCH_GROUP, name):
-                self.assertEqual(
-                    load(BATCH_GROUP, name)["provenance"]["klt_version"],
-                    flow_pin(), name)
+            for group in checked_groups(name):
+                self.assertEqual(load(group, name)["provenance"]["klt_version"],
+                                 local_producer(group), (group, name))
 
     def test_not_run_checks_cannot_count_as_coverage(self):
         # A check the session could not finish is recorded null with no
@@ -662,10 +674,10 @@ class T1PhysicalTriage(unittest.TestCase):
         for g in ("control_top", "ext_mem_instr", "wavetable_core"):
             self.assertEqual(load(g, "drc.report.json")["status"], "clean", g)
 
-    def test_ext_mem_instr_lvs_mismatch_is_recorded_with_named_instances(self):
+    def test_historical_ext_mem_instr_lvs_mismatch_names_the_four_instances(self):
         # Undiagnosed physical cause; the failing check stays recorded, not
         # waived. Four instances (clkload1/2/3 and _10285_) and six net splits.
-        lvs = load("ext_mem_instr", "lvs.report.json")
+        lvs = load(PHASE_A_EXT, "lvs.report.json")
         self.assertEqual(lvs["status"], "mismatch")
         errs = [m for m in lvs["mismatches"] if m["severity"] == "error"]
         self.assertEqual(len(errs), lvs["error_count"])
@@ -673,7 +685,7 @@ class T1PhysicalTriage(unittest.TestCase):
         ref = {m["instance"]["reference"] for m in errs
                if m["instance"] and m["instance"]["reference"]}
         self.assertEqual(ref, {"CLKLOAD1", "CLKLOAD2", "CLKLOAD3", "_10285_"})
-        self.assertNotEqual(load("ext_mem_instr", "exit_status.json")["lvs"], 0)
+        self.assertEqual(load(PHASE_A_EXT, "exit_status.json")["lvs"], 3)
         for g in ("control_top", "wavetable_core"):
             self.assertEqual(load(g, "lvs.report.json")["status"], "match", g)
 
@@ -703,10 +715,7 @@ class T1PhysicalTriage(unittest.TestCase):
 
     def test_erc_bound_to_mapped_spec_and_092_version(self):
         # Each ERC report is bound to the mapped supply spec (content hash)
-        # and states the klt that produced it; DRC/LVS/P&R reports of the
-        # Phase A groups stay 0.8.0 -- the pin did not move (#803 keeps
-        # requirements.txt); reverb1_core's DRC (and, when run, LVS) is 0.8.0
-        # as well (test_reverb1_core_checks_stay_on_the_flow_pin).
+        # and states the klt that produced it.
         spec = BASE / "erc-supply-spec.json"
         want = "sha256:" + sha(spec.read_bytes())
         names = [e["name"] for e in json.loads(spec.read_text())["stackup"]]
@@ -716,11 +725,6 @@ class T1PhysicalTriage(unittest.TestCase):
             self.assertEqual(
                 erc["spec"], "signoff/t1-physical/erc-supply-spec.json", g)
             self.assertEqual(erc["provenance"]["spec"]["content_hash"], want, g)
-            drc = load(g, "drc.report.json")
-            self.assertEqual(
-                drc["provenance"]["klt_version"],
-                (ROOT / "signoff" / "requirements.txt").read_text().strip()
-                .split("==")[1], g)
 
 
 class T1PhysicalNegativeControl(unittest.TestCase):
@@ -913,8 +917,8 @@ def geometry_violations(rec, g):
     openness verdict: openness is the connectivity record's to say."""
     v = []
     prov = rec["provenance"]
-    if prov["pin"] != (ROOT / "signoff" / "requirements.txt").read_text().strip():
-        v.append(f"{g}: recorded pin differs from signoff/requirements.txt")
+    if prov["pin"] != f"klayout-tools=={local_producer(g)}":
+        v.append(f"{g}: recorded pin differs from the recorded producer")
     if prov["stream_content_hash"] != stream_hash(g):
         v.append(f"{g}: stream hash differs from the committed .gds.gz")
     pin = json.loads((ROOT / "signoff" / "t1-item1" / "pdk-pin.json").read_text())
@@ -961,8 +965,8 @@ def probe_violations(rec):
     v = []
     g = rec["group"]
     prov = rec["provenance"]
-    if prov["pin"] != (ROOT / "signoff" / "requirements.txt").read_text().strip():
-        v.append(f"{g}: recorded pin differs from signoff/requirements.txt")
+    if prov["pin"] != f"klayout-tools=={local_producer(g)}":
+        v.append(f"{g}: recorded pin differs from the recorded producer")
     if prov["stream_content_hash"] != stream_hash(g):
         v.append(f"{g}: stream hash differs from the committed .gds.gz")
     pin = json.loads((ROOT / "signoff" / "t1-item1" / "pdk-pin.json").read_text())
@@ -970,8 +974,8 @@ def probe_violations(rec):
     if lib["content_hash"] != pin["liberty"]["content_hash"] \
             or lib["revision"] != pin["pdk"]["revision"]:
         v.append(f"{g}: liberty identity differs from signoff/t1-item1/pdk-pin.json")
-    if not prov["klt_version"]:
-        v.append(f"{g}: record carries no klt version")
+    if prov["klt_version"] != local_producer(g):
+        v.append(f"{g}: extraction version differs from the recorded producer")
     if not lib["resolved"]:
         v.append(f"NO_VERDICT: {g}: liberty unresolved, directions are null "
                  f"({lib['reason']})")
@@ -980,8 +984,8 @@ def probe_violations(rec):
                  f"zero-input-findings check would pass vacuously")
     inputs = sorted((f["instance"], f["pin"]) for f in rec["findings"]
                     if f["direction"] == "input")
-    if g == "ext_mem_instr" and inputs != sorted(EXPECT_OPEN_INPUTS):
-        v.append(f"{g}: open input pins {inputs} != the recorded four")
+    if g == "ext_mem_instr" and inputs:
+        v.append(f"{g}: adopted stream has open input pins {inputs}")
     if g == "control_top" and inputs:
         v.append(f"{g}: negative control has open input pins {inputs}")
     # #747: the corroboration block must carry the tie-cell subset tally,
@@ -1160,7 +1164,7 @@ class T1PhysicalPinGeometryProbe(unittest.TestCase):
         self.assertTrue(any("LEF/GDS note" in x for x in bad), bad)
 
     def test_baseline_expectation_pins_the_four_open_instances(self):
-        rec = geometry_record("ext_mem_instr")
+        rec = geometry_record(PHASE_A_EXT)
         self.assertEqual(
             set(rec["summary"]["masters_with_isolated_inputs"]),
             {"clkinv_12", "clkinv_16", "inv_8"})
@@ -1177,6 +1181,7 @@ class T1PhysicalPinGeometryProbe(unittest.TestCase):
 # #804 steps 2/3: the bounded P&R trials under trials/<group>/<slug>/
 # --------------------------------------------------------------------------
 TRIALS = BASE / "trials"
+DENSITY_TRIAL = "placement-density-0p45-klt-0p10p14"
 
 
 def trial_run(slug, group="ext_mem_instr"):
@@ -1212,13 +1217,26 @@ def _set_leaf(obj, dotted, value):
                 obj = obj[tok]
 
 
+def placement_density_violations(tcl, expected):
+    """Require a single global_placement command with one literal density."""
+    commands = [line.split() for line in tcl.splitlines()
+                if line.split()[:1] == ["global_placement"]]
+    if len(commands) == 1 and commands[0].count("-density") == 1:
+        words = commands[0]
+        index = words.index("-density") + 1
+        density = words[index] if index < len(words) else ""
+        if re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", density) and float(density) == expected:
+            return []
+    return [f"generated global_placement TCL does not select density {expected}"]
+
+
 def trial_violations(slug, group="ext_mem_instr", run=None, floorplan_tcl=None,
-                     records=None, netlist=None):
+                     records=None, netlist=None, place_tcl=None):
     """Everything wrong with one recorded trial, as a list of strings.
     A completed trial re-binds to its own bytes: the recorded request diff
     must be exactly one leaf, must reproduce the on-disk trial request from
     the committed baseline, that leaf must be visible in the archived
-    generated floorplan TCL (the placebo's density leaf never was), the
+    generated stage TCL (the placebo's density leaf never was), the
     trial stream hash must bind its probe and signoff reports, and the recorded
     outcome summary must equal what those records actually say. An
     interrupted trial must claim no stream and no downstream verdict.
@@ -1244,7 +1262,8 @@ def trial_violations(slug, group="ext_mem_instr", run=None, floorplan_tcl=None,
                 v.append(f"{slug}: interrupted trial records {step} as "
                          f"{st.get('status')!r}, not NOT_RUN")
         return v
-    base = json.loads((BASE / group / "request.json").read_text())
+    baseline_dir = PHASE_A_EXT if group == "ext_mem_instr" else BASE / group
+    base = load(baseline_dir, "request.json")
     diff = run.get("request_diff", [])
     if len(diff) != 1:
         v.append(f"{slug}: {len(diff)} request leaves changed; the #804 "
@@ -1261,14 +1280,19 @@ def trial_violations(slug, group="ext_mem_instr", run=None, floorplan_tcl=None,
     if got != want:
         v.append(f"{slug}: on-disk request.json is not the baseline plus the "
                  f"recorded diff leaves")
-    # The changed leaf must be visible in the generated flow: the archived
-    # floorplan TCL is what the pinned generator produced from that request.
-    tcl_path = d / "pnr-scripts" / f"pnr_{group}_floorplan.tcl"
-    if floorplan_tcl is None:
-        floorplan_tcl = tcl_path.read_text() if tcl_path.is_file() else None
-    if floorplan_tcl is None:
-        v.append(f"{slug}: generated floorplan TCL not archived")
+    source = (BASE / group / base["netlist"]).resolve()
+    if (d / got["netlist"]).resolve() != source:
+        v.append(f"{slug}: trial request does not reference the baseline synthesis netlist")
+    # Verify the setting in the stage that consumes it.
+    if diff and diff[0]["path"] == "placement_density":
+        if place_tcl is None:
+            path = d / "pnr-scripts" / f"pnr_{group}_place.tcl"
+            place_tcl = path.read_text() if path.is_file() else ""
+        v.extend(placement_density_violations(place_tcl, diff[0]["trial"]))
     elif diff:
+        path = d / "pnr-scripts" / f"pnr_{group}_floorplan.tcl"
+        if floorplan_tcl is None:
+            floorplan_tcl = path.read_text() if path.is_file() else ""
         leaf = diff[0]
         m = re.fullmatch(r"power\.straps\[(\d+)\]\.offset_um", leaf["path"])
         if m:
@@ -1286,6 +1310,17 @@ def trial_violations(slug, group="ext_mem_instr", run=None, floorplan_tcl=None,
             v.append(f"{slug}: no reached-the-flow check covers leaf "
                      f"{leaf['path']} -- extend trial_violations first")
 
+    steps = run["steps"]
+    if steps["place-and-route"]["exit"] not in (0, None):
+        if has_report(d, f"{group}.gds") or not (d / "pnr.failure.txt").is_file():
+            v.append(f"{slug}: failed place-and-route lacks a no-stream failure record")
+        for step, report in (("drc", "drc.report.json"), ("lvs", "lvs.report.json"),
+                             ("open-pin-probe", "open_pin_probe.json"),
+                             ("pin-geometry-probe", "pin_geometry_probe.json")):
+            if steps[step] != {"status": "NOT_RUN", "exit": None} or has_report(d, report):
+                v.append(f"{slug}: failed place-and-route claims downstream {step}")
+        return v
+
     def record(name, opener=open):
         if records is not None and name in records:
             return records[name]
@@ -1302,24 +1337,35 @@ def trial_violations(slug, group="ext_mem_instr", run=None, floorplan_tcl=None,
     lvs = record("lvs.report.json.gz", gzip.open)
     if "sha256:" + lvs["environment"]["layout_sha256"] != stream:
         v.append(f"{slug}: LVS layout hash differs from trial stream")
-    # The LVS reference must be this trial's own committed netlist, which
-    # (one setting per trial) is also the baseline netlist. reference_sha256
-    # is bare, unlike layout_sha256.
+    # LVS compares against this run's as-built netlist. The strap-offset
+    # runs preserved the baseline as-built bytes. A new placement can
+    # resize or insert cells even with the same synthesized input.
     netlist = sha((d / f"{group}.v").read_bytes() if netlist is None
                   else netlist)
     if lvs["environment"]["reference_sha256"] != netlist:
         v.append(f"{slug}: LVS reference netlist hash differs from the "
                  f"trial's committed netlist")
-    if netlist != sha((BASE / group / f"{group}.v").read_bytes()):
+    if slug in ("m4-strap-offset-0p0", "m5-strap-offset-0p0") and (
+            netlist != sha(read(baseline_dir, f"{group}.v"))):
         v.append(f"{slug}: trial netlist differs from the baseline netlist")
     drc = record("drc.report.json.gz", gzip.open)
     if drc["provenance"]["input"]["content_hash"] != stream:
         v.append(f"{slug}: DRC input hash differs from trial stream")
 
-    steps = run["steps"]
     probe = steps["open-pin-probe"]
     inputs = sorted(f["instance"] for f in conn["findings"]
                     if f["direction"] == "input")
+    if conn["pins_examined"].get("input", 0) <= 0:
+        v.append(f"{slug}: zero input pins examined")
+    if slug == DENSITY_TRIAL:
+        pnr = record("pnr.report.json.gz", gzip.open)
+        if pnr["provenance"]["input"]["content_hash"] != "sha256:" + sha(source.read_bytes()):
+            v.append(f"{slug}: place-and-route consumed a different synthesis netlist")
+        versions = {rep["provenance"]["klt_version"] for rep in (pnr, lvs, drc, conn)}
+        if versions != {"0.10.14"} or geo["provenance"]["pin"] != "klayout-tools==0.10.14":
+            v.append(f"{slug}: density evidence has the wrong producer")
+        if steps["lvs"]["power_connectivity"] != lvs["power_connectivity"]["status"]:
+            v.append(f"{slug}: power connectivity differs from lvs.report")
     if sorted(probe["open_input_pins"]) != inputs:
         v.append(f"{slug}: run.json open inputs differ from the trial "
                  f"connectivity findings")
@@ -1353,11 +1399,36 @@ class T1PhysicalPNRTrials(unittest.TestCase):
     or make any fidelity/hardware claim.
     """
 
+    def test_default_density_reroute_stopped_before_stream_export(self):
+        group = "ext_mem_instr"
+        d = BASE / "baselines" / group / "klt-0.10.14"
+        run = load(d, "run.json")
+        self.assertEqual((ROOT / run["archived_request"]), PHASE_A_EXT / "request.json")
+        self.assertEqual(run["request_sha256"], sha(read(PHASE_A_EXT, "request.json")))
+        self.assertEqual(run["request_diff"], [])
+        pnr = run["place-and-route"]
+        self.assertEqual((pnr["exit"], pnr["klt_version"], pnr["engine_version"]),
+                         (1, "0.10.14", "26Q4-5064-g53b84b1bfd"))
+        for stage, exit_code in (("place", 0), ("route_corners", 1)):
+            stem = f"pnr_{group}_{stage}"
+            invocation = load(d, stem + ".invocation.json")
+            self.assertEqual(invocation["returncode"], exit_code)
+            self.assertEqual(invocation["script_sha256"], sha(read(d, stem + ".tcl")))
+        place = read(d, f"pnr_{group}_place.tcl").decode()
+        self.assertEqual(placement_density_violations(place, 0.6), [])
+        self.assertIn('invalid command name "define_corners"',
+                      load(d, "pnr.failure.txt")["error"]["message"])
+        self.assertFalse(run["stream_produced"])
+        self.assertFalse(has_report(d, group + ".gds"))
+        for step in ("drc", "lvs", "open-pin-probe", "pin-geometry-probe"):
+            self.assertEqual(run[step], {"status": "NOT_RUN", "exit": None}, step)
+
     def test_every_recorded_trial_rebinds_to_its_own_bytes(self):
         seen = trial_dirs()
         self.assertIn("placement-density-0p45", seen)
         self.assertIn("m4-strap-offset-0p0", seen)
         self.assertIn("m5-strap-offset-0p0", seen)
+        self.assertIn(DENSITY_TRIAL, seen)
         for slug in seen:
             self.assertEqual(trial_violations(slug), [], slug)
 
@@ -1373,6 +1444,93 @@ class T1PhysicalPNRTrials(unittest.TestCase):
         tcl = (TRIALS / "ext_mem_instr" / "placement-density-0p45"
                / ".klt" / "place-and-route" / "pnr_ext_mem_instr_place.tcl")
         self.assertIn("global_placement -density 0.6", tcl.read_text())
+
+    def test_trial_qualification_requires_input_coverage_and_power_agreement(self):
+        with patch.object(sys, "path", list(sys.path)), patch.dict(sys.modules):
+            qualifies = runpy.run_path(str(BASE / "trial.py"))["qualifies"]
+        steps = {"drc": {"exit": 0, "status": "clean"},
+                 "lvs": {"exit": 0, "status": "match", "power_connectivity": "match"},
+                 "open-pin-probe": {"exit": 0, "open_input_pins": [],
+                                    "input_pins_examined": 1}}
+        self.assertTrue(qualifies(steps))
+        for step, field, value in (("open-pin-probe", "input_pins_examined", 0),
+                                   ("open-pin-probe", "open_input_pins", ["I"]),
+                                   ("lvs", "power_connectivity", "mismatch"),
+                                   ("lvs", "status", "mismatch"),
+                                   ("drc", "status", "violations")):
+            with self.subTest(field=field, value=value):
+                changed = {**steps, step: {**steps[step], field: value}}
+                self.assertFalse(qualifies(changed))
+
+    def test_density_trial_is_the_adopted_ext_mem_instr_flow(self):
+        group = "ext_mem_instr"
+        d = TRIALS / group / DENSITY_TRIAL
+        run = trial_run(DENSITY_TRIAL)
+        self.assertIs(run["qualifies"], True)
+        self.assertTrue(all(step["exit"] == 0 for step in run["steps"].values()))
+        request = load(group, "request.json")
+        self.assertEqual(request, {**load(PHASE_A_EXT, "request.json"),
+                                   "placement_density": 0.45})
+        self.assertEqual(load(d, "request.json"),
+                         {**request, "netlist": run["netlist_path_rewrite"]["trial_request"]})
+        for other in set(routed_groups()) - {group}:
+            self.assertNotIn("placement_density", load(other, "request.json"), other)
+        for name in (f"{group}.gds", f"{group}.v", "pnr.report.json"):
+            self.assertEqual(sha(read(d, name)), sha(read(group, name)), name)
+        self.assertEqual(load(group, "pnr.report.json")["engine_version"],
+                         "26Q3-1510-g6cb3f2b704")
+        self.assertEqual(run["steps"]["open-pin-probe"]["input_pins_examined"], 21133)
+        self.assertEqual(run["steps"]["open-pin-probe"]["open_input_pins"], [])
+        self.assertEqual(run["steps"]["pin-geometry-probe"]["isolated_input_masters"], [])
+        self.assertEqual(probe_record(group)["pins_examined"]["input"], 21133)
+        self.assertEqual(geometry_record(group)["summary"]["masters_with_isolated_inputs"], [])
+        lvs = load(group, "lvs.report.json")
+        self.assertEqual((lvs["status"], lvs["power_connectivity"]["status"],
+                          lvs["error_count"]), ("match", "match", 0))
+        self.assertEqual(lvs["environment"]["reference_sha256"], sha(read(group, f"{group}.v")))
+        self.assertEqual(load(group, "drc.report.json")["violation_count"], 0)
+        for name in ("drc", "lvs", "place-and-route"):
+            self.assertEqual(load(group, "exit_status.json")[name], 0)
+
+    def test_archived_four_open_inputs_and_reports_bind_the_original_stream(self):
+        group = "ext_mem_instr"
+        digest = sha(read(PHASE_A_EXT, group + ".gds"))
+        conn = probe_record(PHASE_A_EXT)
+        self.assertEqual(conn["provenance"]["klt_version"], PHASE_A_KLT)
+        self.assertEqual(conn["provenance"]["stream_content_hash"], "sha256:" + digest)
+        self.assertEqual(conn["pins_examined"]["input"], 21090)
+        self.assertEqual({(f["instance"], f["pin"]) for f in conn["findings"]
+                          if f["direction"] == "input"}, EXPECT_OPEN_INPUTS)
+        self.assertEqual(geometry_record(PHASE_A_EXT)["provenance"]["stream_content_hash"],
+                         "sha256:" + digest)
+        for name in ("pnr", "drc", "lvs"):
+            self.assertEqual(load(PHASE_A_EXT, name + ".report.json")["provenance"]["klt_version"],
+                             PHASE_A_KLT)
+        for name in ("drc", "erc"):
+            self.assertEqual(load(PHASE_A_EXT, name + ".report.json")["provenance"]["input"]["content_hash"],
+                             "sha256:" + digest)
+        self.assertEqual(load(PHASE_A_EXT, "lvs.report.json")["environment"]["layout_sha256"], digest)
+
+    def test_executed_place_script_sets_the_trial_density(self):
+        group = "ext_mem_instr"
+        d = TRIALS / group / DENSITY_TRIAL
+        name = f"pnr_{group}_place.tcl"
+        script = read(d / "pnr-scripts", name)
+        invocations = [json.loads(p.read_bytes())
+                       for p in (d / "openroad-logs").glob("*/invocation.json")]
+        executed = [(inv["returncode"], inv["script_sha256"]) for inv in invocations
+                    if inv["script_name"] == name]
+        self.assertEqual(executed, [(0, sha(script))])
+        self.assertEqual(trial_run(DENSITY_TRIAL)["request_diff"], [
+            {"path": "placement_density", "baseline": None, "trial": 0.45}])
+        self.assertEqual(placement_density_violations(script.decode(), 0.45), [])
+
+    def test_wrong_generated_density_fails_the_flow_check(self):
+        baseline = BASE / "baselines" / "ext_mem_instr" / "klt-0.10.14"
+        tcl = read(baseline, "pnr_ext_mem_instr_place.tcl").decode()
+        self.assertEqual(placement_density_violations(tcl, 0.6), [])
+        bad = trial_violations(DENSITY_TRIAL, place_tcl=tcl)
+        self.assertIn("generated global_placement TCL does not select density 0.45", bad)
 
     def test_negative_control_mutated_stream_hash_fails_the_binding(self):
         d = TRIALS / "ext_mem_instr" / "m4-strap-offset-0p0"
@@ -1479,7 +1637,7 @@ class T1PhysicalPNRTrials(unittest.TestCase):
                                      14, ["clkinv_12", "clkinv_16", "inv_8"])
 
     def test_m5_preserved_local_strap_geometry_at_the_open_inputs(self):
-        baseline = geometry_record("ext_mem_instr")
+        baseline = geometry_record(PHASE_A_EXT)
         trial = geometry_record(TRIALS / "ext_mem_instr" / "m5-strap-offset-0p0")
         centers = baseline["provenance"]["pdn_strap_centers_um"]["M5"]
         self.assertEqual(len(centers), 24)
@@ -1766,7 +1924,7 @@ class T1PhysicalTrialProbeLaunch(unittest.TestCase):
 # reference form and library, supply aliases, portable paths) is one
 # definition, `regen.lvs_request`, that the group flow, the bounded trials
 # and the tie-cell control all write; each caller names its own stream and
-# reference netlist relative to its own request file. The seven committed
+# reference netlist relative to its own request file. The committed
 # lvs.request.json artifacts are the expected bytes, and the inputs below
 # are what each caller passes -- stated here, never read from the builder.
 LVS_REQUEST_INPUTS = {
@@ -1774,7 +1932,11 @@ LVS_REQUEST_INPUTS = {
     "ext_mem_instr": ("ext_mem_instr", "ext_mem_instr.gds", "ext_mem_instr.v"),
     "reverb1_core": ("reverb1_core", "reverb1_core.gds", "reverb1_core.v"),
     "wavetable_core": ("wavetable_core", "wavetable_core.gds", "wavetable_core.v"),
+    "baselines/ext_mem_instr/klt-0.8.0":
+        ("ext_mem_instr", "ext_mem_instr.gds", "ext_mem_instr.v"),
     "trials/ext_mem_instr/m4-strap-offset-0p0":
+        ("ext_mem_instr", "ext_mem_instr.gds", "ext_mem_instr.v"),
+    f"trials/ext_mem_instr/{DENSITY_TRIAL}":
         ("ext_mem_instr", "ext_mem_instr.gds", "ext_mem_instr.v"),
     "trials/ext_mem_instr/m5-strap-offset-0p0":
         ("ext_mem_instr", "ext_mem_instr.gds", "ext_mem_instr.v"),
@@ -1945,9 +2107,9 @@ class T1PhysicalLVSRequest(unittest.TestCase):
     def assert_request(self, got_rel, want_rel, verdict):
         self.assertEqual(self.request_problems(got_rel, want_rel, verdict), [])
 
-    def test_one_builder_reproduces_the_seven_committed_requests(self):
+    def test_one_builder_reproduces_the_committed_requests(self):
         build = runpy.run_path(str(BASE / "regen.py"))["lvs_request"]
-        self.assertEqual(len(LVS_REQUEST_INPUTS), 7)
+        self.assertEqual(len(LVS_REQUEST_INPUTS), 9)
         for rel, (top, layout, netlist) in LVS_REQUEST_INPUTS.items():
             with self.subTest(rel):
                 self.assertEqual(
@@ -2427,8 +2589,9 @@ class T1PhysicalKltLaunch(unittest.TestCase):
         committed = probe_record(TRIAL_GROUP)
         self.assertEqual((rec["schema"], rec["group"]),
                          (committed["schema"], TRIAL_GROUP))
-        for key in ("argv", "pin", "klt_version", "stream_file",
-                    "stream_content_hash"):
+        self.assertEqual(rec["provenance"]["pin"], FLOW_KLT)
+        self.assertEqual(rec["provenance"]["klt_version"], flow_pin())
+        for key in ("argv", "stream_file", "stream_content_hash"):
             self.assertEqual(rec["provenance"][key], committed["provenance"][key],
                              key)
         self.assertEqual(rec["provenance"]["cwd"], cwd)
@@ -2545,7 +2708,8 @@ class T1PhysicalKltLaunch(unittest.TestCase):
         self.assertEqual(run["steps"], {
             "place-and-route": {"exit": 0},
             "drc": {"exit": 0, "status": "clean", "violations": 0},
-            "lvs": {"exit": 0, "status": "match", "errors": None},
+            "lvs": {"exit": 0, "status": "match", "errors": None,
+                    "power_connectivity": None},
             "open-pin-probe": {"exit": 0, "single_pin_nets": 2,
                                "open_input_pins": [], "input_pins_examined": 0},
             "pin-geometry-probe": {"exit": 0, "isolated_input_masters": []},

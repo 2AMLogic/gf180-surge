@@ -1,0 +1,47 @@
+{
+  "invocation_id": "def8e90d36a84a3cbef495461d9aee25",
+  "script_name": "pnr_ext_mem_instr_route_corner_tt_025C_5v00.tcl",
+  "script_path": {
+    "path": "signoff/t1-physical/trials/ext_mem_instr/placement-density-0p45-klt-0p10p14/.klt/place-and-route/pnr_ext_mem_instr_route_corner_tt_025C_5v00.tcl",
+    "scope": "repo"
+  },
+  "script_sha256": "59a0dc996858d643b04527ff77a4050f02606aa261c1f24fa6c2455b57fe2a62",
+  "metrics_path": {
+    "path": "signoff/t1-physical/trials/ext_mem_instr/placement-density-0p45-klt-0p10p14/.klt/place-and-route/ext_mem_instr_route_corner_tt_025C_5v00_metrics.json",
+    "scope": "repo"
+  },
+  "argv": [
+    "openroad",
+    "-no_init",
+    "-exit",
+    "-threads",
+    "1",
+    "-metrics",
+    "signoff/t1-physical/trials/ext_mem_instr/placement-density-0p45-klt-0p10p14/.klt/place-and-route/ext_mem_instr_route_corner_tt_025C_5v00_metrics.json",
+    "signoff/t1-physical/trials/ext_mem_instr/placement-density-0p45-klt-0p10p14/.klt/place-and-route/pnr_ext_mem_instr_route_corner_tt_025C_5v00.tcl"
+  ],
+  "env_overrides": {
+    "KLT_OPENROAD_INVOCATION_ID": "def8e90d36a84a3cbef495461d9aee25",
+    "KLT_OPENROAD_CIDFILE": "signoff/t1-physical/trials/ext_mem_instr/placement-density-0p45-klt-0p10p14/.klt/place-and-route/openroad-logs/def8e90d36a84a3cbef495461d9aee25/container.cid"
+  },
+  "outcome": "exited",
+  "returncode": 0,
+  "container_id": null,
+  "directory": {
+    "path": "signoff/t1-physical/trials/ext_mem_instr/placement-density-0p45-klt-0p10p14/.klt/place-and-route/openroad-logs/def8e90d36a84a3cbef495461d9aee25",
+    "scope": "repo"
+  },
+  "stdout_path": {
+    "path": "signoff/t1-physical/trials/ext_mem_instr/placement-density-0p45-klt-0p10p14/.klt/place-and-route/openroad-logs/def8e90d36a84a3cbef495461d9aee25/stdout.log",
+    "scope": "repo"
+  },
+  "stderr_path": {
+    "path": "signoff/t1-physical/trials/ext_mem_instr/placement-density-0p45-klt-0p10p14/.klt/place-and-route/openroad-logs/def8e90d36a84a3cbef495461d9aee25/stderr.log",
+    "scope": "repo"
+  },
+  "metadata_path": {
+    "path": "signoff/t1-physical/trials/ext_mem_instr/placement-density-0p45-klt-0p10p14/.klt/place-and-route/openroad-logs/def8e90d36a84a3cbef495461d9aee25/invocation.json",
+    "scope": "repo"
+  },
+  "retention_errors": []
+}

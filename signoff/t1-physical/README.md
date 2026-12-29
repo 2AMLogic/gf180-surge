@@ -2,11 +2,15 @@
 
 Per-block gf180mcu physical-flow evidence for the 4 product groups that have
 a synthesized netlist today (`control_top`, `ext_mem_instr`, `wavetable_core`,
-`reverb1_core`; see `signoff/t1-item1/README.md`). Pinned tool:
-`klayout-tools==0.8.0` (`signoff/requirements.txt`) via `uvx`; regenerate with
-`python3 signoff/t1-physical/regen.py [group...]` (sequential; ext_mem_instr
-P&R takes roughly 40 minutes). `reverb1_core`'s P&R alone runs on the Spot
-batch fleet (Phase B below); its DRC/LVS/ERC run here under the pin.
+`reverb1_core`; see `signoff/t1-item1/README.md`). For new local runs,
+`regen.py` launches the version in
+`signoff/requirements.txt` through `uvx` (0.10.14 as of #804).
+Run `python3 signoff/t1-physical/regen.py [group...]` to generate new evidence.
+The adopted `ext_mem_instr` route and its DRC, LVS and pin probes use 0.10.14.
+The [archived four-open baseline](baselines/ext_mem_instr/klt-0.8.0/) and
+the other Phase A P&R, DRC, LVS and pin-probe records retain their 0.8.0
+producer. Archive paths in reports are the paths at measurement time.
+The Phase B batch and local checks have separate producer versions below.
 
 Per group: `request.json` (place-and-route), routed stream `<g>.gds.gz`, as-built
 netlist `<g>.v`, `lvs.request.json`, and `pnr` / `drc` / `lvs` / `erc` reports
@@ -19,13 +23,10 @@ report, never as a pass. `lvs.request.json` is one definition,
 and the tie-cell control all write it, each naming its own stream and
 reference netlist relative to its own request file.
 
-Tool versions: P&R, DRC and LVS reports of the three Phase A groups are pinned
-`klayout-tools==0.8.0`
-(`signoff/requirements.txt` via `uvx`). ERC alone is regenerated under
-`klayout-tools==0.9.2` (#803), the first release with the gf180mcu
-antenna-ratio table (2AMLogic/klayout-tools#4003): a per-check override in
-`regen.py` (`ERC_KLT`), not a pin move — `signoff/requirements.txt` stays
-0.8.0 and the DRC/LVS/P&R artifacts are unchanged 0.8.0 reports. Refresh only
+The retained Phase A DRC and LVS failure controls also come from 0.8.0.
+ERC uses `klayout-tools==0.9.2` (#803), the first release with the gf180mcu
+antenna-ratio table (2AMLogic/klayout-tools#4003). `regen.py` selects that
+release through `ERC_KLT`. Refresh only
 the ERC reports with `python3 signoff/t1-physical/regen.py --erc-only`
 (re-reads each committed `<g>.gds.gz`, rewrites only `erc.report.json.gz` and
 the `erc` field of `exit_status.json`); the lowercase failure control with
@@ -36,12 +37,13 @@ the `erc` field of `exit_status.json`); the lowercase failure control with
 | group | P&R | DRC | LVS | ERC (klt 0.9.2, `--pdk gf180mcu`) |
 |---|---|---|---|---|
 | control_top | ok (route) | clean (was 94045) | match | clean, exit 0; 25884 gates x 5 metals = 129420 levels checked, 0 skipped, all `pass` |
-| ext_mem_instr | ok (route) | clean (was 107856) | **mismatch** | clean, exit 0; 17556 gates x 5 metals = 87780 levels checked, 0 skipped, all `pass` |
+| ext_mem_instr | `ok_partial` (route), four unsupported LEF rules | clean, 0 violations | **match**, including power | clean, exit 0. All 88,170 gate/metal pairs checked across 17,634 gates and five metals. Zero skipped |
 | wavetable_core | ok (route) | clean (was 19850) | match | clean, exit 0; 513 gates x 5 metals = 2565 levels checked, 0 skipped, all `pass` |
 | reverb1_core | ok (route), **batch job** `klt-par-f97d8ba8898c` (runner klt 0.10.0, 2174 s) | clean (0) | **NOT_RUN** (`null`; 2 attempts, the second cut off at 8859 s) | **NOT_RUN** (`null`; not started, LVS precedes it) |
 
 "Clean" is the curated `gf180mcu` deck's verdict (`klt drc`, 0 violations,
-nothing skipped); it is not full foundry DRC signoff. `reverb1_core`'s two
+within the deck’s reported rule coverage). The 0.10.14 `ext_mem_instr` report
+lists 84 checked rules and 63 skipped rules. `reverb1_core`'s two
 NOT_RUN cells are recorded, not waived: see Phase B.
 
 ## Phase B (#554): `reverb1_core` on the batch fleet
@@ -66,7 +68,7 @@ job. Its dollar cost is outstanding.
   effective), `elapsed_seconds` 2174 (36 min), state `done`, exit 0 -- under
   both the 4 h request cap (`batch.job_timeout_s` 14400) and the heavy
   profile's own 7200 s ceiling. `batch.capacity_wait_s` 600.
-- **A per-group klt override, like `ERC_KLT`.** The pinned 0.8.0 refuses a
+- **A per-group klt override, like `ERC_KLT`.** The original 0.8.0 pin refused a
   single-unit batch request before any upload (`backend 'batch' dispatches
   one job per pdk.rebuild_corners unit and needs at least two corners; a
   single-unit request runs on this host`, exit 1; the single-unit form is
@@ -74,8 +76,7 @@ job. Its dollar cost is outstanding.
   `batch-image-pins.env` pin); the report is the **runner's own** and records
   klt 0.10.0 (`9152898a`), KLayout 0.30.14, OpenROAD `26Q4-1310-g98c6045c72`
   -- a different engine build from the Phase A groups' `26Q3-1510-g6cb3f2b704`.
-  `signoff/requirements.txt` is unchanged and the Phase A reports are
-  untouched; the deck hash equals the Phase A groups' (`sha256:c0b6946a...`).
+  Its deck hash equals the Phase A groups' (`sha256:c0b6946a...`).
 - **Staging.** The batch backend uploads the request's directory and refuses
   a netlist outside it, so the request is staged under `.klt/batch/` with a
   copy of the committed netlist beside it; the staged request differs from
@@ -134,8 +135,7 @@ job. Its dollar cost is outstanding.
 
 Not established: why 25 antenna violations appear here and nowhere in Phase A
 (different engine build, 16 threads, or the design), LVS connectivity of this
-stream (no LVS has finished on it in two attempts; the Phase A open-input
-defect is undiagnosed; `open_pin_probe.py` and `pin_geometry_probe.py` were
+stream (no LVS has finished on it in two attempts; the historical Phase A open inputs were measured separately; `open_pin_probe.py` and `pin_geometry_probe.py` were
 not run on it), how long `klt lvs` needs for 36290 instances on this host
 (more than 8859 s), and any timing, corner or
 "gf180mcu implementation" claim. #554 tracks the remaining physical-flow work.
@@ -160,8 +160,10 @@ those two differences, and all three groups were regenerated with it. The old
 counts above come from the Phase A reports. Not a statement about the other
 rules: only the curated deck was run.
 
-### LVS: `ext_mem_instr` mismatch is not fixed
-The other two groups match. `ext_mem_instr` reports 14 errors (8 topology, 6
+### Historical four-open LVS baseline under klt 0.8.0
+
+The following measurements describe the [archived Phase A stream and
+checks](baselines/ext_mem_instr/klt-0.8.0/). Its LVS report records 14 errors (8 topology, 6
 `net.split`), unchanged in kind by the power-config change. Named in the report:
 
 - unmatched layout instances `clkinv_12_0`, `clkinv_12_1`, `clkinv_16_0`,
@@ -195,10 +197,8 @@ larger inverter masters, and they are 100 % of the `clkinv_12`, `clkinv_16`
 and `inv_8` instances in this block -- but "all are the larger inverter
 masters" is incomplete as a pattern: `inv_12` and `clkinv_8` are also larger
 inverter masters and are unaffected. The per-master instance counts are in
-the committed probe record below, as data, not as a cause. No flow setting
-was identified from this evidence that fixes it, and a speculative ~40 minute
-re-run was not made, so `regen.py` is unchanged and the mismatch stays a
-recorded failing LVS check.
+the committed probe record below, as data, not as a cause. The original stream and its 14-error LVS report are retained for comparison
+with the bounded trials.
 
 The connectivity half of that measurement is committed and re-runnable (as of
 2026-11-14): `python3 signoff/t1-physical/open_pin_probe.py <group>` re-runs
@@ -246,14 +246,13 @@ runs one bounded trial: it builds the group request exactly as
 `regen.build_request` does, overlays ONE leaf, then runs place-and-route,
 DRC, LVS and both probes inside `trials/<group>/<slug>/` (never the
 committed group directories), recording commands, exit codes, wall times
-and the baseline-relative request diff in `run.json`. The archived
-`pnr-scripts/pnr_*_floorplan.tcl` proves the changed leaf reached the
-generated flow -- the first trial's leaf never did. The tests in
+and the baseline-relative request diff in `run.json`. The generated floorplan TCL records the PDN strap
+offsets. The place TCL records the density passed to `global_placement`. The tests in
 `tests/test_t1_physical_flow.py` re-bind every recorded trial to its own
 bytes and pin each recorded outcome.
 
-Three trial records exist (cap: three evidence-backed, one ~40-70 minute
-run at a time; the second and third each consumed a slot):
+The first three records used klt 0.8.0. The two strap offsets consumed
+the first two of the three authorized slots.
 
 1. `placement-density-0p45` -- **invalid placebo, no slot consumed**:
    klayout-tools 0.8.0 has no request-level placement density (the
@@ -304,14 +303,52 @@ were open in total. With M5, the same four remained open with the same local
 strap overlap. The baseline geometry distinguishes the M2 dead-end at
 `clkinv_12_0` from access on the unlabelled LEF rect at the other three pins.
 
-One of the three #804 trial slots remains. Before using it for the M5
-hypothesis, identify a candidate offset whose generated straps change the
-measured overlap at a named target pin. The pinned 0.8.0 request also limits
-the other candidates. Placement density is a module constant (request field
-in 0.9.x, klayout-tools #4716), and `set_dont_use` comes from the per-library
-`_ABC_DONT_USE_GLOBS` table. A die-area trial would test congestion
-separately. The M4 and M5 run records are attached to klayout-tools #6905.
-Item 4 remains `unmet` and the committed `ext_mem_instr` LVS result is FAIL.
+#### Final placement-density trial (klt 0.10.14)
+
+The original P&R report measured 24.2% floorplan utilization and 26.8%
+routed utilization. The selected target of 0.45 gives the placer more
+room around cells than the 0.60 default while exceeding both measured
+utilizations. The die, straps, timing constraint, seed and synthesized
+netlist are the Phase A inputs.
+
+The [default-density run](baselines/ext_mem_instr/klt-0.10.14/run.json)
+used the original request bytes under klt 0.10.14 and OpenROAD
+`26Q4-5064-g53b84b1bfd`. Its place script used 0.6. After detailed routing,
+the corner sweep exited 1 on `define_corners`. P&R took 33 min 59 s and
+produced no GDS. DRC, LVS and both probes were NOT_RUN. The archived
+invocation records bind the executed place and corner scripts by SHA-256.
+
+For the [0.45 trial](trials/ext_mem_instr/placement-density-0p45-klt-0p10p14/run.json),
+the router was the original Phase A build `26Q3-1510-g6cb3f2b704`.
+The binary came from the upstream `openroad/ubuntu24.04` image of that tag
+(manifest `sha256:07c75d60542da1166a9e27590366ce0d7b59a6deaffce766570ebe676dc671e8`).
+It supports the seeded placement and corner sweep commands generated by
+0.10.14. The place invocation hashes the archived script containing
+`global_placement -density 0.45`. P&R exited 0 in 60 min 29 s and wrote
+the GDS and as-built reference netlist. Klt reported `ok_partial` because
+OpenROAD skipped the four Via1–Via4 `LEF58_EOLENCLOSURE` rules.
+The failed default run used a different router build, so these runs
+cannot isolate the effect of density alone.
+
+The final trial **qualified**. The extraction found zero isolated input pins
+among 21,133 examined. The 117 single-pin nets were outputs. The geometry
+probe found no isolated input masters. LVS matched the as-built netlist with
+zero errors and matched VDD/VSS connectivity. The report lists VNW and VPW as
+unchecked. Curated DRC recorded zero violations. All five trial commands
+exited 0. P&R still reported 689 setup violations at the 20 ns constraint.
+
+`regen.build_request` now sets 0.45 only for `ext_mem_instr`. The group
+adopts the trial's exact GDS (SHA-256
+`3228fdd427fb408de5e74cd5cece2dcbb85570e4385a1d0576cb14c1f88ea9a7`),
+as-built netlist and router report, including its original invocation paths.
+The group regeneration ran
+`python3 signoff/t1-physical/regen.py ext_mem_instr --checks-only` on that
+stream. DRC and LVS reproduced the trial verdicts. ERC under 0.9.2 reported
+zero findings and graded all 88,170 gate/metal pairs. The group probes use
+`open_pin_probe.py ext_mem_instr` and `pin_geometry_probe.py ext_mem_instr`.
+The [trial record](trials/ext_mem_instr/placement-density-0p45-klt-0p10p14/run.json)
+retains the separate process exits, input-pin coverage and probe results.
+All three #804 trial slots are spent.
 
 ### ERC: re-run under klt 0.9.2 with the gf180mcu antenna table (#803)
 
@@ -352,9 +389,7 @@ no gf180mcu antenna table, so every gate reported `unchecked` with reason
   the reproducible failure `tests/test_t1_physical_flow.py`'s coverage check
   rejects, alongside a stale 0.8.0-shape `missing_antenna_pdk` report.
 
-DRC/LVS/P&R reports are still 0.8.0 artifacts; the pin did not move (#803
-records why: moving it re-attests the item 9 / item 10 envelopes and
-regenerates DRC/LVS -- filed separately if wanted). Item 11 remains
+The #803 ERC refresh used the historical Phase A streams from 0.8.0. Item 11 remains
 `unmet`/`no_evidence` at the manifest level: this is 4 of 11 groups, and the
 all-11-groups citation rule in `tests/test_t1_physical_flow.py` is unchanged.
 

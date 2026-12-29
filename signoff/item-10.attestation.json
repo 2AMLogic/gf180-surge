@@ -96,11 +96,14 @@
         "exit_status": 0,
         "passed": true
       }
-    ]
+    ],
+    "description": "T1 item 10 (repo hygiene) inventory: README, LICENSE and the three CI workflows exist, and the four stdlib-only repository checks that ci.yml also runs exit 0. Toolchain-dependent CI jobs (Icarus, Verilator, pytest, slow controls) are NOT attested here and are not listed. Hygiene evidence only: no fidelity, synthesis or hardware claim, and the spec table stays not-frozen until #12."
   },
   "provenance": {
-    "klt_version": "0.8.0",
-    "klayout_version": null,
+    "klt_version": "0.10.14",
+    "klt_git_commit": "06e558f074904665748c3c4c62f544a0a5dba083",
+    "klt_reinstall_spec": "klayout-tools==0.10.14",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
     "input": {
