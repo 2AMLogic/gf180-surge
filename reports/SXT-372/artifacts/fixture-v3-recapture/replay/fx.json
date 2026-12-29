@@ -1,0 +1,3446 @@
+{
+  "claim_scope": "a harness settle-boundary audit. Not a fidelity result, not a support claim; A/B output invariance would establish the tested output behaviour only, not every internal state variable. Committed leaf records are not modified.",
+  "comparator": "tools/compare_fx_reference.py",
+  "comparator_git_blob_sha1": "5a2a93aed31aff337e91ee5585bdfe500fbb4094",
+  "environment": {
+    "audit_tool_git_blob_sha1": "6b656440b50fd8d0abad8dffb0fe8aff5653d3fc",
+    "block_size": 32,
+    "comparator_spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+    "engine_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+    "engine_submodules_sha256": "61823b187e8751bc043541753f7eb35ea0977e16e20c8eda57dff1d94782a553",
+    "machine": "x86_64",
+    "numpy": "1.26.4",
+    "oracle_manifest": "oracle/manifest.json",
+    "oracle_manifest_sha256": "de374b2f3edc36a631b737a8852c3b56ad68edb9fc82a4bf5092f95ebae24eb1",
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "python": "3.11.16",
+    "sample_rate": 48000,
+    "source_revision": "d3218becfddea47d7eb6ee3732c6c6f474c7225b",
+    "source_tree_dirty": false
+  },
+  "issue": "#318",
+  "leaves": [
+    "SXT-023 (fx:Delay)",
+    "SXT-023 (fx:EQ)"
+  ],
+  "oracle": {
+    "ORACLE_PREBUILT_URL_set": true,
+    "ORACLE_SURGE_DIR_set": true,
+    "available": true,
+    "engine_dir_present": true,
+    "engine_dir_probed": "~/.cache/issue-908-scratch/surge",
+    "identity": {
+      "buildinfo": {
+        "effect_tap": {
+          "build_dir_rel": "build-py311-sxt372-effect-tap",
+          "build_type": "Release",
+          "built": "2026-12-28T16:10:16Z",
+          "cmake_generator": "Unix Makefiles",
+          "commits_on_top_of_pin": 1,
+          "compiler": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+          "engine_block_size": 32,
+          "engine_sample_rate": 48000.0,
+          "generator": "oracle/sxt372-effect-tap/apply_tap_patch.py",
+          "generator_sha256": "a2e8cdc20f287c418d3d9540088057d5b7b7d1776a1d9e9b5a9bad982b130c34",
+          "header_rel": "src/common/sxt372_effect_tap.h",
+          "header_sha256": "3983dae4c467937ff8c623f16b9067e395538bc2c7a373338069d0a30a66740c",
+          "note": "",
+          "numpy_version": "1.26.4",
+          "parent_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+          "patch_files": [
+            "src/common/SurgeSynthesizer.cpp",
+            "src/common/dsp/Effect.cpp",
+            "src/common/sxt372_effect_tap.h"
+          ],
+          "patch_sha256": "7ebe0f251cb73e93c4ef6a9de7317e47d1225527d0933962f9d541ff1cfc2ec6",
+          "python_version": "3.11.16",
+          "schema": "sxt372-effect-tap-v3",
+          "submodules": [
+            {
+              "commit": "a8c7c714c7564b9248749e1e8cefcc5ef2b6f0cc",
+              "path": "libs/JUCE"
+            },
+            {
+              "commit": "64af78c6a7959cd5753ad165ec9f65591aa96f2d",
+              "path": "libs/PEGTL"
+            },
+            {
+              "commit": "16e9d4ca7b1e86c76e04584b2c08e85a764bcda8",
+              "path": "libs/clap-juce-extensions"
+            },
+            {
+              "commit": "888298b0e3ec5daabf96c5ab912ffc42825a2b4c",
+              "path": "libs/eurorack/eurorack"
+            },
+            {
+              "commit": "e424e3f2e607da02742f73db84873b8084fc714c",
+              "path": "libs/fmt"
+            },
+            {
+              "commit": "18b087cd2cd4ddc4a79782bf155383a689d5093d",
+              "path": "libs/luajitlib/LuaJIT"
+            },
+            {
+              "commit": "b859bf0ffd1ca447b09a6384c99846fcfe3e27b7",
+              "path": "libs/luajitlib/cmake"
+            },
+            {
+              "commit": "9e91e4e3d6cc41688c8d2108ef7ed33c1a90dcc9",
+              "path": "libs/melatonin_inspector"
+            },
+            {
+              "commit": "ec13f5749ea8c4ad45158477ce284082f3ce4e0d",
+              "path": "libs/oddsound-mts/MTS-ESP"
+            },
+            {
+              "commit": "d027f2a290ca0047d95513c2a20570d13557e381",
+              "path": "libs/pffft"
+            },
+            {
+              "commit": "7c33cdc2d39c7b99a122579f53bc94c8eb3332ff",
+              "path": "libs/pybind11"
+            },
+            {
+              "commit": "b3f0753d90b3325b8ea8a08fd699e8e6db26e5b5",
+              "path": "libs/r8brain-free-src"
+            },
+            {
+              "commit": "71fd833d9666141edcd1d3c109a80e228303d8d7",
+              "path": "libs/simde"
+            },
+            {
+              "commit": "a32b8aec14d661e415bb676bb2e2a0a4da4efc96",
+              "path": "libs/sst/sst-basic-blocks"
+            },
+            {
+              "commit": "49008aacfe82507be59b08f25809cc271cdc0bf6",
+              "path": "libs/sst/sst-cmake"
+            },
+            {
+              "commit": "52c4b749c0e155077ee1df79fee5d237bef7a1a8",
+              "path": "libs/sst/sst-cpputils"
+            },
+            {
+              "commit": "adcac6950292dacc529651093e7ece2d1c8c0d4b",
+              "path": "libs/sst/sst-effects"
+            },
+            {
+              "commit": "e92d93a92beabde03fa4ab767b285fa21c6608d6",
+              "path": "libs/sst/sst-filters"
+            },
+            {
+              "commit": "ebdaf5e936361994a30b0d51d2ff6cb750232d4b",
+              "path": "libs/sst/sst-plugininfra"
+            },
+            {
+              "commit": "dd12f31a5a9016c9895e52d1a00eee0e1eebe6ce",
+              "path": "libs/sst/sst-waveshapers"
+            },
+            {
+              "commit": "5a18353a0444caa068b648383cae37d156b97e1c",
+              "path": "libs/tuning-library"
+            },
+            {
+              "commit": "92505deb29bc17fe014ed918e67f15a84d70b230",
+              "path": "libs/zstd"
+            }
+          ],
+          "submodules_sha256": "61823b187e8751bc043541753f7eb35ea0977e16e20c8eda57dff1d94782a553",
+          "surgepy_bytes": 9336840,
+          "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+          "surgepy_sha256": "ef1bdfce4c00c534f58edb61cf317111f353bd0e33ba1244ded0d58138a0c392",
+          "tap_branch": "sxt372-effect-tap",
+          "tap_commit": "c336bfe8a8054f0648ecacfca72c03cce895da52",
+          "tap_env_var": "SXT372_TAP_DIR",
+          "tree_clean": true,
+          "version_string": "1.4.sxt372-effect-tap.c336bfe"
+        },
+        "engine_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+        "kind": "effect-tap",
+        "license_route": "DR-0022: ONLY an original generator script (Apache-2.0, this repository) is committed; it writes an original tap header and inserts original call lines located by short functional anchors into the external GPL-3.0-or-later engine checkout. Built into the engine they become part of that work, which Apache-2.0 permits. No Surge source, patch text or binary is committed.",
+        "platform": "linux-x86_64"
+      },
+      "kind": "effect-tap build (#372: the pin plus one observation-only commit, built from source; identity re-derived live)",
+      "manifest_engine_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+      "matches_manifest": true,
+      "mismatches": []
+    },
+    "reason": "1.4.sxt372-effect-tap.c336bfe",
+    "surgepy_dir_present": true,
+    "surgepy_importable": true,
+    "surgepy_module": "~/.cache/issue-908-scratch/surge/build-py311-sxt372-effect-tap/src/surge-python/surgepy.cpython-311-x86_64-linux-gnu.so",
+    "surgepy_module_sha256": "ef1bdfce4c00c534f58edb61cf317111f353bd0e33ba1244ded0d58138a0c392"
+  },
+  "production_preroll": {
+    "blocks": 375,
+    "inherited_from": null,
+    "source": "SETTLE_BLOCKS = 375 (module constant)"
+  },
+  "rows": [
+    {
+      "A0_repeatability": {
+        "all_buses_repeatable": true,
+        "non_repeatable_buses": [],
+        "per_bus": {
+          "dry_120": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "682f43c84d598ed95e17c9044d18fec2d8486492232454560e3149d6ac200237",
+              "682f43c84d598ed95e17c9044d18fec2d8486492232454560e3149d6ac200237"
+            ]
+          },
+          "dry_2": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "3c51ed686a3afa61bd358d29c9e146f74b1ca91228fd6e12b8c1f7dda886e0cc",
+              "3c51ed686a3afa61bd358d29c9e146f74b1ca91228fd6e12b8c1f7dda886e0cc"
+            ]
+          },
+          "dry_240": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "682f43c84d598ed95e17c9044d18fec2d8486492232454560e3149d6ac200237",
+              "682f43c84d598ed95e17c9044d18fec2d8486492232454560e3149d6ac200237"
+            ]
+          },
+          "dry_32": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "5fbd710bd383917fbbf339bd46698a47216ae35f8ec23af55b446425da20bee7",
+              "5fbd710bd383917fbbf339bd46698a47216ae35f8ec23af55b446425da20bee7"
+            ]
+          },
+          "dry_375": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "682f43c84d598ed95e17c9044d18fec2d8486492232454560e3149d6ac200237",
+              "682f43c84d598ed95e17c9044d18fec2d8486492232454560e3149d6ac200237"
+            ]
+          },
+          "dry_3750": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "682f43c84d598ed95e17c9044d18fec2d8486492232454560e3149d6ac200237",
+              "682f43c84d598ed95e17c9044d18fec2d8486492232454560e3149d6ac200237"
+            ]
+          },
+          "wet_120": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "37d5f9422e94a9b438137672310ff65c05dc577f79437bac7519f2fcbc86efef",
+              "37d5f9422e94a9b438137672310ff65c05dc577f79437bac7519f2fcbc86efef"
+            ]
+          },
+          "wet_2": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "bdaa0444428a6273b192d9512cda9c903b4a79a5e7812913467d2f66bc4672a6",
+              "bdaa0444428a6273b192d9512cda9c903b4a79a5e7812913467d2f66bc4672a6"
+            ]
+          },
+          "wet_240": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "096ef7c9f382995f785b98e50832532b33ced1b7c0d0ff8440cea31a9a5e9e70",
+              "096ef7c9f382995f785b98e50832532b33ced1b7c0d0ff8440cea31a9a5e9e70"
+            ]
+          },
+          "wet_32": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "0dc878e6db752fb626e52676beec9a0c03cb21cdafcada88063c9dda5e1811aa",
+              "0dc878e6db752fb626e52676beec9a0c03cb21cdafcada88063c9dda5e1811aa"
+            ]
+          },
+          "wet_375": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9",
+              "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9"
+            ]
+          },
+          "wet_3750": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "c65350dbede34d6cfd1d73a77a6b38a47876f716468ed04ab418e6feaa1fca4f",
+              "c65350dbede34d6cfd1d73a77a6b38a47876f716468ed04ab418e6feaa1fca4f"
+            ]
+          },
+          "wet_reloaded": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "adf9b903b7f8293d83d9137a48b8eff73eb256e8a0b1cfaa5a41690fa1d2beaa",
+              "adf9b903b7f8293d83d9137a48b8eff73eb256e8a0b1cfaa5a41690fa1d2beaa"
+            ]
+          },
+          "wet_reloaded_twice": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "adf9b903b7f8293d83d9137a48b8eff73eb256e8a0b1cfaa5a41690fa1d2beaa",
+              "adf9b903b7f8293d83d9137a48b8eff73eb256e8a0b1cfaa5a41690fa1d2beaa"
+            ]
+          }
+        },
+        "repeats": 2,
+        "status": "MEASURED"
+      },
+      "A_early_settle_invariance": {
+        "attribution": "CONFOUNDED_SYNTH_SIDE",
+        "attribution_note": "the all-off dry bus (effects bypassed) ALSO differs at these settle lengths, so the wet difference is not attributable to the effect: part or all of it is synth-side evolution (voices/filters/envelopes still settling). A_early therefore cannot establish effect-state evolution either; it only withholds RESOLVED.",
+        "byte_identical": false,
+        "diff": {
+          "first_differing_block": 0,
+          "first_differing_frame": 0,
+          "frames": 273600,
+          "frames_differing": 273600,
+          "max_abs_diff": 0.12665418162941933,
+          "max_abs_diff_lsb_q10_21": 265613.0703125
+        },
+        "dry_diagnostic_byte_identical": false,
+        "dry_diagnostic_diff": {
+          "first_differing_block": 0,
+          "first_differing_frame": 0,
+          "frames": 273600,
+          "frames_differing": 1674,
+          "max_abs_diff": 0.007490623742341995,
+          "max_abs_diff_lsb_q10_21": 15708.9765625
+        },
+        "settle_blocks_compared": [
+          2,
+          375
+        ],
+        "sha256": [
+          "bdaa0444428a6273b192d9512cda9c903b4a79a5e7812913467d2f66bc4672a6",
+          "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9"
+        ],
+        "status": "MEASURED",
+        "why": "A compares 375 with 3750 settle blocks only. An engine state that evolves during the settle and has converged to a fixed point before block 375 passes A while the effect did NOT start the audio in its init() state. A_early compares the earliest settle every carrier accepts with 375; only if it is ALSO identical is 'no evolution during the settle' measured."
+      },
+      "A_settle_length_invariance": {
+        "byte_identical": false,
+        "diff": {
+          "first_differing_block": 4,
+          "first_differing_frame": 156,
+          "frames": 273600,
+          "frames_differing": 273443,
+          "max_abs_diff": 0.14249971881508827,
+          "max_abs_diff_lsb_q10_21": 298843.5703125
+        },
+        "dry_diagnostic_byte_identical": true,
+        "dry_diagnostic_diff": {
+          "first_differing_block": null,
+          "first_differing_frame": null,
+          "frames": 273600,
+          "frames_differing": 0,
+          "max_abs_diff": 0.0,
+          "max_abs_diff_lsb_q10_21": 0.0
+        },
+        "settle_blocks_compared": [
+          375,
+          3750
+        ],
+        "sha256": [
+          "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9",
+          "c65350dbede34d6cfd1d73a77a6b38a47876f716468ed04ab418e6feaa1fca4f"
+        ],
+        "status": "MEASURED"
+      },
+      "A_short_matches_committed_reference": false,
+      "A_short_vs_committed_reference_diff": {
+        "first_differing_block": 0,
+        "first_differing_frame": 0,
+        "frames": 273600,
+        "frames_differing": 273540,
+        "max_abs_diff": 6.568571552634239e-05,
+        "max_abs_diff_lsb_q10_21": 137.7529296875
+      },
+      "B_construction_invariance": {
+        "byte_identical": false,
+        "diff": {
+          "first_differing_block": 4,
+          "first_differing_frame": 152,
+          "frames": 273600,
+          "frames_differing": 273447,
+          "max_abs_diff": 0.10184893570840359,
+          "max_abs_diff_lsb_q10_21": 213592.69921875
+        },
+        "instantiation": "native loadPatch vs savePatch + loadPatch into a fresh instance",
+        "reload_round_trip_fixed_point": true,
+        "saved_patch_sha256": "9e085130c07a665af4b90c82ce6c0eaf3f6789272b60e43fca86b62214c6b2ef",
+        "saved_twice_patch_sha256": "fb69fc96dbb45f9049174cb9505ce4664e5d9089cd13427c13bf31162cc03c5e",
+        "sha256": [
+          "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9",
+          "adf9b903b7f8293d83d9137a48b8eff73eb256e8a0b1cfaa5a41690fa1d2beaa"
+        ],
+        "source_patch_sha256": "112ec6fce1099b08ed50d553ac05216d345d6ef638a08e5e105922f01b1f499c",
+        "status": "MEASURED"
+      },
+      "C_model_boundary_vs_engine": {
+        "comparator_verdict_by_preroll": {
+          "0": "FAIL",
+          "375": "PASS"
+        },
+        "comparator_verdict_depends_on_preroll": true,
+        "deltas_vs_production": {
+          "0_minus_production": {
+            "L": {
+              "max_abs_diff_lsb": 267204.87109375,
+              "rms_diff_dbfs": 89.75451291813228,
+              "spectral_corr": -0.0200926236508997
+            },
+            "R": {
+              "max_abs_diff_lsb": 269402.2109375,
+              "rms_diff_dbfs": 89.5565673489225,
+              "spectral_corr": -0.0205686320887285
+            },
+            "mono": {
+              "max_abs_diff_lsb": 44766.66796875,
+              "rms_diff_dbfs": 81.16479120455766,
+              "spectral_corr": -0.004752158527432049
+            }
+          }
+        },
+        "fixture_settle_blocks": 375,
+        "legs": {
+          "0": {
+            "commands": {
+              "comparator": [
+                "python3",
+                "tools/compare_fx_reference.py",
+                "--ref",
+                "reports/sxt-023/fixtures/dexie__seq-notes-coverage-v1-wet.f32.wav",
+                "--model",
+                "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/preroll-0/model__dexie__seq-notes-coverage-v1.f32.wav",
+                "--preset",
+                "dexie",
+                "--sidecar",
+                "reports/sxt-023/fixtures/dexie__seq-notes-coverage-v1.json",
+                "--json",
+                "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/preroll-0/compare.json"
+              ],
+              "model": [
+                "python3",
+                "tools/audit_effect_settle_boundaries.py",
+                "_leg",
+                "--runner",
+                "run_fx_model.py",
+                "--slug",
+                "dexie",
+                "--seq",
+                "seq-notes-coverage-v1",
+                "--pre",
+                "0",
+                "--fixtures-dir",
+                "reports/sxt-023/fixtures",
+                "--out-dir",
+                "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/preroll-0"
+              ]
+            },
+            "frames": 273600,
+            "metrics": {
+              "channels": {
+                "L": {
+                  "best_shift": 0,
+                  "frames": 273600,
+                  "max_abs_diff_lsb": 267235.14453125,
+                  "rms_diff_dbfs": -33.54827156273282,
+                  "spectral_corr": 0.9799073586294632
+                },
+                "R": {
+                  "best_shift": 0,
+                  "frames": 273600,
+                  "max_abs_diff_lsb": 269443.921875,
+                  "rms_diff_dbfs": -33.54855856287662,
+                  "spectral_corr": 0.9794313450697962
+                },
+                "mono": {
+                  "best_shift": 0,
+                  "frames": 273600,
+                  "max_abs_diff_lsb": 44777.80859375,
+                  "rms_diff_dbfs": -49.12327499777719,
+                  "spectral_corr": 0.9952478385188706
+                }
+              },
+              "proposed_budget_results": {
+                "max_abs_diff_lsb": false,
+                "rms_diff_dbfs": true,
+                "spectral_corr": true
+              },
+              "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+              "tail_gate_ok": false,
+              "tail_rms_rel_db": -14.865783895242132,
+              "verdict": "FAIL against proposed budgets (budget: max_abs_diff_lsb; tail-region gate: mono: tail residual -14.87 dB exceeds the proposed -20.00 dB relative budget; L: tail residual -4.30 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 1.96 dB (> 1.00 dB budget) in 10 of 31 graded windows (worst window 11: reference -53.5 dBFS, model -55.5 dBFS); R: tail residual -4.48 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 2.16 dB (> 1.00 dB budget) in 18 of 31 graded windows (worst window 8: reference -49.7 dBFS, model -51.8 dBFS))",
+              "verdict_class": "FAIL"
+            },
+            "model_wav_sha256": "501115495f85d313a354338e29536dce6138638f6340229c718529aede4b8375",
+            "role": "zero",
+            "silent_preroll_blocks": 0
+          },
+          "375": {
+            "commands": {
+              "comparator": [
+                "python3",
+                "tools/compare_fx_reference.py",
+                "--ref",
+                "reports/sxt-023/fixtures/dexie__seq-notes-coverage-v1-wet.f32.wav",
+                "--model",
+                "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/preroll-375/model__dexie__seq-notes-coverage-v1.f32.wav",
+                "--preset",
+                "dexie",
+                "--sidecar",
+                "reports/sxt-023/fixtures/dexie__seq-notes-coverage-v1.json",
+                "--json",
+                "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/preroll-375/compare.json"
+              ],
+              "model": [
+                "python3",
+                "tools/audit_effect_settle_boundaries.py",
+                "_leg",
+                "--runner",
+                "run_fx_model.py",
+                "--slug",
+                "dexie",
+                "--seq",
+                "seq-notes-coverage-v1",
+                "--pre",
+                "375",
+                "--fixtures-dir",
+                "reports/sxt-023/fixtures",
+                "--out-dir",
+                "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/preroll-375"
+              ]
+            },
+            "frames": 273600,
+            "metrics": {
+              "channels": {
+                "L": {
+                  "best_shift": 0,
+                  "frames": 273600,
+                  "max_abs_diff_lsb": 30.2734375,
+                  "rms_diff_dbfs": -123.3027844808651,
+                  "spectral_corr": 0.9999999822803629
+                },
+                "R": {
+                  "best_shift": 0,
+                  "frames": 273600,
+                  "max_abs_diff_lsb": 41.7109375,
+                  "rms_diff_dbfs": -123.10512591179912,
+                  "spectral_corr": 0.9999999771585247
+                },
+                "mono": {
+                  "best_shift": 0,
+                  "frames": 273600,
+                  "max_abs_diff_lsb": 11.140625,
+                  "rms_diff_dbfs": -130.28806620233485,
+                  "spectral_corr": 0.9999999970463026
+                }
+              },
+              "proposed_budget_results": {
+                "max_abs_diff_lsb": true,
+                "rms_diff_dbfs": true,
+                "spectral_corr": true
+              },
+              "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+              "tail_gate_ok": true,
+              "tail_rms_rel_db": -92.47266504265608,
+              "verdict": "PASS (PENDING-FREEZE: budgets and the wet-path tail-region gate are proposals, not frozen policy)",
+              "verdict_class": "PASS"
+            },
+            "model_wav_sha256": "fa6abf798a8de4c900df128ecf0d37570452525d467b5b2219240ecbf2471972",
+            "role": "production",
+            "silent_preroll_blocks": 375
+          }
+        },
+        "model_output_identity_groups": [
+          [
+            0
+          ],
+          [
+            375
+          ]
+        ],
+        "model_output_preroll_sensitive": true,
+        "note": "recorded, not tuned: no pre-roll is selected by these numbers",
+        "production_preroll_blocks": 375,
+        "reference": {
+          "buffer_sha256": "948025c23e4b114798f46d53a041f2697b7d13f032eca192df423452971d4a61",
+          "sidecar_declared_buffer_sha256": "948025c23e4b114798f46d53a041f2697b7d13f032eca192df423452971d4a61",
+          "wav": "reports/sxt-023/fixtures/dexie__seq-notes-coverage-v1-wet.f32.wav",
+          "wav_sha256": "7065d58d14f7e7fbe1fe0677a37dcaa25e38d7ac305dd6260faff00a722a20aa"
+        },
+        "status": "MEASURED"
+      },
+      "D_settle_tracking": {
+        "by_settle": {
+          "375": {
+            "comparator_verdict_by_preroll": {
+              "0": "FAIL",
+              "375": "PASS"
+            },
+            "engine_settle_blocks": 375,
+            "engine_wet_sha256": "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9",
+            "legs": {
+              "0": {
+                "commands": {
+                  "comparator": [
+                    "python3",
+                    "tools/compare_fx_reference.py",
+                    "--ref",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-375/fixtures/dexie__seq-notes-coverage-v1-wet.f32.wav",
+                    "--model",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-375/preroll-0/model__dexie__seq-notes-coverage-v1.f32.wav",
+                    "--preset",
+                    "dexie",
+                    "--sidecar",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-375/fixtures/dexie__seq-notes-coverage-v1.json",
+                    "--json",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-375/preroll-0/compare.json"
+                  ],
+                  "model": [
+                    "python3",
+                    "tools/audit_effect_settle_boundaries.py",
+                    "_leg",
+                    "--runner",
+                    "run_fx_model.py",
+                    "--slug",
+                    "dexie",
+                    "--seq",
+                    "seq-notes-coverage-v1",
+                    "--pre",
+                    "0",
+                    "--fixtures-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-375/fixtures",
+                    "--out-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-375/preroll-0"
+                  ]
+                },
+                "frames": 273600,
+                "metrics": {
+                  "channels": {
+                    "L": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 267230.3984375,
+                      "rms_diff_dbfs": -33.54833536965064,
+                      "spectral_corr": 0.9799077947634439
+                    },
+                    "R": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 269444.421875,
+                      "rms_diff_dbfs": -33.548628595733796,
+                      "spectral_corr": 0.9794333658930612
+                    },
+                    "mono": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 44772.296875,
+                      "rms_diff_dbfs": -49.122910211402356,
+                      "spectral_corr": 0.9952476305560783
+                    }
+                  },
+                  "proposed_budget_results": {
+                    "max_abs_diff_lsb": false,
+                    "rms_diff_dbfs": true,
+                    "spectral_corr": true
+                  },
+                  "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+                  "tail_gate_ok": false,
+                  "tail_rms_rel_db": -14.865385634298395,
+                  "verdict": "FAIL against proposed budgets (budget: max_abs_diff_lsb; tail-region gate: mono: tail residual -14.87 dB exceeds the proposed -20.00 dB relative budget; L: tail residual -4.30 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 1.96 dB (> 1.00 dB budget) in 10 of 31 graded windows (worst window 11: reference -53.5 dBFS, model -55.5 dBFS); R: tail residual -4.48 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 2.16 dB (> 1.00 dB budget) in 18 of 31 graded windows (worst window 8: reference -49.7 dBFS, model -51.8 dBFS))",
+                  "verdict_class": "FAIL"
+                },
+                "model_wav_sha256": "1624e198bff7d540787ab821206520d4c8a52e4558415eaab570e0ac6dce7fe0",
+                "role": "zero",
+                "silent_preroll_blocks": 0
+              },
+              "375": {
+                "commands": {
+                  "comparator": [
+                    "python3",
+                    "tools/compare_fx_reference.py",
+                    "--ref",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-375/fixtures/dexie__seq-notes-coverage-v1-wet.f32.wav",
+                    "--model",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-375/preroll-375/model__dexie__seq-notes-coverage-v1.f32.wav",
+                    "--preset",
+                    "dexie",
+                    "--sidecar",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-375/fixtures/dexie__seq-notes-coverage-v1.json",
+                    "--json",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-375/preroll-375/compare.json"
+                  ],
+                  "model": [
+                    "python3",
+                    "tools/audit_effect_settle_boundaries.py",
+                    "_leg",
+                    "--runner",
+                    "run_fx_model.py",
+                    "--slug",
+                    "dexie",
+                    "--seq",
+                    "seq-notes-coverage-v1",
+                    "--pre",
+                    "375",
+                    "--fixtures-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-375/fixtures",
+                    "--out-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-375/preroll-375"
+                  ]
+                },
+                "frames": 273600,
+                "metrics": {
+                  "channels": {
+                    "L": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 100.1953125,
+                      "rms_diff_dbfs": -104.50977908970984,
+                      "spectral_corr": 0.9999995812776745
+                    },
+                    "R": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 135.3623046875,
+                      "rms_diff_dbfs": -103.27595870087286,
+                      "spectral_corr": 0.9999995425046825
+                    },
+                    "mono": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 39.607421875,
+                      "rms_diff_dbfs": -113.52288955972944,
+                      "spectral_corr": 0.9999999353824777
+                    }
+                  },
+                  "proposed_budget_results": {
+                    "max_abs_diff_lsb": true,
+                    "rms_diff_dbfs": true,
+                    "spectral_corr": true
+                  },
+                  "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+                  "tail_gate_ok": true,
+                  "tail_rms_rel_db": -82.60059820381629,
+                  "verdict": "PASS (PENDING-FREEZE: budgets and the wet-path tail-region gate are proposals, not frozen policy)",
+                  "verdict_class": "PASS"
+                },
+                "model_wav_sha256": "ad129ce1990718a49fa28bf3415c4e34f031aafa82708c8db54a265dc21c2055",
+                "role": "pre-roll = engine settle",
+                "silent_preroll_blocks": 375
+              }
+            }
+          },
+          "3750": {
+            "comparator_verdict_by_preroll": {
+              "0": "FAIL",
+              "375": "FAIL",
+              "3750": "PASS"
+            },
+            "engine_settle_blocks": 3750,
+            "engine_wet_sha256": "c65350dbede34d6cfd1d73a77a6b38a47876f716468ed04ab418e6feaa1fca4f",
+            "legs": {
+              "0": {
+                "commands": {
+                  "comparator": [
+                    "python3",
+                    "tools/compare_fx_reference.py",
+                    "--ref",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-3750/fixtures/dexie__seq-notes-coverage-v1-wet.f32.wav",
+                    "--model",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-3750/preroll-0/model__dexie__seq-notes-coverage-v1.f32.wav",
+                    "--preset",
+                    "dexie",
+                    "--sidecar",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-3750/fixtures/dexie__seq-notes-coverage-v1.json",
+                    "--json",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-3750/preroll-0/compare.json"
+                  ],
+                  "model": [
+                    "python3",
+                    "tools/audit_effect_settle_boundaries.py",
+                    "_leg",
+                    "--runner",
+                    "run_fx_model.py",
+                    "--slug",
+                    "dexie",
+                    "--seq",
+                    "seq-notes-coverage-v1",
+                    "--pre",
+                    "0",
+                    "--fixtures-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-3750/fixtures",
+                    "--out-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-3750/preroll-0"
+                  ]
+                },
+                "frames": 273600,
+                "metrics": {
+                  "channels": {
+                    "L": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 158793.375,
+                      "rms_diff_dbfs": -36.0879927160524,
+                      "spectral_corr": 0.9762595501301361
+                    },
+                    "R": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 167488.1552734375,
+                      "rms_diff_dbfs": -36.08527559590665,
+                      "spectral_corr": 0.97707777415204
+                    },
+                    "mono": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 86861.53125,
+                      "rms_diff_dbfs": -44.979161418019245,
+                      "spectral_corr": 0.9913659647732999
+                    }
+                  },
+                  "proposed_budget_results": {
+                    "max_abs_diff_lsb": false,
+                    "rms_diff_dbfs": false,
+                    "spectral_corr": true
+                  },
+                  "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+                  "tail_gate_ok": false,
+                  "tail_rms_rel_db": -14.53697387501248,
+                  "verdict": "FAIL against proposed budgets (budget: max_abs_diff_lsb, rms_diff_dbfs; tail-region gate: mono: tail residual -14.54 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 1.15 dB (> 1.00 dB budget) in 4 of 31 graded windows (worst window 5: reference -43.9 dBFS, model -42.7 dBFS); L: tail residual -7.57 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 2.09 dB (> 1.00 dB budget) in 5 of 31 graded windows (worst window 30: reference -98.1 dBFS, model -100.2 dBFS); R: tail residual -7.30 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 1.94 dB (> 1.00 dB budget) in 6 of 30 graded windows (worst window 4: reference -41.3 dBFS, model -39.4 dBFS))",
+                  "verdict_class": "FAIL"
+                },
+                "model_wav_sha256": "1624e198bff7d540787ab821206520d4c8a52e4558415eaab570e0ac6dce7fe0",
+                "role": "zero",
+                "silent_preroll_blocks": 0
+              },
+              "375": {
+                "commands": {
+                  "comparator": [
+                    "python3",
+                    "tools/compare_fx_reference.py",
+                    "--ref",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-3750/fixtures/dexie__seq-notes-coverage-v1-wet.f32.wav",
+                    "--model",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-3750/preroll-375/model__dexie__seq-notes-coverage-v1.f32.wav",
+                    "--preset",
+                    "dexie",
+                    "--sidecar",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-3750/fixtures/dexie__seq-notes-coverage-v1.json",
+                    "--json",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-3750/preroll-375/compare.json"
+                  ],
+                  "model": [
+                    "python3",
+                    "tools/audit_effect_settle_boundaries.py",
+                    "_leg",
+                    "--runner",
+                    "run_fx_model.py",
+                    "--slug",
+                    "dexie",
+                    "--seq",
+                    "seq-notes-coverage-v1",
+                    "--pre",
+                    "375",
+                    "--fixtures-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-3750/fixtures",
+                    "--out-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-3750/preroll-375"
+                  ]
+                },
+                "frames": 273600,
+                "metrics": {
+                  "channels": {
+                    "L": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 298849.171875,
+                      "rms_diff_dbfs": -34.50425000957472,
+                      "spectral_corr": 0.9759205078009519
+                    },
+                    "R": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 298465.83984375,
+                      "rms_diff_dbfs": -34.50303980781128,
+                      "spectral_corr": 0.9763969224519585
+                    },
+                    "mono": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 69194.828125,
+                      "rms_diff_dbfs": -45.3890722268956,
+                      "spectral_corr": 0.9915848700635752
+                    }
+                  },
+                  "proposed_budget_results": {
+                    "max_abs_diff_lsb": false,
+                    "rms_diff_dbfs": false,
+                    "spectral_corr": true
+                  },
+                  "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+                  "tail_gate_ok": false,
+                  "tail_rms_rel_db": -15.284834968953295,
+                  "verdict": "FAIL against proposed budgets (budget: max_abs_diff_lsb, rms_diff_dbfs; tail-region gate: mono: tail residual -15.28 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 1.15 dB (> 1.00 dB budget) in 3 of 31 graded windows (worst window 24: reference -85.6 dBFS, model -86.8 dBFS); L: tail residual -3.78 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 2.07 dB (> 1.00 dB budget) in 16 of 31 graded windows (worst window 13: reference -60.1 dBFS, model -62.1 dBFS); R: tail residual -3.48 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 1.83 dB (> 1.00 dB budget) in 11 of 30 graded windows (worst window 1: reference -35.6 dBFS, model -33.7 dBFS))",
+                  "verdict_class": "FAIL"
+                },
+                "model_wav_sha256": "ad129ce1990718a49fa28bf3415c4e34f031aafa82708c8db54a265dc21c2055",
+                "role": "production",
+                "silent_preroll_blocks": 375
+              },
+              "3750": {
+                "commands": {
+                  "comparator": [
+                    "python3",
+                    "tools/compare_fx_reference.py",
+                    "--ref",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-3750/fixtures/dexie__seq-notes-coverage-v1-wet.f32.wav",
+                    "--model",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-3750/preroll-3750/model__dexie__seq-notes-coverage-v1.f32.wav",
+                    "--preset",
+                    "dexie",
+                    "--sidecar",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-3750/fixtures/dexie__seq-notes-coverage-v1.json",
+                    "--json",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-3750/preroll-3750/compare.json"
+                  ],
+                  "model": [
+                    "python3",
+                    "tools/audit_effect_settle_boundaries.py",
+                    "_leg",
+                    "--runner",
+                    "run_fx_model.py",
+                    "--slug",
+                    "dexie",
+                    "--seq",
+                    "seq-notes-coverage-v1",
+                    "--pre",
+                    "3750",
+                    "--fixtures-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-3750/fixtures",
+                    "--out-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/dexie__seq-notes-coverage-v1/D-settle-3750/preroll-3750"
+                  ]
+                },
+                "frames": 273600,
+                "metrics": {
+                  "channels": {
+                    "L": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 112.359375,
+                      "rms_diff_dbfs": -104.40748523628392,
+                      "spectral_corr": 0.9999995747655741
+                    },
+                    "R": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 113.375,
+                      "rms_diff_dbfs": -104.52120390571272,
+                      "spectral_corr": 0.9999995898498718
+                    },
+                    "mono": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 40.125,
+                      "rms_diff_dbfs": -113.85093028917355,
+                      "spectral_corr": 0.9999999458549252
+                    }
+                  },
+                  "proposed_budget_results": {
+                    "max_abs_diff_lsb": true,
+                    "rms_diff_dbfs": true,
+                    "spectral_corr": true
+                  },
+                  "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+                  "tail_gate_ok": true,
+                  "tail_rms_rel_db": -78.83586348726035,
+                  "verdict": "PASS (PENDING-FREEZE: budgets and the wet-path tail-region gate are proposals, not frozen policy)",
+                  "verdict_class": "PASS"
+                },
+                "model_wav_sha256": "fc88b3e505060a62e97e27f184011ab8bc7e5096e7e83a357d7a1400069797b2",
+                "role": "pre-roll = engine settle",
+                "silent_preroll_blocks": 3750
+              }
+            }
+          }
+        },
+        "note": "DIAGNOSTIC ONLY. Not an input to the boundary decision, which stays the A0/A/A_early/B rule: a pre-roll is never chosen from these numbers. D asks whether the model, pre-rolled N blocks, tracks the engine rendered with an N-block settle, for N = 375 and 3750, each graded by the leaf's own comparator against LIVE buses of this host's engine (input bus re-rendered at the same N).",
+        "status": "MEASURED",
+        "summary": {
+          "preroll_equals_settle_verdicts": [
+            "PASS",
+            "PASS"
+          ],
+          "preroll_zero_verdicts": [
+            "FAIL",
+            "FAIL"
+          ],
+          "production_preroll_verdicts": [
+            "PASS",
+            "FAIL"
+          ],
+          "reading": "verdict pairs are [engine settle 375, engine settle 3750]; recorded, not used to choose a pre-roll"
+        }
+      },
+      "E_effect_input_observation": {
+        "bundle_path": "../../../../../.cache/issue-908-scratch/replay-bundles/fx/dexie__seq-notes-coverage-v1.json",
+        "bundle_sha256": "b505ddfccb07b8de3e8f66a7c278a1aeaad828584c5fe1db8231ccb63df6d064",
+        "carrier": "dexie",
+        "coverage": "E (instances ['0']; settle lengths [0, 2, 375])",
+        "inference": {
+          "declared_preroll_blocks": null,
+          "per_instance": {
+            "0": {
+              "declared_preroll_blocks": null,
+              "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+              "status": "NO_VERDICT"
+            }
+          },
+          "status": "NO_VERDICT"
+        },
+        "inference_rule": "audit_effect_settle_boundaries.py (Leg E rule, before C is graded)",
+        "neutrality": {
+          "build": {
+            "engine_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+            "engine_version_string": "1.4.sxt372-effect-tap.c336bfe",
+            "patch_sha256": "7ebe0f251cb73e93c4ef6a9de7317e47d1225527d0933962f9d541ff1cfc2ec6",
+            "submodules_sha256": "61823b187e8751bc043541753f7eb35ea0977e16e20c8eda57dff1d94782a553",
+            "surgepy_sha256": "ef1bdfce4c00c534f58edb61cf317111f353bd0e33ba1244ded0d58138a0c392",
+            "tap_commit": "c336bfe8a8054f0648ecacfca72c03cce895da52"
+          },
+          "capture": {
+            "carrier": "dexie",
+            "sequence": "seq-notes-coverage-v1",
+            "sidecar_sha256": "46e2d944600b707ca16e73e087f6b21ad3f54cb19f64541daade145083bd893c"
+          },
+          "environment": {
+            "hostname": "loom-crew-1",
+            "machine": "x86_64",
+            "numpy": "1.26.4",
+            "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+            "python": "3.11.16"
+          },
+          "sha256": "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9",
+          "status": "PASS"
+        },
+        "repeatability_source": "A0 of this audit run (wet-bus repeatability on the tap-capable oracle, host {'platform': 'Linux-7.0.0-1018-aws-x86_64-with-glibc2.39', 'machine': 'x86_64', 'hostname': 'loom-crew-1'}); not a repeatability measurement of the tap capture itself",
+        "sequence": "seq-notes-coverage-v1",
+        "status": "NO_VERDICT",
+        "validated_observations": 3
+      },
+      "ab_source": "live, this run",
+      "baseline": {
+        "committed_metrics": {
+          "channels": {
+            "L": {
+              "best_shift": 0,
+              "frames": 273600,
+              "max_abs_diff_lsb": 30.2734375,
+              "rms_diff_dbfs": -123.3027844808651,
+              "spectral_corr": 0.9999999822803628
+            },
+            "R": {
+              "best_shift": 0,
+              "frames": 273600,
+              "max_abs_diff_lsb": 41.7109375,
+              "rms_diff_dbfs": -123.10512591179912,
+              "spectral_corr": 0.9999999771585246
+            },
+            "mono": {
+              "best_shift": 0,
+              "frames": 273600,
+              "max_abs_diff_lsb": 11.140625,
+              "rms_diff_dbfs": -130.28806620233485,
+              "spectral_corr": 0.9999999970463026
+            }
+          },
+          "proposed_budget_results": {
+            "L:max_abs_diff_lsb": true,
+            "L:rms_diff_dbfs": true,
+            "L:spectral_corr": true,
+            "R:max_abs_diff_lsb": true,
+            "R:rms_diff_dbfs": true,
+            "R:spectral_corr": true,
+            "max_abs_diff_lsb": true,
+            "rms_diff_dbfs": true,
+            "spectral_corr": true
+          },
+          "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+          "tail_gate_ok": true,
+          "tail_rms_rel_db": -92.47266504265608,
+          "verdict": "PASS (PENDING-FREEZE: budgets and the wet-path tail-region gate are proposals, not frozen policy)",
+          "verdict_class": "PASS"
+        },
+        "committed_spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+        "committed_verdict_class": "PASS",
+        "definition_matches_current": true,
+        "deltas_vs_committed": {
+          "0_minus_committed": {
+            "L": {
+              "max_abs_diff_lsb": 267204.87109375,
+              "rms_diff_dbfs": 89.75451291813228,
+              "spectral_corr": -0.020092623650899588
+            },
+            "R": {
+              "max_abs_diff_lsb": 269402.2109375,
+              "rms_diff_dbfs": 89.5565673489225,
+              "spectral_corr": -0.02056863208872839
+            },
+            "mono": {
+              "max_abs_diff_lsb": 44766.66796875,
+              "rms_diff_dbfs": 81.16479120455766,
+              "spectral_corr": -0.004752158527432049
+            }
+          },
+          "375_minus_committed": {
+            "L": {
+              "max_abs_diff_lsb": 0.0,
+              "rms_diff_dbfs": 0.0,
+              "spectral_corr": 1.1102230246251565e-16
+            },
+            "R": {
+              "max_abs_diff_lsb": 0.0,
+              "rms_diff_dbfs": 0.0,
+              "spectral_corr": 1.1102230246251565e-16
+            },
+            "mono": {
+              "max_abs_diff_lsb": 0.0,
+              "rms_diff_dbfs": 0.0,
+              "spectral_corr": 0.0
+            }
+          }
+        },
+        "metric_tolerance": {
+          "relative": 1e-09,
+          "why": "comparator metrics are float64 reductions (FFT, RMS) that agree across numpy builds/platforms to rounding only; the model render itself is compared bit-exactly by sha256"
+        },
+        "model_wav": "reports/sxt-023/artifacts/model__dexie__seq-notes-coverage-v1.f32.wav",
+        "model_wav_sha256": "fa6abf798a8de4c900df128ecf0d37570452525d467b5b2219240ecbf2471972",
+        "production_leg_metrics_bit_identical_to_committed": false,
+        "production_leg_metrics_max_rel_deviation": 1.1102230246251565e-16,
+        "production_leg_metrics_within_tolerance": true,
+        "production_leg_reproduces_committed_model": true,
+        "record": "reports/sxt-023/artifacts/audio-dexie.json",
+        "record_sha256": "1b54d6911ce448d4709d9831e39ec519fc92feb13049283fb4d4763e7daa8e5e",
+        "status": "PASS",
+        "verdict_class_reproduced": true
+      },
+      "boundary": {
+        "declared_preroll_blocks": null,
+        "probe_rule_v1": {
+          "declared_preroll_blocks": null,
+          "note": "the #136 probe's rule (A and B only), recorded so a changed reading is visible, never silently relabeled",
+          "runner_verdict_under_v1": "NO_VERDICT",
+          "status": "UNRESOLVED"
+        },
+        "rule": "RESOLVED (declared 0) only if A (375 vs 3750), A_early (2 vs 375) and B are all measured byte-identical and A0 did not fail; otherwise no pre-roll is declared",
+        "status": "UNRESOLVED"
+      },
+      "carrier": "dexie",
+      "chain": "ains: delay(0)",
+      "committed_numbers_dependence": "SENSITIVE",
+      "coverage": "A,B,C, E (+D diagnostic)",
+      "escalation": null,
+      "fixture": {
+        "block_size": 32,
+        "engine": {
+          "block_size_samples": 32,
+          "engine_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+          "engine_version_string": "1.4.HEAD.58914e59c",
+          "sample_rate": 48000,
+          "surgepy_module": "surgepy.cpython-311-darwin.so",
+          "tempo_bpm": 120
+        },
+        "render_tool": {
+          "pinned_inputs_clean": true,
+          "repo_commit": "44c88b12251c54f8dce9f3b6a89bb8b946f81ca3",
+          "script_sha256": "b9b8f2b6ba418ef4e7e55e67fc3864b4ba3b80aa9a51b72a8b51f886b185cdfe"
+        },
+        "sample_rate": 48000,
+        "sequence": {
+          "id": "seq-notes-coverage-v1",
+          "sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016"
+        },
+        "sequence_file_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+        "settle_blocks": 375,
+        "settle_s": 0.25,
+        "sidecar": "reports/sxt-023/fixtures/dexie__seq-notes-coverage-v1.json",
+        "sidecar_sha256": "46e2d944600b707ca16e73e087f6b21ad3f54cb19f64541daade145083bd893c"
+      },
+      "leaf": "SXT-023 (fx:Delay)",
+      "leg_e_runner_verdict": {
+        "reason": "leg E is NO_VERDICT: no boundary to check the runner against",
+        "status": "NO_VERDICT"
+      },
+      "nc_c_control": {
+        "reason": "the wrong boundary is not yet known (boundary UNRESOLVED; leg E NO_VERDICT); each candidate's comparator verdict is already recorded under C so the control is designated, not re-run, once a boundary resolves",
+        "status": "NOT_RUN"
+      },
+      "nc_d_control": {
+        "mismatched_verdicts": {
+          "settle 375 / pre-roll 0": "FAIL",
+          "settle 3750 / pre-roll 0": "FAIL",
+          "settle 3750 / pre-roll 375": "FAIL"
+        },
+        "reason": "every mismatched pre-roll FAILs: D discriminates settle history on this carrier",
+        "scope": "a control on the D diagnostic only; the boundary decision is unchanged (A0/A/B)",
+        "status": "PASS",
+        "targets": "leg D (diagnostic): a model pre-roll that does not equal the engine settle must FAIL the leaf's own comparator at that settle"
+      },
+      "runner": "model/effects/run_fx_model.py",
+      "runner_boundary_verdict": {
+        "reason": "A or B not byte-identical: the boundary is UNRESOLVED and no pre-roll is chosen by score",
+        "status": "NO_VERDICT"
+      },
+      "runner_preroll_blocks": 375,
+      "runner_preroll_source": "SETTLE_BLOCKS = 375 (module constant)",
+      "sequence": "seq-notes-coverage-v1",
+      "settle_sweep": {
+        "dry_equals_fixture_settle": [
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        "note": "convergence diagnostic: which settle lengths reproduce the 375-block fixture settle byte-for-byte",
+        "settle_blocks": [
+          2,
+          32,
+          120,
+          240,
+          3750
+        ],
+        "wet_equals_fixture_settle": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "source_reconciliation": {
+        "candidates": [
+          0,
+          375
+        ],
+        "check": "runner pre-roll in {0, fixture settle}",
+        "limitation": "the probe's rule can positively RESOLVE only the 0 boundary; a runner using the fixture settle can at best be NO_VERDICT under this method",
+        "reason": "pre-roll 375 is candidate 'fixture settle' (375 blocks)",
+        "runner_preroll_blocks": 375,
+        "status": "PASS"
+      },
+      "status": "NO_VERDICT"
+    },
+    {
+      "A0_repeatability": {
+        "all_buses_repeatable": true,
+        "non_repeatable_buses": [],
+        "per_bus": {
+          "dry_120": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "f3a158e4968e45d23329067368d594644fc8f7ef07e270998952072c704af82a",
+              "f3a158e4968e45d23329067368d594644fc8f7ef07e270998952072c704af82a"
+            ]
+          },
+          "dry_2": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "93475738472d879b35ac2e0518e8bf73beb9c761bdc4d6b41037fdb355c2cd21",
+              "93475738472d879b35ac2e0518e8bf73beb9c761bdc4d6b41037fdb355c2cd21"
+            ]
+          },
+          "dry_240": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "f3a158e4968e45d23329067368d594644fc8f7ef07e270998952072c704af82a",
+              "f3a158e4968e45d23329067368d594644fc8f7ef07e270998952072c704af82a"
+            ]
+          },
+          "dry_32": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "8acdb1b4f85b8a17363d7cf7e00f61a3b2430a4ab1cadfc3773d5271023a951b",
+              "8acdb1b4f85b8a17363d7cf7e00f61a3b2430a4ab1cadfc3773d5271023a951b"
+            ]
+          },
+          "dry_375": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "f3a158e4968e45d23329067368d594644fc8f7ef07e270998952072c704af82a",
+              "f3a158e4968e45d23329067368d594644fc8f7ef07e270998952072c704af82a"
+            ]
+          },
+          "dry_3750": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "f3a158e4968e45d23329067368d594644fc8f7ef07e270998952072c704af82a",
+              "f3a158e4968e45d23329067368d594644fc8f7ef07e270998952072c704af82a"
+            ]
+          },
+          "wet_120": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "241d35022b2d08aa9976967a640b09a0c15206b2c47e0fb90f24771563588a9f",
+              "241d35022b2d08aa9976967a640b09a0c15206b2c47e0fb90f24771563588a9f"
+            ]
+          },
+          "wet_2": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "f5a62b8302f0be06816acb5f792209300b3960a4daf3e6114702877375f2a50c",
+              "f5a62b8302f0be06816acb5f792209300b3960a4daf3e6114702877375f2a50c"
+            ]
+          },
+          "wet_240": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "4061a6f6aa2a87ebda5f645abd70f80639d84dffe17639e75389e2e4887903e2",
+              "4061a6f6aa2a87ebda5f645abd70f80639d84dffe17639e75389e2e4887903e2"
+            ]
+          },
+          "wet_32": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "8e8fe09ce429be8502dbe83eb62e9e2de2c9f6bd617019f3a8fa90aca6cc28f2",
+              "8e8fe09ce429be8502dbe83eb62e9e2de2c9f6bd617019f3a8fa90aca6cc28f2"
+            ]
+          },
+          "wet_375": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92",
+              "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92"
+            ]
+          },
+          "wet_3750": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "7a8ef69c8f63acc25cf35740551d86bf1ea31d61950b373dd0b35a2ed5dbf264",
+              "7a8ef69c8f63acc25cf35740551d86bf1ea31d61950b373dd0b35a2ed5dbf264"
+            ]
+          },
+          "wet_reloaded": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92",
+              "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92"
+            ]
+          },
+          "wet_reloaded_twice": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92",
+              "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92"
+            ]
+          }
+        },
+        "repeats": 2,
+        "status": "MEASURED"
+      },
+      "A_early_settle_invariance": {
+        "attribution": "CONFOUNDED_SYNTH_SIDE",
+        "attribution_note": "the all-off dry bus (effects bypassed) ALSO differs at these settle lengths, so the wet difference is not attributable to the effect: part or all of it is synth-side evolution (voices/filters/envelopes still settling). A_early therefore cannot establish effect-state evolution either; it only withholds RESOLVED.",
+        "byte_identical": false,
+        "diff": {
+          "first_differing_block": 0,
+          "first_differing_frame": 0,
+          "frames": 273600,
+          "frames_differing": 273600,
+          "max_abs_diff": 0.31310685724020004,
+          "max_abs_diff_lsb_q10_21": 656632.671875
+        },
+        "dry_diagnostic_byte_identical": false,
+        "dry_diagnostic_diff": {
+          "first_differing_block": 0,
+          "first_differing_frame": 0,
+          "frames": 273600,
+          "frames_differing": 1645,
+          "max_abs_diff": 0.01551593467593193,
+          "max_abs_diff_lsb_q10_21": 32539.2734375
+        },
+        "settle_blocks_compared": [
+          2,
+          375
+        ],
+        "sha256": [
+          "f5a62b8302f0be06816acb5f792209300b3960a4daf3e6114702877375f2a50c",
+          "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92"
+        ],
+        "status": "MEASURED",
+        "why": "A compares 375 with 3750 settle blocks only. An engine state that evolves during the settle and has converged to a fixed point before block 375 passes A while the effect did NOT start the audio in its init() state. A_early compares the earliest settle every carrier accepts with 375; only if it is ALSO identical is 'no evolution during the settle' measured."
+      },
+      "A_settle_length_invariance": {
+        "byte_identical": false,
+        "diff": {
+          "first_differing_block": 4,
+          "first_differing_frame": 147,
+          "frames": 273600,
+          "frames_differing": 273453,
+          "max_abs_diff": 0.38092951476573944,
+          "max_abs_diff_lsb_q10_21": 798867.09375
+        },
+        "dry_diagnostic_byte_identical": true,
+        "dry_diagnostic_diff": {
+          "first_differing_block": null,
+          "first_differing_frame": null,
+          "frames": 273600,
+          "frames_differing": 0,
+          "max_abs_diff": 0.0,
+          "max_abs_diff_lsb_q10_21": 0.0
+        },
+        "settle_blocks_compared": [
+          375,
+          3750
+        ],
+        "sha256": [
+          "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92",
+          "7a8ef69c8f63acc25cf35740551d86bf1ea31d61950b373dd0b35a2ed5dbf264"
+        ],
+        "status": "MEASURED"
+      },
+      "A_short_matches_committed_reference": false,
+      "A_short_vs_committed_reference_diff": {
+        "first_differing_block": 0,
+        "first_differing_frame": 8,
+        "frames": 273600,
+        "frames_differing": 273477,
+        "max_abs_diff": 0.020074758678674698,
+        "max_abs_diff_lsb_q10_21": 42099.8203125
+      },
+      "B_construction_invariance": {
+        "byte_identical": true,
+        "diff": {
+          "first_differing_block": null,
+          "first_differing_frame": null,
+          "frames": 273600,
+          "frames_differing": 0,
+          "max_abs_diff": 0.0,
+          "max_abs_diff_lsb_q10_21": 0.0
+        },
+        "instantiation": "native loadPatch vs savePatch + loadPatch into a fresh instance",
+        "reload_round_trip_fixed_point": true,
+        "saved_patch_sha256": "580f8a8333366dac4eb03a659bb1341ba7989b5951d38e8225b5c7677295e63a",
+        "saved_twice_patch_sha256": "6b03a55c01bc4630bacadbb34b8ddd41ff853274fb7a1e0c70545a46200dc842",
+        "sha256": [
+          "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92",
+          "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92"
+        ],
+        "source_patch_sha256": "50534102b130727bf0e6414ab69b3a535efb5e59092365d485a4ade75cb233c8",
+        "status": "MEASURED"
+      },
+      "C_model_boundary_vs_engine": {
+        "comparator_verdict_by_preroll": {
+          "0": "FAIL",
+          "375": "PASS"
+        },
+        "comparator_verdict_depends_on_preroll": true,
+        "deltas_vs_production": {
+          "0_minus_production": {
+            "L": {
+              "max_abs_diff_lsb": 651341.9140625,
+              "rms_diff_dbfs": 76.30807025674972,
+              "spectral_corr": -0.09579191836548195
+            },
+            "R": {
+              "max_abs_diff_lsb": 670144.904296875,
+              "rms_diff_dbfs": 75.57847922477714,
+              "spectral_corr": -0.09671442851610612
+            },
+            "mono": {
+              "max_abs_diff_lsb": 203573.9697265625,
+              "rms_diff_dbfs": 75.4944113622664,
+              "spectral_corr": -0.045264519654678814
+            }
+          }
+        },
+        "fixture_settle_blocks": 375,
+        "legs": {
+          "0": {
+            "commands": {
+              "comparator": [
+                "python3",
+                "tools/compare_fx_reference.py",
+                "--ref",
+                "reports/sxt-023/fixtures/metallic__seq-notes-coverage-v1-wet.f32.wav",
+                "--model",
+                "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/preroll-0/model__metallic__seq-notes-coverage-v1.f32.wav",
+                "--preset",
+                "metallic",
+                "--sidecar",
+                "reports/sxt-023/fixtures/metallic__seq-notes-coverage-v1.json",
+                "--json",
+                "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/preroll-0/compare.json"
+              ],
+              "model": [
+                "python3",
+                "tools/audit_effect_settle_boundaries.py",
+                "_leg",
+                "--runner",
+                "run_fx_model.py",
+                "--slug",
+                "metallic",
+                "--seq",
+                "seq-notes-coverage-v1",
+                "--pre",
+                "0",
+                "--fixtures-dir",
+                "reports/sxt-023/fixtures",
+                "--out-dir",
+                "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/preroll-0"
+              ]
+            },
+            "frames": 273600,
+            "metrics": {
+              "channels": {
+                "L": {
+                  "best_shift": 0,
+                  "frames": 273600,
+                  "max_abs_diff_lsb": 652067.5390625,
+                  "rms_diff_dbfs": -22.38294039550443,
+                  "spectral_corr": 0.9042043526874728
+                },
+                "R": {
+                  "best_shift": 0,
+                  "frames": 273600,
+                  "max_abs_diff_lsb": 670957.03125,
+                  "rms_diff_dbfs": -22.37863346176561,
+                  "spectral_corr": 0.9032810080252386
+                },
+                "mono": {
+                  "best_shift": 0,
+                  "frames": 273600,
+                  "max_abs_diff_lsb": 203756.328125,
+                  "rms_diff_dbfs": -33.48519172898733,
+                  "spectral_corr": 0.9547349743921112
+                }
+              },
+              "proposed_budget_results": {
+                "max_abs_diff_lsb": false,
+                "rms_diff_dbfs": false,
+                "spectral_corr": false
+              },
+              "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+              "tail_gate_ok": false,
+              "tail_rms_rel_db": -7.2363363036072,
+              "verdict": "FAIL against proposed budgets (budget: max_abs_diff_lsb, rms_diff_dbfs, spectral_corr; tail-region gate: mono: tail residual -7.24 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 13.04 dB (> 1.00 dB budget) in 39 of 48 graded windows (worst window 33: reference -79.1 dBFS, model -92.2 dBFS); L: tail residual 1.14 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 17.61 dB (> 1.00 dB budget) in 43 of 50 graded windows (worst window 34: reference -87.4 dBFS, model -69.8 dBFS); R: tail residual 0.52 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 16.19 dB (> 1.00 dB budget) in 42 of 50 graded windows (worst window 13: reference -51.7 dBFS, model -67.9 dBFS))",
+              "verdict_class": "FAIL"
+            },
+            "model_wav_sha256": "e149821780a24f4bf82b1051418a1b75c465fdefe75204c996e74b0c27fc8e4b",
+            "role": "zero",
+            "silent_preroll_blocks": 0
+          },
+          "375": {
+            "commands": {
+              "comparator": [
+                "python3",
+                "tools/compare_fx_reference.py",
+                "--ref",
+                "reports/sxt-023/fixtures/metallic__seq-notes-coverage-v1-wet.f32.wav",
+                "--model",
+                "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/preroll-375/model__metallic__seq-notes-coverage-v1.f32.wav",
+                "--preset",
+                "metallic",
+                "--sidecar",
+                "reports/sxt-023/fixtures/metallic__seq-notes-coverage-v1.json",
+                "--json",
+                "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/preroll-375/compare.json"
+              ],
+              "model": [
+                "python3",
+                "tools/audit_effect_settle_boundaries.py",
+                "_leg",
+                "--runner",
+                "run_fx_model.py",
+                "--slug",
+                "metallic",
+                "--seq",
+                "seq-notes-coverage-v1",
+                "--pre",
+                "375",
+                "--fixtures-dir",
+                "reports/sxt-023/fixtures",
+                "--out-dir",
+                "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/preroll-375"
+              ]
+            },
+            "frames": 273600,
+            "metrics": {
+              "channels": {
+                "L": {
+                  "best_shift": 0,
+                  "frames": 273600,
+                  "max_abs_diff_lsb": 725.625,
+                  "rms_diff_dbfs": -98.69101065225415,
+                  "spectral_corr": 0.9999962710529547
+                },
+                "R": {
+                  "best_shift": 0,
+                  "frames": 273600,
+                  "max_abs_diff_lsb": 812.126953125,
+                  "rms_diff_dbfs": -97.95711268654276,
+                  "spectral_corr": 0.9999954365413447
+                },
+                "mono": {
+                  "best_shift": 0,
+                  "frames": 273600,
+                  "max_abs_diff_lsb": 182.3583984375,
+                  "rms_diff_dbfs": -108.97960309125374,
+                  "spectral_corr": 0.99999949404679
+                }
+              },
+              "proposed_budget_results": {
+                "max_abs_diff_lsb": true,
+                "rms_diff_dbfs": true,
+                "spectral_corr": true
+              },
+              "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+              "tail_gate_ok": true,
+              "tail_rms_rel_db": -77.44757113803213,
+              "verdict": "PASS (PENDING-FREEZE: budgets and the wet-path tail-region gate are proposals, not frozen policy)",
+              "verdict_class": "PASS"
+            },
+            "model_wav_sha256": "48ffb7b83d57796e8e62db9b617772e3a5186bffea64a39c08253e5a2f5fd9a7",
+            "role": "production",
+            "silent_preroll_blocks": 375
+          }
+        },
+        "model_output_identity_groups": [
+          [
+            0
+          ],
+          [
+            375
+          ]
+        ],
+        "model_output_preroll_sensitive": true,
+        "note": "recorded, not tuned: no pre-roll is selected by these numbers",
+        "production_preroll_blocks": 375,
+        "reference": {
+          "buffer_sha256": "dcd2f21e7f4f3a8ef9447f31a9dd4597f1f1555da2f56930657063e9d25def2b",
+          "sidecar_declared_buffer_sha256": "dcd2f21e7f4f3a8ef9447f31a9dd4597f1f1555da2f56930657063e9d25def2b",
+          "wav": "reports/sxt-023/fixtures/metallic__seq-notes-coverage-v1-wet.f32.wav",
+          "wav_sha256": "3131dfca9a1cf625ad1a780d9396f3aeeaf6dec20debe3ac25e4228dcc10b397"
+        },
+        "status": "MEASURED"
+      },
+      "D_settle_tracking": {
+        "by_settle": {
+          "375": {
+            "comparator_verdict_by_preroll": {
+              "0": "FAIL",
+              "375": "FAIL"
+            },
+            "engine_settle_blocks": 375,
+            "engine_wet_sha256": "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92",
+            "legs": {
+              "0": {
+                "commands": {
+                  "comparator": [
+                    "python3",
+                    "tools/compare_fx_reference.py",
+                    "--ref",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-375/fixtures/metallic__seq-notes-coverage-v1-wet.f32.wav",
+                    "--model",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-375/preroll-0/model__metallic__seq-notes-coverage-v1.f32.wav",
+                    "--preset",
+                    "metallic",
+                    "--sidecar",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-375/fixtures/metallic__seq-notes-coverage-v1.json",
+                    "--json",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-375/preroll-0/compare.json"
+                  ],
+                  "model": [
+                    "python3",
+                    "tools/audit_effect_settle_boundaries.py",
+                    "_leg",
+                    "--runner",
+                    "run_fx_model.py",
+                    "--slug",
+                    "metallic",
+                    "--seq",
+                    "seq-notes-coverage-v1",
+                    "--pre",
+                    "0",
+                    "--fixtures-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-375/fixtures",
+                    "--out-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-375/preroll-0"
+                  ]
+                },
+                "frames": 273600,
+                "metrics": {
+                  "channels": {
+                    "L": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 653428.265625,
+                      "rms_diff_dbfs": -22.38083147066304,
+                      "spectral_corr": 0.9043793074251159
+                    },
+                    "R": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 665051.625,
+                      "rms_diff_dbfs": -22.360304437028063,
+                      "spectral_corr": 0.903353387649394
+                    },
+                    "mono": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 204070.34375,
+                      "rms_diff_dbfs": -33.46219950857589,
+                      "spectral_corr": 0.9543766406788959
+                    }
+                  },
+                  "proposed_budget_results": {
+                    "max_abs_diff_lsb": false,
+                    "rms_diff_dbfs": false,
+                    "spectral_corr": false
+                  },
+                  "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+                  "tail_gate_ok": false,
+                  "tail_rms_rel_db": -7.400564547728992,
+                  "verdict": "FAIL against proposed budgets (budget: max_abs_diff_lsb, rms_diff_dbfs, spectral_corr; tail-region gate: mono: tail residual -7.40 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 13.41 dB (> 1.00 dB budget) in 40 of 49 graded windows (worst window 33: reference -78.8 dBFS, model -92.2 dBFS); L: tail residual 1.19 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 14.13 dB (> 1.00 dB budget) in 36 of 50 graded windows (worst window 42: reference -78.7 dBFS, model -92.9 dBFS); R: tail residual 0.54 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 17.75 dB (> 1.00 dB budget) in 42 of 50 graded windows (worst window 13: reference -50.2 dBFS, model -67.9 dBFS))",
+                  "verdict_class": "FAIL"
+                },
+                "model_wav_sha256": "64c824791b3cbe8500f97ef0cab2606724c34bb84eba487509fff2b9ca43c435",
+                "role": "zero",
+                "silent_preroll_blocks": 0
+              },
+              "375": {
+                "commands": {
+                  "comparator": [
+                    "python3",
+                    "tools/compare_fx_reference.py",
+                    "--ref",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-375/fixtures/metallic__seq-notes-coverage-v1-wet.f32.wav",
+                    "--model",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-375/preroll-375/model__metallic__seq-notes-coverage-v1.f32.wav",
+                    "--preset",
+                    "metallic",
+                    "--sidecar",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-375/fixtures/metallic__seq-notes-coverage-v1.json",
+                    "--json",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-375/preroll-375/compare.json"
+                  ],
+                  "model": [
+                    "python3",
+                    "tools/audit_effect_settle_boundaries.py",
+                    "_leg",
+                    "--runner",
+                    "run_fx_model.py",
+                    "--slug",
+                    "metallic",
+                    "--seq",
+                    "seq-notes-coverage-v1",
+                    "--pre",
+                    "375",
+                    "--fixtures-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-375/fixtures",
+                    "--out-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-375/preroll-375"
+                  ]
+                },
+                "frames": 273600,
+                "metrics": {
+                  "channels": {
+                    "L": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 42092.40625,
+                      "rms_diff_dbfs": -46.62800062367722,
+                      "spectral_corr": 0.9967990044278334
+                    },
+                    "R": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 38299.125,
+                      "rms_diff_dbfs": -46.4349763028728,
+                      "spectral_corr": 0.9968792058080826
+                    },
+                    "mono": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 20568.5625,
+                      "rms_diff_dbfs": -53.70174592922899,
+                      "spectral_corr": 0.9967681950883736
+                    }
+                  },
+                  "proposed_budget_results": {
+                    "max_abs_diff_lsb": false,
+                    "rms_diff_dbfs": true,
+                    "spectral_corr": true
+                  },
+                  "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+                  "tail_gate_ok": false,
+                  "tail_rms_rel_db": -23.202942870212762,
+                  "verdict": "FAIL against proposed budgets (budget: max_abs_diff_lsb; tail-region gate: mono: tail decay curve deviates 8.07 dB (> 1.00 dB budget) in 34 of 49 graded windows (worst window 49: reference -95.8 dBFS, model -103.8 dBFS); L: tail residual -18.67 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 11.25 dB (> 1.00 dB budget) in 31 of 50 graded windows (worst window 34: reference -76.2 dBFS, model -87.4 dBFS); R: tail decay curve deviates 6.32 dB (> 1.00 dB budget) in 27 of 50 graded windows (worst window 30: reference -71.3 dBFS, model -77.6 dBFS))",
+                  "verdict_class": "FAIL"
+                },
+                "model_wav_sha256": "7a4f2dc428a7a770f85f7f005fbcd5e8334ae2b3cb3948e8f164352bd5293b7c",
+                "role": "pre-roll = engine settle",
+                "silent_preroll_blocks": 375
+              }
+            }
+          },
+          "3750": {
+            "comparator_verdict_by_preroll": {
+              "0": "FAIL",
+              "375": "FAIL",
+              "3750": "FAIL"
+            },
+            "engine_settle_blocks": 3750,
+            "engine_wet_sha256": "7a8ef69c8f63acc25cf35740551d86bf1ea31d61950b373dd0b35a2ed5dbf264",
+            "legs": {
+              "0": {
+                "commands": {
+                  "comparator": [
+                    "python3",
+                    "tools/compare_fx_reference.py",
+                    "--ref",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-3750/fixtures/metallic__seq-notes-coverage-v1-wet.f32.wav",
+                    "--model",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-3750/preroll-0/model__metallic__seq-notes-coverage-v1.f32.wav",
+                    "--preset",
+                    "metallic",
+                    "--sidecar",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-3750/fixtures/metallic__seq-notes-coverage-v1.json",
+                    "--json",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-3750/preroll-0/compare.json"
+                  ],
+                  "model": [
+                    "python3",
+                    "tools/audit_effect_settle_boundaries.py",
+                    "_leg",
+                    "--runner",
+                    "run_fx_model.py",
+                    "--slug",
+                    "metallic",
+                    "--seq",
+                    "seq-notes-coverage-v1",
+                    "--pre",
+                    "0",
+                    "--fixtures-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-3750/fixtures",
+                    "--out-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-3750/preroll-0"
+                  ]
+                },
+                "frames": 273600,
+                "metrics": {
+                  "channels": {
+                    "L": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 786881.25,
+                      "rms_diff_dbfs": -22.295028421747265,
+                      "spectral_corr": 0.911469728404401
+                    },
+                    "R": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 876374.8125,
+                      "rms_diff_dbfs": -22.351774080984686,
+                      "spectral_corr": 0.9111444061943467
+                    },
+                    "mono": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 295784.4375,
+                      "rms_diff_dbfs": -33.79692718122459,
+                      "spectral_corr": 0.9574915290581973
+                    }
+                  },
+                  "proposed_budget_results": {
+                    "max_abs_diff_lsb": false,
+                    "rms_diff_dbfs": false,
+                    "spectral_corr": false
+                  },
+                  "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+                  "tail_gate_ok": false,
+                  "tail_rms_rel_db": -8.1840229220328,
+                  "verdict": "FAIL against proposed budgets (budget: max_abs_diff_lsb, rms_diff_dbfs, spectral_corr; tail-region gate: mono: tail residual -8.18 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 14.71 dB (> 1.00 dB budget) in 42 of 50 graded windows (worst window 33: reference -77.5 dBFS, model -92.2 dBFS); L: tail residual -0.93 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 10.99 dB (> 1.00 dB budget) in 42 of 50 graded windows (worst window 42: reference -81.9 dBFS, model -92.9 dBFS); R: tail residual -0.92 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 18.48 dB (> 1.00 dB budget) in 42 of 50 graded windows (worst window 13: reference -49.5 dBFS, model -67.9 dBFS))",
+                  "verdict_class": "FAIL"
+                },
+                "model_wav_sha256": "64c824791b3cbe8500f97ef0cab2606724c34bb84eba487509fff2b9ca43c435",
+                "role": "zero",
+                "silent_preroll_blocks": 0
+              },
+              "375": {
+                "commands": {
+                  "comparator": [
+                    "python3",
+                    "tools/compare_fx_reference.py",
+                    "--ref",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-3750/fixtures/metallic__seq-notes-coverage-v1-wet.f32.wav",
+                    "--model",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-3750/preroll-375/model__metallic__seq-notes-coverage-v1.f32.wav",
+                    "--preset",
+                    "metallic",
+                    "--sidecar",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-3750/fixtures/metallic__seq-notes-coverage-v1.json",
+                    "--json",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-3750/preroll-375/compare.json"
+                  ],
+                  "model": [
+                    "python3",
+                    "tools/audit_effect_settle_boundaries.py",
+                    "_leg",
+                    "--runner",
+                    "run_fx_model.py",
+                    "--slug",
+                    "metallic",
+                    "--seq",
+                    "seq-notes-coverage-v1",
+                    "--pre",
+                    "375",
+                    "--fixtures-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-3750/fixtures",
+                    "--out-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-3750/preroll-375"
+                  ]
+                },
+                "frames": 273600,
+                "metrics": {
+                  "channels": {
+                    "L": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 750794.0625,
+                      "rms_diff_dbfs": -23.143341370271425,
+                      "spectral_corr": 0.899765563537102
+                    },
+                    "R": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 798706.84375,
+                      "rms_diff_dbfs": -23.150525380094376,
+                      "spectral_corr": 0.8999707981815327
+                    },
+                    "mono": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 279872.890625,
+                      "rms_diff_dbfs": -33.29540913440777,
+                      "spectral_corr": 0.9546636583883209
+                    }
+                  },
+                  "proposed_budget_results": {
+                    "max_abs_diff_lsb": false,
+                    "rms_diff_dbfs": false,
+                    "spectral_corr": false
+                  },
+                  "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+                  "tail_gate_ok": false,
+                  "tail_rms_rel_db": -7.267751535635442,
+                  "verdict": "FAIL against proposed budgets (budget: max_abs_diff_lsb, rms_diff_dbfs, spectral_corr; tail-region gate: mono: tail residual -7.27 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 12.57 dB (> 1.00 dB budget) in 37 of 50 graded windows (worst window 49: reference -91.3 dBFS, model -103.8 dBFS); L: tail residual 0.60 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 7.29 dB (> 1.00 dB budget) in 36 of 50 graded windows (worst window 32: reference -75.8 dBFS, model -68.6 dBFS); R: tail residual 0.21 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 9.80 dB (> 1.00 dB budget) in 40 of 50 graded windows (worst window 15: reference -54.2 dBFS, model -64.0 dBFS))",
+                  "verdict_class": "FAIL"
+                },
+                "model_wav_sha256": "7a4f2dc428a7a770f85f7f005fbcd5e8334ae2b3cb3948e8f164352bd5293b7c",
+                "role": "production",
+                "silent_preroll_blocks": 375
+              },
+              "3750": {
+                "commands": {
+                  "comparator": [
+                    "python3",
+                    "tools/compare_fx_reference.py",
+                    "--ref",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-3750/fixtures/metallic__seq-notes-coverage-v1-wet.f32.wav",
+                    "--model",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-3750/preroll-3750/model__metallic__seq-notes-coverage-v1.f32.wav",
+                    "--preset",
+                    "metallic",
+                    "--sidecar",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-3750/fixtures/metallic__seq-notes-coverage-v1.json",
+                    "--json",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-3750/preroll-3750/compare.json"
+                  ],
+                  "model": [
+                    "python3",
+                    "tools/audit_effect_settle_boundaries.py",
+                    "_leg",
+                    "--runner",
+                    "run_fx_model.py",
+                    "--slug",
+                    "metallic",
+                    "--seq",
+                    "seq-notes-coverage-v1",
+                    "--pre",
+                    "3750",
+                    "--fixtures-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-3750/fixtures",
+                    "--out-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/metallic__seq-notes-coverage-v1/D-settle-3750/preroll-3750"
+                  ]
+                },
+                "frames": 273600,
+                "metrics": {
+                  "channels": {
+                    "L": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 42437.1796875,
+                      "rms_diff_dbfs": -46.37171359701525,
+                      "spectral_corr": 0.9969178844884498
+                    },
+                    "R": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 44234.1650390625,
+                      "rms_diff_dbfs": -46.3521191108569,
+                      "spectral_corr": 0.9971233075137312
+                    },
+                    "mono": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 19202.421875,
+                      "rms_diff_dbfs": -53.68261044984105,
+                      "spectral_corr": 0.9969553695178752
+                    }
+                  },
+                  "proposed_budget_results": {
+                    "max_abs_diff_lsb": false,
+                    "rms_diff_dbfs": true,
+                    "spectral_corr": true
+                  },
+                  "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+                  "tail_gate_ok": false,
+                  "tail_rms_rel_db": -23.95578990330567,
+                  "verdict": "FAIL against proposed budgets (budget: max_abs_diff_lsb; tail-region gate: mono: tail decay curve deviates 8.69 dB (> 1.00 dB budget) in 32 of 50 graded windows (worst window 26: reference -80.9 dBFS, model -72.2 dBFS); L: tail residual -19.01 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 8.03 dB (> 1.00 dB budget) in 30 of 50 graded windows (worst window 19: reference -58.9 dBFS, model -66.9 dBFS); R: tail residual -18.74 dB exceeds the proposed -20.00 dB relative budget; tail decay curve deviates 4.29 dB (> 1.00 dB budget) in 23 of 50 graded windows (worst window 26: reference -66.8 dBFS, model -71.1 dBFS))",
+                  "verdict_class": "FAIL"
+                },
+                "model_wav_sha256": "50a92228f862db845c6816b64edf43bc16deb91681b676ab7ae0aebad2c947ad",
+                "role": "pre-roll = engine settle",
+                "silent_preroll_blocks": 3750
+              }
+            }
+          }
+        },
+        "note": "DIAGNOSTIC ONLY. Not an input to the boundary decision, which stays the A0/A/A_early/B rule: a pre-roll is never chosen from these numbers. D asks whether the model, pre-rolled N blocks, tracks the engine rendered with an N-block settle, for N = 375 and 3750, each graded by the leaf's own comparator against LIVE buses of this host's engine (input bus re-rendered at the same N).",
+        "status": "MEASURED",
+        "summary": {
+          "preroll_equals_settle_verdicts": [
+            "FAIL",
+            "FAIL"
+          ],
+          "preroll_zero_verdicts": [
+            "FAIL",
+            "FAIL"
+          ],
+          "production_preroll_verdicts": [
+            "FAIL",
+            "FAIL"
+          ],
+          "reading": "verdict pairs are [engine settle 375, engine settle 3750]; recorded, not used to choose a pre-roll"
+        }
+      },
+      "E_effect_input_observation": {
+        "bundle_path": "../../../../../.cache/issue-908-scratch/replay-bundles/fx/metallic__seq-notes-coverage-v1.json",
+        "bundle_sha256": "e1ea62229760620277419861dedfb1ad80d2f4ffff9b9a8ee3762adb1145540f",
+        "carrier": "metallic",
+        "coverage": "E (instances ['0', '4']; settle lengths [0, 2, 375])",
+        "inference": {
+          "declared_preroll_blocks": null,
+          "per_instance": {
+            "0": {
+              "declared_preroll_blocks": null,
+              "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+              "status": "NO_VERDICT"
+            },
+            "4": {
+              "declared_preroll_blocks": null,
+              "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+              "status": "NO_VERDICT"
+            }
+          },
+          "status": "NO_VERDICT"
+        },
+        "inference_rule": "audit_effect_settle_boundaries.py (Leg E rule, before C is graded)",
+        "neutrality": {
+          "build": {
+            "engine_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+            "engine_version_string": "1.4.sxt372-effect-tap.c336bfe",
+            "patch_sha256": "7ebe0f251cb73e93c4ef6a9de7317e47d1225527d0933962f9d541ff1cfc2ec6",
+            "submodules_sha256": "61823b187e8751bc043541753f7eb35ea0977e16e20c8eda57dff1d94782a553",
+            "surgepy_sha256": "ef1bdfce4c00c534f58edb61cf317111f353bd0e33ba1244ded0d58138a0c392",
+            "tap_commit": "c336bfe8a8054f0648ecacfca72c03cce895da52"
+          },
+          "capture": {
+            "carrier": "metallic",
+            "sequence": "seq-notes-coverage-v1",
+            "sidecar_sha256": "819fee8881e330c80a9597840a3aac80e453e295d4c9e37171665c342da36fda"
+          },
+          "environment": {
+            "hostname": "loom-crew-1",
+            "machine": "x86_64",
+            "numpy": "1.26.4",
+            "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+            "python": "3.11.16"
+          },
+          "sha256": "2c2bbe63a8f624c7cfb07f9fe2b4543b7c5c9a3b2bb484cddf7c4dcd5e3f9b92",
+          "status": "PASS"
+        },
+        "repeatability_source": "A0 of this audit run (wet-bus repeatability on the tap-capable oracle, host {'platform': 'Linux-7.0.0-1018-aws-x86_64-with-glibc2.39', 'machine': 'x86_64', 'hostname': 'loom-crew-1'}); not a repeatability measurement of the tap capture itself",
+        "sequence": "seq-notes-coverage-v1",
+        "status": "NO_VERDICT",
+        "validated_observations": 6
+      },
+      "ab_source": "live, this run",
+      "baseline": {
+        "committed_metrics": {
+          "channels": {
+            "L": {
+              "best_shift": 0,
+              "frames": 273600,
+              "max_abs_diff_lsb": 725.625,
+              "rms_diff_dbfs": -98.69101065225415,
+              "spectral_corr": 0.9999962710529551
+            },
+            "R": {
+              "best_shift": 0,
+              "frames": 273600,
+              "max_abs_diff_lsb": 812.126953125,
+              "rms_diff_dbfs": -97.95711268654276,
+              "spectral_corr": 0.9999954365413447
+            },
+            "mono": {
+              "best_shift": 0,
+              "frames": 273600,
+              "max_abs_diff_lsb": 182.3583984375,
+              "rms_diff_dbfs": -108.97960309125374,
+              "spectral_corr": 0.99999949404679
+            }
+          },
+          "proposed_budget_results": {
+            "L:max_abs_diff_lsb": true,
+            "L:rms_diff_dbfs": true,
+            "L:spectral_corr": true,
+            "R:max_abs_diff_lsb": true,
+            "R:rms_diff_dbfs": true,
+            "R:spectral_corr": true,
+            "max_abs_diff_lsb": true,
+            "rms_diff_dbfs": true,
+            "spectral_corr": true
+          },
+          "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+          "tail_gate_ok": true,
+          "tail_rms_rel_db": -77.44757113803213,
+          "verdict": "PASS (PENDING-FREEZE: budgets and the wet-path tail-region gate are proposals, not frozen policy)",
+          "verdict_class": "PASS"
+        },
+        "committed_spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+        "committed_verdict_class": "PASS",
+        "definition_matches_current": true,
+        "deltas_vs_committed": {
+          "0_minus_committed": {
+            "L": {
+              "max_abs_diff_lsb": 651341.9140625,
+              "rms_diff_dbfs": 76.30807025674972,
+              "spectral_corr": -0.09579191836548229
+            },
+            "R": {
+              "max_abs_diff_lsb": 670144.904296875,
+              "rms_diff_dbfs": 75.57847922477714,
+              "spectral_corr": -0.09671442851610612
+            },
+            "mono": {
+              "max_abs_diff_lsb": 203573.9697265625,
+              "rms_diff_dbfs": 75.4944113622664,
+              "spectral_corr": -0.045264519654678814
+            }
+          },
+          "375_minus_committed": {
+            "L": {
+              "max_abs_diff_lsb": 0.0,
+              "rms_diff_dbfs": 0.0,
+              "spectral_corr": -3.3306690738754696e-16
+            },
+            "R": {
+              "max_abs_diff_lsb": 0.0,
+              "rms_diff_dbfs": 0.0,
+              "spectral_corr": 0.0
+            },
+            "mono": {
+              "max_abs_diff_lsb": 0.0,
+              "rms_diff_dbfs": 0.0,
+              "spectral_corr": 0.0
+            }
+          }
+        },
+        "metric_tolerance": {
+          "relative": 1e-09,
+          "why": "comparator metrics are float64 reductions (FFT, RMS) that agree across numpy builds/platforms to rounding only; the model render itself is compared bit-exactly by sha256"
+        },
+        "model_wav": "reports/sxt-023/artifacts/model__metallic__seq-notes-coverage-v1.f32.wav",
+        "model_wav_sha256": "48ffb7b83d57796e8e62db9b617772e3a5186bffea64a39c08253e5a2f5fd9a7",
+        "production_leg_metrics_bit_identical_to_committed": false,
+        "production_leg_metrics_max_rel_deviation": 3.3306690738754696e-16,
+        "production_leg_metrics_within_tolerance": true,
+        "production_leg_reproduces_committed_model": true,
+        "record": "reports/sxt-023/artifacts/audio-metallic.json",
+        "record_sha256": "7274c29d9a9dabac49f4228121353ffd6c80ac9529028beda68b38f75a879c13",
+        "status": "PASS",
+        "verdict_class_reproduced": true
+      },
+      "boundary": {
+        "declared_preroll_blocks": null,
+        "probe_rule_v1": {
+          "declared_preroll_blocks": null,
+          "note": "the #136 probe's rule (A and B only), recorded so a changed reading is visible, never silently relabeled",
+          "runner_verdict_under_v1": "NO_VERDICT",
+          "status": "UNRESOLVED"
+        },
+        "rule": "RESOLVED (declared 0) only if A (375 vs 3750), A_early (2 vs 375) and B are all measured byte-identical and A0 did not fail; otherwise no pre-roll is declared",
+        "status": "UNRESOLVED"
+      },
+      "carrier": "metallic",
+      "chain": "ains: delay(0); sends: delay(4)",
+      "committed_numbers_dependence": "SENSITIVE",
+      "coverage": "A,B,C, E (+D diagnostic)",
+      "escalation": null,
+      "fixture": {
+        "block_size": 32,
+        "engine": {
+          "block_size_samples": 32,
+          "engine_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+          "engine_version_string": "1.4.HEAD.58914e59c",
+          "sample_rate": 48000,
+          "surgepy_module": "surgepy.cpython-311-darwin.so",
+          "tempo_bpm": 120
+        },
+        "render_tool": {
+          "pinned_inputs_clean": true,
+          "repo_commit": "44c88b12251c54f8dce9f3b6a89bb8b946f81ca3",
+          "script_sha256": "b9b8f2b6ba418ef4e7e55e67fc3864b4ba3b80aa9a51b72a8b51f886b185cdfe"
+        },
+        "sample_rate": 48000,
+        "sequence": {
+          "id": "seq-notes-coverage-v1",
+          "sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016"
+        },
+        "sequence_file_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+        "settle_blocks": 375,
+        "settle_s": 0.25,
+        "sidecar": "reports/sxt-023/fixtures/metallic__seq-notes-coverage-v1.json",
+        "sidecar_sha256": "819fee8881e330c80a9597840a3aac80e453e295d4c9e37171665c342da36fda"
+      },
+      "leaf": "SXT-023 (fx:Delay)",
+      "leg_e_runner_verdict": {
+        "reason": "leg E is NO_VERDICT: no boundary to check the runner against",
+        "status": "NO_VERDICT"
+      },
+      "nc_c_control": {
+        "reason": "the wrong boundary is not yet known (boundary UNRESOLVED; leg E NO_VERDICT); each candidate's comparator verdict is already recorded under C so the control is designated, not re-run, once a boundary resolves",
+        "status": "NOT_RUN"
+      },
+      "nc_d_control": {
+        "mismatched_verdicts": {
+          "settle 375 / pre-roll 0": "FAIL",
+          "settle 3750 / pre-roll 0": "FAIL",
+          "settle 3750 / pre-roll 375": "FAIL"
+        },
+        "reason": "every mismatched pre-roll FAILs: D discriminates settle history on this carrier",
+        "scope": "a control on the D diagnostic only; the boundary decision is unchanged (A0/A/B)",
+        "status": "PASS",
+        "targets": "leg D (diagnostic): a model pre-roll that does not equal the engine settle must FAIL the leaf's own comparator at that settle"
+      },
+      "runner": "model/effects/run_fx_model.py",
+      "runner_boundary_verdict": {
+        "reason": "A or B not byte-identical: the boundary is UNRESOLVED and no pre-roll is chosen by score",
+        "status": "NO_VERDICT"
+      },
+      "runner_preroll_blocks": 375,
+      "runner_preroll_source": "SETTLE_BLOCKS = 375 (module constant)",
+      "sequence": "seq-notes-coverage-v1",
+      "settle_sweep": {
+        "dry_equals_fixture_settle": [
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        "note": "convergence diagnostic: which settle lengths reproduce the 375-block fixture settle byte-for-byte",
+        "settle_blocks": [
+          2,
+          32,
+          120,
+          240,
+          3750
+        ],
+        "wet_equals_fixture_settle": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "source_reconciliation": {
+        "candidates": [
+          0,
+          375
+        ],
+        "check": "runner pre-roll in {0, fixture settle}",
+        "limitation": "the probe's rule can positively RESOLVE only the 0 boundary; a runner using the fixture settle can at best be NO_VERDICT under this method",
+        "reason": "pre-roll 375 is candidate 'fixture settle' (375 blocks)",
+        "runner_preroll_blocks": 375,
+        "status": "PASS"
+      },
+      "status": "NO_VERDICT"
+    },
+    {
+      "A0_repeatability": {
+        "all_buses_repeatable": true,
+        "non_repeatable_buses": [],
+        "per_bus": {
+          "dry_120": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "19de61fd8088b18f5a7d87552fee2ed6067bdf1b6ccd6bf1fbf5550e2dc81c41",
+              "19de61fd8088b18f5a7d87552fee2ed6067bdf1b6ccd6bf1fbf5550e2dc81c41"
+            ]
+          },
+          "dry_2": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "e954d9c65f6215654bd8a47a0b0570fb50eba62dd2b88cbabe9f78e7c85df166",
+              "e954d9c65f6215654bd8a47a0b0570fb50eba62dd2b88cbabe9f78e7c85df166"
+            ]
+          },
+          "dry_240": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "19de61fd8088b18f5a7d87552fee2ed6067bdf1b6ccd6bf1fbf5550e2dc81c41",
+              "19de61fd8088b18f5a7d87552fee2ed6067bdf1b6ccd6bf1fbf5550e2dc81c41"
+            ]
+          },
+          "dry_32": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "a33f65866de156e36e2643bcc3f60430af701c86f923ad331a78a795499dbd8f",
+              "a33f65866de156e36e2643bcc3f60430af701c86f923ad331a78a795499dbd8f"
+            ]
+          },
+          "dry_375": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "19de61fd8088b18f5a7d87552fee2ed6067bdf1b6ccd6bf1fbf5550e2dc81c41",
+              "19de61fd8088b18f5a7d87552fee2ed6067bdf1b6ccd6bf1fbf5550e2dc81c41"
+            ]
+          },
+          "dry_3750": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "19de61fd8088b18f5a7d87552fee2ed6067bdf1b6ccd6bf1fbf5550e2dc81c41",
+              "19de61fd8088b18f5a7d87552fee2ed6067bdf1b6ccd6bf1fbf5550e2dc81c41"
+            ]
+          },
+          "wet_120": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa",
+              "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa"
+            ]
+          },
+          "wet_2": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "fb8e25a34ef9eeda5c5344abcfb109282f5ec6e5f0d6e728da982fef44442bbe",
+              "fb8e25a34ef9eeda5c5344abcfb109282f5ec6e5f0d6e728da982fef44442bbe"
+            ]
+          },
+          "wet_240": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa",
+              "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa"
+            ]
+          },
+          "wet_32": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "1b6bbad5229d8286b7b6eb1e6fb0ea8fd88b21b279db2e4f9b1f4e19fee99b99",
+              "1b6bbad5229d8286b7b6eb1e6fb0ea8fd88b21b279db2e4f9b1f4e19fee99b99"
+            ]
+          },
+          "wet_375": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa",
+              "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa"
+            ]
+          },
+          "wet_3750": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa",
+              "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa"
+            ]
+          },
+          "wet_reloaded": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa",
+              "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa"
+            ]
+          },
+          "wet_reloaded_twice": {
+            "byte_identical": true,
+            "divergence": null,
+            "repeats": 2,
+            "sha256_all": [
+              "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa",
+              "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa"
+            ]
+          }
+        },
+        "repeats": 2,
+        "status": "MEASURED"
+      },
+      "A_early_settle_invariance": {
+        "attribution": "CONFOUNDED_SYNTH_SIDE",
+        "attribution_note": "the all-off dry bus (effects bypassed) ALSO differs at these settle lengths, so the wet difference is not attributable to the effect: part or all of it is synth-side evolution (voices/filters/envelopes still settling). A_early therefore cannot establish effect-state evolution either; it only withholds RESOLVED.",
+        "byte_identical": false,
+        "diff": {
+          "first_differing_block": 0,
+          "first_differing_frame": 0,
+          "frames": 273600,
+          "frames_differing": 1676,
+          "max_abs_diff": 0.011986239813268185,
+          "max_abs_diff_lsb_q10_21": 25136.966796875
+        },
+        "dry_diagnostic_byte_identical": false,
+        "dry_diagnostic_diff": {
+          "first_differing_block": 0,
+          "first_differing_frame": 0,
+          "frames": 273600,
+          "frames_differing": 1676,
+          "max_abs_diff": 0.008695246651768684,
+          "max_abs_diff_lsb_q10_21": 18235.25390625
+        },
+        "settle_blocks_compared": [
+          2,
+          375
+        ],
+        "sha256": [
+          "fb8e25a34ef9eeda5c5344abcfb109282f5ec6e5f0d6e728da982fef44442bbe",
+          "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa"
+        ],
+        "status": "MEASURED",
+        "why": "A compares 375 with 3750 settle blocks only. An engine state that evolves during the settle and has converged to a fixed point before block 375 passes A while the effect did NOT start the audio in its init() state. A_early compares the earliest settle every carrier accepts with 375; only if it is ALSO identical is 'no evolution during the settle' measured."
+      },
+      "A_settle_length_invariance": {
+        "byte_identical": true,
+        "diff": {
+          "first_differing_block": null,
+          "first_differing_frame": null,
+          "frames": 273600,
+          "frames_differing": 0,
+          "max_abs_diff": 0.0,
+          "max_abs_diff_lsb_q10_21": 0.0
+        },
+        "dry_diagnostic_byte_identical": true,
+        "dry_diagnostic_diff": {
+          "first_differing_block": null,
+          "first_differing_frame": null,
+          "frames": 273600,
+          "frames_differing": 0,
+          "max_abs_diff": 0.0,
+          "max_abs_diff_lsb_q10_21": 0.0
+        },
+        "settle_blocks_compared": [
+          375,
+          3750
+        ],
+        "sha256": [
+          "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa",
+          "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa"
+        ],
+        "status": "MEASURED"
+      },
+      "A_short_matches_committed_reference": false,
+      "A_short_vs_committed_reference_diff": {
+        "first_differing_block": 0,
+        "first_differing_frame": 2,
+        "frames": 273600,
+        "frames_differing": 180577,
+        "max_abs_diff": 0.0012564361095428467,
+        "max_abs_diff_lsb_q10_21": 2634.9375
+      },
+      "B_construction_invariance": {
+        "byte_identical": true,
+        "diff": {
+          "first_differing_block": null,
+          "first_differing_frame": null,
+          "frames": 273600,
+          "frames_differing": 0,
+          "max_abs_diff": 0.0,
+          "max_abs_diff_lsb_q10_21": 0.0
+        },
+        "instantiation": "native loadPatch vs savePatch + loadPatch into a fresh instance",
+        "reload_round_trip_fixed_point": true,
+        "saved_patch_sha256": "d19653106a65416ec81341b93f6fb9c6bf1dff4590084e6aa799af0f753bbeea",
+        "saved_twice_patch_sha256": "22638cf80abb67970eea34ac3ae0c39e1a0096ae57ce0a1ac31a554460b6dd86",
+        "sha256": [
+          "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa",
+          "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa"
+        ],
+        "source_patch_sha256": "44e6566573da5378623811be035a727d7f76f4684e8c9780564ec37fb8eff110",
+        "status": "MEASURED"
+      },
+      "C_model_boundary_vs_engine": {
+        "comparator_verdict_by_preroll": {
+          "0": "FAIL",
+          "375": "PASS"
+        },
+        "comparator_verdict_depends_on_preroll": true,
+        "deltas_vs_production": {
+          "0_minus_production": {
+            "L": {
+              "max_abs_diff_lsb": 14254.9921875,
+              "rms_diff_dbfs": 47.89354699943078,
+              "spectral_corr": -1.6518442724766658e-08
+            },
+            "R": {
+              "max_abs_diff_lsb": 14254.9921875,
+              "rms_diff_dbfs": 47.89354699943078,
+              "spectral_corr": -1.6518442724766658e-08
+            },
+            "mono": {
+              "max_abs_diff_lsb": 14254.9921875,
+              "rms_diff_dbfs": 47.89354699943078,
+              "spectral_corr": -1.6518442724766658e-08
+            }
+          }
+        },
+        "fixture_settle_blocks": 375,
+        "legs": {
+          "0": {
+            "commands": {
+              "comparator": [
+                "python3",
+                "tools/compare_fx_reference.py",
+                "--ref",
+                "reports/sxt-023/fixtures/fm_bass_1__seq-notes-coverage-v1-wet.f32.wav",
+                "--model",
+                "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/preroll-0/model__fm_bass_1__seq-notes-coverage-v1.f32.wav",
+                "--preset",
+                "fm_bass_1",
+                "--sidecar",
+                "reports/sxt-023/fixtures/fm_bass_1__seq-notes-coverage-v1.json",
+                "--json",
+                "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/preroll-0/compare.json"
+              ],
+              "model": [
+                "python3",
+                "tools/audit_effect_settle_boundaries.py",
+                "_leg",
+                "--runner",
+                "run_fx_model.py",
+                "--slug",
+                "fm_bass_1",
+                "--seq",
+                "seq-notes-coverage-v1",
+                "--pre",
+                "0",
+                "--fixtures-dir",
+                "reports/sxt-023/fixtures",
+                "--out-dir",
+                "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/preroll-0"
+              ]
+            },
+            "frames": 273600,
+            "metrics": {
+              "channels": {
+                "L": {
+                  "best_shift": 0,
+                  "frames": 273600,
+                  "max_abs_diff_lsb": 14262.7421875,
+                  "rms_diff_dbfs": -72.14969123163135,
+                  "spectral_corr": 0.9999999637381342
+                },
+                "R": {
+                  "best_shift": 0,
+                  "frames": 273600,
+                  "max_abs_diff_lsb": 14262.7421875,
+                  "rms_diff_dbfs": -72.14969123163135,
+                  "spectral_corr": 0.9999999637381342
+                },
+                "mono": {
+                  "best_shift": 0,
+                  "frames": 273600,
+                  "max_abs_diff_lsb": 14262.7421875,
+                  "rms_diff_dbfs": -72.14969123163135,
+                  "spectral_corr": 0.9999999637381342
+                }
+              },
+              "proposed_budget_results": {
+                "max_abs_diff_lsb": false,
+                "rms_diff_dbfs": true,
+                "spectral_corr": true
+              },
+              "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+              "tail_gate_ok": true,
+              "tail_rms_rel_db": -92.40078002709436,
+              "verdict": "FAIL against proposed budgets (budget: max_abs_diff_lsb)",
+              "verdict_class": "FAIL"
+            },
+            "model_wav_sha256": "7eccee0acd9a12ddee0bf79181bfa4ea3efc60612f388281fe8548aab202250c",
+            "role": "zero",
+            "silent_preroll_blocks": 0
+          },
+          "375": {
+            "commands": {
+              "comparator": [
+                "python3",
+                "tools/compare_fx_reference.py",
+                "--ref",
+                "reports/sxt-023/fixtures/fm_bass_1__seq-notes-coverage-v1-wet.f32.wav",
+                "--model",
+                "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/preroll-375/model__fm_bass_1__seq-notes-coverage-v1.f32.wav",
+                "--preset",
+                "fm_bass_1",
+                "--sidecar",
+                "reports/sxt-023/fixtures/fm_bass_1__seq-notes-coverage-v1.json",
+                "--json",
+                "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/preroll-375/compare.json"
+              ],
+              "model": [
+                "python3",
+                "tools/audit_effect_settle_boundaries.py",
+                "_leg",
+                "--runner",
+                "run_fx_model.py",
+                "--slug",
+                "fm_bass_1",
+                "--seq",
+                "seq-notes-coverage-v1",
+                "--pre",
+                "375",
+                "--fixtures-dir",
+                "reports/sxt-023/fixtures",
+                "--out-dir",
+                "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/preroll-375"
+              ]
+            },
+            "frames": 273600,
+            "metrics": {
+              "channels": {
+                "L": {
+                  "best_shift": 0,
+                  "frames": 273600,
+                  "max_abs_diff_lsb": 7.75,
+                  "rms_diff_dbfs": -120.04323823106213,
+                  "spectral_corr": 0.9999999802565769
+                },
+                "R": {
+                  "best_shift": 0,
+                  "frames": 273600,
+                  "max_abs_diff_lsb": 7.75,
+                  "rms_diff_dbfs": -120.04323823106213,
+                  "spectral_corr": 0.9999999802565769
+                },
+                "mono": {
+                  "best_shift": 0,
+                  "frames": 273600,
+                  "max_abs_diff_lsb": 7.75,
+                  "rms_diff_dbfs": -120.04323823106213,
+                  "spectral_corr": 0.9999999802565769
+                }
+              },
+              "proposed_budget_results": {
+                "max_abs_diff_lsb": true,
+                "rms_diff_dbfs": true,
+                "spectral_corr": true
+              },
+              "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+              "tail_gate_ok": true,
+              "tail_rms_rel_db": -92.40078002709436,
+              "verdict": "PASS (PENDING-FREEZE: budgets and the wet-path tail-region gate are proposals, not frozen policy)",
+              "verdict_class": "PASS"
+            },
+            "model_wav_sha256": "5999d9e75a19eff53ed644387d3ebc8049f52ce6ee78429fd5ae8b53307e40ee",
+            "role": "production",
+            "silent_preroll_blocks": 375
+          }
+        },
+        "model_output_identity_groups": [
+          [
+            0
+          ],
+          [
+            375
+          ]
+        ],
+        "model_output_preroll_sensitive": true,
+        "note": "recorded, not tuned: no pre-roll is selected by these numbers",
+        "production_preroll_blocks": 375,
+        "reference": {
+          "buffer_sha256": "05ef64aff22f1798224f77d423deba157d1c54aa21bca5dac7515195fdfb5ca2",
+          "sidecar_declared_buffer_sha256": "05ef64aff22f1798224f77d423deba157d1c54aa21bca5dac7515195fdfb5ca2",
+          "wav": "reports/sxt-023/fixtures/fm_bass_1__seq-notes-coverage-v1-wet.f32.wav",
+          "wav_sha256": "189f127ba65d71059f0d413aad1cb2218737885d4338bc82856f0fd5dd6d1cd0"
+        },
+        "status": "MEASURED"
+      },
+      "D_settle_tracking": {
+        "by_settle": {
+          "375": {
+            "comparator_verdict_by_preroll": {
+              "0": "FAIL",
+              "375": "PASS"
+            },
+            "engine_settle_blocks": 375,
+            "engine_wet_sha256": "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa",
+            "legs": {
+              "0": {
+                "commands": {
+                  "comparator": [
+                    "python3",
+                    "tools/compare_fx_reference.py",
+                    "--ref",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-375/fixtures/fm_bass_1__seq-notes-coverage-v1-wet.f32.wav",
+                    "--model",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-375/preroll-0/model__fm_bass_1__seq-notes-coverage-v1.f32.wav",
+                    "--preset",
+                    "fm_bass_1",
+                    "--sidecar",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-375/fixtures/fm_bass_1__seq-notes-coverage-v1.json",
+                    "--json",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-375/preroll-0/compare.json"
+                  ],
+                  "model": [
+                    "python3",
+                    "tools/audit_effect_settle_boundaries.py",
+                    "_leg",
+                    "--runner",
+                    "run_fx_model.py",
+                    "--slug",
+                    "fm_bass_1",
+                    "--seq",
+                    "seq-notes-coverage-v1",
+                    "--pre",
+                    "0",
+                    "--fixtures-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-375/fixtures",
+                    "--out-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-375/preroll-0"
+                  ]
+                },
+                "frames": 273600,
+                "metrics": {
+                  "channels": {
+                    "L": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 14262.7421875,
+                      "rms_diff_dbfs": -72.14976316079006,
+                      "spectral_corr": 0.9999999635804447
+                    },
+                    "R": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 14262.7421875,
+                      "rms_diff_dbfs": -72.14976316079006,
+                      "spectral_corr": 0.9999999635804447
+                    },
+                    "mono": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 14262.7421875,
+                      "rms_diff_dbfs": -72.14976316079006,
+                      "spectral_corr": 0.9999999635804447
+                    }
+                  },
+                  "proposed_budget_results": {
+                    "max_abs_diff_lsb": false,
+                    "rms_diff_dbfs": true,
+                    "spectral_corr": true
+                  },
+                  "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+                  "tail_gate_ok": true,
+                  "tail_rms_rel_db": -92.31098753831317,
+                  "verdict": "FAIL against proposed budgets (budget: max_abs_diff_lsb)",
+                  "verdict_class": "FAIL"
+                },
+                "model_wav_sha256": "8d4d1f5dc28be580fee427cd31ed93bdcb5cd59ab2f940bf5351639ab90761cc",
+                "role": "zero",
+                "silent_preroll_blocks": 0
+              },
+              "375": {
+                "commands": {
+                  "comparator": [
+                    "python3",
+                    "tools/compare_fx_reference.py",
+                    "--ref",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-375/fixtures/fm_bass_1__seq-notes-coverage-v1-wet.f32.wav",
+                    "--model",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-375/preroll-375/model__fm_bass_1__seq-notes-coverage-v1.f32.wav",
+                    "--preset",
+                    "fm_bass_1",
+                    "--sidecar",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-375/fixtures/fm_bass_1__seq-notes-coverage-v1.json",
+                    "--json",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-375/preroll-375/compare.json"
+                  ],
+                  "model": [
+                    "python3",
+                    "tools/audit_effect_settle_boundaries.py",
+                    "_leg",
+                    "--runner",
+                    "run_fx_model.py",
+                    "--slug",
+                    "fm_bass_1",
+                    "--seq",
+                    "seq-notes-coverage-v1",
+                    "--pre",
+                    "375",
+                    "--fixtures-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-375/fixtures",
+                    "--out-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-375/preroll-375"
+                  ]
+                },
+                "frames": 273600,
+                "metrics": {
+                  "channels": {
+                    "L": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 8.0,
+                      "rms_diff_dbfs": -120.04341932170705,
+                      "spectral_corr": 0.9999999798099705
+                    },
+                    "R": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 8.0,
+                      "rms_diff_dbfs": -120.04341932170705,
+                      "spectral_corr": 0.9999999798099705
+                    },
+                    "mono": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 8.0,
+                      "rms_diff_dbfs": -120.04341932170705,
+                      "spectral_corr": 0.9999999798099705
+                    }
+                  },
+                  "proposed_budget_results": {
+                    "max_abs_diff_lsb": true,
+                    "rms_diff_dbfs": true,
+                    "spectral_corr": true
+                  },
+                  "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+                  "tail_gate_ok": true,
+                  "tail_rms_rel_db": -92.31098753831317,
+                  "verdict": "PASS (PENDING-FREEZE: budgets and the wet-path tail-region gate are proposals, not frozen policy)",
+                  "verdict_class": "PASS"
+                },
+                "model_wav_sha256": "20554bf48553487e3cd76793ac3ce80ae9ee7385aeba1aa0afb75027375068f1",
+                "role": "pre-roll = engine settle",
+                "silent_preroll_blocks": 375
+              }
+            }
+          },
+          "3750": {
+            "comparator_verdict_by_preroll": {
+              "0": "FAIL",
+              "375": "PASS",
+              "3750": "PASS"
+            },
+            "engine_settle_blocks": 3750,
+            "engine_wet_sha256": "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa",
+            "legs": {
+              "0": {
+                "commands": {
+                  "comparator": [
+                    "python3",
+                    "tools/compare_fx_reference.py",
+                    "--ref",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-3750/fixtures/fm_bass_1__seq-notes-coverage-v1-wet.f32.wav",
+                    "--model",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-3750/preroll-0/model__fm_bass_1__seq-notes-coverage-v1.f32.wav",
+                    "--preset",
+                    "fm_bass_1",
+                    "--sidecar",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-3750/fixtures/fm_bass_1__seq-notes-coverage-v1.json",
+                    "--json",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-3750/preroll-0/compare.json"
+                  ],
+                  "model": [
+                    "python3",
+                    "tools/audit_effect_settle_boundaries.py",
+                    "_leg",
+                    "--runner",
+                    "run_fx_model.py",
+                    "--slug",
+                    "fm_bass_1",
+                    "--seq",
+                    "seq-notes-coverage-v1",
+                    "--pre",
+                    "0",
+                    "--fixtures-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-3750/fixtures",
+                    "--out-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-3750/preroll-0"
+                  ]
+                },
+                "frames": 273600,
+                "metrics": {
+                  "channels": {
+                    "L": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 14262.7421875,
+                      "rms_diff_dbfs": -72.14976316079006,
+                      "spectral_corr": 0.9999999635804447
+                    },
+                    "R": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 14262.7421875,
+                      "rms_diff_dbfs": -72.14976316079006,
+                      "spectral_corr": 0.9999999635804447
+                    },
+                    "mono": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 14262.7421875,
+                      "rms_diff_dbfs": -72.14976316079006,
+                      "spectral_corr": 0.9999999635804447
+                    }
+                  },
+                  "proposed_budget_results": {
+                    "max_abs_diff_lsb": false,
+                    "rms_diff_dbfs": true,
+                    "spectral_corr": true
+                  },
+                  "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+                  "tail_gate_ok": true,
+                  "tail_rms_rel_db": -92.31098753831317,
+                  "verdict": "FAIL against proposed budgets (budget: max_abs_diff_lsb)",
+                  "verdict_class": "FAIL"
+                },
+                "model_wav_sha256": "8d4d1f5dc28be580fee427cd31ed93bdcb5cd59ab2f940bf5351639ab90761cc",
+                "role": "zero",
+                "silent_preroll_blocks": 0
+              },
+              "375": {
+                "commands": {
+                  "comparator": [
+                    "python3",
+                    "tools/compare_fx_reference.py",
+                    "--ref",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-3750/fixtures/fm_bass_1__seq-notes-coverage-v1-wet.f32.wav",
+                    "--model",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-3750/preroll-375/model__fm_bass_1__seq-notes-coverage-v1.f32.wav",
+                    "--preset",
+                    "fm_bass_1",
+                    "--sidecar",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-3750/fixtures/fm_bass_1__seq-notes-coverage-v1.json",
+                    "--json",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-3750/preroll-375/compare.json"
+                  ],
+                  "model": [
+                    "python3",
+                    "tools/audit_effect_settle_boundaries.py",
+                    "_leg",
+                    "--runner",
+                    "run_fx_model.py",
+                    "--slug",
+                    "fm_bass_1",
+                    "--seq",
+                    "seq-notes-coverage-v1",
+                    "--pre",
+                    "375",
+                    "--fixtures-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-3750/fixtures",
+                    "--out-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-3750/preroll-375"
+                  ]
+                },
+                "frames": 273600,
+                "metrics": {
+                  "channels": {
+                    "L": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 8.0,
+                      "rms_diff_dbfs": -120.04341932170705,
+                      "spectral_corr": 0.9999999798099705
+                    },
+                    "R": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 8.0,
+                      "rms_diff_dbfs": -120.04341932170705,
+                      "spectral_corr": 0.9999999798099705
+                    },
+                    "mono": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 8.0,
+                      "rms_diff_dbfs": -120.04341932170705,
+                      "spectral_corr": 0.9999999798099705
+                    }
+                  },
+                  "proposed_budget_results": {
+                    "max_abs_diff_lsb": true,
+                    "rms_diff_dbfs": true,
+                    "spectral_corr": true
+                  },
+                  "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+                  "tail_gate_ok": true,
+                  "tail_rms_rel_db": -92.31098753831317,
+                  "verdict": "PASS (PENDING-FREEZE: budgets and the wet-path tail-region gate are proposals, not frozen policy)",
+                  "verdict_class": "PASS"
+                },
+                "model_wav_sha256": "20554bf48553487e3cd76793ac3ce80ae9ee7385aeba1aa0afb75027375068f1",
+                "role": "production",
+                "silent_preroll_blocks": 375
+              },
+              "3750": {
+                "commands": {
+                  "comparator": [
+                    "python3",
+                    "tools/compare_fx_reference.py",
+                    "--ref",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-3750/fixtures/fm_bass_1__seq-notes-coverage-v1-wet.f32.wav",
+                    "--model",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-3750/preroll-3750/model__fm_bass_1__seq-notes-coverage-v1.f32.wav",
+                    "--preset",
+                    "fm_bass_1",
+                    "--sidecar",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-3750/fixtures/fm_bass_1__seq-notes-coverage-v1.json",
+                    "--json",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-3750/preroll-3750/compare.json"
+                  ],
+                  "model": [
+                    "python3",
+                    "tools/audit_effect_settle_boundaries.py",
+                    "_leg",
+                    "--runner",
+                    "run_fx_model.py",
+                    "--slug",
+                    "fm_bass_1",
+                    "--seq",
+                    "seq-notes-coverage-v1",
+                    "--pre",
+                    "3750",
+                    "--fixtures-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-3750/fixtures",
+                    "--out-dir",
+                    "/home/ubuntu/.cache/issue-908-scratch/replay-work/fx/fm_bass_1__seq-notes-coverage-v1/D-settle-3750/preroll-3750"
+                  ]
+                },
+                "frames": 273600,
+                "metrics": {
+                  "channels": {
+                    "L": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 8.0,
+                      "rms_diff_dbfs": -120.04341932170705,
+                      "spectral_corr": 0.9999999798099705
+                    },
+                    "R": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 8.0,
+                      "rms_diff_dbfs": -120.04341932170705,
+                      "spectral_corr": 0.9999999798099705
+                    },
+                    "mono": {
+                      "best_shift": 0,
+                      "frames": 273600,
+                      "max_abs_diff_lsb": 8.0,
+                      "rms_diff_dbfs": -120.04341932170705,
+                      "spectral_corr": 0.9999999798099705
+                    }
+                  },
+                  "proposed_budget_results": {
+                    "max_abs_diff_lsb": true,
+                    "rms_diff_dbfs": true,
+                    "spectral_corr": true
+                  },
+                  "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+                  "tail_gate_ok": true,
+                  "tail_rms_rel_db": -92.31098753831317,
+                  "verdict": "PASS (PENDING-FREEZE: budgets and the wet-path tail-region gate are proposals, not frozen policy)",
+                  "verdict_class": "PASS"
+                },
+                "model_wav_sha256": "20554bf48553487e3cd76793ac3ce80ae9ee7385aeba1aa0afb75027375068f1",
+                "role": "pre-roll = engine settle",
+                "silent_preroll_blocks": 3750
+              }
+            }
+          }
+        },
+        "note": "DIAGNOSTIC ONLY. Not an input to the boundary decision, which stays the A0/A/A_early/B rule: a pre-roll is never chosen from these numbers. D asks whether the model, pre-rolled N blocks, tracks the engine rendered with an N-block settle, for N = 375 and 3750, each graded by the leaf's own comparator against LIVE buses of this host's engine (input bus re-rendered at the same N).",
+        "status": "MEASURED",
+        "summary": {
+          "preroll_equals_settle_verdicts": [
+            "PASS",
+            "PASS"
+          ],
+          "preroll_zero_verdicts": [
+            "FAIL",
+            "FAIL"
+          ],
+          "production_preroll_verdicts": [
+            "PASS",
+            "PASS"
+          ],
+          "reading": "verdict pairs are [engine settle 375, engine settle 3750]; recorded, not used to choose a pre-roll"
+        }
+      },
+      "E_effect_input_observation": {
+        "bundle_path": "../../../../../.cache/issue-908-scratch/replay-bundles/fx/fm_bass_1__seq-notes-coverage-v1.json",
+        "bundle_sha256": "4fe70178369e73e95e150eaca8d3ec0dcd3b7ce7951adbd8dca249ead6d55aba",
+        "carrier": "fm_bass_1",
+        "coverage": "E (instances ['0']; settle lengths [0, 2, 375])",
+        "inference": {
+          "declared_preroll_blocks": null,
+          "per_instance": {
+            "0": {
+              "declared_preroll_blocks": null,
+              "reason": "INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)",
+              "status": "NO_VERDICT"
+            }
+          },
+          "status": "NO_VERDICT"
+        },
+        "inference_rule": "audit_effect_settle_boundaries.py (Leg E rule, before C is graded)",
+        "neutrality": {
+          "build": {
+            "engine_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+            "engine_version_string": "1.4.sxt372-effect-tap.c336bfe",
+            "patch_sha256": "7ebe0f251cb73e93c4ef6a9de7317e47d1225527d0933962f9d541ff1cfc2ec6",
+            "submodules_sha256": "61823b187e8751bc043541753f7eb35ea0977e16e20c8eda57dff1d94782a553",
+            "surgepy_sha256": "ef1bdfce4c00c534f58edb61cf317111f353bd0e33ba1244ded0d58138a0c392",
+            "tap_commit": "c336bfe8a8054f0648ecacfca72c03cce895da52"
+          },
+          "capture": {
+            "carrier": "fm_bass_1",
+            "sequence": "seq-notes-coverage-v1",
+            "sidecar_sha256": "a563a94fb7606d0f315cc0c645925a95678dac1d2c7fb5df1163d2c162561c4b"
+          },
+          "environment": {
+            "hostname": "loom-crew-1",
+            "machine": "x86_64",
+            "numpy": "1.26.4",
+            "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+            "python": "3.11.16"
+          },
+          "sha256": "fb500678146c9a487e39d26e06ae32654465eb54b4249c88a9dc372111962cfa",
+          "status": "PASS"
+        },
+        "repeatability_source": "A0 of this audit run (wet-bus repeatability on the tap-capable oracle, host {'platform': 'Linux-7.0.0-1018-aws-x86_64-with-glibc2.39', 'machine': 'x86_64', 'hostname': 'loom-crew-1'}); not a repeatability measurement of the tap capture itself",
+        "sequence": "seq-notes-coverage-v1",
+        "status": "NO_VERDICT",
+        "validated_observations": 3
+      },
+      "ab_source": "live, this run",
+      "baseline": {
+        "committed_metrics": {
+          "channels": {
+            "L": {
+              "best_shift": 0,
+              "frames": 273600,
+              "max_abs_diff_lsb": 7.75,
+              "rms_diff_dbfs": -120.04323823106213,
+              "spectral_corr": 0.9999999802565774
+            },
+            "R": {
+              "best_shift": 0,
+              "frames": 273600,
+              "max_abs_diff_lsb": 7.75,
+              "rms_diff_dbfs": -120.04323823106213,
+              "spectral_corr": 0.9999999802565774
+            },
+            "mono": {
+              "best_shift": 0,
+              "frames": 273600,
+              "max_abs_diff_lsb": 7.75,
+              "rms_diff_dbfs": -120.04323823106213,
+              "spectral_corr": 0.9999999802565774
+            }
+          },
+          "proposed_budget_results": {
+            "L:max_abs_diff_lsb": true,
+            "L:rms_diff_dbfs": true,
+            "L:spectral_corr": true,
+            "R:max_abs_diff_lsb": true,
+            "R:rms_diff_dbfs": true,
+            "R:spectral_corr": true,
+            "max_abs_diff_lsb": true,
+            "rms_diff_dbfs": true,
+            "spectral_corr": true
+          },
+          "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+          "tail_gate_ok": true,
+          "tail_rms_rel_db": -92.40078002709436,
+          "verdict": "PASS (PENDING-FREEZE: budgets and the wet-path tail-region gate are proposals, not frozen policy)",
+          "verdict_class": "PASS"
+        },
+        "committed_spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+        "committed_verdict_class": "PASS",
+        "definition_matches_current": true,
+        "deltas_vs_committed": {
+          "0_minus_committed": {
+            "L": {
+              "max_abs_diff_lsb": 14254.9921875,
+              "rms_diff_dbfs": 47.89354699943078,
+              "spectral_corr": -1.651844327987817e-08
+            },
+            "R": {
+              "max_abs_diff_lsb": 14254.9921875,
+              "rms_diff_dbfs": 47.89354699943078,
+              "spectral_corr": -1.651844327987817e-08
+            },
+            "mono": {
+              "max_abs_diff_lsb": 14254.9921875,
+              "rms_diff_dbfs": 47.89354699943078,
+              "spectral_corr": -1.651844327987817e-08
+            }
+          },
+          "375_minus_committed": {
+            "L": {
+              "max_abs_diff_lsb": 0.0,
+              "rms_diff_dbfs": 0.0,
+              "spectral_corr": -5.551115123125783e-16
+            },
+            "R": {
+              "max_abs_diff_lsb": 0.0,
+              "rms_diff_dbfs": 0.0,
+              "spectral_corr": -5.551115123125783e-16
+            },
+            "mono": {
+              "max_abs_diff_lsb": 0.0,
+              "rms_diff_dbfs": 0.0,
+              "spectral_corr": -5.551115123125783e-16
+            }
+          }
+        },
+        "metric_tolerance": {
+          "relative": 1e-09,
+          "why": "comparator metrics are float64 reductions (FFT, RMS) that agree across numpy builds/platforms to rounding only; the model render itself is compared bit-exactly by sha256"
+        },
+        "model_wav": "reports/sxt-023/artifacts/model__fm_bass_1__seq-notes-coverage-v1.f32.wav",
+        "model_wav_sha256": "5999d9e75a19eff53ed644387d3ebc8049f52ce6ee78429fd5ae8b53307e40ee",
+        "production_leg_metrics_bit_identical_to_committed": false,
+        "production_leg_metrics_max_rel_deviation": 5.551115123125783e-16,
+        "production_leg_metrics_within_tolerance": true,
+        "production_leg_reproduces_committed_model": true,
+        "record": "reports/sxt-023/artifacts/audio-fm_bass_1.json",
+        "record_sha256": "8c773cf6fd132391cf278d0f732539fa1b5db2c18cb592770c3f9ec35d2eaac5",
+        "status": "PASS",
+        "verdict_class_reproduced": true
+      },
+      "boundary": {
+        "declared_preroll_blocks": null,
+        "probe_rule_v1": {
+          "declared_preroll_blocks": 0,
+          "note": "the #136 probe's rule (A and B only), recorded so a changed reading is visible, never silently relabeled",
+          "runner_verdict_under_v1": "FAIL",
+          "status": "RESOLVED"
+        },
+        "rule": "RESOLVED (declared 0) only if A (375 vs 3750), A_early (2 vs 375) and B are all measured byte-identical and A0 did not fail; otherwise no pre-roll is declared",
+        "status": "UNRESOLVED"
+      },
+      "carrier": "fm_bass_1",
+      "chain": "ains: eq(0)",
+      "committed_numbers_dependence": "SENSITIVE",
+      "coverage": "A,B,C, E (+D diagnostic)",
+      "escalation": null,
+      "fixture": {
+        "block_size": 32,
+        "engine": {
+          "block_size_samples": 32,
+          "engine_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+          "engine_version_string": "1.4.HEAD.58914e59c",
+          "sample_rate": 48000,
+          "surgepy_module": "surgepy.cpython-311-darwin.so",
+          "tempo_bpm": 120
+        },
+        "render_tool": {
+          "pinned_inputs_clean": true,
+          "repo_commit": "44c88b12251c54f8dce9f3b6a89bb8b946f81ca3",
+          "script_sha256": "b9b8f2b6ba418ef4e7e55e67fc3864b4ba3b80aa9a51b72a8b51f886b185cdfe"
+        },
+        "sample_rate": 48000,
+        "sequence": {
+          "id": "seq-notes-coverage-v1",
+          "sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016"
+        },
+        "sequence_file_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+        "settle_blocks": 375,
+        "settle_s": 0.25,
+        "sidecar": "reports/sxt-023/fixtures/fm_bass_1__seq-notes-coverage-v1.json",
+        "sidecar_sha256": "a563a94fb7606d0f315cc0c645925a95678dac1d2c7fb5df1163d2c162561c4b"
+      },
+      "leaf": "SXT-023 (fx:EQ)",
+      "leg_e_runner_verdict": {
+        "reason": "leg E is NO_VERDICT: no boundary to check the runner against",
+        "status": "NO_VERDICT"
+      },
+      "nc_c_control": {
+        "reason": "the wrong boundary is not yet known (boundary UNRESOLVED; leg E NO_VERDICT); each candidate's comparator verdict is already recorded under C so the control is designated, not re-run, once a boundary resolves",
+        "status": "NOT_RUN"
+      },
+      "nc_d_control": {
+        "mismatched_verdicts": {
+          "settle 375 / pre-roll 0": "FAIL",
+          "settle 3750 / pre-roll 0": "FAIL",
+          "settle 3750 / pre-roll 375": "PASS"
+        },
+        "reason": "a mismatched pre-roll does not FAIL: D cannot discriminate settle history on this carrier",
+        "scope": "a control on the D diagnostic only; the boundary decision is unchanged (A0/A/B)",
+        "status": "FAIL",
+        "targets": "leg D (diagnostic): a model pre-roll that does not equal the engine settle must FAIL the leaf's own comparator at that settle"
+      },
+      "probe_rule_v1_reading_changed": {
+        "committed_verdict": "PASS",
+        "reason": "the probe's rule would read this row FAIL; this audit's stricter rule (A_early, A0) withholds that reading (A_early attribution: CONFOUNDED_SYNTH_SIDE). Both readings and both numbers are retained; nothing is relabeled and no pre-roll is chosen by score.",
+        "route": "#12 (SXT-017)",
+        "under_probe_rule_v1": "FAIL",
+        "under_this_audit": "NO_VERDICT",
+        "verdict_at_v1_declared_preroll": "FAIL"
+      },
+      "runner": "model/effects/run_fx_model.py",
+      "runner_boundary_verdict": {
+        "reason": "A_early DIFFERS (settle 2 vs 375) while A (375 vs 3750) is identical: the bus evolves during the first settle blocks and converges before block 375, so A's identity does not establish an init-state start; the boundary is UNRESOLVED and no pre-roll is chosen by score. the all-off dry bus (effects bypassed) ALSO differs at these settle lengths, so the wet difference is not attributable to the effect: part or all of it is synth-side evolution (voices/filters/envelopes still settling). A_early therefore cannot establish effect-state evolution either; it only withholds RESOLVED.",
+        "status": "NO_VERDICT"
+      },
+      "runner_preroll_blocks": 375,
+      "runner_preroll_source": "SETTLE_BLOCKS = 375 (module constant)",
+      "sequence": "seq-notes-coverage-v1",
+      "settle_sweep": {
+        "dry_equals_fixture_settle": [
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        "note": "convergence diagnostic: which settle lengths reproduce the 375-block fixture settle byte-for-byte",
+        "settle_blocks": [
+          2,
+          32,
+          120,
+          240,
+          3750
+        ],
+        "wet_equals_fixture_settle": [
+          false,
+          false,
+          true,
+          true,
+          true
+        ]
+      },
+      "source_reconciliation": {
+        "candidates": [
+          0,
+          375
+        ],
+        "check": "runner pre-roll in {0, fixture settle}",
+        "limitation": "the probe's rule can positively RESOLVE only the 0 boundary; a runner using the fixture settle can at best be NO_VERDICT under this method",
+        "reason": "pre-roll 375 is candidate 'fixture settle' (375 blocks)",
+        "runner_preroll_blocks": 375,
+        "status": "PASS"
+      },
+      "status": "NO_VERDICT"
+    }
+  ],
+  "runner": "model/effects/run_fx_model.py",
+  "runner_git_blob_sha1": "113095bdcacf5cd8ec65980c5ec951885e1c81a1",
+  "schema_version": 2
+}
