@@ -1,0 +1,2 @@
+[repo-script-submit] group rs-20261229T085432Z-88824928 finished: s00=done
+[repo-script-submit] rs-20261229T085432Z-88824928-s00: state=done ok=True retries=0 wall=790s type=m6i.4xlarge new=reports/sxt-012/diagnostics/novuo/batch-shard-log.json,reports/sxt-012/diagnostics/novuo/original-wet,reports/sxt-012/diagnostics/novuo/shards
