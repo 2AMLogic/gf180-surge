@@ -2021,6 +2021,75 @@ def test_summary_comparison_refuses_missing_decision_status(tmp_path, source, de
     assert not out.exists()
 
 
+def _ab_key(source, leg):
+    compare, _, _ = _summary_inputs(source)
+    return compare.AB_KEYS["focused" if source == "original" else "cli"][leg]
+
+
+_LEG_E = ("E_effect_input_observation", "inference", "per_instance")
+_LEG_C = ("C_model_boundary_vs_engine",)
+# (path to the record, field) of every audit value an agreement count reads;
+# "A"/"A0" stand for the leg's key, which the two audit writers spell apart
+_COUNTED_AUDIT_FIELDS = [
+    (_LEG_E + ("0",), "status"), (_LEG_E + ("0",), "reason"),
+    (_LEG_E[:2], "per_instance"),
+    (_LEG_C, "comparator_verdict_by_preroll"),
+    (_LEG_C + ("comparator_verdict_by_preroll",), "0"),
+    (_LEG_C + ("comparator_verdict_by_preroll",), "375"),
+    (_LEG_C, "model_output_preroll_sensitive"),
+    ((), "escalation"),
+    (("A",), "status"), (("A",), "byte_identical"),
+    (("A0",), "all_buses_repeatable"),
+    (("baseline",), "status"), (("baseline",), "committed_verdict_class"),
+]
+
+
+@pytest.mark.parametrize("sides", [("original",), ("recapture",),
+                                   ("original", "recapture")])
+@pytest.mark.parametrize(("path", "field"), _COUNTED_AUDIT_FIELDS)
+def test_summary_comparison_refuses_missing_audit_result(tmp_path, sides,
+                                                         path, field):
+    args = []
+    for source in sides:
+        compare, option, audit = _summary_inputs(source)
+        record = next(r for r in audit["rows"] if r["carrier"] == "dexie")
+        for key in path:
+            record = record[_ab_key(source, key) if key in ("A", "A0") else key]
+        del record[field]
+        modified = tmp_path / f"{source}.json"
+        modified.write_text(json.dumps(audit))
+        args += [option, *(_summary_replay_paths(compare, modified)
+                           if source == "recapture" else [str(modified)])]
+    out = tmp_path / "comparison.json"
+    with pytest.raises(SystemExit, match=rf"{sides[0]} .*dexie.*{field}"):
+        compare.main([*args, "--out", str(out)])
+    assert not out.exists()
+
+
+@pytest.mark.parametrize("source", ["original", "recapture"])
+@pytest.mark.parametrize(("path", "field"), [
+    ((), "bundle_sha256"), (("capture",), "sidecar_sha256"),
+    (("neutrality", "diagnostics"), "fixture_schedule"),
+    (("instances", "0"), "effect_type"),
+    (("instances", "0", "window_digests"), "2"),
+])
+def test_summary_comparison_refuses_missing_capture_field(tmp_path, source,
+                                                          path, field):
+    compare, _, _ = _summary_inputs(source)
+    group = "fixture-v3" if source == "original" else "fixture-v3-recapture"
+    capture = committed(f"reports/SXT-372/artifacts/{group}/capture-run.json")
+    record = next(r for r in capture["rows"] if r["carrier"] == "dexie")
+    for key in path:
+        record = record[key]
+    del record[field]
+    modified = tmp_path / "capture.json"
+    modified.write_text(json.dumps(capture))
+    out = tmp_path / "comparison.json"
+    with pytest.raises(SystemExit, match=rf"{source}.*dexie.*{field}"):
+        compare.main([f"--{source}-capture", str(modified), "--out", str(out)])
+    assert not out.exists()
+
+
 @pytest.mark.parametrize("source", ["original", "recapture"])
 @pytest.mark.parametrize(("settle", "phase", "field", "value"), [
     ("2", "settle", "input_sha256", "missing"),

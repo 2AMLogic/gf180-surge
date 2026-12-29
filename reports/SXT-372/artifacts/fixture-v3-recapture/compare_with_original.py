@@ -19,7 +19,10 @@ bundles are in the artifact store:
 
 It compares committed summaries only: it re-derives nothing from raw bundles
 and grades nothing. Coverage (rows, instances and observations compared) is
-reported separately from agreement. Keys named ``status``/``verdict`` are
+reported separately from agreement. A field that an agreement count reads must
+be recorded on each side: a missing or malformed one stops the comparison,
+naming the side, row and field, because two absent values compare equal.
+Keys named ``status``/``verdict`` are
 never written here; agreement is stated as ``same``/``equal`` booleans so the
 record cannot be mistaken for a graded result.
 
@@ -52,12 +55,25 @@ STATUSES = ("boundary", "runner_boundary_verdict", "leg_e_runner_verdict",
             "nc_c_control")
 WINDOW_PHASES = ("settle", "audio", "tail")
 WINDOW_DIGESTS = ("input_sha256", "output_sha256")
+SETTLES = ("0", "2", "375")
+# the candidate pre-rolls leg C gives a comparator verdict for
+PREROLLS = ("0", "375")
+INSTANCE_IDENTITY = {"slot": int, "scene": str, "chain_position": int,
+                     "effect_type": str, "channels": int}
 
 
 def require_sha256(digest, field):
     if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
         raise SystemExit(f"{field}: expected a SHA-256 digest")
     return digest
+
+
+def require(record, field, kind, context):
+    """``record[field]`` as a recorded, non-blank value of type ``kind``."""
+    value = record.get(field) if isinstance(record, dict) else None
+    if type(value) is not kind or (kind in (str, dict) and not value):
+        raise SystemExit(f"{context}.{field}: expected a recorded {kind.__name__}")
+    return value
 
 
 def leaf_file(runner):
@@ -117,8 +133,14 @@ def capture_rows(doc):
 def window_observations(row, context):
     """Index observations only after checking all three windows' digests."""
     out = {}
-    for slot, inst in row["instances"].items():
-        for settle, digests in inst["window_digests"].items():
+    instances = require(row, "instances", dict, context)
+    for slot, inst in instances.items():
+        for field, kind in INSTANCE_IDENTITY.items():
+            require(inst, field, kind, f"{context} slot {slot}")
+        windows = require(inst, "window_digests", dict, f"{context} slot {slot}")
+        for settle in SETTLES:
+            require(windows, settle, dict, f"{context} slot {slot} window_digests")
+        for settle, digests in windows.items():
             for phase in WINDOW_PHASES:
                 where = f"{context} slot {slot} settle {settle} {phase} window"
                 window = digests.get(phase) if isinstance(digests, dict) else None
@@ -136,37 +158,58 @@ def window_observations(row, context):
     return out
 
 
-def instance_reasons(audit_row):
-    per = (audit_row.get("E_effect_input_observation") or {}).get(
-        "inference") or {}
-    per = per.get("per_instance") or {}
-    return {str(s): {"state": v.get("status"), "reason": v.get("reason")}
-            for s, v in per.items()}
+def instance_reasons(audit_row, context):
+    record = audit_row
+    for field in ("E_effect_input_observation", "inference", "per_instance"):
+        record = require(record, field, dict, context)
+        context = f"{context} {field}"
+    return {str(s): {"state": require(v, "status", str, f"{context} {s}"),
+                     "reason": require(v, "reason", str, f"{context} {s}")}
+            for s, v in record.items()}
 
 
-def comparator_verdicts(audit_row):
-    c = audit_row.get("C_model_boundary_vs_engine") or {}
-    return {"by_preroll": c.get("comparator_verdict_by_preroll"),
-            "model_output_preroll_sensitive": c.get(
-                "model_output_preroll_sensitive")}
+def comparator_verdicts(audit_row, context):
+    name = "C_model_boundary_vs_engine"
+    c = require(audit_row, name, dict, context)
+    by_preroll = require(c, "comparator_verdict_by_preroll", dict,
+                         f"{context} {name}")
+    for preroll in PREROLLS:
+        require(by_preroll, preroll, str,
+                f"{context} {name}.comparator_verdict_by_preroll")
+    return {"by_preroll": by_preroll,
+            "model_output_preroll_sensitive": require(
+                c, "model_output_preroll_sensitive", bool, f"{context} {name}")}
 
 
-def ab_facts(audit_row, focused):
+def escalation_decision(audit_row, context):
+    """An explicit null means routing was evaluated; a missing key does not."""
+    if "escalation" not in audit_row:
+        raise SystemExit(f"{context} escalation: expected a recorded decision")
+    decision = audit_row["escalation"]
+    if decision is not None and not decision:
+        raise SystemExit(f"{context} escalation: expected null or a routing record")
+    return decision
+
+
+def ab_facts(audit_row, focused, context):
     out = {}
     for short, key in AB_KEYS["focused" if focused else "cli"].items():
-        ab = audit_row.get(key) or {}
+        ab = require(audit_row, key, dict, context)
+        result = "all_buses_repeatable" if short == "A0" else "byte_identical"
+        require(ab, result, bool, f"{context} {key}")
         out[short] = {
-            "state": ab.get("status"),
+            "state": require(ab, "status", str, f"{context} {key}"),
             "byte_identical": ab.get("byte_identical"),
             "all_buses_repeatable": ab.get("all_buses_repeatable"),
         }
     return out
 
 
-def baseline_facts(audit_row):
-    b = audit_row.get("baseline") or {}
-    return {"state": b.get("status"),
-            "committed_verdict_class": b.get("committed_verdict_class")}
+def baseline_facts(audit_row, context):
+    b = require(audit_row, "baseline", dict, context)
+    return {"state": require(b, "status", str, f"{context} baseline"),
+            "committed_verdict_class": require(
+                b, "committed_verdict_class", str, f"{context} baseline")}
 
 
 def require_bound_audit_row(key, audit_row, capture_row, source):
@@ -192,13 +235,16 @@ def decision_status(row, decision, context):
 
 
 def compare_audit_row(key, old, new):
-    focused_old, focused_new = ab_facts(old, True), ab_facts(new, False)
+    old_context, new_context = f"original {key}", f"recapture {key}"
+    focused_old = ab_facts(old, True, old_context)
+    focused_new = ab_facts(new, False, new_context)
     # the focused rerun has no row-level status; the CLI row status is
     # recorded for the recapture alone and is not a compared field
     out = {"row_status_recapture": new.get("status"),
            "coverage": {"original": old.get("coverage"),
                         "recapture": new.get("coverage")}}
-    e_old, e_new = instance_reasons(old), instance_reasons(new)
+    e_old = instance_reasons(old, old_context)
+    e_new = instance_reasons(new, new_context)
     out["leg_e"] = {
         "instances_original": len(e_old), "instances_recapture": len(e_new),
         "same_slots": sorted(e_old) == sorted(e_new),
@@ -218,16 +264,19 @@ def compare_audit_row(key, old, new):
         new_status = decision_status(new, decision, f"recapture {key}")
         out["statuses"][decision] = {"original": old_status, "recapture": new_status,
                                      "same": old_status == new_status}
-    esc_old, esc_new = old.get("escalation"), new.get("escalation")
+    esc_old = escalation_decision(old, old_context)
+    esc_new = escalation_decision(new, new_context)
     out["escalation"] = {"original": esc_old, "recapture": esc_new,
                          "same": esc_old == esc_new,
                          "routed_to_12": bool(esc_new)}
-    cv_old, cv_new = comparator_verdicts(old), comparator_verdicts(new)
+    cv_old = comparator_verdicts(old, old_context)
+    cv_new = comparator_verdicts(new, new_context)
     out["comparator"] = {"original": cv_old, "recapture": cv_new,
                          "same": cv_old == cv_new}
     out["invariance"] = {"original": focused_old, "recapture": focused_new,
                          "same": focused_old == focused_new}
-    b_old, b_new = baseline_facts(old), baseline_facts(new)
+    b_old = baseline_facts(old, old_context)
+    b_new = baseline_facts(new, new_context)
     out["baseline"] = {"original": b_old, "recapture": b_new, "same": b_old == b_new}
     out["all_compared_fields_same"] = all((
         out["leg_e"]["same_slots"],
@@ -246,6 +295,22 @@ def neutrality_hashes(row, context):
             for key in NEUTRALITY_KEYS}
 
 
+def capture_facts(row, context):
+    """The row-level capture fields that the agreement counts read."""
+    require_sha256(row.get("bundle_sha256"), f"{context} bundle_sha256")
+    capture = require(row, "capture", dict, context)
+    require_sha256(capture.get("sidecar_sha256"),
+                   f"{context} capture.sidecar_sha256")
+    record = row
+    for field in ("neutrality", "diagnostics", "fixture_schedule"):
+        record = require(record, field, dict, context)
+        context = f"{context} {field}"
+    for field in ("committed_wet_sha256", "unpatched_sha256"):
+        require_sha256(record.get(field), f"{context}.{field}")
+    require(record, "unpatched_reproduces_committed_fixture", bool, context)
+    return record
+
+
 def compare_capture_row(key, old, new):
     old_context, new_context = f"original {key}", f"recapture {key}"
     n_old = neutrality_hashes(old, old_context)
@@ -258,8 +323,8 @@ def compare_capture_row(key, old, new):
         {k: v for k, v in old["instances"][s].items() if k != "window_digests"}
         == {k: v for k, v in new["instances"][s].items() if k != "window_digests"}
         for s in set(old["instances"]) & set(new["instances"]))
-    fs_old = (old["neutrality"].get("diagnostics") or {}).get("fixture_schedule") or {}
-    fs_new = (new["neutrality"].get("diagnostics") or {}).get("fixture_schedule") or {}
+    fs_old = capture_facts(old, old_context)
+    fs_new = capture_facts(new, new_context)
     return {
         "bundle": {"original": {"sha256": old["bundle_sha256"],
                                 "bytes": old["bundle_bytes"]},
@@ -403,7 +468,8 @@ def main(argv=None):
         "summary": summary,
     }
     tb = doc["tap_build"]
-    tb["same_fields"] = sorted(k for k in tb["original"] if tb["original"][k] == tb["recapture"].get(k))
+    tb["same_fields"] = sorted(k for k in tb["original"] if tb["original"][k] is not None
+                               and tb["original"][k] == tb["recapture"].get(k))
     tb["differing_fields"] = sorted(k for k in tb["original"] if tb["original"][k] != tb["recapture"].get(k))
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(doc, f, indent=1, sort_keys=True)
