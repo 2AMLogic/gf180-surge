@@ -249,25 +249,46 @@ def bus_stable(obs):
     return valid_stress(obs) and obs["distinct_buffers"] == 1
 
 
-def stress_stable(row):
-    return bus_stable(row.get("dry")) and bus_stable(row.get("wet"))
+def window_distinct(row):
+    """Distinct-hash count per bus, separately for the gate and stress windows.
+
+    Only meaningful for a row that passed ``observation_error``.
+    """
+    return {"gate": {bus: len(set(row["gate_3x"][bus]["hashes"])) for bus in ("dry", "wet")},
+            "stress": {bus: len(set(row[bus]["hashes_in_order"])) for bus in ("dry", "wet")}}
 
 
-def classify_control(rows, classify=stress_stable):
-    """The Lap Harp control must NOT be called stable on any sequence.
+def windows_stable(windows):
+    """True when no window holds more than one distinct hash within a bus.
 
-    ``classify`` is injectable so a deliberately broken always-stable
-    classifier can be shown to fail this control.
+    The two windows are never pooled: internally stable windows that disagree
+    with each other are still stable.
+    """
+    return all(n == 1 for buses in windows.values() for n in buses.values())
+
+
+def classify_control(rows, classify=windows_stable):
+    """The Lap Harp control: every sequence must show variation within a window.
+
+    Prospective rule for the #382 run after job 3 (fleet decision of
+    2026-12-29).  A sequence passes if either its 3x gate or its stress run
+    holds more than one distinct hash within a bus.  ``classify`` is injectable
+    so a deliberately broken always-stable classifier can be shown to fail.
     """
     if (len(rows) != len(SEQUENCES) or any(observation_error(r) for r in rows)
             or {r.get("sequence") for r in rows} != set(SEQUENCES)):
         return {"status": "NO_VERDICT", "reason": "incomplete Lap Harp observations"}
-    stable = [r["sequence"] for r in rows if classify(r)]
+    sequences = {}
+    for row in rows:
+        windows = window_distinct(row)
+        sequences[row["sequence"]] = {"distinct_hashes": windows,
+                                      "status": "FAIL" if classify(windows) else "PASS"}
+    stable = [seq for seq, result in sequences.items() if result["status"] == "FAIL"]
     if stable:
-        return {"status": "FAIL",
+        return {"status": "FAIL", "sequences": sequences,
                 "reason": f"Lap Harp classified stable on {stable}"}
-    return {"status": "PASS",
-            "reason": "Lap Harp not reported stable on any tested sequence"}
+    return {"status": "PASS", "sequences": sequences,
+            "reason": "Lap Harp varied within a window on every tested sequence"}
 
 
 def classify_positive_controls(rows):

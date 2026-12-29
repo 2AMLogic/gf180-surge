@@ -1,0 +1,24 @@
+[repo-script-submit] group rs-20261229T085432Z-88824928: uploading 1 shard(s) to s3://2am-batch-jobs-221082181346/jobs/
+[repo-script-submit] launching on the heavy image
+  waiting for the shared vCPU budget (2am#7252): 352 of 1024 running + 672 vCPU in flight (2am#9936) + 192 vCPU of it under 6 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 96 vCPU held by 3 other launch(es) with unconfirmed admission, counted here (2am#10327), only 0 type(s) fit the -96 left (floor 2); re-check in 15s, 558 s left of --wait-for-capacity 600
+  waiting for the shared vCPU budget (2am#7252): 352 of 1024 running + 672 vCPU in flight (2am#9936) + 192 vCPU of it under 6 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 288 vCPU held by 9 other launch(es) with unconfirmed admission, counted here (2am#10327) + 96 vCPU held by 3 other waiting launch(es), not counted here (2am#10172), only 0 type(s) fit the -288 left (floor 2); re-check in 30s, 487 s left of --wait-for-capacity 600
+  waiting for the shared vCPU budget (2am#7252): 448 of 1024 running + 576 vCPU in flight (2am#9936) + 192 vCPU of it under 6 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 64 vCPU held by 2 other launch(es) with unconfirmed admission, counted here (2am#10327), only 0 type(s) fit the -64 left (floor 2); re-check in 60s, 413 s left of --wait-for-capacity 600
+  passed 3 other launch(es) waiting on the budget, holding 96 vCPU — not counted against this one (2am#10172)
+WARNING: stale image for profile=heavy: resolved AMI ami-0acb2e711dd62cf72 (created 2026-12-11T21:06:43.000Z) has PinDigest=47c3d107a417beff27327346a3d85ae7d7d046ddde2a7e4672d0ab9e36259b18, expected a73cbede0577cca195e7d053467893d886e2bb1876d92d15bb1c612436f7f198 from this checkout's infra/aws (batch-image-pins-heavy.env) — pass --require-current-image to refuse instead
+launch job=rs-20261229T085432Z-88824928-s00 instances=1 capacity=spot image=ami-0acb2e711dd62cf72 template=eda-batch-runner@v20 boundary=shared
+  pool: 3 instance type(s) x 5 AZ(s) = 15 combinations
+  already running: 32 (cap 64), 512 vCPU (budget 1024, enforce)
+  in flight: 13 other reservation(s), 416 vCPU — counted against the budget until EC2 shows their instances (2am#9936)
+  finished jobs: 6 of those are durable request(s) of finished job(s) holding 192 vCPU — diagnostic only, counted until proven settled (2am#10251)
+  waiting: 8 other launch(es) holding 256 vCPU, still deciding or between checks — not counted against this one (2am#10172)
+  heavy slice: 0 of 64 vCPU (that profile's instances plus any untagged; the 512 above is every profile, against the shared 1024)
+  trace: run_id=ee2c5cfb-c6e2-45ac-8794-3e787f3f1e1c attempt=1 trace=476ced04a0a2dc64677b8f8c3fd1655c
+  record: s3://2am-batch-jobs-221082181346/_records/rs-20261229T085432Z-88824928-s00/start-2026-12-29T09:01:02Z.json
+  otlp: POST https://otlp-cf.2amlogic.com/v1/logs answered 401 — non-fatal by design, a telemetry outage never fails a job
+  attempt 1: 1 instance(s) — i-024b012f0ad7bc428
+launched 1 instance(s) for job rs-20261229T085432Z-88824928-s00
+  record: s3://2am-batch-jobs-221082181346/_records/rs-20261229T085432Z-88824928-s00/start-2026-12-29T09:01:02Z.json
+  otlp: POST https://otlp-cf.2amlogic.com/v1/logs answered 401 — non-fatal by design, a telemetry outage never fails a job
+group rs-20261229T085432Z-88824928
+  rs-20261229T085432Z-88824928-s00
+[repo-script-submit] submitted; collect with: /home/ubuntu/GitHub/2am/infra/aws/repo-script-submit.py --collect rs-20261229T085432Z-88824928 --out <dir>

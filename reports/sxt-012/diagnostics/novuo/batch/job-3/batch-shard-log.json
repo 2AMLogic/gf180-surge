@@ -1,0 +1,430 @@
+{
+  "kind": "sxt-012-novuo-batch-shard-log",
+  "issue": "382",
+  "status": "PASS",
+  "started_at": "2026-12-28T15:26:05Z",
+  "finished_at": "2026-12-28T15:39:20Z",
+  "host": "ip-172-31-85-16",
+  "uname": "Linux 7.0.0-1021-aws x86_64",
+  "source": {
+    "repo_commit": "19c3a5bf85959720df6c2c618f6acd7bc172dbe9",
+    "source_tarball_sha256": "a48f9d9459249aaa7ba4d519e5d0b334bdf258012d8b9d106231f01464bad29a",
+    "synthetic_head": true,
+    "job_tree_head": "4076c4c5267914161cbd7a0c412c09e975965078",
+    "note": "repo_commit is the submitted commit (RS_COMMIT). job_tree_head is the runner's synthetic local commit (RS_SYNTHETIC_HEAD=1), which is what git rev-parse HEAD returns inside the job and therefore what each shard record's provenance.repo_commit carries."
+  },
+  "prebuilt": {
+    "artifact": "surge-oracle-58914e59c608ed4384ba6002e44c3465c58b2e71-linux-x86_64.tar.gz",
+    "manifest_sha256": "d2cc702913c4b2d48054351f5447e09c07877364288adc5c46e5f509b777f571",
+    "staged_sha256": "d2cc702913c4b2d48054351f5447e09c07877364288adc5c46e5f509b777f571"
+  },
+  "inputs": {
+    "plan_sha256": "b1babc0aa1abe4c52000cc1734458c0dcf6d813aa55b869cf7a69894bf429cb8",
+    "tool_sha256": "293c1c6a8724f215e3e672833cb7812408f439f16eac66dc9005d8559c692da6",
+    "script_sha256": "38924bf922baed36fa8458658d3b1d758d8ae7a2e428ac6f9b03446f42e03f54",
+    "install_script_sha256": "176e2bf750d715f445b1fa0819fbcef3f2c4bcde32c8ad27fe91fd44d64a8d27"
+  },
+  "oracle_install": {
+    "status": "PASS",
+    "install_root": "/var/tmp/eda-job-rs-20261228T152409Z-19c3a5bf-s00/oracle-root/58914e59c608ed4384ba6002e44c3465c58b2e71/linux-x86_64",
+    "surgepy_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9",
+    "python": "3.11.16",
+    "numpy": "1.26.4",
+    "engine_version": "1.4.HEAD.58914e59c",
+    "exports": "export ORACLE_SURGE_DIR=/var/tmp/eda-job-rs-20261228T152409Z-19c3a5bf-s00/oracle-root/58914e59c608ed4384ba6002e44c3465c58b2e71/linux-x86_64\nexport ORACLE_PYTHON=/var/tmp/eda-job-rs-20261228T152409Z-19c3a5bf-s00/oracle-root/58914e59c608ed4384ba6002e44c3465c58b2e71/venv/bin/python\nexport LD_LIBRARY_PATH=/var/tmp/eda-job-rs-20261228T152409Z-19c3a5bf-s00/oracle-root/58914e59c608ed4384ba6002e44c3465c58b2e71/cpython-3.11.16/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  },
+  "shards": [
+    {
+      "job_id": "positive-controls",
+      "exit_code": 0,
+      "wall_seconds": 1.33,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/positive-controls.json",
+      "output_sha256": "7d9681ee2e8b1da55463a675a96ffd745a8784b960d79d941dac136272ade8cc",
+      "finished_at": "2026-12-28T15:26:19Z",
+      "log_tail": "positive-control fmcombo: gate PASS byte-identical True\npositive-control fmtwang2: gate PASS byte-identical True\npositive-control alienappears: gate PASS byte-identical True"
+    },
+    {
+      "job_id": "novuo:original:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.89,
+      "output": "reports/sxt-012/diagnostics/novuo/original-wet/seq-notes-coverage-v1/shard.json",
+      "output_sha256": "a131420b3296412bd884bbd5af9b394a86c0aad3ef9264cc7ee654ca6a2cb3d0",
+      "finished_at": "2026-12-28T15:26:38Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:original:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.66,
+      "output": "reports/sxt-012/diagnostics/novuo/original-wet/seq-poly-8-v1/shard.json",
+      "output_sha256": "937c885c0766c8b81c071ddc908651cd41c65a628492a90c3f41da51297b49d2",
+      "finished_at": "2026-12-28T15:26:57Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s0_o0:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 19.08,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s0_o0__seq-notes-coverage-v1.json",
+      "output_sha256": "15f58eaf4d24ac4942f34ee8d7031933f842eed650b735f6ba65dc0fd7f5b11f",
+      "finished_at": "2026-12-28T15:27:16Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s0_o0:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.54,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s0_o0__seq-poly-8-v1.json",
+      "output_sha256": "4a4c21a419b730dd440a01a8988e4ad0371c6e42ab586b671c5282f333382f29",
+      "finished_at": "2026-12-28T15:27:34Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s0_o1:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.94,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s0_o1__seq-notes-coverage-v1.json",
+      "output_sha256": "873b8c64fe6e6c0469f410af68eb87479e628893541bbf1963b5835906d39090",
+      "finished_at": "2026-12-28T15:27:53Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s0_o1:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.50,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s0_o1__seq-poly-8-v1.json",
+      "output_sha256": "9ca3df1f94c906d5ba27246c91fb8b3a5a047b4bd3ffd07adbe3800f5027f041",
+      "finished_at": "2026-12-28T15:28:12Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s0_o2:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.60,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s0_o2__seq-notes-coverage-v1.json",
+      "output_sha256": "3f3ac02c0b01e912a2b2ee100fe32078bb2a741c8cea75e9ce4d4376751095a0",
+      "finished_at": "2026-12-28T15:28:30Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s0_o2:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.51,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s0_o2__seq-poly-8-v1.json",
+      "output_sha256": "f3bfa0b71e6cb3de4f133430d55be75aecf319d5caae40305eea15235b5cebbb",
+      "finished_at": "2026-12-28T15:28:49Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s0_o0:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.47,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s0_o0__seq-notes-coverage-v1.json",
+      "output_sha256": "701619799334b1691426278f79fe4ea7170ed955a87486cda46ae45cd06f9536",
+      "finished_at": "2026-12-28T15:29:07Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s0_o0:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.50,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s0_o0__seq-poly-8-v1.json",
+      "output_sha256": "2e4e97f362bbdbfda956ba454d19feb4ff5db13a8612daba0c49614edadc3bc6",
+      "finished_at": "2026-12-28T15:29:26Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s0_o1:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.62,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s0_o1__seq-notes-coverage-v1.json",
+      "output_sha256": "e48b717abed38adde1a0f6027161cb5f2a7b0a07c6c8d5fe002775498c602ebb",
+      "finished_at": "2026-12-28T15:29:45Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s0_o1:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.63,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s0_o1__seq-poly-8-v1.json",
+      "output_sha256": "89df45f177bc52c181e1e53bef7c7d882e4ac0a6281763ddc60f4896054f910f",
+      "finished_at": "2026-12-28T15:30:03Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s0_o2:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.81,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s0_o2__seq-notes-coverage-v1.json",
+      "output_sha256": "52f274e58d3f951bae684eaa0e70e59774b80f975c70cf9ae1739dcd9d632ecf",
+      "finished_at": "2026-12-28T15:30:22Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s0_o2:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.63,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s0_o2__seq-poly-8-v1.json",
+      "output_sha256": "8e10e1359ca2fe171ff4f01a2ea80d0aa813bb91db78a4189a5f355f4b72bc14",
+      "finished_at": "2026-12-28T15:30:41Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:noise_level_s0:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.76,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/noise_level_s0__seq-notes-coverage-v1.json",
+      "output_sha256": "dce24dac63c97ffb6c52330fe4d4b7e88982502becdd329695e25070b4296726",
+      "finished_at": "2026-12-28T15:30:59Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:noise_level_s0:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.59,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/noise_level_s0__seq-poly-8-v1.json",
+      "output_sha256": "0fbade0991a72639d4060dff33d2febca9a21da9938ccbae4876e9c21fefc3aa",
+      "finished_at": "2026-12-28T15:31:18Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:noise_colour_s0:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.60,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/noise_colour_s0__seq-notes-coverage-v1.json",
+      "output_sha256": "0eb2fd3f77774e1e927d96ed77d990e29093d0f0c07db8f1d533d3676fdc20f1",
+      "finished_at": "2026-12-28T15:31:37Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:noise_colour_s0:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.55,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/noise_colour_s0__seq-poly-8-v1.json",
+      "output_sha256": "f95efdadab29a4622905855faff909f18c9e42465aa33339d2c256816c99869c",
+      "finished_at": "2026-12-28T15:31:55Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s1_o0:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 19.39,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s1_o0__seq-notes-coverage-v1.json",
+      "output_sha256": "39a8d745fff4aae7217ef41749d71f47739dc9dbd6858e58cfd6279383d7281a",
+      "finished_at": "2026-12-28T15:32:15Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s1_o0:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.92,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s1_o0__seq-poly-8-v1.json",
+      "output_sha256": "9d6a43f177214ead6d819461d276f24ac75f3c7769259a8b56a8e13219f85821",
+      "finished_at": "2026-12-28T15:32:34Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s1_o1:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.71,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s1_o1__seq-notes-coverage-v1.json",
+      "output_sha256": "623aa454ea002b01d033630a257421522a06df7e07b7197df128a4a40e3b2e8b",
+      "finished_at": "2026-12-28T15:32:52Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s1_o1:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.65,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s1_o1__seq-poly-8-v1.json",
+      "output_sha256": "b56a11ba5d734d8bd0247ba9b2c28e1681be16526f8383132516633e41ea1761",
+      "finished_at": "2026-12-28T15:33:11Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s1_o2:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.81,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s1_o2__seq-notes-coverage-v1.json",
+      "output_sha256": "100e2eb374d77b9170de23ca540a728d2358d12fceb5526432ce8098ff4cf69c",
+      "finished_at": "2026-12-28T15:33:30Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:osc_type_s1_o2:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.72,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/osc_type_s1_o2__seq-poly-8-v1.json",
+      "output_sha256": "371e7f606478b376e443b06ada6d7b7b4f81e3f4b17f680e0b7122e15cdc4b66",
+      "finished_at": "2026-12-28T15:33:48Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s1_o0:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.86,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s1_o0__seq-notes-coverage-v1.json",
+      "output_sha256": "bcb9e07fafcd2d921c8ede42beb6ff224b6c77ead87c0012eca0bd7dfcf98f26",
+      "finished_at": "2026-12-28T15:34:07Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s1_o0:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.69,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s1_o0__seq-poly-8-v1.json",
+      "output_sha256": "02a8fa4788ec0dea69a8107122e5069b28a58dc08c1fc7bb2c27bd3ad8a614fd",
+      "finished_at": "2026-12-28T15:34:26Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s1_o1:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.93,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s1_o1__seq-notes-coverage-v1.json",
+      "output_sha256": "8d1f51b95c68beca8c0be3bd0fddf58cc58ec75c9d4fb8f371913d7d944722e1",
+      "finished_at": "2026-12-28T15:34:45Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s1_o1:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.74,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s1_o1__seq-poly-8-v1.json",
+      "output_sha256": "ba040dcfb7e6880ae1685297bfc53966c99fe0e683b03ac2a83b19fdae57aa57",
+      "finished_at": "2026-12-28T15:35:04Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s1_o2:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 19.02,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s1_o2__seq-notes-coverage-v1.json",
+      "output_sha256": "c3acd1b707f6ebea342fc0f633251d374b8612bd58a49bea9c1d86549e3a97de",
+      "finished_at": "2026-12-28T15:35:23Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:unison_voices_s1_o2:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.80,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/unison_voices_s1_o2__seq-poly-8-v1.json",
+      "output_sha256": "99d70634c5ee809dabdf9cdbf631a353f4ed12e95b98c5755e61820f18760485",
+      "finished_at": "2026-12-28T15:35:42Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:noise_level_s1:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.98,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/noise_level_s1__seq-notes-coverage-v1.json",
+      "output_sha256": "752607f01b1aec993f9834b761682e8efb289ea89dde9155de6ea1b6a1afb77e",
+      "finished_at": "2026-12-28T15:36:01Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:noise_level_s1:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.89,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/noise_level_s1__seq-poly-8-v1.json",
+      "output_sha256": "9e898b47a0fc4345ba9814cd8af2c20efc835ec6c1a93c362a5e3aed5d967e8f",
+      "finished_at": "2026-12-28T15:36:19Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:noise_colour_s1:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.95,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/noise_colour_s1__seq-notes-coverage-v1.json",
+      "output_sha256": "2ed735042710746b27a5eb5c74311e2a1bf6699d9b70ab603f9daba167fbd8bc",
+      "finished_at": "2026-12-28T15:36:38Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:noise_colour_s1:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.81,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/noise_colour_s1__seq-poly-8-v1.json",
+      "output_sha256": "17f7666e7fc16deca415d5c274eb10309b9078097a86f5f91503b1205b37809a",
+      "finished_at": "2026-12-28T15:36:57Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:drift_all_osc:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.93,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/drift_all_osc__seq-notes-coverage-v1.json",
+      "output_sha256": "980264848e2472a53b00ef6a5857c42d827ea73421822161d1759da2b47e0759",
+      "finished_at": "2026-12-28T15:37:16Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:drift_all_osc:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.81,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/drift_all_osc__seq-poly-8-v1.json",
+      "output_sha256": "50d673a42262e0d63c78e28b9fbe67f38ccad34553baa6cbedf3fe5a4539e55e",
+      "finished_at": "2026-12-28T15:37:35Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:lfo_random_s0:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 19.07,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/lfo_random_s0__seq-notes-coverage-v1.json",
+      "output_sha256": "f66a7ad030423e37e12114be8fcff9cf42e893dc04f8a2e23c6255dd104c896c",
+      "finished_at": "2026-12-28T15:37:54Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:lfo_random_s0:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 19.01,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/lfo_random_s0__seq-poly-8-v1.json",
+      "output_sha256": "6d0d2bd4adee5ebbd7f00d9d2d683a96c63b3e3b3237884f82f0ed175fe2b36e",
+      "finished_at": "2026-12-28T15:38:13Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:lfo_random_s1:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.83,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/lfo_random_s1__seq-notes-coverage-v1.json",
+      "output_sha256": "3fd88d4456dfc428df75f1185bf8ffd00591a7081cadfd6ca43e131f27466536",
+      "finished_at": "2026-12-28T15:38:32Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "novuo:lfo_random_s1:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 18.78,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/lfo_random_s1__seq-poly-8-v1.json",
+      "output_sha256": "0950d4b0f5469089c37ca25aa71747424c879c398281680751c0e3ca94a9cbb0",
+      "finished_at": "2026-12-28T15:38:51Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "lapharp:original:seq-notes-coverage-v1",
+      "exit_code": 0,
+      "wall_seconds": 12.34,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/lapharp__seq-notes-coverage-v1.json",
+      "output_sha256": "9f24247475f5b784018a31539d440c8d54e1e98fb755773082cc06662e33be37",
+      "finished_at": "2026-12-28T15:39:03Z",
+      "log_tail": ""
+    },
+    {
+      "job_id": "lapharp:original:seq-poly-8-v1",
+      "exit_code": 0,
+      "wall_seconds": 16.61,
+      "output": "reports/sxt-012/diagnostics/novuo/shards/lapharp__seq-poly-8-v1.json",
+      "output_sha256": "41b37024f874668f59c66e240060648b09af8f8d81925b613c81b6deffba3005",
+      "finished_at": "2026-12-28T15:39:20Z",
+      "log_tail": ""
+    }
+  ],
+  "summary": {
+    "shards_attempted": 43,
+    "shards_failed": 0,
+    "status": "PASS"
+  }
+}

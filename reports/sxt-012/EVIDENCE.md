@@ -83,13 +83,86 @@ classifier is checked to fail the Lap Harp and named-carrier controls by
 
 ## Novuo dry-bus variation diagnostic (#382, follow-up of #310)
 
-Coordinator: `tools/diagnose_carrier_variation.py`, unchanged since #904 (its
-sha256 `293c1c6a…` is stamped into every job-3 shard record and the
-transcript). Frozen plan, transcript, batch job records and retained shard
-observations live in `reports/sxt-012/diagnostics/novuo/`: `plan.json`,
-`transcript.json`, `batch-shard-log.json`, `shards/` and `original-wet/` are the
-live job-3 run; `batch/job-1/`, `batch/job-2/` and `batch/job-3/` hold the
-job records, with the two superseded jobs' shard records retained beside them.
+Coordinator: `tools/diagnose_carrier_variation.py` at source commit `88824928`
+(sha256 `1703ba90…`, stamped into every job-4 shard record and the transcript).
+`plan.json`, `transcript.json`, `batch-shard-log.json`, `shards/` and
+`original-wet/` under `reports/sxt-012/diagnostics/novuo/` are the live job-4
+run. `batch/job-1/` to `batch/job-4/` hold the job records; the three
+superseded jobs keep their shard records there.
+
+### Job 4: bounded NO_VERDICT (`rs-20261229T085432Z-88824928`, 2026-12-29)
+
+- **Result.** `assemble` returned `NO_VERDICT: no isolated intervention
+  established dry-bus repeatability`, with all 19 factor rows in the
+  transcript and no incomplete row. No contributing factor is named.
+  `positive_control` PASS, `batch_binding` PASS, `lap_harp_control` PASS.
+- **Control rule (frozen in the source commit before submission).** A sequence
+  passes the Lap Harp control if its 3x gate or its stress run holds more than
+  one distinct hash within a bus. The windows are assessed separately, and both
+  sequences must pass. It applies from this run on; job 3 is not regraded.
+- **Lap Harp windows (distinct hashes, dry / wet).**
+
+  | Sequence | 3x gate | 20-render stress | Status |
+  |---|---|---|---|
+  | `seq-notes-coverage-v1` | 1 / 2 | 1 / 2 | PASS |
+  | `seq-poly-8-v1` | 1 / 2 | 1 / 2 | PASS |
+
+  The wet hashes are the two modes per sequence already seen in jobs 2 and 3.
+  In this run both windows varied on both sequences, so the live data did not
+  exercise the gate-only branch of the rule; the tests do.
+- **Controls before the factors.** `fmcombo`, `fmtwang2` and `alienappears`
+  re-derived byte-identically to their committed SXT-028c wet sha256. The
+  unmodified original's ALL-OFF dry bus was unstable on both sequences (3
+  distinct hashes in the 3x gate, 20/20 distinct in stress; wet the same).
+- **Factor matrix (19 rows x 2 sequences, each alone against the original).**
+
+  | Class | Rows | Dry bus |
+  |---|---|---|
+  | Effective (10) | `osc_type_s0_o0`, `osc_type_s0_o1`, `osc_type_s1_o0`, `unison_voices_s0_o0`, `unison_voices_s0_o1`, `noise_colour_s0`, `noise_level_s1`, `drift_all_osc`, `lfo_random_s0`, `lfo_random_s1` | 20/20 distinct, 3x gate fails |
+  | Already at target (8) | `osc_type_s0_o2`, `osc_type_s1_o1`, `osc_type_s1_o2`, `unison_voices_s0_o2`, `unison_voices_s1_o1`, `unison_voices_s1_o2`, `noise_level_s0`, `noise_colour_s1` | 20/20 distinct, 3x gate fails |
+  | Not exposed (1) | `unison_voices_s1_o0` (Audio In oscillator) | 20/20 distinct, 3x gate fails |
+
+  `factors_tried` lists the 18 rows with a recorded setter attempt; the 19th is
+  the unexposed row. Both scene drift values (0.01 / 0.0) were read and zeroed
+  together as one factor.
+- **Attribution limits.** The three oscillator replacements also changed
+  dependent oscillator slots during settle, so they are not scalar
+  interventions. The result covers these 19 single factors, two sequences and
+  this environment. It does not exclude a combination of factors or a mechanism
+  outside the plan (no oscillator free-phase / retrigger factor exists), and it
+  says nothing about other carriers.
+- **Agreement.** None claimed. Reference-vs-reference only.
+- **Route and identities.** Spot batch fleet, `repo-script` job kind, staged by
+  `tools/diagnose_carrier_variation_stage.sh` from commit `88824928` (tarball
+  sha256 `3170af4c…`), submitted with `--wait-for-capacity 600`. The first
+  submission exhausted its capacity wait and launched nothing; the second
+  launched one `m6i.4xlarge` Spot instance (`us-east-1d`,
+  `ami-0acb2e711dd62cf72`, 790 s, no relaunch). Oracle: prebuilt
+  `linux-x86_64` artifact `d2cc7029…` (matches `oracle/manifest.json`), engine
+  `1.4.HEAD.58914e59c`, CPython 3.11.16, numpy 1.26.4, surgepy `55c216e6…`,
+  48 kHz, block 32. Submodule commits are those pinned in
+  `oracle/manifest.json` (copied into the transcript, not re-derived on the
+  instance). Render script sha256 `38924bf9…`. The assembly checkout was
+  `88824928`, the same as the source commit, on the dispatch worker. Shard
+  records' `provenance.repo_commit` is the runner's synthetic commit
+  (2am#6911). The transcript's `environment` block describes the manifest's
+  macOS build of record, not the instance.
+- **Integrity.** 43/43 shard files and 46/46 original wet buffers were
+  re-hashed on the dispatch worker against the instance's records.
+- **Retention.** Before collection, job 3's plan (copy), transcript, shards,
+  batch log and 46 original wet buffers were moved byte-identical to
+  `batch/job-3/`. The `original_wet_references[].path` entries inside its two
+  `shard.json` files still name `original-wet/<seq>/…`; those bytes are now
+  under `batch/job-3/original-wet/<seq>/…`. Job 2's buffers are unchanged.
+- **Routed (recorded, not applied).** Widening the factor plan, a seed or drift
+  control (option B) or a statistical contract (option C) is the owner's or
+  SXT-017's (#12) call through #310.
+
+### Job 3: NO_VERDICT on a failed control (superseded, retained under `batch/job-3/`)
+
+Job 3 ran under the earlier stress-only control. The text below is its record;
+paths it gives relative to the diagnostic directory are now under
+`batch/job-3/`.
 
 - **Diagnostic result, NO_VERDICT (live job 3, `rs-20261228T152409Z-19c3a5bf`,
   2026-12-28).** `assemble` returned `NO_VERDICT: Lap Harp control: Lap Harp
@@ -189,7 +262,7 @@ job records, with the two superseded jobs' shard records retained beside them.
   `m6i.4xlarge` Spot, `us-east-1b`, image `ami-0acb2e711dd62cf72`, 795 s wall,
   43/43 shards exit 0. Records: `batch/job-3/` (`group.json`, `run.json`,
   `status.json`, `harness.log`, `submit.log`, `collect.log`); the plan the
-  instance ran is the committed `plan.json` (sha256 `b1babc0a…` in the log).
+  instance ran is `batch/job-3/plan.json` (sha256 `b1babc0a…` in the log).
   Every collected shard file and all 46 original wet buffers were re-hashed
   on the dispatch worker against the instance's log before `assemble` (43/43
   and 46/46 match), and `assemble` binds the records to that one log.
@@ -223,7 +296,7 @@ job records, with the two superseded jobs' shard records retained beside them.
   manifest's `prebuilt.linux-x86_64` artifact (`d2cc7029…`), identified in
   `batch-shard-log.json`. `script_sha256` is a one-shot historical stamp of
   the coordinator's bytes at write time (docs/byte-frozen-sources.md); for
-  job 3 it equals the committed tool.
+  job 3 it equals the tool as committed at its source commit `19c3a5bf`, not the current tool.
 - **Status of this increment against #382's acceptance.** PASS: frozen order
   with controls first and digests match; positive controls re-derived; settled
   read-back on every render; both drift scenes read and zeroed as one factor;
@@ -231,7 +304,7 @@ job records, with the two superseded jobs' shard records retained beside them.
   the tree byte-identical. FAIL: Lap Harp not reported stable (reported stable
   on `seq-poly-8-v1`). FAIL: a transcript that names a factor or records the
   bounded NO_VERDICT with every factor tried (the transcript stopped at the
-  control and carries no `factors_tried`). #382 stays open.
+  control and carries no `factors_tried`). #382 stayed open after this job.
 
 ## Licensing / provenance
 
