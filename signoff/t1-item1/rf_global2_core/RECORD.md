@@ -171,6 +171,16 @@ with Icarus. The full report requires that run. A simulator that exits
 successfully without writing a trace now produces a failed comparison
 with zero words and checkpoints checked.
 
+At `e11ada38`, comparator runs shared `/tmp/sxt028d_rtl`, so a broken run
+could simulate another run's compiled image and report PASS. Each invocation
+now compiles, stimulates and traces in its own new directory (`--workdir`
+names the parent).
+`tests/test_sxt028d.py::test_overlapping_runs_cannot_exchange_compiled_images`
+overlaps a healthy run with the audio-rounding mutant and requires PASS and
+FAIL respectively. It fails on the `e11ada38` comparator. The NC-C no-op test
+now also clears the `IVERILOG` and `VVP` overrides. Both were checked with
+Icarus 13.0 on a dispatch host.
+
 The following measurements are from the Icarus run at `aaaf8d99`.
 
 - **PASS** — `tests/test_sxt028d.py`, `tests/test_t1_item1_synthesis.py`,

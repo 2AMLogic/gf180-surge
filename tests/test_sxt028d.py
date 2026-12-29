@@ -271,6 +271,50 @@ exit 1
         assert row["checked"] == {"outputs": 0, "checkpoints": 0}
         if payload is None:
             assert row["first_failures"] == ["missing RTL trace or revision header"]
+    # run_case callers may share a directory: it must drop the earlier trace.
+    pin, _ = rtl.run_case(sim, case, tmp_path)
+    assert pin["rtl_trace"] is None and not (tmp_path / "replay_trace.txt").exists()
+
+
+def test_overlapping_runs_cannot_exchange_compiled_images(tmp_path, monkeypatch):
+    if not shutil.which(rtl.IV) or not shutil.which(rtl.VVP):
+        pytest.skip("NOT_RUN: iverilog and vvp required")
+    healthy_core = rtl.CORE
+    source = Path(healthy_core).read_text()
+    old = "rounded = rndshift(product_t'(x));"
+    assert source.count(old) == 1, "audio-rounding mutant anchor moved"
+    mutant_core = tmp_path / "rounding_mutant.sv"
+    mutant_core.write_text(source.replace(
+        old, "rounded = product_t'(x) >>> C_FRAC;"))
+    case = rtl.build_case("overlap", 2, 1, [0, 0], [0, 0], [True, True],
+                          [True, True], [True, True])
+    monkeypatch.setattr(rtl, "declared_cases", lambda: [case])
+    workdir = str(tmp_path / "shared")
+
+    def run_main(core, tag):
+        report = tmp_path / f"{tag}.json"
+        monkeypatch.setattr(rtl, "CORE", str(core))
+        monkeypatch.setattr(sys, "argv", ["compare", "--workdir", workdir,
+                                          "--out", str(report)])
+        return rtl.main(), json.loads(report.read_text())["status"]
+
+    real_run_case = rtl.run_case
+    healthy = []
+
+    def run_healthy_first(*args):
+        # The mutant has compiled but not simulated: overlap a whole healthy run.
+        monkeypatch.setattr(rtl, "run_case", real_run_case)
+        healthy.append(run_main(healthy_core, "healthy"))
+        return real_run_case(*args)
+
+    monkeypatch.setattr(rtl, "run_case", run_healthy_first)
+    assert run_main(mutant_core, "mutant") == (1, "FAIL")
+    assert healthy == [(0, "PASS")]
+
+    # A compile step that writes nothing must not fall back to an earlier image.
+    monkeypatch.setattr(rtl, "IV", shutil.which("true"))
+    with pytest.raises(RuntimeError, match="simulation failed"):
+        run_main(mutant_core, "no-compile")
 
 
 def test_state_cost_record_no_external_memory_claimed():

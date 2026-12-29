@@ -20,6 +20,7 @@ import os
 import random
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -243,35 +244,49 @@ def compare_case(case, trace):
     return checked, fails
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--out",
-                    default=os.path.join(REPO, "reports", "SXT-028d",
-                                        "rtl-exactness.json"))
-    ap.add_argument("--workdir", default="/tmp/sxt028d_rtl")
-    args = ap.parse_args()
-
-    os.makedirs(args.workdir, exist_ok=True)
-    vvp_path = os.path.join(args.workdir, "rf_global2_tb.vvp")
+def run_declared_cases(workdir):
+    """Compile the bench into ``workdir`` and compare every declared case."""
+    vvp_path = os.path.join(workdir, "rf_global2_tb.vvp")
     compile_tb(vvp_path)
 
     cases_out = []
-    all_ok = True
     for case in declared_cases():
-        trace = run_case(vvp_path, case, args.workdir)
+        trace = run_case(vvp_path, case, workdir)
         pin, _ = trace
         checked, fails = compare_case(case, trace)
-        exact = not fails
-        all_ok = all_ok and exact
         cases_out.append({
             "case": case["name"],
             "blocks": case["nblocks"],
-            "exact": exact,
+            "exact": not fails,
             "checked": checked,
             "mismatches": len(fails),
             "first_failures": fails[:10],
             "revision_pin": pin,
         })
+    return cases_out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out",
+                    default=os.path.join(REPO, "reports", "SXT-028d",
+                                        "rtl-exactness.json"))
+    ap.add_argument("--workdir",
+                    help="keep the image, stimuli and traces in a new "
+                         "subdirectory of this directory (default: a temporary "
+                         "directory, removed on exit)")
+    args = ap.parse_args()
+
+    # Every invocation compiles into its own directory: overlapping runs must
+    # never simulate each other's image, and a failed compile finds no old one.
+    if args.workdir:
+        os.makedirs(args.workdir, exist_ok=True)
+        cases_out = run_declared_cases(
+            tempfile.mkdtemp(prefix="run-", dir=args.workdir))
+    else:
+        with tempfile.TemporaryDirectory(prefix="sxt028d_rtl-") as workdir:
+            cases_out = run_declared_cases(workdir)
+    all_ok = all(c["exact"] for c in cases_out)
 
     summary = {
         "schema_version": 1,
