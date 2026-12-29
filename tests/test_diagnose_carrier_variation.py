@@ -495,10 +495,98 @@ def test_NEG_failed_positive_control_is_no_verdict(tmp_path):
     assert dcv.evaluate(s, base=tmp_path)["status"] == "NO_VERDICT"
 
 
+def lap_row(seq, gate_wet=(0, 0, 0), stress_wet=(0,)):
+    """A Lap Harp row with a stable dry bus and the given wet hash patterns."""
+    row = dict(entry(1, 1), sequence=seq)
+    hashes = [digest(i) for i in gate_wet]
+    row["gate_3x"]["wet"] = {"hashes": hashes, "bit_identical": len(set(hashes)) == 1}
+    stress = [digest(stress_wet[i % len(stress_wet)]) for i in range(dcv.REPS)]
+    row["wet"] = dict(dcv.bus_summary(stress), hashes_in_order=stress)
+    return row
+
+
+# Job 3 on seq-poly-8-v1: the rare wet mode fell only inside the 3x gate.
+GATE_ONLY = {"gate_wet": (1, 0, 0)}
+STRESS_ONLY = {"stress_wet": (0, 1)}
+
+
+@pytest.mark.parametrize("first, second", [
+    (GATE_ONLY, STRESS_ONLY), (GATE_ONLY, GATE_ONLY), (STRESS_ONLY, STRESS_ONLY)])
+def test_lap_harp_variation_in_either_window_passes(tmp_path, first, second):
+    rows = [lap_row(SEQS[0], **first), lap_row(SEQS[1], **second)]
+    control = dcv.classify_control(rows)
+    assert control["status"] == "PASS"
+    for seq, pattern in zip(SEQS, (first, second)):
+        counts = control["sequences"][seq]["distinct_hashes"]
+        assert counts["gate"]["wet"] == (2 if pattern is GATE_ONLY else 1)
+        assert counts["stress"]["wet"] == (2 if pattern is STRESS_ONLY else 1)
+    shards = good_shards(tmp_path, "drift_all_osc")
+    shards["flake_control"] = dict(zip(SEQS, rows))
+    assert dcv.evaluate(shards, base=tmp_path)["status"] == "PASS"
+
+
+def test_lap_harp_job3_retained_shards_pattern():
+    """Read-only replay of job 3's Lap Harp shards. It does not regrade job 3."""
+    directory = Path(REPO, NOVUO, "batch/job-3/shards")
+    rows = [json.loads((directory / f"lapharp__{q}.json").read_text()) for q in SEQS]
+    control = dcv.classify_control(rows)
+    poly = control["sequences"]["seq-poly-8-v1"]["distinct_hashes"]
+    assert (poly["gate"]["wet"], poly["stress"]["wet"]) == (2, 1)
+    recorded = json.loads((directory.parent / "transcript.json").read_text())
+    assert recorded["status"] == "NO_VERDICT"
+    assert recorded["lap_harp_control"]["status"] == "FAIL"
+
+
+@pytest.mark.parametrize("pattern", [
+    {},                                                # one hash everywhere
+    {"gate_wet": (1, 1, 1), "stress_wet": (0,)},       # stable windows that differ
+])
+def test_NEG_lap_harp_stable_windows_fail_and_stop_before_factors(tmp_path, pattern):
+    for stable_seq in SEQS:
+        rows = [lap_row(q, **(pattern if q == stable_seq else GATE_ONLY)) for q in SEQS]
+        control = dcv.classify_control(rows)
+        assert control["status"] == "FAIL"
+        assert control["sequences"][stable_seq]["status"] == "FAIL"
+        shards = good_shards(tmp_path, "drift_all_osc")
+        shards["flake_control"] = dict(zip(SEQS, rows))
+        result = dcv.evaluate(shards, base=tmp_path)
+        assert result["status"] == "NO_VERDICT" and result["conclusion"] is None
+        assert result["factors"] == [] and "factors_tried" not in result
+
+
+@pytest.mark.parametrize("defect", ["absent_sequence", "absent_gate", "absent_stress",
+                                    "short_gate", "short_stress", "dishonest_gate",
+                                    "bad_histogram", "failed_shard"])
+def test_NEG_lap_harp_incomplete_observation_is_no_verdict(tmp_path, defect):
+    rows = [lap_row(q, **GATE_ONLY) for q in SEQS]
+    row = rows[1]
+    if defect == "absent_sequence":
+        rows.pop()
+    elif defect == "absent_gate":
+        del row["gate_3x"]["dry"]
+    elif defect == "absent_stress":
+        del row["dry"]
+    elif defect == "short_gate":
+        row["gate_3x"]["wet"]["hashes"].pop()
+    elif defect == "short_stress":
+        row["wet"]["hashes_in_order"].pop()
+    elif defect == "dishonest_gate":
+        row["gate_3x"]["wet"]["bit_identical"] = True
+    elif defect == "bad_histogram":
+        row["wet"]["distinct_buffers"] = 2
+    else:
+        row["status"] = "FAIL"
+    assert dcv.classify_control(rows)["status"] == "NO_VERDICT"
+    shards = good_shards(tmp_path, "drift_all_osc")
+    shards["flake_control"] = {r["sequence"]: r for r in rows}
+    result = dcv.evaluate(shards, base=tmp_path)
+    assert result["status"] == "NO_VERDICT" and result["factors"] == []
+    assert "factors_tried" not in result
+
+
 def test_NEG_always_stable_classifier_fails_lap_harp_control():
-    rows = [dict(entry(1), sequence=q) for q in SEQS]
-    always = lambda row: True
-    assert dcv.classify_control(rows, always)["status"] == "FAIL"
+    rows = [lap_row(q, **GATE_ONLY) for q in SEQS]
+    assert dcv.classify_control(rows, lambda windows: True)["status"] == "FAIL"
     assert dcv.classify_control(rows)["status"] == "PASS"
     assert dcv.classify_control([])["status"] == "NO_VERDICT"
 
@@ -508,6 +596,7 @@ def test_NEG_lap_harp_reported_stable_blocks_the_verdict(tmp_path):
     s["flake_control"] = {q: dict(entry(1, 1), sequence=q) for q in SEQS}
     r = dcv.evaluate(s, base=tmp_path)
     assert r["status"] == "NO_VERDICT" and "Lap Harp" in r["reason"]
+    assert r["factors"] == [] and "factors_tried" not in r
 
 
 def test_missing_observations_never_become_pass(tmp_path):
