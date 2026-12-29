@@ -1,8 +1,8 @@
 # Deduplicated artifacts in `reports/`
 
-Note lines for byte-identical duplicate members in the 11 report directories
+Note lines for byte-identical duplicate members in the 12 report directories
 whose `EVIDENCE.md` is pinned by committed records (`SXT-039`, `SXT-042`,
-`sxt-014`, `sxt-022`, `sxt-023`, `sxt-024`, `sxt-025`, `sxt-026`, `sxt-026a`,
+`sxt-012`, `sxt-014`, `sxt-022`, `sxt-023`, `sxt-024`, `sxt-025`, `sxt-026`, `sxt-026a`,
 `sxt-035`, `sxt-037`): adding a line to a pinned `EVIDENCE.md` would turn a
 committed PASS record STALE, so the lines live here instead. A member in a
 directory whose `EVIDENCE.md` is not pinned is noted in that directory's own
@@ -23,6 +23,7 @@ or hardware claim is made or changed here.
 
 - `reports/SXT-039/artifacts/refcoef-sub18db.f32`: identical to `reports/SXT-039/artifacts/refcoef-sub12db.f32`, sha256=2ad794c8cfeb10e79e2a06c6b15fa3fe1fb08742f125781970377812b7b52b92, kept: read by `tests/test_sxt039_lpmoog.py` and `tools/compare_lpmoog_model.py` (`refcoef-{case}.f32` for every case in `model/voice/filter_lpmoog/fixtures.py`, which includes `sub18db`); its sha256 is pinned as `coef_sha256` of `sub18db` in `reports/SXT-039/artifacts/reference-index.json`
 - `reports/SXT-042/artifacts/audio-nc-source-swap-modwheel.json`: identical to `reports/SXT-042/artifacts/audio-nc-cutoff-zeroed.json`, sha256=599b77fe5227c9dd79bb6f1c58a3b6dfdf7a81d803e97726c3fe2b6ef90b9bb4, kept: referenced by `reports/spectral-corr-fs-floor/artifacts/regrade-ledger.json` (+5 more)
+- `reports/sxt-012/diagnostics/novuo/plan.json`: identical to `reports/sxt-012/diagnostics/novuo/batch/job-3/plan.json`, sha256=b1babc0aa1abe4c52000cc1734458c0dcf6d813aa55b869cf7a69894bf429cb8, kept: `tools/diagnose_carrier_variation.py` reads the live plan to verify job 4 against its batch log. `reports/sxt-012/EVIDENCE.md` cites the archived copy as the plan job 3 ran.
 - `reports/sxt-014/ablations/behemoth/seq-notes-coverage-v1-dry-allfxoff.wav`: identical to `reports/sxt-014/ablations/behemoth/seq-notes-coverage-v1-bypass-slot04-Reverb1.wav`, sha256=73cc6f09d161c775d1f63ec4ec6df478e93aeca5e5869dcc47b144f9567a76f9, kept: referenced by `reports/sxt-014/ablations/behemoth/seq-notes-coverage-v1-dry-allfxoff.json` (+2 more)
 - `reports/sxt-014/ablations/behemoth/seq-notes-coverage-v1-offslot-ctrl-slot12.wav`: identical to `reports/sxt-014/ablations/behemoth/seq-notes-coverage-v1-offslot-ctrl-slot00.wav`, sha256=bd9553387842197f29db1a4e1ff23caaf97a3fbf668f9767664843b1e4ee2a51, kept: referenced by `reports/sxt-014/ablations/behemoth/seq-notes-coverage-v1-offslot-ctrl-slot12.json` (+2 more)
 - `reports/sxt-014/ablations/behemoth/seq-notes-coverage-v1-original.wav`: identical to `reports/sxt-014/ablations/behemoth/seq-notes-coverage-v1-offslot-ctrl-slot00.wav`, sha256=bd9553387842197f29db1a4e1ff23caaf97a3fbf668f9767664843b1e4ee2a51, kept: referenced by `reports/sxt-014/ablations/behemoth/seq-notes-coverage-v1-original.json` (+6 more)
