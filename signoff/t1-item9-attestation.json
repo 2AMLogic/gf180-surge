@@ -101,7 +101,7 @@
         "role": "testbench",
         "path": "rtl/effects/rf-rf-global2/tb_rf_global2.sv",
         "passed": true,
-        "content_hash": "sha256:77181fa800a042b2391ed62064bdddc3bc4e1ae95b6c2fa7ca73db82df59ab6d"
+        "content_hash": "sha256:52a435d0e12312633947c7c2be8ee72c35caf808cffbba3ca612fa9962e51d30"
       },
       {
         "check": "present",
@@ -1060,7 +1060,7 @@
         "role": "testbench",
         "path": "tests/test_sxt028d.py",
         "passed": true,
-        "content_hash": "sha256:3da8ad0f641ddae2d7e4ef2419406e6d28d55b4704b2a218d81d0fe49d394f30"
+        "content_hash": "sha256:d483c56ab74bc10e736603ccc5074d4b247c22abf9c20cb73aabaf670ab1283f"
       },
       {
         "check": "present",
@@ -1480,7 +1480,7 @@
         "role": "testbench",
         "path": "tools/compare_rtl_model_rf_global2.py",
         "passed": true,
-        "content_hash": "sha256:74c6280eb98355d1506f7909d297fb601178e76c5404af6f67c5a77164b4bf1c"
+        "content_hash": "sha256:29801922de04f9fea259dc8324420a40174a2fa89a148a1fdacc0eabb73e7323"
       },
       {
         "check": "present",
@@ -1634,7 +1634,7 @@
         "role": "testbench",
         "path": "tools/rf_global2_negative_controls.py",
         "passed": true,
-        "content_hash": "sha256:7e969f759629e331b3540b2fd3bc3e1409b88c5d8ce5df84e1ee5c4163971c30"
+        "content_hash": "sha256:9e6aa9dc9aef82148c07b10cb23780b7c8cad5e6118862ab60e10e3daf67b03c"
       },
       {
         "check": "present",

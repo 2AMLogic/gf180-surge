@@ -112,6 +112,17 @@ module rf_global2_core (
       case (st)
         IDLE: if (start_block) st <= GATE;
         GATE: begin
+          // Unloading discards that occupant's history even on a bypassed block.
+          for (int ch = 0; ch < 2; ch++) begin
+            if (!cfg_slot1_occupied) begin
+              s1_reg0[ch] <= 0;
+              s1_reg1[ch] <= 0;
+            end
+            if (!cfg_slot2_occupied) begin
+              s2_reg0[ch] <= 0;
+              s2_reg1[ch] <= 0;
+            end
+          end
           for (int i = 0; i < BLOCK; i++) begin
             out_l[i] <= in_l[i];
             out_r[i] <= in_r[i];

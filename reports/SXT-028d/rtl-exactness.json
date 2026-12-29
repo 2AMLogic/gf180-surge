@@ -12,7 +12,8 @@
       "mismatches": 0,
       "revision_pin": {
         "model_revision": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5",
-        "ok": true
+        "ok": true,
+        "rtl_trace": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5"
       }
     },
     {
@@ -27,7 +28,8 @@
       "mismatches": 0,
       "revision_pin": {
         "model_revision": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5",
-        "ok": true
+        "ok": true,
+        "rtl_trace": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5"
       }
     },
     {
@@ -42,7 +44,8 @@
       "mismatches": 0,
       "revision_pin": {
         "model_revision": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5",
-        "ok": true
+        "ok": true,
+        "rtl_trace": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5"
       }
     },
     {
@@ -57,7 +60,8 @@
       "mismatches": 0,
       "revision_pin": {
         "model_revision": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5",
-        "ok": true
+        "ok": true,
+        "rtl_trace": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5"
       }
     },
     {
@@ -72,7 +76,8 @@
       "mismatches": 0,
       "revision_pin": {
         "model_revision": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5",
-        "ok": true
+        "ok": true,
+        "rtl_trace": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5"
       }
     },
     {
@@ -87,7 +92,8 @@
       "mismatches": 0,
       "revision_pin": {
         "model_revision": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5",
-        "ok": true
+        "ok": true,
+        "rtl_trace": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5"
       }
     },
     {
@@ -102,7 +108,8 @@
       "mismatches": 0,
       "revision_pin": {
         "model_revision": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5",
-        "ok": true
+        "ok": true,
+        "rtl_trace": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5"
       }
     },
     {
@@ -117,7 +124,8 @@
       "mismatches": 0,
       "revision_pin": {
         "model_revision": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5",
-        "ok": true
+        "ok": true,
+        "rtl_trace": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5"
       }
     },
     {
@@ -132,7 +140,8 @@
       "mismatches": 0,
       "revision_pin": {
         "model_revision": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5",
-        "ok": true
+        "ok": true,
+        "rtl_trace": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5"
       }
     },
     {
@@ -147,7 +156,40 @@
       "mismatches": 0,
       "revision_pin": {
         "model_revision": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5",
-        "ok": true
+        "ok": true,
+        "rtl_trace": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5"
+      }
+    },
+    {
+      "blocks": 6,
+      "case": "slot1-unload-reload",
+      "checked": {
+        "checkpoints": 6,
+        "outputs": 384
+      },
+      "exact": true,
+      "first_failures": [],
+      "mismatches": 0,
+      "revision_pin": {
+        "model_revision": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5",
+        "ok": true,
+        "rtl_trace": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5"
+      }
+    },
+    {
+      "blocks": 6,
+      "case": "slot2-unload-reload",
+      "checked": {
+        "checkpoints": 6,
+        "outputs": 384
+      },
+      "exact": true,
+      "first_failures": [],
+      "mismatches": 0,
+      "revision_pin": {
+        "model_revision": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5",
+        "ok": true,
+        "rtl_trace": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5"
       }
     }
   ],

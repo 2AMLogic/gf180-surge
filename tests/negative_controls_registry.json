@@ -345,7 +345,10 @@
    ],
    "argv": [],
    "slow": false,
-   "requires": [],
+   "requires": [
+    "iverilog",
+    "vvp"
+   ],
    "reason": "",
    "verdict": "exit0",
    "guard": []

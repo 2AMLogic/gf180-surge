@@ -14,7 +14,8 @@
 //                      slot1_c[0..4], slot2_c[0..4] (Q3.29)
 //   +INFILE=<path>     64 words/block: 32 x in_l, 32 x in_r (Q10.21)
 //   +NBLOCKS=n
-//   +TRACE=<path>      output: per block "T <blk> <8 reg words> <glob_out>"
+//   +MODEL_REVISION=<sha256>  frozen model used to generate the stimulus
+//   +TRACE=<path>      output: "R <sha256>", then per block "T <blk> <8 reg words> <glob_out>"
 //                      then "O <blk> <32 out_l> <32 out_r>"
 //   +RESETAT=<comma-separated block indices>  optional state_reset pulses
 //     (issued BEFORE processing the named block; used by the tail /
@@ -60,7 +61,7 @@ module tb_rf_global2 #(
 
   integer fd_t;
   integer b, i, nblocks;
-  string ctrl_name, in_name, trace_name, resetat_str;
+  string ctrl_name, in_name, trace_name, model_revision;
 
   logic [31:0] ctrl_mem [0:1 << 20];   // flat: nblocks * CTRL_WORDS
   logic [31:0] in_mem   [0:1 << 22];   // flat: nblocks * IN_WORDS
@@ -81,6 +82,10 @@ module tb_rf_global2 #(
 
     fd_t = $fopen(trace_name, "w");
     if (fd_t == 0) $fatal(1, "cannot open trace file %s", trace_name);
+
+    if (!$value$plusargs("MODEL_REVISION=%s", model_revision))
+      $fatal(1, "missing stimulus model revision");
+    $fdisplay(fd_t, "R %s", model_revision);
 
     // power-on reset
     state_reset = 1'b1;
@@ -133,8 +138,9 @@ module tb_rf_global2 #(
       dump_checkpoint(b);
     end
 
-    // Drain a full worst-case block with no request to detect a duplicate.
-    repeat (2 + 2 * BLOCK * 2 * 5) begin
+    // A spurious restart can accept on the first idle edge, then take a
+    // full two-slot block to pulse done. Observe the accepting edge too.
+    repeat (1 + 2 + 2 * BLOCK * 2 * 5) begin
       @(negedge clk);
       if (block_done !== 1'b0) $fatal(1, "unexpected completion while idle");
     end

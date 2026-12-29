@@ -6,7 +6,7 @@ netlist, no `met` claim comes from this file. The synthesis outcome is in
 
 ## Multiplier-sharing pilot (#580, 2026-12-29)
 
-Both revisions were measured with the #695 pipeline on the same host.
+The original and first pilot were measured with the #695 pipeline on the same host.
 The baseline is `26e2c778`. The pilot RTL is `04c0279e`. Use the
 [sv2v and Yosys commands](../rf_global34_core/census.md#method-and-tool-versions)
 with `rtl/effects/rf-rf-global2/rf_global2_core.sv` and top `rf_global2_core`.
@@ -15,12 +15,19 @@ Both runs used sv2v v0.0.13 with `SYNTHESIS` defined, and Yosys 0.67+post
 `b8e7da6f40ae8f552c116bf6c359b07c6533e159`. The JSON round trip and
 fine-section prefix through the final `opt -fast; stat` were identical.
 
-| Measurement | Original | Shared multiplier |
-|---|---:|---:|
-| Cells after `proc` | 2,005 | 1,368 |
-| Cells after `synth -run coarse:fine` | 339 | 230 |
-| Product `$macc_v2` operators at that point | 20 | 1 |
-| Generic cells at ABC entry | 249,489 | 35,249 |
+The occupancy fix (RTL SHA-256
+`5ab1a94ff529c6027c9601f1e2188d59ce4dac02f1de8e2f618f6d4feb070e9c`)
+was measured with the same tool revisions and commands. Its post-`proc`
+multiply shapes match the first pilot. Its single coarse operator still has
+`NPRODUCTS=1`, signed 81- and 32-bit inputs and a 113-bit result.
+The extra 12 generic cells bring the reduction against the original to 214,228.
+
+| Measurement | Original | First pilot | Occupancy fix |
+|---|---:|---:|---:|---:|
+| Cells after `proc` | 2,005 | 1,368 | 1,520 |
+| Cells after `synth -run coarse:fine` | 339 | 230 | 249 |
+| Product `$macc_v2` operators at that point | 20 | 1 | 1 |
+| Generic cells at ABC entry | 249,489 | 35,249 | 35,261 |
 
 Post-`proc` multiply shapes below use A × B → Y bit widths and multiplicity.
 The 32-bit index arithmetic comes from sv2v's packed representation of the
@@ -42,7 +49,7 @@ After coarse synthesis each product operator has `NPRODUCTS=1`. The
 baseline has four (32,32,C=0,Y=64), eight (32,32,C=80,Y=81) and eight
 (82,32,C=115,Y=115). The pilot has one (81,32,C=0,Y=113), with both
 operands signed. The retained state sums and differences are separate from
-the multiplier. Sharing removes 19 product operators and **214,240 generic
+the multiplier. The first pilot removed 19 product operators and **214,240 generic
 cells** (85.9%) at the input to ABC. Mapped instance counts require a
 successful run of the complete Liberty mapping flow.
 

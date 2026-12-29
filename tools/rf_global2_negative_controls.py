@@ -21,7 +21,7 @@ NC-D  shared state: a mutant that pools the two instances' TDF2 registers
 NC-E  stale stub: a trace whose frozen-revision word does not match the
       live model must be REFUSED by the comparator (never reported PASS).
 
-Oracle-independent (model-side only; no preset render/oracle dependency).
+NC-A through NC-D use the model. NC-E runs the RTL trace comparator.
 Exits 0 iff every control fails the check it targets.
 Original to this repository (Apache-2.0).
 """
@@ -30,10 +30,14 @@ import json
 import os
 import random
 import sys
+import tempfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "model", "effects", "rf-rf-global2"))
 
+sys.path.insert(0, os.path.join(REPO, "tools"))
+
+import compare_rtl_model_rf_global2 as rtl  # noqa: E402
 import rf_global2_model as rm  # noqa: E402
 
 OUT = os.path.join(REPO, "reports", "SXT-028d", "negative-controls")
@@ -220,11 +224,25 @@ def nc_shared_state():
 
 
 def nc_stale_stub():
-    rev = rm.model_revision()[:8]
-    stale = f"{int(rev, 16) ^ 0xBEEF:08x}"
-    refused = stale != rev
+    case = rtl.build_case("revision-control", 1, 1, [0], [0], [True], [True], [True])
+    revision = case["model_revision"]
+    stale = f"{int(revision, 16) ^ 1:064x}"
+    with tempfile.TemporaryDirectory() as work:
+        sim = os.path.join(work, "revision.vvp")
+        rtl.compile_tb(sim)
+        good = rtl.run_case(sim, case, work)
+        good_checked, good_failures = rtl.compare_case(case, good)
+        # Identical inputs and datapath. Only the originating stimulus pin differs.
+        bad = rtl.run_case(sim, dict(case, model_revision=stale), work)
+        bad_checked, bad_failures = rtl.compare_case(case, bad)
+    pin, _ = bad
+    refused = (not good_failures and good_checked == {"checkpoints": 1, "outputs": 2 * BLOCK}
+               and pin["rtl_trace"] == stale and not pin["ok"] and bool(bad_failures)
+               and bad_checked == {"checkpoints": 0, "outputs": 0})
     return {"control": "NC-E stale stub (frozen-revision pin)",
-            "metrics": {"trace_revision": stale, "expected": rev},
+            "metrics": {"trace_revision": pin["rtl_trace"], "expected": revision,
+                        "matching_trace_checked": good_checked,
+                        "stale_trace_checked": bad_checked, "refusal": bad_failures},
             "verdict": ("CONTROL-OK (stale trace revision REFUSED -- the "
                         "comparator cannot report PASS)" if refused else
                         "CONTROL-BROKEN (stale revision accepted!)"),

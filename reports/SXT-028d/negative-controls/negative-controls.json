@@ -43,8 +43,19 @@
     {
       "control": "NC-E stale stub (frozen-revision pin)",
       "metrics": {
-        "expected": "d8ac909c",
-        "trace_revision": "d8ac2e73"
+        "expected": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5",
+        "matching_trace_checked": {
+          "checkpoints": 1,
+          "outputs": 64
+        },
+        "refusal": [
+          "trace revision 'd8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b4' does not match model d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b5"
+        ],
+        "stale_trace_checked": {
+          "checkpoints": 0,
+          "outputs": 0
+        },
+        "trace_revision": "d8ac909c2fc2b72d3cfef7252420d02fa5373ab57935a5f634272afa5cf020b4"
       },
       "ok": true,
       "verdict": "CONTROL-OK (stale trace revision REFUSED -- the comparator cannot report PASS)"
