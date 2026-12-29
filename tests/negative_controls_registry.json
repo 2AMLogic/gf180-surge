@@ -345,11 +345,8 @@
    ],
    "argv": [],
    "slow": false,
-   "requires": [
-    "iverilog",
-    "vvp"
-   ],
-   "reason": "",
+   "requires": [],
+   "reason": "NC-A through NC-D run here. test_sxt028d.py runs the full suite including NC-E with Icarus.",
    "verdict": "exit0",
    "guard": []
   },

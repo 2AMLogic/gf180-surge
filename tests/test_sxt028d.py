@@ -25,6 +25,7 @@ sys.path.insert(0, os.path.join(REPO, "oracle"))
 import carrier_drift_screen as cds  # noqa: E402
 import compare_rtl_model_rf_global2 as rtl  # noqa: E402
 import rf_global2_model as rm  # noqa: E402
+import rf_global2_negative_controls as controls  # noqa: E402
 import screen_rf_global2_carriers as scr  # noqa: E402
 
 SXT = os.path.join(REPO, "reports", "SXT-028d")
@@ -158,6 +159,22 @@ def test_negative_controls_all_fail_their_checks():
         assert c["ok"] is True and "CONTROL-OK" in c["verdict"], c["control"]
 
 
+def test_rtl_stale_revision_control(tmp_path, monkeypatch):
+    if not shutil.which(rtl.IV) or not shutil.which(rtl.VVP):
+        pytest.skip("NOT_RUN: NC-E requires iverilog and vvp")
+    monkeypatch.setattr(controls, "OUT", tmp_path)
+    assert controls.main(include_rtl=True) == 0
+    report = json.loads((tmp_path / "negative-controls.json").read_text())
+    assert report["status"] == "PASS"
+    assert [c["control"].split()[0] for c in report["controls"]] == [
+        "NC-A", "NC-B", "NC-C", "NC-D", "NC-E"]
+    assert all(c["ok"] for c in report["controls"])
+    metrics = report["controls"][-1]["metrics"]
+    assert metrics["matching_trace_checked"] == {"checkpoints": 1, "outputs": 2 * rm.BLOCK}
+    assert metrics["stale_trace_checked"] == {"checkpoints": 0, "outputs": 0}
+    assert metrics["refusal"]
+
+
 def test_rtl_exactness_record():
     p = os.path.join(SXT, "rtl-exactness.json")
     if not os.path.exists(p):
@@ -237,8 +254,13 @@ exit 1
     monkeypatch.setattr(rtl, "declared_cases", lambda: [case])
     report = tmp_path / "result.json"
     monkeypatch.setattr(sys, "argv", ["compare", "--workdir", str(tmp_path), "--out", str(report)])
-    for payload, expected in [(captured, stale), (captured.split("\n", 1)[1], None)]:
-        replay.with_suffix(".trace").write_text(payload)
+    for payload, expected in [(captured, stale), (captured.split("\n", 1)[1], None), (None, None)]:
+        if payload is None:
+            # A successful simulator that writes nothing must not reuse an old trace.
+            (tmp_path / "replay_trace.txt").write_text(captured.replace(stale, case["model_revision"]))
+            replay.write_text("#!/bin/sh\nexit 0\n")
+        else:
+            replay.with_suffix(".trace").write_text(payload)
         assert rtl.main() == 1
         result = json.loads(report.read_text())
         assert result["status"] == "FAIL"
@@ -247,6 +269,8 @@ exit 1
         assert row["revision_pin"] == {"rtl_trace": expected, "ok": False,
                                        "model_revision": rm.model_revision()}
         assert row["checked"] == {"outputs": 0, "checkpoints": 0}
+        if payload is None:
+            assert row["first_failures"] == ["missing RTL trace or revision header"]
 
 
 def test_state_cost_record_no_external_memory_claimed():

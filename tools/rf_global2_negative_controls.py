@@ -21,14 +21,16 @@ NC-D  shared state: a mutant that pools the two instances' TDF2 registers
 NC-E  stale stub: a trace whose frozen-revision word does not match the
       live model must be REFUSED by the comparator (never reported PASS).
 
-NC-A through NC-D use the model. NC-E runs the RTL trace comparator.
-Exits 0 iff every control fails the check it targets.
+The live registry calls main() for the four model controls. Running this
+script also runs NC-E with Icarus and writes the complete five-control report.
+Each entry point exits 0 iff every requested control fails its target check.
 Original to this repository (Apache-2.0).
 """
 
 import json
 import os
 import random
+import shutil
 import sys
 import tempfile
 
@@ -249,16 +251,27 @@ def nc_stale_stub():
             "ok": refused}
 
 
-def main():
-    os.makedirs(OUT, exist_ok=True)
+def main(*, include_rtl=False):
     results = [
         nc_generic_substitute(),
         nc_dropped_tail(),
         nc_wrong_order(),
         nc_shared_state(),
-        nc_stale_stub(),
     ]
+    if include_rtl:
+        if not shutil.which(rtl.IV) or not shutil.which(rtl.VVP):
+            print("NOT_RUN: NC-E requires iverilog and vvp")
+            return 1
+        results.append(nc_stale_stub())
     ok = all(r["ok"] for r in results)
+    lines = [f"{r['control']}: {r['verdict']}" for r in results]
+    for line in lines:
+        print(line)
+    if not include_rtl:
+        print("NC-A through NC-D:", "PASS" if ok else "FAIL")
+        return 0 if ok else 1
+
+    os.makedirs(OUT, exist_ok=True)
     out_doc = {"schema_version": 1, "leaf": "SXT-028d",
                "claim": "negative controls; each must fail the check it "
                         "targets",
@@ -268,14 +281,11 @@ def main():
     with open(os.path.join(OUT, "negative-controls.json"), "w") as f:
         json.dump(out_doc, f, indent=2, sort_keys=True)
         f.write("\n")
-    lines = [f"{r['control']}: {r['verdict']}" for r in results]
     with open(os.path.join(OUT, "negative-controls.txt"), "w") as f:
         f.write("\n".join(lines) + "\n")
-    for line in lines:
-        print(line)
     print("status:", out_doc["status"])
     return 0 if ok else 1
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(include_rtl=True))

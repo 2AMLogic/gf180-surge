@@ -69,6 +69,7 @@ tests/test_sxt021_control.py::test_committed_fixtures_rtl_equality_or_not_run
 tests/test_sxt021_control.py::test_comparator_catches_committed_queue_depth_mutant
 tests/test_sxt026a_wrongparam_control.py::test_wrongparam_mutant_fails_exactness_on_the_lp24_smoke
 tests/test_sxt028b.py::test_rtl_smoke_live
+tests/test_sxt028d.py::test_rtl_stale_revision_control
 tests/test_sxt028e.py::test_rtl_harness_smoke
 tests/test_sxt028e_sse.py::test_rtl_harness_smoke
 tests/test_sxt030_stall_instrumentation.py::test_build_id_mismatch_is_refused

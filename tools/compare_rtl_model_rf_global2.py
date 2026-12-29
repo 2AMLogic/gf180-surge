@@ -204,13 +204,18 @@ def run_case(vvp_path, case, workdir):
                          stderr=subprocess.STDOUT, text=True)
     if sim.returncode:
         raise RuntimeError(f"{case['name']}: simulation failed\n{sim.stdout}")
-    return parse_rtl_trace(trace_path)
+    try:
+        return parse_rtl_trace(trace_path)
+    except FileNotFoundError:
+        return {"rtl_trace": None, "model_revision": rm.model_revision(), "ok": False}, {}
 
 
 def compare_case(case, trace):
     pin, rtl_blocks = trace
     fails = []
     checked = {"outputs": 0, "checkpoints": 0}
+    if pin["rtl_trace"] is None:
+        return checked, ["missing RTL trace or revision header"]
     if not pin["ok"]:
         return checked, [f"trace revision {pin['rtl_trace']!r} does not match "
                          f"model {pin['model_revision']}"]

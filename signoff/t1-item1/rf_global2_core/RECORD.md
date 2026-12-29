@@ -162,6 +162,17 @@ python3 -m pytest -q tests/test_compare_rtl_model_live.py tests/test_negative_co
 
 ## Verification and attestation
 
+The no-simulator CI job at `aaaf8d99` **FAIL**ed with 1 failure, 3,315
+passes and 123 skips. The NC-C no-op test invoked Icarus through NC-E, and
+the registry skipped NC-A through NC-D. The registry now runs all four
+model controls without Icarus. The required RTL case
+`tests/test_sxt028d.py::test_rtl_stale_revision_control` runs all five
+with Icarus. The full report requires that run. A simulator that exits
+successfully without writing a trace now produces a failed comparison
+with zero words and checkpoints checked.
+
+The following measurements are from the Icarus run at `aaaf8d99`.
+
 - **PASS** — `tests/test_sxt028d.py`, `tests/test_t1_item1_synthesis.py`,
   `tests/test_byte_frozen_sources.py` and `tests/test_rtl_lint.py` together
   passed 138 tests and 15 subtests. Four additional rf_global2 tests in

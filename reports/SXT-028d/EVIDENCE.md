@@ -125,6 +125,11 @@ regenerated after the fix.
 
 ## 3. Negative controls (all 5 required; `tools/rf_global2_negative_controls.py`)
 
+The live registry runs NC-A through NC-D with Python alone. The CLI and
+`tests/test_sxt028d.py::test_rtl_stale_revision_control` run all five with
+Icarus. Only the full run writes the five-control report. Without Icarus,
+NC-E is NOT_RUN and a full report request exits nonzero.
+
 | Control | Targets | Verdict |
 |---|---|---|
 | NC-A generic substitute | per-instance-state faithfulness | CONTROL-OK — a pass-through+fixed-gain stand-in FAILS bit-exact reproduction |
