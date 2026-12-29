@@ -11,6 +11,7 @@ corresponding leg NOT_RUN, never a pass.
 import json
 import os
 import random
+import shutil
 import sys
 
 import pytest
@@ -21,6 +22,7 @@ sys.path.insert(0, os.path.join(REPO, "tools"))
 sys.path.insert(0, os.path.join(REPO, "oracle"))
 
 import carrier_drift_screen as cds  # noqa: E402
+import compare_rtl_model_rf_global2 as rtl  # noqa: E402
 import rf_global2_model as rm  # noqa: E402
 import screen_rf_global2_carriers as scr  # noqa: E402
 
@@ -167,6 +169,27 @@ def test_rtl_exactness_record():
         assert c["exact"] is True, c["case"]
         assert c["mismatches"] == 0, c["case"]
         assert c["revision_pin"]["ok"] is True, c["case"]
+
+
+def test_rtl_full_width_feedback_with_clipped_audio(tmp_path, monkeypatch):
+    if not shutil.which(rtl.IV) or not shutil.which(rtl.VVP):
+        pytest.skip("NOT_RUN: iverilog and vvp required")
+    # Feedback gain of 1.75 grows the signed states beyond 64 bits within
+    # one block. Both audio rails clip while the recurrence keeps its precision.
+    monkeypatch.setattr(rtl, "COEFFS_1", (1 << 29, 0, 0, -(7 << 27), 0))
+    # Hold that history through a second, live-input block with both slots disabled.
+    case = rtl.build_case("wide-feedback", 2, 3, [0, 0], [0, 0xc0],
+                          [True, True], [False, False], [True, True])
+    model, skipped = case["model_blocks"]
+    assert skipped["cp"] == model["cp"]
+    assert model["out_l"][-1] == -(1 << 31) and model["out_r"][-1] == (1 << 31) - 1
+    left, right = model["cp"][0]
+    assert left < -(1 << 63) and right >= 1 << 63
+    sim = tmp_path / "wide.vvp"
+    rtl.compile_tb(sim)
+    checked, failures = rtl.compare_case(case, rtl.run_case(sim, case, tmp_path))
+    assert checked == {"outputs": 128, "checkpoints": 2}
+    assert not failures, failures[:1]
 
 
 def test_state_cost_record_no_external_memory_claimed():
