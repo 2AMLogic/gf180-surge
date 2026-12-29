@@ -563,7 +563,7 @@
         "role": "testbench",
         "path": "tests/test_effect_settle_boundaries.py",
         "passed": true,
-        "content_hash": "sha256:02939a71d0d8280b8583b7dae31cbf8e488c5a5437b0e28dfa4c658caf15b39b"
+        "content_hash": "sha256:bcfce5c1bd509360786cf2b94c32551831d9beabbe48524c2092997859da78ba"
       },
       {
         "check": "present",

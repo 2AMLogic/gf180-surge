@@ -73,7 +73,7 @@ The engine checkout's `core.abbrev` was set to 7 before the build so that `git d
 
 Coverage is the share of the capture's rows, instances and observations that ran; the last column is what the replay measured, and its agreement with the original records is given below. All 15 rows are NO_VERDICT (`INPUT_DIFFERS`): the boundary stays unidentifiable by this method and nothing here is a verdict, a fidelity or a support claim.
 
-**Differences from the original.** The comparator hashes the same bytes it parses and checks each audit row against its capture’s bundle digest. Each measured window requires both digests, and each of the four audit decisions requires an explicit status. The zero-block settle window records explicit nulls. [Comparison method](artifacts/fixture-v3-recapture/compare_with_original.py) · [Comparison record](artifacts/fixture-v3-recapture/vs-original.json)
+**Differences from the original.** The comparator hashes the same bytes it parses and checks each audit row against its capture’s bundle digest. Every field an agreement count reads must be recorded on each side, or the comparison stops and names it: both digests of each measured window, the four audit decision statuses, leg E status and reason, the pre-roll verdicts, escalation, invariance, baseline and the capture fields. The zero-block settle window records explicit nulls, and so does an escalation that routed nothing. [Comparison method](artifacts/fixture-v3-recapture/compare_with_original.py) · [Comparison record](artifacts/fixture-v3-recapture/vs-original.json)
 
 - Neutrality hashes: equal to the original's on 15/15 rows, and four-way equal on each.
 - Observation digests: every per-window input and output digest of all 48 observations equals the original's.
