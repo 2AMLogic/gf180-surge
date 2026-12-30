@@ -11,12 +11,18 @@ Recent merged pull requests and closed issues. Entries record forge events only;
 
 ### 2026-12-30
 
+- **PR #934**: Bind open-pin provenance to the GDS used for extraction
+- **PR #933**: Remove the unused Classic/Sine fixture patch helper
+- **PR #932**: Measure effect settle boundaries with native-equivalent replay
 - **PR #930**: SXT-028c: record re-render hash pairs on the rebuilt sxt028c-tap
 - **PR #929**: Re-grade the six SXT-028a AW-49 compare records on the rebuilt tap oracle (#270)
 - **PR #927**: docs(sxt-372): retain a restorable fixture-v3 capture and replay it from a fresh clone (#908)
 - **PR #926**: Record the operator's ratification of the rebuilt tap oracles
 - **PR #924**: Adopt the qualified ext_mem_instr route under klayout-tools 0.10.14
 - **PR #923**: Share the rf_global2_core multiplier and record the bounded synthesis result
+- **Issue #917** (closed): Bind open-pin provenance to the staged GDS and remove the second decompression
+- **Issue #928** (closed): Remove the unused _with_patched helper from the Classic/Sine fixture equivalence tests
+- **Issue #372** (closed): Settle-boundary audit: input-only effect tap so Delay/EQ, Chorus and Reverb 2 get a verdict (split from #318)
 - **Issue #94** (closed): SXT-028c follow-up: pin the tap re-render hash pair for committed reference fixtures
 - **Issue #270** (closed): Re-grade sxt-028a (oracle host) and SXT-028e-sse (glibc host) spectral_corr artifacts left pre-#110 by #165
 - **Issue #908** (closed): SXT-372: retain and replay the fixture-v3 effect-tap capture bundles
