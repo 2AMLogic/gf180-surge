@@ -2232,3 +2232,65 @@ def test_nc_c_does_not_pass_when_ab_and_leg_e_disagree(ab, e):
     assert {r["leg_e_control"]["status"], "FAIL" if ab else "PASS"} >= {"PASS", "FAIL"}
     assert r["boundary_disagreement"] == {"ab_preroll_blocks": ab,
                                           "leg_e_preroll_blocks": e}
+
+
+# --- #908 store replay: the script fails on incomplete audit coverage ---------
+RESTORABLE = "reports/SXT-372/artifacts/fixture-v3-restorable"
+
+
+def _replay_coverage(tmp_path, mutate=None):
+    import importlib
+    check = importlib.import_module(
+        "reports.SXT-372.artifacts.fixture-v3-restorable.check_replay_coverage")
+    paths = []
+    for leaf in ("fx", "chorus", "reverb2"):
+        doc = committed(f"{RESTORABLE}/replay/{leaf}.json")
+        if mutate is not None and leaf == "fx":
+            mutate(doc["rows"])
+        paths.append(tmp_path / f"{leaf}.json")
+        paths[-1].write_text(json.dumps(doc))
+    return check.main(["--capture", os.path.join(REPO, RESTORABLE, "capture-run.json"),
+                       "--replay", *map(str, paths)])
+
+
+def test_replay_coverage_accepts_fully_observed_no_verdict_rows(tmp_path, capsys):
+    assert _replay_coverage(tmp_path) == 0
+    assert ("rows 15/15, instances 16/16, observations 48/48"
+            in capsys.readouterr().out)
+
+
+def _metallic(rows):
+    return next(i for i, r in enumerate(rows) if r.get("carrier") == "metallic")
+
+
+def _refuse_row(rows):
+    # the shape cmd_run records when an AuditRefused escapes a row: no runner
+    i = _metallic(rows)
+    rows[i] = {"leaf": rows[i]["leaf"], "carrier": "metallic",
+               "sequence": rows[i]["sequence"], "status": "NO_VERDICT", "coverage": "refused",
+               "reason": "injected comparator refusal"}
+
+
+def _drop_instance(rows):
+    leg_e = rows[_metallic(rows)]["E_effect_input_observation"]
+    del leg_e["inference"]["per_instance"]["4"]
+
+
+def _drop_observation(rows):
+    rows[_metallic(rows)]["E_effect_input_observation"]["validated_observations"] -= 1
+
+
+@pytest.mark.parametrize("mutate,named,totals", [
+    (_refuse_row, "injected comparator refusal",
+     "rows 14/15, instances 14/16, observations 42/48"),
+    (_drop_instance, "instance(s) ['4']",
+     "rows 14/15, instances 15/16, observations 48/48"),
+    (_drop_observation, "5 of 6 observations",
+     "rows 14/15, instances 16/16, observations 47/48"),
+])
+def test_replay_coverage_refuses_a_missing_case(tmp_path, capsys, mutate, named,
+                                                totals):
+    assert _replay_coverage(tmp_path, mutate) == 1
+    got = capsys.readouterr()
+    assert "fx|metallic|seq-notes-coverage-v1" in got.err and named in got.err
+    assert totals in got.out

@@ -24,7 +24,9 @@ echo "checkout $(git rev-parse HEAD); tracked changes: $(git status --porcelain 
 
 # pinned CPython / NumPy runtime and the vanilla root
 export ORACLE_PREBUILT_ROOT="$WORK/oracle-root"
-oracle/fetch-and-build.sh --prebuilt > "$WORK/prebuilt.log" 2>&1
+# an inherited ORACLE_MANIFEST must not choose a different runtime
+ORACLE_MANIFEST="$REPO/oracle/manifest.json" \
+    oracle/fetch-and-build.sh --prebuilt > "$WORK/prebuilt.log" 2>&1
 PIN=58914e59c608ed4384ba6002e44c3465c58b2e71
 BASE="$ORACLE_PREBUILT_ROOT/$PIN"
 
@@ -60,6 +62,10 @@ for runner in run_fx_model.py run_chorus_model.py run_reverb2_model.py; do
         --runner "$runner" --tap-bundles "$WORK/bundles" --out "$WORK/audit"
 done
 "$ORACLE_PYTHON" tools/audit_effect_settle_boundaries.py table --out "$WORK/audit"
+# the audit exits 0 on a refused row: require every captured case to be covered
+python3 "$HERE/check_replay_coverage.py" --capture "$HERE/capture-run.json" \
+    --replay "$WORK/audit/fx.json" "$WORK/audit/chorus.json" \
+        "$WORK/audit/reverb2.json"
 python3 reports/SXT-372/artifacts/fixture-v3-recapture/compare_with_original.py \
     --recapture-capture "$HERE/capture-run.json" \
     --recapture-replay "$WORK/audit/fx.json" "$WORK/audit/chorus.json" \

@@ -54,6 +54,8 @@ The capture and audit records above were produced by the tool revision at `9f682
 
 The script did **not** finish in one pass. It was stopped by the session's one-hour background limit during the `reverb2` audit. Restore, identity check, pilot, all-rows check and the `fx` and `chorus` audits had completed. The `reverb2` audit was run as a separate command from the same clone, restored build and bundles, partly alongside the stopped run. `table` and the comparison were then run by hand on the three records. The script's last three steps have therefore not run as part of the script.
 
+**Script changes after that run (review of #927).** The audit CLI exits 0 when it refuses a row, so the script now runs [check_replay_coverage.py](artifacts/fixture-v3-restorable/check_replay_coverage.py) before the comparison and exits 1, naming each missing row, instance or observation. It also sets `ORACLE_MANIFEST` to the checkout's `oracle/manifest.json` when it fetches the runtime, so an inherited value no longer selects the artifact. Checked offline only: the check reads the committed records as 15/15 rows, 16/16 instances and 48/48 observations, and controls in `tests/test_effect_settle_boundaries.py` make it refuse a refused row, a missing instance and a missing observation. With an alternate manifest and an empty store, the changed script asks for the committed artifact and the earlier one asked for the alternate. The changed script has **not** been run through a restore and replay.
+
 | Replay from restored inputs | Coverage | Result |
 |---|---:|---|
 | Dexie pilot, fresh A0 | 1/1 | accepted, NO_VERDICT (`INPUT_DIFFERS`) |
