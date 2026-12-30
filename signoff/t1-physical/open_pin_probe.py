@@ -111,24 +111,6 @@ def write_json(path, obj):
     path.write_text(json.dumps(obj, indent=2) + "\n")
 
 
-def stream_sha(group, d=None, stream_gz=None):
-    d = BASE / group if d is None else pathlib.Path(d)
-    stream_gz = f"{group}.gds.gz" if stream_gz is None else stream_gz
-    b = gzip.decompress((d / stream_gz).read_bytes())
-    return "sha256:" + hashlib.sha256(b).hexdigest()
-
-
-def gunzip_stream(group, d=None, stream_gz=None):
-    """The committed <group>.gds.gz unpacked to a scratch path in the group
-    directory (deleted after the run); returns its name relative to the dir.
-    #804 trials pass their own directory and stream name."""
-    d = BASE / group if d is None else pathlib.Path(d)
-    stream_gz = f"{group}.gds.gz" if stream_gz is None else stream_gz
-    dst = d / f"{group}.gds"
-    dst.write_bytes(gzip.decompress((d / stream_gz).read_bytes()))
-    return dst.name
-
-
 def liberty_path():
     """The pinned liberty under $PDK_ROOT, or (None, reason) when unavailable.
     Identity is the revision + content hash pdk-pin.json records (verified
@@ -256,21 +238,27 @@ def probe(group, d=None, stream_gz=None, out_name="open_pin_probe.json"):
     so a trial record never overwrites the committed one."""
     d = BASE / group if d is None else pathlib.Path(d)
     stream_gz = f"{group}.gds.gz" if stream_gz is None else stream_gz
-    if not (d / stream_gz).is_file():
+    archive = d / stream_gz
+    if not archive.is_file():
         raise SystemExit(f"no committed stream for {group}")
-    scratch_gds = gunzip_stream(group, d, stream_gz)
+    scratch_gds = d / f"{group}.gds"
     scratch_spice = f"{group}.probe.spice"
-    argv = ["extract", scratch_gds, "--deck", "gf180mcu", "--top", group,
+    argv = ["extract", scratch_gds.name, "--deck", "gf180mcu", "--top", group,
             "--abstract-cells", f"{CELL_LIBRARY}__*", "-o", scratch_spice,
             "--format", "json"]
+    digest = hashlib.sha256()
     try:
+        with gzip.open(archive, "rb") as src, scratch_gds.open("wb") as dst:
+            while chunk := src.read(1024 * 1024):
+                dst.write(chunk)
+                digest.update(chunk)
         p = regen.klt(*argv, cwd=d)
         if p.returncode != 0:
             raise SystemExit(f"klt extract failed ({p.returncode}):\n"
                              f"{p.stdout}\n{p.stderr}")
         summary = json.loads(p.stdout)
     finally:
-        (d / scratch_gds).unlink(missing_ok=True)
+        scratch_gds.unlink(missing_ok=True)
 
     entries_text = (d / scratch_spice).read_text()
     ports, entries, masters = parse_spice(entries_text, group)
@@ -333,7 +321,7 @@ def probe(group, d=None, stream_gz=None, out_name="open_pin_probe.json"):
             "argv": argv,
             "cwd": os.path.relpath(d, ROOT),
             "stream_file": stream_gz,
-            "stream_content_hash": stream_sha(group, d, stream_gz),
+            "stream_content_hash": "sha256:" + digest.hexdigest(),
             "netlist_sha256": summary.get("netlist_sha256"),
             "netlist_normalized_sha256":
                 summary.get("netlist_normalized_sha256"),

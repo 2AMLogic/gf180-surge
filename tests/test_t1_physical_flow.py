@@ -43,6 +43,7 @@ import sys
 import tempfile
 import types
 import unittest
+from contextlib import contextmanager
 from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -2552,6 +2553,7 @@ class T1PhysicalKltLaunch(unittest.TestCase):
         self.environ = None
         self.extract_rc = 0
         self.extract_stderr = ""
+        self.archive_to_replace = None
         self.geometry_error = ""
         self.stream = None
 
@@ -2567,6 +2569,7 @@ class T1PhysicalKltLaunch(unittest.TestCase):
         cwd = pathlib.Path(kwargs["cwd"])
         self.launches.append((cmd, kwargs))
         if cmd[0] == sys.executable:
+            self.assertFalse((cwd / f"{TRIAL_GROUP}.gds").exists())
             if self.geometry_error:
                 return subprocess.CompletedProcess(cmd, 1, "", self.geometry_error)
             (cwd / "pin_geometry_probe.json").write_text(json.dumps(
@@ -2608,6 +2611,11 @@ class T1PhysicalKltLaunch(unittest.TestCase):
             report = {"provenance": {"klt_version": ERC_KLT}, "coverage": {}}
         elif verb == "extract":
             self.assertEqual([verb, *args], EXTRACT_ARGV, cmd)
+            if self.archive_to_replace is not None:
+                self.extracted_hash = "sha256:" + sha((cwd / args[0]).read_bytes())
+                replacement = cwd / "replacement.gz"
+                replacement.write_bytes(gzip.compress(b"replacement stream"))
+                replacement.replace(self.archive_to_replace)
             if self.extract_rc:
                 return subprocess.CompletedProcess(
                     cmd, self.extract_rc, "", self.extract_stderr)
@@ -2619,20 +2627,21 @@ class T1PhysicalKltLaunch(unittest.TestCase):
             self.fail(f"unexpected tool call: {cmd}")
         return subprocess.CompletedProcess(cmd, rc, json.dumps(report), "")
 
-    def invoke(self, script, *args):
-        """Run one scratch-tree entry point as `python3 <script> <args>` with
-        the tools stubbed and the recordings cleared. The scripts' own
-        `sys.path` inserts and `regen` / `open_pin_probe` imports are undone
-        on exit, so every run resolves the scratch copies."""
+    @contextmanager
+    def stub_tools(self):
+        """Isolate each scratch-tree run's tool launches, imports and environment."""
         self.launches = []
-        with patch.object(sys, "argv", [str(script), *args]), \
-                patch.object(sys, "path", list(sys.path)), \
+        with patch.object(sys, "path", list(sys.path)), \
                 patch.dict(sys.modules), \
                 patch.dict(os.environ, {"PDK_ROOT": "/nonexistent"}), \
                 patch("subprocess.run", side_effect=self.fake_run):
             self.environ = dict(os.environ)
             sys.modules.pop("regen", None)
             sys.modules.pop("open_pin_probe", None)
+            yield
+
+    def invoke(self, script, *args):
+        with self.stub_tools(), patch.object(sys, "argv", [str(script), *args]):
             runpy.run_path(str(script), run_name="__main__")
 
     def klt_launches(self):
@@ -2664,7 +2673,7 @@ class T1PhysicalKltLaunch(unittest.TestCase):
                           kw.get("capture_output"), kw.get("text")),
                          (self.tdir, True, True, True))
 
-    def assert_probe_record(self, path, cwd, markers):
+    def assert_probe_record(self, path, cwd, markers, stream_file=None):
         """The scratch record carries the committed ext_mem_instr record's
         provenance -- argv, pin, tool version, stream file and hash, the
         liberty identity -- under its own working directory `cwd`, the
@@ -2676,9 +2685,11 @@ class T1PhysicalKltLaunch(unittest.TestCase):
                          (committed["schema"], TRIAL_GROUP))
         self.assertEqual(rec["provenance"]["pin"], FLOW_KLT)
         self.assertEqual(rec["provenance"]["klt_version"], flow_pin())
-        for key in ("argv", "stream_file", "stream_content_hash"):
+        for key in ("argv", "stream_content_hash"):
             self.assertEqual(rec["provenance"][key], committed["provenance"][key],
                              key)
+        self.assertEqual(rec["provenance"]["stream_file"],
+                         stream_file or committed["provenance"]["stream_file"])
         self.assertEqual(rec["provenance"]["cwd"], cwd)
         self.assertEqual(rec["provenance"]["netlist_sha256"], STUB_SPICE_SHA)
         liberty = rec["provenance"]["liberty"]
@@ -2758,6 +2769,23 @@ class T1PhysicalKltLaunch(unittest.TestCase):
         self.assert_probe_record(d / "open_pin_probe.json", KLT_GROUP_DIR, 46)
         self.assertEqual(files_under(d),
                          sorted([*GROUP_INPUTS, "open_pin_probe.json"]))
+
+    def test_probe_hashes_the_extracted_stream_when_the_archive_is_replaced(self):
+        self.tdir.mkdir(parents=True)
+        archive = self.tdir / "routed.gds.gz"
+        report = self.tdir / "connectivity.json"
+        shutil.copyfile(self.base / TRIAL_GROUP / f"{TRIAL_GROUP}.gds.gz", archive)
+        self.archive_to_replace = archive
+        with self.stub_tools():
+            probe = runpy.run_path(str(self.base / "open_pin_probe.py"))["probe"]
+            probe(TRIAL_GROUP, d=self.tdir, stream_gz=archive.name, out_name=report.name)
+
+        self.assertEqual(gzip.decompress(archive.read_bytes()), b"replacement stream")
+        provenance = json.loads(report.read_text())["provenance"]
+        self.assertEqual(provenance["stream_content_hash"], self.extracted_hash)
+        self.assert_launches([(EXTRACT_ARGV, FLOW_KLT, KLT_TRIAL_DIR)])
+        self.assert_probe_record(report, KLT_TRIAL_DIR, None, stream_file=archive.name)
+        self.assertEqual(files_under(self.tdir), sorted([archive.name, report.name]))
 
     def test_failed_extraction_keeps_the_prior_record_and_cleans_up(self):
         d = self.base / TRIAL_GROUP
