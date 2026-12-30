@@ -1,0 +1,190 @@
+2026-12-30T00:13:27Z
+build_tap_oracle: engine ok: branch sxt372-effect-tap, commit 50d68374c3e2, one commit on pin 58914e59c608, header 3983dae4c467 matches the generator
+build_tap_oracle: using private sysroot /home/ubuntu/.cache/issue-908-scratch/sysroot for configure-time headers
+build_tap_oracle: linking against /home/ubuntu/.cache/issue-908-scratch/oracle-root/58914e59c608ed4384ba6002e44c3465c58b2e71/cpython-3.11.16/lib/libpython3.11.so
+build_tap_oracle: configuring build-py311-sxt372-effect-tap (Release, Unix Makefiles, surgepy only)
+-- The C compiler identification is GNU 13.3.0
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- It's Surge XT version 1.4.0, folks!
+-- CMake build type is Release.
+-- CMake version is 3.28.3.
+-- Compiler version is 13.3.0.
+-- Targeting 64-bit configuration.
+-- Enabling link-time optimization for release builds.
+-- Setting -no-pie on EXE flags; use SURGE_SKIP_PIE_CHANGE=TRUE to avoid.
+-- Performing Test IS_X86
+-- Performing Test IS_X86 - Success
+-- Performing Test COMPILER_HAS_AVX_OR_IS_ARM
+-- Performing Test COMPILER_HAS_AVX_OR_IS_ARM - Failed
+-- Holding off on AVX support. See GitHub issue #4479 for the strategy.
+-- Using JUCE from /home/ubuntu/.cache/issue-908-scratch/surge/src/../libs/JUCE
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1") 
+-- Checking for module 'alsa'
+--   Found alsa, version 1.2.11
+-- Checking for modules 'freetype2;fontconfig'
+--   Found freetype2, version 26.1.20
+--   Found fontconfig, version 2.15.0
+-- Checking for module 'gl'
+--   Found gl, version 1.2
+-- Checking for module 'libcurl'
+--   Found libcurl, version 8.5.0
+-- Checking for modules 'webkit2gtk-4.0;gtk+-x11-3.0'
+--   Package 'webkit2gtk-4.0', required by 'virtual:world', not found
+--   Package 'gtk+-x11-3.0', required by 'virtual:world', not found
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Testing juceaide
+-- Finished setting up juceaide
+-- CMake version 3.28.3 allows CLAP build
+-- Building CLAP with CLAP_CXX_STANDARD=20
+-- CLAP version: 1.2.7
+-- ALSA/JACK : ALSA=TRUE  JACK=TRUE
+-- Building Surge XT using the following JUCE wrappers: VST3;Standalone
+-- Will build all of airwindows
+-- Including local pffft
+-- {fmt} version: 12.0.0
+-- Build type: Release
+-- Including local sqlite
+-- ZSTD VERSION: 1.5.8
+-- CMAKE_INSTALL_PREFIX: /usr/local
+-- CMAKE_INSTALL_LIBDIR: lib
+-- ZSTD_LEGACY_SUPPORT enabled
+-- Multi-threading support enabled
+-- Performing Test C_FLAG_WALL
+-- Performing Test C_FLAG_WALL - Success
+-- Performing Test CXX_FLAG_WALL
+-- Performing Test CXX_FLAG_WALL - Success
+-- Performing Test C_FLAG_WEXTRA
+-- Performing Test C_FLAG_WEXTRA - Success
+-- Performing Test CXX_FLAG_WEXTRA
+-- Performing Test CXX_FLAG_WEXTRA - Success
+-- Performing Test C_FLAG_WUNDEF
+-- Performing Test C_FLAG_WUNDEF - Success
+-- Performing Test CXX_FLAG_WUNDEF
+-- Performing Test CXX_FLAG_WUNDEF - Success
+-- Performing Test C_FLAG_WSHADOW
+-- Performing Test C_FLAG_WSHADOW - Success
+-- Performing Test CXX_FLAG_WSHADOW
+-- Performing Test CXX_FLAG_WSHADOW - Success
+-- Performing Test C_FLAG_WCAST_ALIGN
+-- Performing Test C_FLAG_WCAST_ALIGN - Success
+-- Performing Test CXX_FLAG_WCAST_ALIGN
+-- Performing Test CXX_FLAG_WCAST_ALIGN - Success
+-- Performing Test C_FLAG_WCAST_QUAL
+-- Performing Test C_FLAG_WCAST_QUAL - Success
+-- Performing Test CXX_FLAG_WCAST_QUAL
+-- Performing Test CXX_FLAG_WCAST_QUAL - Success
+-- Performing Test C_FLAG_WSTRICT_PROTOTYPES
+-- Performing Test C_FLAG_WSTRICT_PROTOTYPES - Success
+-- Performing Test LD_FLAG_WL_Z_NOEXECSTACK
+-- Performing Test LD_FLAG_WL_Z_NOEXECSTACK - Success
+-- Performing Test C_FLAG_QUNUSED_ARGUMENTS
+-- Performing Test C_FLAG_QUNUSED_ARGUMENTS - Failed
+-- Performing Test CXX_FLAG_QUNUSED_ARGUMENTS
+-- Performing Test CXX_FLAG_QUNUSED_ARGUMENTS - Failed
+-- Performing Test C_FLAG_WA_NOEXECSTACK
+-- Performing Test C_FLAG_WA_NOEXECSTACK - Success
+-- Performing Test CXX_FLAG_WA_NOEXECSTACK
+-- Performing Test CXX_FLAG_WA_NOEXECSTACK - Success
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+CMake Warning (dev) at libs/zstd/build/cmake/lib/CMakeLists.txt:13 (option):
+  Policy CMP0077 is not set: option() honors normal variables.  Run "cmake
+  --help-policy CMP0077" for policy details.  Use the cmake_policy command to
+  set the policy and suppress this warning.
+
+  For compatibility with older versions of CMake, option is clearing the
+  normal variable 'ZSTD_BUILD_STATIC'.
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+CMake Warning (dev) at libs/zstd/build/cmake/lib/CMakeLists.txt:14 (option):
+  Policy CMP0077 is not set: option() honors normal variables.  Run "cmake
+  --help-policy CMP0077" for policy details.  Use the cmake_policy command to
+  set the policy and suppress this warning.
+
+  For compatibility with older versions of CMake, option is clearing the
+  normal variable 'ZSTD_BUILD_SHARED'.
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+-- The ASM compiler identification is GNU
+-- Found assembler: /usr/bin/cc
+-- Building LuaJIT at CMake time right now; configure with -DSURGE_SKIP_LUA=TRUE to disable
+-- Running ./build-linux-luajit.sh "/home/ubuntu/.cache/issue-908-scratch/surge/build-py311-sxt372-effect-tap/libs/luajitlib/LuaJIT" in /home/ubuntu/.cache/issue-908-scratch/surge/libs/luajitlib
+-- Successfully built LuaJIT: /home/ubuntu/.cache/issue-908-scratch/surge/build-py311-sxt372-effect-tap/libs/luajitlib/LuaJIT/bin/libluajit.a
+-- CMake Omitting Native Aliases
+-- Detecting Filesystem Support
+-- Performing Test SST_PLUGININFRA_FILESYSTEM_STD_FS_FOUND
+-- Performing Test SST_PLUGININFRA_FILESYSTEM_STD_FS_FOUND - Success
+-- Using platform std::filesystem as filesystem
+-- filesystem: Using std::filesystem from <filesystem> with SST_PLUGINFRA_PLATFORM_FS
+-- Creating fs import via '/home/ubuntu/.cache/issue-908-scratch/surge/build-py311-sxt372-effect-tap/libs/sst/sst-plugininfra/libs/filesystem/include/filesystem/import.h'
+-- Implementing preset support for sst-effects
+-- Creating CLAP surge-fx_CLAP from surge-fx
+-- Setting Misbehaviour handler level to 'Ignore'
+-- Setting Checking handler level to 'Minimal'
+-- Setting event resolution to 0 samples (no sample-accurate automation)
+-- Setting "Always split block" to OFF
+-- Setting "Use JUCE parameter ranges" to OFF
+-- Creating CLAP surge-xt_CLAP from surge-xt
+-- Setting Misbehaviour handler level to 'Ignore'
+-- Setting Checking handler level to 'Minimal'
+-- Setting event resolution to 0 samples (no sample-accurate automation)
+-- Setting "Always split block" to OFF
+-- Custom Factory support engaged. You must implement clapJuceExtensionCustomFactory(const char *)
+-- Setting "Use JUCE parameter ranges" to OFF
+-- Including JUCE VST3 host-side context menu support...
+-- No JUCE VST3 client extensions in this version!
+-- Adding surge-xt-cli to surge-xt_Packaged
+-- pybind11 v2.13.5 
+-- Found PythonInterp: /home/ubuntu/.cache/issue-908-scratch/oracle-root/58914e59c608ed4384ba6002e44c3465c58b2e71/venv/bin/python (found suitable version "3.11.16", minimum required is "3.7") 
+-- Found PythonLibs: /home/ubuntu/.cache/issue-908-scratch/oracle-root/58914e59c608ed4384ba6002e44c3465c58b2e71/cpython-3.11.16/lib/libpython3.11.so
+-- Installer Surge Version is LOCAL
+-- Validate me! Please!
+-- Creating pluginval target for plugin: Surge XT.vst3
+-- Creating pluginval target for plugin: Surge XT Effects.vst3
+-- Found Git: /usr/bin/git (found version "2.43.0") 
+-- Adding download-extra-content target from https://github.com/surge-synthesizer/surge-extra-content.git
+-- Configuring done (214.7s)
+-- Generating done (0.4s)
+-- Build files have been written to: /home/ubuntu/.cache/issue-908-scratch/surge/build-py311-sxt372-effect-tap
+build_tap_oracle: building surgepy (-j2)
+-- Found Git: /usr/bin/git (found version "2.43.0") 
+-- Setting up surge version
+--   git hash is 50d6837 and branch is sxt372-effect-tap
+--   buildhost is loom-crew-3.taild47467.ts.net
+--   buildarch is x86_64
+-- Developer Local Build
+-- Using SURGE_VERSION=1.4.sxt372-effect-tap.50d6837
+-- Configuring /home/ubuntu/.cache/issue-908-scratch/surge/build-py311-sxt372-effect-tap/geninclude/version.cpp
+lto-wrapper: warning: Extra option to ‘-Xassembler’: --noexecstack, dropping all ‘-Xassembler’ and ‘-Wa’ options.
+/home/ubuntu/.cache/issue-908-scratch/surge/libs/sqlite-3.23.3/sqlite3.c: In function ‘sqlite3SelectNew’:
+/home/ubuntu/.cache/issue-908-scratch/surge/libs/sqlite-3.23.3/sqlite3.c:129138: warning: function may return address of local variable [-Wreturn-local-addr]
+129138 |   return pNew;
+       | 
+/home/ubuntu/.cache/issue-908-scratch/surge/libs/sqlite-3.23.3/sqlite3.c:129098: note: declared here
+129098 |   Select standin;
+       | 
+/home/ubuntu/.cache/issue-908-scratch/surge/libs/sqlite-3.23.3/sqlite3.c:129098: note: declared here
+engine version: 1.4.sxt372-effect-tap.50d6837
+sr: 48000.0 block: 32
+wrote /home/ubuntu/.cache/issue-908-scratch/surge/BUILDINFO.json: 1.4.sxt372-effect-tap.50d6837 patch=7ebe0f251cb7 so=aaa60b07d666
+build_tap_oracle: OK: tap oracle built
+export ORACLE_SURGE_DIR=/home/ubuntu/.cache/issue-908-scratch/surge
+export ORACLE_BUILD_DIR_REL=build-py311-sxt372-effect-tap
+export ORACLE_PYTHON=/home/ubuntu/.cache/issue-908-scratch/oracle-root/58914e59c608ed4384ba6002e44c3465c58b2e71/venv/bin/python
+artifact: /home/ubuntu/.cache/issue-908-scratch/surge/build-py311-sxt372-effect-tap/src/surge-python/surgepy.cpython-311-x86_64-linux-gnu.so
+artifact_sha256: aaa60b07d666c26491fcf3610ce93aa3e9a069eeb5fb014d88a6343d9149efa6
+exit 0
+2026-12-30T00:28:43Z

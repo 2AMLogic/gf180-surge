@@ -24,7 +24,7 @@ The focused rerun called the live A0/A/A_early/B and leg-E checks on each saved 
 - [Full dexie audit](artifacts/fixture-v3/dexie-full-audit.json) through the supported `run --tap-bundles` entry point.
 - [#372 acceptance reconciliation](ACCEPTANCE-RECONCILIATION.md): the per-row verdict and coverage table, each #372 criterion's status, the bounded gaps kept open and the #12/#318 routing.
 
-**Private raw artifact publication is BLOCKED.** All 15 local bundle files (103,149,404 bytes) were read back and checked against the capture record. The writer refused because `KLT_ARTIFACT_BROKER` was unset. Upload and remote verification are NOT_RUN. The broker input in the Doctor worktree is `.evidence-scratch/sxt-372-captures-v3/`. There is no v3 store manifest for these bytes. The separately identified recapture below is the capture that is in the store.
+**Private raw artifact publication is BLOCKED.** All 15 local bundle files (103,149,404 bytes) were read back and checked against the capture record. The writer refused because `KLT_ARTIFACT_BROKER` was unset. Upload and remote verification are NOT_RUN. The broker input in the Doctor worktree is `.evidence-scratch/sxt-372-captures-v3/`. There is no v3 store manifest for these bytes. Separately identified captures that are in the store are described below.
 
 ### Replay acceptance tightened after the capture
 
@@ -32,9 +32,59 @@ The audit and collector now refuse undeclared incomplete schedules, require all 
 
 The capture and audit records above were produced by the tool revision at `9f682f6f` and were not regenerated. Against the committed summaries, all 15 rows have four equal neutrality hashes, name the pinned runtime, and have sidecars matching the loaded sequence. Replaying the raw bundles under the new gates is **NOT_RUN**: they are not on the host that made this change. The committed tap BUILDINFO predates the compiler and runtime fields; the compiler named above is from the build notes, and the live gate and `--check` both refuse that record, so a replay needs BUILDINFO rewritten by the writer on the capture build. Publication of the v3 bundles remains **BLOCKED**: an artifact broker is configured on the later host, but the bytes are not there. A fresh checkout cannot regrade the run. Closing this needs the original bytes from the capture host or a new identified capture.
 
+## Restorable capture, 2026-12-30
+
+**The current capture is [fixture-v3-restorable](artifacts/fixture-v3-restorable/).** Its 15 observation bundles **and the tap build that made them** are in the private store. Both were restored into an empty directory and replayed from a fresh clone on `loom-crew-3`. This closes the BLOCKED fresh-checkout replay and the NOT_RUN restored-build pilot of [#908](https://github.com/2AMLogic/gf180-surge/issues/908), for the recorded environment only. The two earlier captures stay as observations. The scratch build behind the 2026-12-28 recapture is still unrecovered, and the original fixture-v3 bytes are still unpublished.
+
+| | Value |
+|---|---|
+| Host and platform | `loom-crew-3`, `x86_64`, `Linux-7.0.0-1021-aws-x86_64-with-glibc2.39` |
+| Runtime | CPython 3.11.16, NumPy 1.26.4 |
+| Tap commit | `50d68374c3e29584a07626acea22e4bc5345bc53` |
+| Tap module SHA-256 | `aaa60b07d666c26491fcf3610ce93aa3e9a069eeb5fb014d88a6343d9149efa6` |
+| Patch SHA-256 | `7ebe0f251cb73e93c4ef6a9de7317e47d1225527d0933962f9d541ff1cfc2ec6` (unchanged; `core.abbrev` 7) |
+| Bundles | 15 files, 103,149,851 bytes, [manifest](../../manifests/artifacts/sxt-372-captures-fixture-v3-restorable.manifest.json) |
+| Tap checkout and module | 1 archive, 878,005,340 bytes, SHA-256 `a7077c4a8e98eb3676de1238cffcac6ba0d0a053e931ccdeb73ec4f7921e1321`, [manifest](../../manifests/artifacts/surge-oracle-tap-restore-sxt372-effect-tap-50d6837.manifest.json) |
+
+**Build and capture.** The pin was cloned at depth 1 with its submodules, passed `fetch-and-build.sh --verify-only`, and received the generator's one commit. `build.sh` ran with two jobs from 00:13:27Z to 00:28:43Z ([log](artifacts/fixture-v3-restorable/tap-build.log), progress lines removed). The X11, ALSA, JACK and curl headers came from `-dev` packages extracted into a private sysroot. [BUILDINFO](artifacts/fixture-v3-restorable/tap-build-identity.json) is the writer's output, byte for byte, and `--check` accepted it. The dexie pilot ran first. Its `--check` printed the verdict and then a native backtrace with exit 0; the cause was not established. The [capture record](artifacts/fixture-v3-restorable/capture-run.json) has four-way neutrality on 15/15 rows.
+
+**Store checks and failure controls** ([log](artifacts/fixture-v3-restorable/store-verify.log)). `klt artifact verify` reports 0 of 15 and 0 of 1 failed, and `check_artifact_manifests.py` PASS. The digest join is 15/15 against the new manifest and 0/15 against the shifted-v2 manifest. The identity gate refuses the old v3 BUILDINFO and accepts the new one.
+
+**Restore and replay.** [restore-and-replay.sh](artifacts/fixture-v3-restorable/restore-and-replay.sh) installs the pinned runtime into the empty directory, fetches and unpacks the archive, requires BUILDINFO to equal the committed copy and pass `--check`, fetches the bundles, and runs the dexie pilot and all rows with a fresh A0 before the audit. The builder's own engine checkout and runtime were renamed out of the way first. The run used a fresh clone at `03bbe922` with no tracked change.
+
+The script did **not** finish in one pass. It was stopped by the session's one-hour background limit during the `reverb2` audit. Restore, identity check, pilot, all-rows check and the `fx` and `chorus` audits had completed. The `reverb2` audit was run as a separate command from the same clone, restored build and bundles, partly alongside the stopped run. `table` and the comparison were then run by hand on the three records. The script's last three steps have therefore not run as part of the script.
+
+**Script changes after that run (review of #927).** The audit CLI exits 0 when it refuses a row, so the script now runs [check_replay_coverage.py](artifacts/fixture-v3-restorable/check_replay_coverage.py) before the comparison and exits 1, naming each missing row, instance or observation. It also sets `ORACLE_MANIFEST` to the checkout's `oracle/manifest.json` when it fetches the runtime, so an inherited value no longer selects the artifact. Checked offline only: the check reads the committed records as 15/15 rows, 16/16 instances and 48/48 observations, and controls in `tests/test_effect_settle_boundaries.py` make it refuse a refused row, a missing instance and a missing observation. With an alternate manifest and an empty store, the changed script asks for the committed artifact and the earlier one asked for the alternate. The changed script has **not** been run through a restore and replay.
+
+| Replay from restored inputs | Coverage | Result |
+|---|---:|---|
+| Dexie pilot, fresh A0 | 1/1 | accepted, NO_VERDICT (`INPUT_DIFFERS`) |
+| Rows audited ([fx](artifacts/fixture-v3-restorable/replay/fx.json), [chorus](artifacts/fixture-v3-restorable/replay/chorus.json), [reverb2](artifacts/fixture-v3-restorable/replay/reverb2.json), [table](artifacts/fixture-v3-restorable/replay/audit-table.md)) | 15/15 | runner NO_VERDICT 15/15 |
+| Instances observed | 16/16 | `INPUT_DIFFERS` 16/16 |
+| Observations validated | 48/48 | boundary UNRESOLVED 15/15 |
+| NC-C | NOT_RUN 15/15 | nothing routed to #12 |
+| Leg D NC-D control | 15/15 | PASS 12, FAIL 3 (`fm_bass_1`, both `alienappears` rows) |
+| Carriers without a committed fixture | NOT_RUN 4/4 | not compared |
+
+All three audit records have `source_tree_dirty: false` and name the same revision. This is the clean-tree repeat that was outstanding. The `reverb2` log also has two `Surge Error [Patch Database Error] std::bad_alloc` messages. The two concurrent audits shared one engine documents directory; whether that caused the messages was not established.
+
+**Differences from the original fixture-v3 capture** ([record](artifacts/fixture-v3-restorable/vs-original.json); its `recapture` fields refer to this capture). Neutrality hashes equal 15/15, observation digests equal 48/48, sidecar digests equal 15/15, and every compared audit field equal on 15/15 rows (16/16 leg-E instances). Bundle digests equal 0/15, as expected because each bundle embeds its tap commit, module digest and host. No committed PASS moved and nothing is routed to #12.
+
+**Limits.** The A0 gate requires the recorded hostname, machine and platform string, so this replay works on `loom-crew-3` only while it reports the platform above. A kernel update or loss of that host would again need a new capture. The archive holds no compiler, runtime or vanilla root: the replay also needs the host compiler named in BUILDINFO, the private vanilla prebuilt and the public CPython download pinned in `oracle/manifest.json`. All 15 rows are NO_VERDICT, so nothing here is a boundary, fidelity or support claim.
+
+### Replay
+
+```sh
+# on loom-crew-3, from a clean checkout; KLT_ARTIFACT_BROKER set
+ORACLE_PREBUILT_URL=<private store> \
+    reports/SXT-372/artifacts/fixture-v3-restorable/restore-and-replay.sh <empty dir>
+```
+
+Allow more than one hour on a loaded host.
+
 ## Recapture and store replay on a second host, 2026-12-28
 
-**The current capture is the [fixture-v3 recapture](artifacts/fixture-v3-recapture/).** Its 15 observation bundles were retained in the private store and replayed on `loom-crew-1` using the build that made them. **Replay from a fresh checkout is BLOCKED.** The manifest restores the bundles. The only documented location for the matching tap checkout and module is the builder’s scratch directory. [#908](https://github.com/2AMLogic/gf180-surge/issues/908) remains open for recovery of that build and a dexie pilot from restored inputs on the recorded host. The original `artifacts/fixture-v3/` records remain the first observation. Publication of those original bundles is still **BLOCKED**.
+**Superseded as the current capture by [fixture-v3-restorable](#restorable-capture-2026-12-30) on 2026-12-30.** The statements in this section describe 2026-12-28. The 15 observation bundles were retained in the private store and replayed on `loom-crew-1` using the build that made them. **Replay from a fresh checkout is BLOCKED.** The manifest restores the bundles. The only documented location for the matching tap checkout and module is the builder’s scratch directory. [#908](https://github.com/2AMLogic/gf180-surge/issues/908) remains open for recovery of that build and a dexie pilot from restored inputs on the recorded host. The original `artifacts/fixture-v3/` records remain the first observation. Publication of those original bundles is still **BLOCKED**.
 
 | | Original fixture-v3 | Recapture |
 |---|---|---|

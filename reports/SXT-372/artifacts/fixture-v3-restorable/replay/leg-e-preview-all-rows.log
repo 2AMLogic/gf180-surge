@@ -1,0 +1,31 @@
+run_chorus_model.py alienappears__seq-notes-coverage-v1 -> NO_VERDICT 
+    slot 7: NO_VERDICT  INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)
+run_chorus_model.py alienappears__seq-poly-8-v1 -> NO_VERDICT 
+    slot 7: NO_VERDICT  INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)
+run_chorus_model.py fmcombo__seq-notes-coverage-v1 -> NO_VERDICT 
+    slot 1: NO_VERDICT  INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)
+run_chorus_model.py fmcombo__seq-poly-8-v1 -> NO_VERDICT 
+    slot 1: NO_VERDICT  INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)
+run_chorus_model.py fmtwang2__seq-notes-coverage-v1 -> NO_VERDICT 
+    slot 0: NO_VERDICT  INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)
+run_chorus_model.py fmtwang2__seq-poly-8-v1 -> NO_VERDICT 
+    slot 0: NO_VERDICT  INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)
+run_fx_model.py dexie__seq-notes-coverage-v1 -> NO_VERDICT 
+    slot 0: NO_VERDICT  INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)
+run_fx_model.py metallic__seq-notes-coverage-v1 -> NO_VERDICT 
+    slot 0: NO_VERDICT  INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)
+    slot 4: NO_VERDICT  INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)
+run_fx_model.py fm_bass_1__seq-notes-coverage-v1 -> NO_VERDICT 
+    slot 0: NO_VERDICT  INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)
+run_reverb2_model.py moire1__seq-notes-coverage-v1 -> NO_VERDICT 
+    slot 7: NO_VERDICT  INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)
+run_reverb2_model.py moire1__seq-poly-8-v1 -> NO_VERDICT 
+    slot 7: NO_VERDICT  INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)
+run_reverb2_model.py mystical__seq-notes-coverage-v1 -> NO_VERDICT 
+    slot 7: NO_VERDICT  INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)
+run_reverb2_model.py mystical__seq-poly-8-v1 -> NO_VERDICT 
+    slot 7: NO_VERDICT  INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)
+run_reverb2_model.py tacobell__seq-notes-coverage-v1 -> NO_VERDICT 
+    slot 6: NO_VERDICT  INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)
+run_reverb2_model.py tacobell__seq-poly-8-v1 -> NO_VERDICT 
+    slot 6: NO_VERDICT  INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)

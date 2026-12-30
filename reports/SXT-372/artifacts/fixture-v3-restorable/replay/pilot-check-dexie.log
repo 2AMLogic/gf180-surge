@@ -1,0 +1,2 @@
+run_fx_model.py dexie__seq-notes-coverage-v1 -> NO_VERDICT 
+    slot 0: NO_VERDICT  INPUT_DIFFERS: the effect input in the audio window differs between settle 0 and 375; the synth confound survives and the effect boundary is unidentifiable by this method (native path not altered to force equality)
