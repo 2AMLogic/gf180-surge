@@ -158,7 +158,7 @@ file in an inventory, and `.github/workflows/signoff.yml` re-checks both on ever
 
 | Envelope | Inventory — the authoritative list | Content-hashed files | Rest of the envelope |
 |---|---|---|---|
-| `signoff/t1-item9-attestation.json` | `signoff/t1-item9-inventory.json`, key `testbenches` | 236 of 475 checks: 130 under `tests/`, 59 `rtl/*.sv` benches and mutant controls, 46 `tools/*.py`, and `model/integration/negative_controls.py` | 236 `dependency_binding` checks (one per bench), one `cold_start` command check, two `pin` checks |
+| `signoff/t1-item9-attestation.json` | `signoff/t1-item9-inventory.json`, key `testbenches` | 237 of 477 checks: 131 under `tests/`, 59 `rtl/*.sv` benches and mutant controls, 46 `tools/*.py`, and `model/integration/negative_controls.py` | 237 `dependency_binding` checks (one per bench), one `cold_start` command check, two `pin` checks |
 | `signoff/item-10.attestation.json` | `signoff/hygiene-inventory.json`, key `hygiene` | 5 of 9 checks: `README.md`, `LICENSE`, `.github/workflows/ci.yml`, `.github/workflows/signoff.yml`, `.github/workflows/slow-controls.yml` | four `command` audit checks |
 
 **Read the inventories; this registry does not transcribe them.** The
@@ -413,6 +413,25 @@ that nuance rather than restructured around the check. The remaining nine stay `
 | `tools/listening_session.py` | `tool_sha256` | cleanable — no finding as of #269 |
 | `reports/sxt-013/audition-gate/generate-samples.py` | `tool_sha256` | cleanable — ordinary code, per the #269 disposition extended by #447. Not a real stamp site: it writes the samples' `harness.tool_sha256` as the literal placeholder `<omitted>` and stamps no digest of itself; `current_bytes_recorded: false` because no record carries its bytes' digest (added by #447) |
 | `tools/diagnose_carrier_variation.py` | `script_sha256` | cleanable, cost no longer zero — an edit makes a **resolvable** stamp unresolvable until `reports/sxt-012/diagnostics/novuo/transcript.json` is re-assembled (`assemble`, or the oracle-host re-render of its shards), and fails `test_historical_provenance_carries_no_live_equality_claim` until either that lands or the flag is set `false` in the same change. Not a live pin: nothing re-derives the stamp. The transcript records the live job-4 run (`rs-20261229T085432Z-88824928`), a bounded NO_VERDICT with all 19 factor rows, and every job-4 shard record and the transcript carry this stamp. The superseded job-1, job-2 and job-3 records under `batch/` retain their own earlier render stamps |
+
+### Capture-time source manifests
+
+The SXT-372 leg R [pilot](../reports/SXT-372/leg-r/pilot.json) and
+[full inventory](../reports/SXT-372/leg-r/all-rows.json) identify their inputs
+in `sources_sha256`. The driver hashes these paths when it captures the evidence.
+
+- `decision-records/0023-controlled-effect-replay.md`
+- `oracle/manifest.json`
+- `oracle/sxt372-effect-replay/apply_tap_patch.py`
+- `oracle/sxt372-effect-replay/run_replay.py`
+- `oracle/sxt372-effect-replay/streams.py`
+- `oracle/sxt372-effect-tap/capture_effect_tap.py`
+- `tools/audit_effect_settle_boundaries.py`
+- `tools/render_reverb2_fixtures.py`
+
+A later edit can leave a historical digest pointing to an earlier revision.
+The registry audit checks each declared record, path and digest format.
+A digest found in another record still needs its own provenance.
 
 ### Disposition of the lint findings in these eight scripts (#269)
 

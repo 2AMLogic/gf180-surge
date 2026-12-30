@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 475/475 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 477/477 attestation checks passed (klt signoff --attest)",
   "source": "signoff/t1-item9-inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 475,
-    "passed_count": 475,
+    "check_count": 477,
+    "passed_count": 477,
     "checks": [
       {
         "check": "present",
@@ -465,7 +465,7 @@
         "role": "testbench",
         "path": "tests/test_byte_frozen_sources.py",
         "passed": true,
-        "content_hash": "sha256:d4b2d32c76b015b7e28c6674ac92672b40052c9ebf289ef0f871434e77cf6320"
+        "content_hash": "sha256:26850d8fbe0ac27a1d754429c0f10ff0fde5775b1b3f41ecec7d3b6e04ad00ce"
       },
       {
         "check": "present",
@@ -557,6 +557,13 @@
         "path": "tests/test_diagnose_carrier_variation.py",
         "passed": true,
         "content_hash": "sha256:fabac713296db256ffd8095e7fff1f9b53cb397b9f484721c313dc3cb28b1551"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "tests/test_effect_replay.py",
+        "passed": true,
+        "content_hash": "sha256:01fef94f96811721cad7d9ee08672dcb727767d3998d6f4e32e91461cdf0c91f"
       },
       {
         "check": "present",
@@ -2230,6 +2237,13 @@
       {
         "check": "dependency_binding",
         "role": "testbench",
+        "testbench": "tests/test_effect_replay.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
         "testbench": "tests/test_effect_settle_boundaries.py",
         "declared": 0,
         "passed": true
@@ -3368,7 +3382,7 @@
         "path": "signoff/t1-item9-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:9fc17363108a61c6ec0629200f8493bd8b7ee0df1d449ab05713447b1a27102b"
+      "content_hash": "sha256:f9448e0624800ebdd4a2d23c37a42d2b58952be30272f5009011071b46459d9c"
     }
   }
 }

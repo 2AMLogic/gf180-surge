@@ -1,0 +1,8 @@
+{
+  "branch": "sxt372-effect-replay",
+  "build_dir_rel": "build-py311-sxt372-effect-replay",
+  "header_rel": "src/common/sxt372_effect_tap.h",
+  "tap_env_var": "SXT372_TAP_DIR",
+  "buildinfo_kind": "effect-replay",
+  "record_schema": "sxt372-effect-replay-v1"
+}

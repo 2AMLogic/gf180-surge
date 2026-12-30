@@ -159,8 +159,9 @@ def render_bus_slots(surgepy, preset_abs, seq, off_slots, repeats=3):
                     s.setParamVal(s.getPatch()["fx"][i]["type"], C.fxt_off)
             bs = int(s.getBlockSize())
             settle_blocks = int(seq.get("settle_s", 0.25) * SR) // bs
-            sbuf = s.createMultiBlock(settle_blocks)
-            s.processMultiBlock(sbuf)
+            if settle_blocks:
+                sbuf = s.createMultiBlock(settle_blocks)
+                s.processMultiBlock(sbuf)
             types = [int(s.getParamVal(s.getPatch()["fx"][i]["type"]))
                      for i in range(FX_SLOTS)]
             if off_slots:

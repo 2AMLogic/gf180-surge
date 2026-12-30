@@ -74,3 +74,4 @@ never a ratification — each record's own Status line is authoritative.
 | [0020](0020-lp24-full-engine-tap.md) | LP 24 dB full-engine observation tap, external host route (SXT-038 F-038-1 / #307 → #101) | PROPOSED — pending owner ratification | 2026-10-08 |
 | [0021](0021-reference-sidecar-engine-identity.md) | Reference sidecar `engine` block identifies the rendering engine; 13 committed sidecars annotated, not re-rendered (F-660-1 / #671) | Accepted (#671-mandated) | 2026-11-14 |
 | [0022](0022-effect-input-observation-method.md) | Effect-input paired observation method for the settle-boundary audit (#372): external observation-only tap, neutrality, independent inference rule; first live application (#444) | RECORDED — method and fixture-schedule replay (#444), 15 runner NO_VERDICT | 2026-10-11 |
+| [0023](0023-controlled-effect-replay.md) | Controlled effect-input replay at the settle boundary (#372) | RECORDED — diagnostic method | 2026-12-30 |

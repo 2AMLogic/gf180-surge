@@ -45,8 +45,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 VARIANT="${1:-}"
 case "$VARIANT" in
-  sxt028a-tap|sxt028c-tap|sxt372-effect-tap) ;;
-  *) echo "build_tap_oracle: usage: $0 <sxt028a-tap|sxt028c-tap|sxt372-effect-tap>" >&2; exit 2 ;;
+  sxt028a-tap|sxt028c-tap|sxt372-effect-tap|sxt372-effect-replay) ;;
+  *) echo "build_tap_oracle: usage: $0 <sxt028a-tap|sxt028c-tap|sxt372-effect-tap|sxt372-effect-replay>" >&2; exit 2 ;;
 esac
 VARIANT_DIR="$REPO_ROOT/oracle/$VARIANT"
 GENERATOR="$VARIANT_DIR/apply_tap_patch.py"
@@ -163,10 +163,10 @@ PYEOF
 ARTIFACT="$(ls "$SO_DIR"/surgepy*.so 2>/dev/null | head -1)"
 [ -n "$ARTIFACT" ] || die "no surgepy extension under $SO_DIR"
 
-# ---- effect-tap build: write the BUILDINFO identity the audit re-derives live
+# ---- Effect observation and replay builds share the live identity checker.
 BUILDINFO_KIND="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("buildinfo_kind",""))' "$VARIANT_DIR/build.json")"
-if [ "$BUILDINFO_KIND" = "effect-tap" ]; then
-  python3 "$VARIANT_DIR/build_identity.py" --engine-dir "$ENGINE" --python "$PYTHON_BIN" \
+if [[ "$BUILDINFO_KIND" == effect-tap || "$BUILDINFO_KIND" == effect-replay ]]; then
+  python3 "$SCRIPT_DIR/sxt372-effect-tap/build_identity.py" --variant "$VARIANT" --engine-dir "$ENGINE" --python "$PYTHON_BIN" \
       || die "effect-tap build identity refused (no BUILDINFO.json written)"
 fi
 
