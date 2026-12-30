@@ -689,7 +689,7 @@
         "role": "testbench",
         "path": "tests/test_osc_fixture_core_equivalence.py",
         "passed": true,
-        "content_hash": "sha256:edaf6a98ab3adb7baac35935f4d289d6040b85dfc0ff663287bccfe819e86663"
+        "content_hash": "sha256:9952ba765913462ec238561d4f2643c7b5e634fa9a83f20c9366b5e611f6bfb6"
       },
       {
         "check": "present",
