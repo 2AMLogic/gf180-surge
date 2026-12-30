@@ -58,6 +58,38 @@ def local_producer(group):
     return DENSITY_KLT if group == "ext_mem_instr" else PHASE_A_KLT
 
 
+# The retained local DRC/LVS reports that predate the flow pin. Any other
+# group/check pair (e.g. reverb1_core's first LVS, resumed with --reuse-drc)
+# comes from the current pin.
+HISTORICAL_CHECKS = {
+    ("control_top", "drc.report.json"), ("control_top", "lvs.report.json"),
+    ("wavetable_core", "drc.report.json"),
+    ("wavetable_core", "lvs.report.json"),
+    ("reverb1_core", "drc.report.json"),
+}
+
+
+def check_producer(group, name):
+    return PHASE_A_KLT if (group, name) in HISTORICAL_CHECKS else DENSITY_KLT
+
+
+def place_binding_violations(report, invocation, script):
+    """The router report's own place stage must be the archived invocation of
+    the archived script, and must report the adopted density."""
+    v = []
+    stage = [e for e in report["engine_logs"]
+             if e["script_name"] == invocation["script_name"]]
+    if len(stage) != 1:
+        return ["report does not log exactly one place invocation"]
+    if stage[0]["invocation_id"] != invocation["invocation_id"]:
+        v.append("report place invocation ID differs from the archive")
+    if not stage[0]["script_sha256"] == invocation["script_sha256"] == sha(script):
+        v.append("report place script hash differs from the archive")
+    if report["applied"]["placement_density"] != 0.45:
+        v.append("report applied density is not 0.45")
+    return v
+
+
 def sha(b):
     return hashlib.sha256(b).hexdigest()
 
@@ -318,7 +350,15 @@ class T1PhysicalPhaseB(unittest.TestCase):
         for name in ("drc.report.json", "lvs.report.json"):
             for group in checked_groups(name):
                 self.assertEqual(load(group, name)["provenance"]["klt_version"],
-                                 local_producer(group), (group, name))
+                                 check_producer(group, name), (group, name))
+
+    def test_resumed_first_lvs_is_expected_from_the_flow_pin(self):
+        # regen.py reverb1_core --checks-only --reuse-drc: DRC is retained,
+        # LVS runs for the first time.
+        self.assertEqual(check_producer(BATCH_GROUP, "drc.report.json"),
+                         PHASE_A_KLT)
+        self.assertEqual(check_producer(BATCH_GROUP, "lvs.report.json"),
+                         DENSITY_KLT)
 
     def test_not_run_checks_cannot_count_as_coverage(self):
         # A check the session could not finish is recorded null with no
@@ -1511,19 +1551,42 @@ class T1PhysicalPNRTrials(unittest.TestCase):
                              "sha256:" + digest)
         self.assertEqual(load(PHASE_A_EXT, "lvs.report.json")["environment"]["layout_sha256"], digest)
 
-    def test_executed_place_script_sets_the_trial_density(self):
+    def place_records(self):
         group = "ext_mem_instr"
         d = TRIALS / group / DENSITY_TRIAL
         name = f"pnr_{group}_place.tcl"
         script = read(d / "pnr-scripts", name)
         invocations = [json.loads(p.read_bytes())
                        for p in (d / "openroad-logs").glob("*/invocation.json")]
-        executed = [(inv["returncode"], inv["script_sha256"]) for inv in invocations
-                    if inv["script_name"] == name]
-        self.assertEqual(executed, [(0, sha(script))])
+        place = [inv for inv in invocations if inv["script_name"] == name]
+        self.assertEqual(len(place), 1, place)
+        return d, place[0], script
+
+    def test_executed_place_script_sets_the_trial_density(self):
+        d, invocation, script = self.place_records()
+        self.assertEqual(invocation["returncode"], 0)
+        for where in (d, "ext_mem_instr"):
+            self.assertEqual(place_binding_violations(
+                load(where, "pnr.report.json"), invocation, script), [], where)
         self.assertEqual(trial_run(DENSITY_TRIAL)["request_diff"], [
             {"path": "placement_density", "baseline": None, "trial": 0.45}])
         self.assertEqual(placement_density_violations(script.decode(), 0.45), [])
+
+    def test_negative_control_default_density_report_is_not_adoptable(self):
+        # A default-run router report beside the intact 0.45 invocation/TCL.
+        d, invocation, script = self.place_records()
+        default = load(BASE / "baselines" / "ext_mem_instr" / "klt-0.10.14",
+                       "pnr_ext_mem_instr_place.invocation.json")
+        report = load(d, "pnr.report.json")
+        for entry in report["engine_logs"]:
+            if entry["script_name"] == invocation["script_name"]:
+                entry["invocation_id"] = default["invocation_id"]
+                entry["script_sha256"] = default["script_sha256"]
+        report["applied"]["placement_density"] = 0.6
+        self.assertEqual(place_binding_violations(report, invocation, script), [
+            "report place invocation ID differs from the archive",
+            "report place script hash differs from the archive",
+            "report applied density is not 0.45"])
 
     def test_wrong_generated_density_fails_the_flow_check(self):
         baseline = BASE / "baselines" / "ext_mem_instr" / "klt-0.10.14"
@@ -1873,9 +1936,9 @@ class T1PhysicalTrialProbeLaunch(unittest.TestCase):
             {"summary": {"masters_with_isolated_inputs": []}}))
         return subprocess.CompletedProcess(cmd, 0, "", "")
 
-    def invoke(self, *flags):
+    def invoke(self, *flags, setting="seed=2"):
         argv = [str(self.base / "trial.py"), TRIAL_GROUP, "probe-launch",
-                "--set", "seed=2", *flags]
+                "--set", setting, *flags]
         fake_probe = types.SimpleNamespace(probe=lambda *a, **k: None)
         with patch.object(sys, "argv", argv), \
                 patch.object(sys, "path", list(sys.path)), \
@@ -1907,6 +1970,28 @@ class T1PhysicalTrialProbeLaunch(unittest.TestCase):
         run = json.loads((self.tdir / "run.json").read_text())
         self.assertEqual([c["step"] for c in run["commands"]].count(
             "pin-geometry-probe"), 2)
+
+    def test_repair_and_resume_preserve_a_pre_adoption_request(self):
+        # The archived request predates the adopted placement_density.
+        archived = (BASE / "trials" / TRIAL_GROUP / "m4-strap-offset-0p0"
+                    / "request.json").read_bytes()
+        self.assertNotIn("placement_density", json.loads(archived))
+        request = self.tdir / "request.json"
+        request.write_bytes(archived)
+        (self.tdir / f"{TRIAL_GROUP}.gds.gz").write_bytes(b"x")
+        (self.tdir / "run.json").write_text(
+            json.dumps({"commands": [], "steps": {}}))
+        setting = "power.straps.1.offset_um=0.0"
+        self.invoke("--rerun-geometry", setting=setting)
+        self.assertEqual(request.read_bytes(), archived)
+        self.assert_one_launch()
+        self.launches.clear()
+        run = (self.tdir / "run.json").read_bytes()
+        with self.assertRaisesRegex(SystemExit, "differs from the --set"):
+            self.invoke("--resume-pnr", setting=setting)
+        self.assertEqual(request.read_bytes(), archived)
+        self.assertEqual((self.tdir / "run.json").read_bytes(), run)
+        self.assertEqual((self.launches, self.klt_verbs), ([], []))
 
     def test_negative_control_mutated_launch_fails_the_shape_check(self):
         # The shared launch with #826 undone (cwd=ROOT, absolute names) is

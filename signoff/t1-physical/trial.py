@@ -161,47 +161,6 @@ def main():
            "sets": sets, "commands": [], "steps": {},
            "argv": ["python3", str((HERE / "trial.py").relative_to(ROOT)), *args]}
 
-    request = regen.build_request(group)
-    # The trial request lives two levels deeper than the group request, so
-    # the netlist path must be recomputed; recorded separately so the
-    # request_diff stays exactly the one setting the trial changes.
-    synth = ROOT / "signoff" / "t1-item1" / group / f"{group}_synth.v"
-    request["netlist"] = os.path.relpath(synth, tdir)
-    netlist_rewrite = {
-        "group_request": regen.build_request(group)["netlist"],
-        "trial_request": request["netlist"],
-        "reason": "trial requests live at trials/<group>/<slug>/; the "
-                  "referenced bytes are the same committed netlist",
-    }
-    for s in sets:
-        key, _, raw = s.partition("=")
-        try:
-            value = json.loads(raw)
-        except json.JSONDecodeError:
-            value = raw
-        set_path(request, key, value)
-    write_json(tdir / "request.json", request)
-    baseline = json.loads((BASE / group / "request.json").read_text())
-    diff = [d for d in deep_diff(baseline, request)
-            if d[0] != "netlist"]
-    run["request_diff"] = [
-        {"path": p, "baseline": a, "trial": b} for p, a, b in diff]
-    run["netlist_path_rewrite"] = netlist_rewrite
-    print(f"[trial] request diff: {run['request_diff']}", flush=True)
-
-    def step(name, fn):
-        t0 = time.monotonic()
-        p = fn()
-        dt = round(time.monotonic() - t0, 1)
-        run["commands"].append({"step": name, "exit": p.returncode,
-                                "seconds": dt, "argv": list(map(str, p.args))})
-        print(f"[trial] {name}: exit {p.returncode} in {dt}s", flush=True)
-        return p
-
-    req_rel = (tdir / "request.json").relative_to(ROOT)
-    scratch = tdir / ".klt"
-    out = scratch / "place-and-route"
-    adopted = None
     if rerun_geometry:
         # Repair path for the first m4-strap-offset-0p0 run: the
         # connectivity probe's scratch cleanup deleted the trial's
@@ -247,21 +206,66 @@ def main():
         print(f"[trial] pin-geometry-probe summary: "
               f"{run['steps']['pin-geometry-probe']}", flush=True)
         return
+    request = regen.build_request(group)
+    # The trial request lives two levels deeper than the group request, so
+    # the netlist path must be recomputed; recorded separately so the
+    # request_diff stays exactly the one setting the trial changes.
+    synth = ROOT / "signoff" / "t1-item1" / group / f"{group}_synth.v"
+    request["netlist"] = os.path.relpath(synth, tdir)
+    netlist_rewrite = {
+        "group_request": regen.build_request(group)["netlist"],
+        "trial_request": request["netlist"],
+        "reason": "trial requests live at trials/<group>/<slug>/; the "
+                  "referenced bytes are the same committed netlist",
+    }
+    for s in sets:
+        key, _, raw = s.partition("=")
+        try:
+            value = json.loads(raw)
+        except json.JSONDecodeError:
+            value = raw
+        set_path(request, key, value)
+    # A resume adopts outputs of the saved request: validate it before any
+    # write, and never rewrite it (it may predate the current defaults).
+    if resume_pnr:
+        saved = tdir / "request.json"
+        if (not saved.is_file()
+                or saved.read_text() != json.dumps(request, indent=2) + "\n"):
+            raise SystemExit(
+                "--resume-pnr: request.json on disk is missing or differs "
+                "from the --set rebuild; refusing to adopt artifacts of a "
+                "different trial")
+    else:
+        write_json(tdir / "request.json", request)
+    baseline = json.loads((BASE / group / "request.json").read_text())
+    diff = [d for d in deep_diff(baseline, request)
+            if d[0] != "netlist"]
+    run["request_diff"] = [
+        {"path": p, "baseline": a, "trial": b} for p, a, b in diff]
+    run["netlist_path_rewrite"] = netlist_rewrite
+    print(f"[trial] request diff: {run['request_diff']}", flush=True)
+
+    def step(name, fn):
+        t0 = time.monotonic()
+        p = fn()
+        dt = round(time.monotonic() - t0, 1)
+        run["commands"].append({"step": name, "exit": p.returncode,
+                                "seconds": dt, "argv": list(map(str, p.args))})
+        print(f"[trial] {name}: exit {p.returncode} in {dt}s", flush=True)
+        return p
+
+    req_rel = (tdir / "request.json").relative_to(ROOT)
+    scratch = tdir / ".klt"
+    out = scratch / "place-and-route"
+    adopted = None
     if resume_pnr:
         # Adopt a place-and-route driven by an earlier builder step whose
         # driver survived that step's exit (the trial.py parent did not).
         # Legitimate only when the request on disk is byte-identical to the
-        # one this invocation rebuilds from --set, and the driver's own
-        # outputs are all present; the driver's JSON stdout went to the dead
-        # parent's pipe, so no pnr.report.json is written for this trial and
-        # nothing downstream is inferred from it.
-        on_disk = (tdir / "request.json").read_text()
-        rebuilt = json.dumps(request, indent=2) + "\n"
-        if on_disk != rebuilt:
-            raise SystemExit(
-                "--resume-pnr: request.json on disk differs from the "
-                "--set rebuild; refusing to adopt artifacts of a "
-                "different trial")
+        # one this invocation rebuilds from --set (checked above), and the
+        # driver's own outputs are all present; the driver's JSON stdout went
+        # to the dead parent's pipe, so no pnr.report.json is written for
+        # this trial and nothing downstream is inferred from it.
         have = {n: (out / n).exists() for n in
                 (f"{group}.gds", f"{group}.v", f"{group}_route_metrics.json")}
         if not all(have.values()):
