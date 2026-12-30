@@ -17,6 +17,8 @@ record; a missing oracle/iverilog makes those legs NOT_RUN, never a pass.
 import hashlib
 import json
 import os
+import shutil
+import subprocess
 import sys
 
 import numpy as np
@@ -24,8 +26,10 @@ import pytest
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "model", "effects", "aw-49"))
+sys.path.insert(0, os.path.join(REPO, "tools"))
 
 import galactic_model as gm  # noqa: E402
+import regrade_spectral_corr as rsc  # noqa: E402
 
 SXT = os.path.join(REPO, "reports", "sxt-028a")
 
@@ -267,3 +271,50 @@ def test_extraction_applicability_fail_closed():
         assert d["repeatability_class"]["bit_identical"] is False
     assert not os.path.exists(os.path.join(REPO, "model", "effects",
                                            "fx_inputs", "aw-49-sine_lead.json"))
+
+
+# --- #270 failure controls: capture identity and ledger attribution ----------
+
+_CASE_270 = "temple__seq-notes-coverage-v1"
+_RECORD_270 = f"reports/sxt-028a/artifacts/compare-{_CASE_270}.json"
+
+
+def test_compare_refuses_another_renders_taps(tmp_path):
+    """The same case's historical tap bundle must not grade under the fresh
+    sidecar: the comparator refuses and writes no record."""
+    name = f"{_CASE_270}-aw49-taps.npz"
+    shutil.copy(os.path.join(REPO, "reports", "SXT-270", "renders",
+                             f"{_CASE_270}.json"), tmp_path)
+    shutil.copy(os.path.join(REPO, "reports", "sxt-028a", "fixtures", name),
+                tmp_path)
+    out = tmp_path / "out"
+    out.mkdir()
+    r = subprocess.run(
+        [sys.executable, os.path.join(REPO, "tools",
+                                      "compare_aw49_reference.py"),
+         "--fixtures-dir", str(tmp_path), "--cases", _CASE_270,
+         "--out-dir", str(out)], capture_output=True, text=True)
+    assert r.returncode != 0
+    assert "not the tap bundle of its sidecar" in r.stderr, r.stderr
+    assert not list(out.iterdir())
+
+
+def test_recapture_attribution_needs_a_verified_replacement():
+    with open(os.path.join(REPO, _RECORD_270)) as f:
+        new = rsc.leaves(json.load(f))
+    key, sc = "/achieved/ref_rms", "/sidecar_sha256"
+    old = dict(new, **{key: new[key] * 2, sc: "0" * 64})
+
+    def cls(k, flat_new, rel=_RECORD_270):
+        return rsc.classify(rel, k, old.get(k, "<absent>"),
+                            flat_new.get(k, "<absent>"), flat_new, old)
+
+    assert cls(key, new) == cls(sc, new) == "RE-CAPTURE-#270"
+    # removed evidence, together or one at a time
+    gone = {k: v for k, v in new.items() if k not in (key, sc)}
+    assert cls(key, gone) == cls(sc, gone) == "OTHER"
+    assert cls(key, {k: v for k, v in new.items() if k != key}) == "OTHER"
+    # invalid value, unverified sidecar, and a record outside the six
+    assert cls(key, dict(new, **{key: None})) == "OTHER"
+    assert cls(key, dict(new, **{sc: "1" * 64})) == "OTHER"
+    assert cls(key, new, _RECORD_270.replace("temple", "other")) == "OTHER"

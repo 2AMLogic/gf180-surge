@@ -38,6 +38,11 @@ To recompute a comparison: fetch the twelve objects into `renders/`, then run
 python3 tools/compare_aw49_reference.py --fixtures-dir reports/SXT-270/renders
 ```
 
+The comparator hashes each NPZ and refuses, writing nothing, unless it is the
+one its sidecar declares. The retained failure control
+(`tests/test_sxt028a.py`) offers the historical Temple notes-coverage NPZ to
+the fresh sidecar of the same case.
+
 The tool's default `--fixtures-dir` is still the historical
 `reports/sxt-028a/fixtures/`. Running it there would grade the old Temple
 capture and overwrite that case's record.
@@ -70,16 +75,30 @@ live `ae49a453…`, are listed in the registry's `recorded_in`, and
 
 ## Regrade ledger
 
-`artifacts/regrade-ledger.{txt,json}`. The ledger had no class for a record
-graded from a new capture, so this change adds `RE-CAPTURE-#270`: the six
-compare records only, a fixed list of measured leaves, and only when
-`sidecar_sha256` moved. Budget, check, verdict, `countM_agree` and
-`tail_present` leaves are not in the list.
+`artifacts/regrade-ledger.{txt,json}`, reproduced by
+
+```sh
+python3 tools/regrade_spectral_corr.py --base-rev 48121624 \
+    --out-dir reports/SXT-270/artifacts
+```
+
+The ledger had no class for a record graded from a new capture, so this change
+adds two:
+
+- `RE-CAPTURE-#270`: the six compare records only and a fixed list of measured
+  leaves. The new `sidecar_sha256` must be that of the sidecar in `renders/`,
+  and each leaf must hold a valid value both before and after, so a removed
+  value stays UNEXPLAINED. Budget, check, verdict, `countM_agree` and
+  `tail_present` leaves are not in the list.
+- `RE-PIN-#270`: the coverage-v1 digests and the AW-49 pin revision that follow
+  from the `reports/sxt-028a/EVIDENCE.md` edit. Digests must equal the live
+  files; the revision text must retain its predecessor's.
 
 ## Not covered here
 
 Item (2) (SXT-028e-sse) landed separately as #564 and was not re-run.
 
-Ledger result, against base `48121624`: 6 regenerated, 0 verdict flips, 0
-UNEXPLAINED. Its "carry spectral_corr but not regenerated" list is every other
-record this change does not touch; it is not a statement about them.
+Ledger result, against base `48121624`: 8 regenerated (the six records and two
+coverage-v1 files), 0 verdict flips, 0 UNEXPLAINED. Its "carry spectral_corr but
+not regenerated" list is every other record this change does not touch; it is
+not a statement about them.

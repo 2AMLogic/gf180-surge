@@ -1,7 +1,9 @@
 Issue #110 regrade ledger: committed artifacts at base 481216242d48 (main as this branch last merged it) vs working tree
 definition: tools/compare_audio_reference.py SPECTRAL_CORR_* (fs-log-floor-v2, -100 dBFS/bin)
 
-REGENERATED (6 artifacts)
+REGENERATED (8 artifacts)
+  reports/coverage-v1/coverage.json   [RE-PIN-#270=2]
+  reports/coverage-v1/leaf-verification.json   [RE-PIN-#270=6]
   reports/sxt-028a/artifacts/compare-fmod09__seq-notes-coverage-v1.json   [DEFINITION=1, RE-CAPTURE-#270=9, SPECTRAL=1]
       SPECTRAL      /achieved/spectral_corr                              1.000000 -> 1.000000
   reports/sxt-028a/artifacts/compare-fmod09__seq-poly-8-v1.json   [DEFINITION=1, RE-CAPTURE-#270=9, SPECTRAL=1]

@@ -33,6 +33,7 @@ Original to this repository (Apache-2.0).
 
 import argparse
 import hashlib
+import io
 import json
 import os
 import sys
@@ -77,11 +78,31 @@ def spectral_corr(a, b, frame=car.SPECTRAL_CORR_FRAME):
     return car.spectral_corr(a, b, full_scale=car.FULL_SCALE_F32, frame=frame)
 
 
+def load_taps(sidecar, npz_path):
+    """The tap bundle of THIS sidecar's render, or SystemExit (#270).
+
+    The bundle is found by name, and another render of the same case has the
+    same name, so its bytes are checked against the digest the sidecar
+    declares before anything is graded. The bytes that were hashed are the
+    bytes that are loaded.
+    """
+    declared = sidecar.get("taps", {}).get("npz_sha256")
+    with open(npz_path, "rb") as f:
+        blob = f.read()
+    actual = hashlib.sha256(blob).hexdigest()
+    if actual != declared:
+        raise SystemExit(
+            f"REFUSED: {npz_path} is not the tap bundle of its sidecar "
+            f"(sha256 {actual}, sidecar declares {declared}); nothing graded")
+    return np.load(io.BytesIO(blob))
+
+
 def run(slug, seq_id, fixtures_dir, out_json, onset_block=0):
     sidecar = json.load(open(os.path.join(fixtures_dir, f"{slug}__{seq_id}.json")))
     fxin = json.load(open(os.path.join(REPO, "model", "effects", "fx_inputs",
                                        f"aw-49-{slug}.json")))
-    npz = np.load(os.path.join(fixtures_dir, f"{slug}__{seq_id}-aw49-taps.npz"))
+    npz = load_taps(sidecar, os.path.join(
+        fixtures_dir, f"{slug}__{seq_id}-aw49-taps.npz"))
     gal_in = npz["gal_in"]
     gal_out = npz["gal_out"]
     vib = gm.TappedVibratoStream(None, npz["vibM"])

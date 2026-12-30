@@ -42,7 +42,12 @@ invisible -- the PR #166 re-review finding.)
                   the render's, not the metric's
   RE-CAPTURE-#270 a measured, capture-dependent leaf of an SXT-028a compare
                   record re-graded from a fresh tapped capture (its
-                  sidecar_sha256 moved); never a budget, check or verdict
+                  sidecar_sha256 is that of the replacement sidecar under
+                  reports/SXT-270/renders/, and the leaf is present and valid
+                  on both sides); never a budget, check or verdict
+  RE-PIN-#270     coverage-v1 following the #270 edit of the sxt-028a
+                  EVIDENCE record: file digests equal to the live bytes, and
+                  the pin revision that keeps its predecessor's text
   SCHEMA-#100     a key the #100 wet-path tail gate emits, ADDED (absent at
                   the base) to a pre-#100 sxt-023 record that is now
                   re-emitted by the gated tool
@@ -66,7 +71,9 @@ Exit status: 0 when no artifact has an UNEXPLAINED diff, 1 otherwise.
 
 import argparse
 import glob
+import hashlib
 import json
+import math
 import os
 import re
 import subprocess
@@ -131,14 +138,93 @@ RERENDER_ARTIFACTS = re.compile(
 # #270: the six SXT-028a compare records were re-graded from FRESH tapped
 # captures (the originals' taps were lost; the AW-49 seeds are wall-clock, so
 # no re-render repeats them). Only the measured, capture-dependent leaves below
-# may classify, and only when the record's sidecar_sha256 really moved. Budget,
-# check, verdict, countM and tail_present leaves are deliberately not listed.
+# may classify, and only as described in _recapture(). Budget, check, verdict,
+# countM and tail_present leaves are deliberately not listed.
 RECAPTURE_ARTIFACTS = re.compile(
-    r"^reports/sxt-028a/artifacts/compare-[^/]+\.json$")
+    r"^reports/sxt-028a/artifacts/compare-((?:fmod09|temple|unity)__"
+    r"seq-(?:notes-coverage|poly-8)-v1)\.json$")
+RECAPTURE_SIDECARS = "reports/SXT-270/renders"
 RECAPTURE_KEYS = re.compile(
     r"^/(achieved/(max_abs_diff|rms_abs|rms_rel_db|ref_rms)|tail/tail_rms|"
     r"state_diagnostics/max_(iirAL|fbAR)_delta_q6_25_lsb|sidecar_sha256|"
     r"model_frozen_revision)$")
+_DIGEST_KEYS = ("/sidecar_sha256", "/model_frozen_revision")
+# #270: the coverage-v1 leaves that follow from editing the sxt-028a record
+REPIN_EVIDENCE = "reports/sxt-028a/EVIDENCE.md"
+REPIN_TABLE = "reports/coverage-v1/leaf-verification.json"
+REPIN_LEAF = "/leaves/fx:AW-49-Galactic/evidence[0]/sha256"
+
+
+def _file_sha256(rel):
+    with open(os.path.join(REPO, rel), "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def _is_digest(v):
+    return isinstance(v, str) and re.fullmatch("[0-9a-f]{64}", v) is not None
+
+
+def _is_measure(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) \
+        and math.isfinite(v)
+
+
+def _recapture(rel, key, old, new, flat_new, flat_old):
+    """A measured leaf of one of the six records, replaced (not added or
+    removed) by a grading of the committed replacement sidecar."""
+    case = RECAPTURE_ARTIFACTS.search(rel)
+    if not case or not RECAPTURE_KEYS.search(key) or flat_old is None:
+        return None
+    valid = _is_digest if key in _DIGEST_KEYS else _is_measure
+    if not (valid(old) and valid(new)):
+        return None
+    try:
+        with open(os.path.join(REPO, RECAPTURE_SIDECARS,
+                               case.group(1) + ".json")) as f:
+            sidecar = json.load(f)
+    except (OSError, ValueError):
+        return None
+    # the same digest compare_aw49_reference.py records
+    live = hashlib.sha256(
+        json.dumps(sidecar, sort_keys=True).encode()).hexdigest()
+    before = flat_old.get("/sidecar_sha256")
+    if flat_new.get("/sidecar_sha256") != live or not _is_digest(before) \
+            or before == live:
+        return None
+    return "RE-CAPTURE-#270"
+
+
+def _repin(rel, key, old, new, flat_new, flat_old):
+    """coverage-v1 moving with the #270 edit of REPIN_EVIDENCE, and nothing
+    else: every digest must be that of the live file."""
+    if flat_old is None or old == "<absent>" or new == "<absent>":
+        return None
+    ok = False
+    if rel == "reports/coverage-v1/coverage.json":
+        m = re.fullmatch(r"/inputs/(.+)/sha256", key)
+        ok = bool(m) and m.group(1) in (REPIN_EVIDENCE, REPIN_TABLE) \
+            and new == _file_sha256(m.group(1))
+    elif rel == REPIN_TABLE:
+        row = "/evidence_pin_revisions[0]/"
+        if key == REPIN_LEAF:
+            ok = new == _file_sha256(REPIN_EVIDENCE)
+        elif key.startswith(row) and flat_old.get(row + "path") == \
+                flat_new.get(row + "path") == REPIN_EVIDENCE and \
+                flat_new.get(row + "issue") == 270:
+            field = key[len(row):]
+            if field == "issue":
+                ok = True
+            elif field == "sha256":
+                ok = new == _file_sha256(REPIN_EVIDENCE)
+            elif field == "previous_sha256":
+                ok = new == flat_old.get(row + "sha256")
+            elif field == "decision":
+                ok = new.startswith("RE-PIN (issue #270,") and old in new
+            elif field == "moved_by":
+                ok = new.startswith("issue #270:") and old in new
+    return "RE-PIN-#270" if ok else None
+
+
 # pre-#100 sxt-023 records re-emitted by the #100-gated fx tool
 SCHEMA100_ARTIFACTS = re.compile(
     r"^reports/sxt-023/(artifacts/audio-|artifacts-followup/nc-b/nc-b-)")
@@ -328,7 +414,8 @@ def classify(rel, key, old, new, flat_new, flat_old=None):
         return "DEFINITION"
     if METADATA_KEYS.search(key):
         return "RUN-METADATA"
-    r = _l2_rename(rel, key, old, new, flat_new, flat_old)
+    r = _l2_rename(rel, key, old, new, flat_new, flat_old) or \
+        _repin(rel, key, old, new, flat_new, flat_old)
     if r:
         return r
     if key.endswith("proposed_budget_results/spectral_corr") or \
@@ -357,10 +444,9 @@ def classify(rel, key, old, new, flat_new, flat_old=None):
         return "VERDICT"
     if last == "spectral_corr":
         return "SPECTRAL"
-    if RECAPTURE_ARTIFACTS.search(rel) and RECAPTURE_KEYS.search(key) and \
-            flat_old is not None and \
-            flat_old.get("/sidecar_sha256") != flat_new.get("/sidecar_sha256"):
-        return "RE-CAPTURE-#270"
+    r = _recapture(rel, key, old, new, flat_new, flat_old)
+    if r:
+        return r
     if isinstance(old, float) and isinstance(new, float) and \
             abs(old - new) <= 1e-12 * max(abs(old), abs(new)):
         return "ULP"
