@@ -14,6 +14,7 @@ import json
 import os
 import random
 import sys
+from unittest.mock import Mock
 
 import pytest
 
@@ -173,6 +174,31 @@ def test_extraction_records_fail_closed():
     assert "novuo" in ref and "ancient_fm" in ref and "piercing" in ref
     rr = open(os.path.join(SXT, "artifacts", "render-refusals.txt")).read()
     assert "melon" in rr and "dronebee" in rr
+
+
+def test_nc1_dispatches_only_note_43_one_block_late(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(os.path.join(REPO, "oracle"))
+    import oracle_common
+
+    # Exercise the loader and dispatcher without starting an ABI-specific engine.
+    monkeypatch.setattr(oracle_common, "reexec_under_pinned_python", lambda _: None)
+    monkeypatch.syspath_prepend(os.path.join(SXT, "rerender-94"))
+    import rerender_pairs
+
+    rf = rerender_pairs.rfx.rf
+    path = str(tmp_path / "nc1.json")
+    seq, loaded_path, digest = rerender_pairs.load_nc1_sequence("seq-poly-8-v1", path)
+    assert loaded_path == path
+    assert digest == rf.sha256_file(path)
+    original, _, _ = rf.load_sequence("seq-poly-8-v1")
+    first, *rest = original["events"]
+    assert seq["events"] == rest[:7] + [dict(first, t=32)] + rest[7:]
+
+    sent = 0
+    for block, expected in enumerate(([50, 55, 59, 62, 67, 71, 74], [43])):
+        synth = Mock()
+        sent += rf.dispatch(synth, seq["events"][sent:], block, lambda t: -(-t // 32))
+        assert [call.args[1] for call in synth.playNote.call_args_list] == expected
 
 
 def test_negative_controls_all_fail_their_checks():

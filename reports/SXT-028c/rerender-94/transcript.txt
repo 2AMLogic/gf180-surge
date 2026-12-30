@@ -1,0 +1,111 @@
+# Archived run. NC1 below delayed all eight note-ons. Its CONTROL-OK and
+# the final 3/3 count are superseded for the single-note control. The
+# corrected NC1 WAV comparison is BLOCKED (EVIDENCE.md, section 12).
+# Original stdout follows.
+repo rev            85ca8ca838fe4d864c3f25fa0f47d7e728a81fc2
+engine version      1.4.sxt028c-tap.dae1aee0
+tap branch commit   dae1aee08e8292bc1f879a75915ce0e379437499
+surgepy sha256      bb5ca185da0c27a8baa895998f21b9b47fccb870f0fc671f23c415187adb2ac6
+tap header sha256   090be70c3527baf04340be1b6cc34eb9dd6bcfd3e28f497b4589f8cd3846c6e8 (from oracle/sxt028c-tap/apply_tap_patch.py)
+
+== taps off (pair of record)
+  EQUAL  alienappears__seq-notes-coverage-v1-dry.f32.wav
+         committed 275324d79c9c464aa65037b59307f13dd1e648f73c720f81722be5de7c89eb76
+         re-render 275324d79c9c464aa65037b59307f13dd1e648f73c720f81722be5de7c89eb76
+  EQUAL  alienappears__seq-notes-coverage-v1-wet.f32.wav
+         committed 759895c4c0274d67f7e4d3d5d375af811b9191042782029f7c10e3dd045ce84e
+         re-render 759895c4c0274d67f7e4d3d5d375af811b9191042782029f7c10e3dd045ce84e
+  EQUAL  alienappears__seq-poly-8-v1-dry.f32.wav
+         committed f65caef6aa37e750012ed3808ce4a332ab01024efab33feba4753fedd94e4e84
+         re-render f65caef6aa37e750012ed3808ce4a332ab01024efab33feba4753fedd94e4e84
+  EQUAL  alienappears__seq-poly-8-v1-wet.f32.wav
+         committed 2c82f61625dc51633214e9c09dd0baf70869aced76d4ca0d9fad1d62a8d0d55e
+         re-render 2c82f61625dc51633214e9c09dd0baf70869aced76d4ca0d9fad1d62a8d0d55e
+  EQUAL  fmcombo__seq-notes-coverage-v1-dry.f32.wav
+         committed 2f02477e8697e72c327609d4446be811fabfab4af9c8300a86569f5479a7d420
+         re-render 2f02477e8697e72c327609d4446be811fabfab4af9c8300a86569f5479a7d420
+  EQUAL  fmcombo__seq-notes-coverage-v1-wet.f32.wav
+         committed 89d42e518eab60e28cac3e308dda7e3cce09e53d074264abb88f75fffbafe333
+         re-render 89d42e518eab60e28cac3e308dda7e3cce09e53d074264abb88f75fffbafe333
+  EQUAL  fmcombo__seq-poly-8-v1-dry.f32.wav
+         committed 5405297df3f01786073cffc5f16f64d0fe19240d66ca028908a56743c2462a6b
+         re-render 5405297df3f01786073cffc5f16f64d0fe19240d66ca028908a56743c2462a6b
+  EQUAL  fmcombo__seq-poly-8-v1-wet.f32.wav
+         committed f1b6a0506c98444da021721f50adcac922120894e9b1ec67ee579d4269d77d83
+         re-render f1b6a0506c98444da021721f50adcac922120894e9b1ec67ee579d4269d77d83
+  EQUAL  fmtwang2__seq-notes-coverage-v1-dry.f32.wav
+         committed 12fbca1b65e3733aa9f8caab4d748a5d62efaa2fc69c161a17ea59081934cbe7
+         re-render 12fbca1b65e3733aa9f8caab4d748a5d62efaa2fc69c161a17ea59081934cbe7
+  EQUAL  fmtwang2__seq-notes-coverage-v1-wet.f32.wav
+         committed dea2a3350ba0a34ef3de88ac90c7a7572663620249ede962583d625f7b3fac8d
+         re-render dea2a3350ba0a34ef3de88ac90c7a7572663620249ede962583d625f7b3fac8d
+  EQUAL  fmtwang2__seq-poly-8-v1-dry.f32.wav
+         committed 3e579fbb7e61d0f9e3ada20024052e8a9c8bdc23a4636821441d5b85a80cf59f
+         re-render 3e579fbb7e61d0f9e3ada20024052e8a9c8bdc23a4636821441d5b85a80cf59f
+  EQUAL  fmtwang2__seq-poly-8-v1-wet.f32.wav
+         committed 2bfc8311ce6db199eeea36c29c4b332a88229b5448256a05cdc9e58da0d3d1c1
+         re-render 2bfc8311ce6db199eeea36c29c4b332a88229b5448256a05cdc9e58da0d3d1c1
+
+== taps on
+  tap dumps fmcombo__seq-notes-coverage-v1: {'chorus_ctrl.bin': 3855600, 'chorus_time.bin': 68544000}
+  tap dumps fmcombo__seq-poly-8-v1: {'chorus_ctrl.bin': 2559600, 'chorus_time.bin': 45504000}
+  tap dumps fmtwang2__seq-notes-coverage-v1: {'chorus_ctrl.bin': 3855600, 'chorus_time.bin': 68544000}
+  tap dumps fmtwang2__seq-poly-8-v1: {'chorus_ctrl.bin': 2559600, 'chorus_time.bin': 45504000}
+  tap dumps alienappears__seq-notes-coverage-v1: {'chorus_ctrl.bin': 3855600, 'chorus_time.bin': 68544000}
+  tap dumps alienappears__seq-poly-8-v1: {'chorus_ctrl.bin': 2559600, 'chorus_time.bin': 45504000}
+  EQUAL  alienappears__seq-notes-coverage-v1-dry.f32.wav
+         committed 275324d79c9c464aa65037b59307f13dd1e648f73c720f81722be5de7c89eb76
+         re-render 275324d79c9c464aa65037b59307f13dd1e648f73c720f81722be5de7c89eb76
+  EQUAL  alienappears__seq-notes-coverage-v1-wet.f32.wav
+         committed 759895c4c0274d67f7e4d3d5d375af811b9191042782029f7c10e3dd045ce84e
+         re-render 759895c4c0274d67f7e4d3d5d375af811b9191042782029f7c10e3dd045ce84e
+  EQUAL  alienappears__seq-poly-8-v1-dry.f32.wav
+         committed f65caef6aa37e750012ed3808ce4a332ab01024efab33feba4753fedd94e4e84
+         re-render f65caef6aa37e750012ed3808ce4a332ab01024efab33feba4753fedd94e4e84
+  EQUAL  alienappears__seq-poly-8-v1-wet.f32.wav
+         committed 2c82f61625dc51633214e9c09dd0baf70869aced76d4ca0d9fad1d62a8d0d55e
+         re-render 2c82f61625dc51633214e9c09dd0baf70869aced76d4ca0d9fad1d62a8d0d55e
+  EQUAL  fmcombo__seq-notes-coverage-v1-dry.f32.wav
+         committed 2f02477e8697e72c327609d4446be811fabfab4af9c8300a86569f5479a7d420
+         re-render 2f02477e8697e72c327609d4446be811fabfab4af9c8300a86569f5479a7d420
+  EQUAL  fmcombo__seq-notes-coverage-v1-wet.f32.wav
+         committed 89d42e518eab60e28cac3e308dda7e3cce09e53d074264abb88f75fffbafe333
+         re-render 89d42e518eab60e28cac3e308dda7e3cce09e53d074264abb88f75fffbafe333
+  EQUAL  fmcombo__seq-poly-8-v1-dry.f32.wav
+         committed 5405297df3f01786073cffc5f16f64d0fe19240d66ca028908a56743c2462a6b
+         re-render 5405297df3f01786073cffc5f16f64d0fe19240d66ca028908a56743c2462a6b
+  EQUAL  fmcombo__seq-poly-8-v1-wet.f32.wav
+         committed f1b6a0506c98444da021721f50adcac922120894e9b1ec67ee579d4269d77d83
+         re-render f1b6a0506c98444da021721f50adcac922120894e9b1ec67ee579d4269d77d83
+  EQUAL  fmtwang2__seq-notes-coverage-v1-dry.f32.wav
+         committed 12fbca1b65e3733aa9f8caab4d748a5d62efaa2fc69c161a17ea59081934cbe7
+         re-render 12fbca1b65e3733aa9f8caab4d748a5d62efaa2fc69c161a17ea59081934cbe7
+  EQUAL  fmtwang2__seq-notes-coverage-v1-wet.f32.wav
+         committed dea2a3350ba0a34ef3de88ac90c7a7572663620249ede962583d625f7b3fac8d
+         re-render dea2a3350ba0a34ef3de88ac90c7a7572663620249ede962583d625f7b3fac8d
+  EQUAL  fmtwang2__seq-poly-8-v1-dry.f32.wav
+         committed 3e579fbb7e61d0f9e3ada20024052e8a9c8bdc23a4636821441d5b85a80cf59f
+         re-render 3e579fbb7e61d0f9e3ada20024052e8a9c8bdc23a4636821441d5b85a80cf59f
+  EQUAL  fmtwang2__seq-poly-8-v1-wet.f32.wav
+         committed 2bfc8311ce6db199eeea36c29c4b332a88229b5448256a05cdc9e58da0d3d1c1
+         re-render 2bfc8311ce6db199eeea36c29c4b332a88229b5448256a05cdc9e58da0d3d1c1
+
+== controls (each must DIFFER)
+-- NC1 mutated input: first note_on delayed 32 samples
+  DIFFER fmcombo__seq-poly-8-v1-wet.f32.wav
+         committed f1b6a0506c98444da021721f50adcac922120894e9b1ec67ee579d4269d77d83
+         re-render ad0a43ad0d277c37f093bb335d101f7234f2efd40234e818d0ab3075235cf4d6
+-- NC2 re-render offset by one sample (frame)
+  DIFFER fmcombo__seq-poly-8-v1-wet.f32.wav
+         committed f1b6a0506c98444da021721f50adcac922120894e9b1ec67ee579d4269d77d83
+         re-render ed649141b076b9f98e13e94c362b7948d4e5945007d389a79afa0cf7ed2d7e68
+-- NC3 committed fixture copy with one flipped bit
+  DIFFER fmcombo__seq-poly-8-v1-wet.f32.wav
+         committed c80d8f6d17fd0bb704ad339616a3e21a0d4eb042622bdbbc2fbbe7b24f958bc9
+         re-render f1b6a0506c98444da021721f50adcac922120894e9b1ec67ee579d4269d77d83
+
+NC1: CONTROL-OK
+NC2: CONTROL-OK
+NC3: CONTROL-OK
+committed fixtures modified: no
+RESULT: PASS (12/12 WAVs equal in both legs, 3/3 controls detected)

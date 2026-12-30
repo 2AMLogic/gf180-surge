@@ -273,7 +273,7 @@
   },
   "reports/SXT-028c/EVIDENCE.md": {
    "role": "evidence record for leaf fx:Chorus",
-   "sha256": "a8a4fb7c1a63ba46930897374d6c697ac7939582893e11623580fb62c5c02045"
+   "sha256": "19ef48d64ba7341f1e118bd5cc11210a62c8854e65ae619072782ad4ee0eb035"
   },
   "reports/SXT-028e/EVIDENCE.md": {
    "role": "evidence record for leaf fx:Distortion",
@@ -309,7 +309,7 @@
   },
   "reports/coverage-v1/leaf-verification.json": {
    "role": "leaf/gate verification table",
-   "sha256": "67b80f4dc9d10172048673a958c4d156d48dc5d8bd439c959098fa14d18cff4e"
+   "sha256": "dfd0d81b956a05cdf1aa0f5cc50a9ec3e0841bcfeb54e05247d183e9c898ed82"
   },
   "reports/sxt-013/candidates/slate-256-balanced.json": {
    "role": "structural input (pinned)",

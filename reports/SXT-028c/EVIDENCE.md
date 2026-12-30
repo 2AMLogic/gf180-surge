@@ -405,3 +405,68 @@ only, nowhere near the 0.98 floor:
 (L/R channel values move by the same order of magnitude; see the ledger for
 every channel.) No `verification` status in
 `reports/coverage-v1/leaf-verification.json` moves.
+
+## 12. Re-render hash pairs on the rebuilt `sxt028c-tap` (issue #94, 2026-12-30)
+
+§3 recorded a fresh re-render of the fixtures on the tap build as
+unverified. It has now been run, on the **rebuilt** build only:
+`1.4.sxt028c-tap.dae1aee0` (branch commit `dae1aee08e8292bc1f879a75915ce0e379437499`,
+tap header sha256 `090be70c3527baf04340be1b6cc34eb9dd6bcfd3e28f497b4589f8cd3846c6e8`,
+`surgepy` sha256 `bb5ca185da0c27a8baa895998f21b9b47fccb870f0fc671f23c415187adb2ac6`),
+ratified for fresh renders in the DR-0006 amendment (#888). The original
+`21056f915` build (header `556581c6…`) that §3, §9 and §10 name is lost;
+nothing here re-renders on it or restores its identity.
+
+**Status: PASS**, 12/12 committed WAVs equal their re-render. Repo revision
+`85ca8ca838fe4d864c3f25fa0f47d7e728a81fc2`; a new install into an empty
+`ORACLE_PREBUILT_ROOT`; render code `tools/render_chorus_fixtures.py`,
+unchanged, writing to a scratch directory. Pair of record (taps off):
+
+| WAV (`fixtures/<name>.f32.wav`) | committed sha256 | re-render sha256 | pair |
+|---|---|---|---|
+| `alienappears__seq-notes-coverage-v1-dry` | `275324d79c9c464aa65037b59307f13dd1e648f73c720f81722be5de7c89eb76` | `275324d79c9c464aa65037b59307f13dd1e648f73c720f81722be5de7c89eb76` | EQUAL |
+| `alienappears__seq-notes-coverage-v1-wet` | `759895c4c0274d67f7e4d3d5d375af811b9191042782029f7c10e3dd045ce84e` | `759895c4c0274d67f7e4d3d5d375af811b9191042782029f7c10e3dd045ce84e` | EQUAL |
+| `alienappears__seq-poly-8-v1-dry` | `f65caef6aa37e750012ed3808ce4a332ab01024efab33feba4753fedd94e4e84` | `f65caef6aa37e750012ed3808ce4a332ab01024efab33feba4753fedd94e4e84` | EQUAL |
+| `alienappears__seq-poly-8-v1-wet` | `2c82f61625dc51633214e9c09dd0baf70869aced76d4ca0d9fad1d62a8d0d55e` | `2c82f61625dc51633214e9c09dd0baf70869aced76d4ca0d9fad1d62a8d0d55e` | EQUAL |
+| `fmcombo__seq-notes-coverage-v1-dry` | `2f02477e8697e72c327609d4446be811fabfab4af9c8300a86569f5479a7d420` | `2f02477e8697e72c327609d4446be811fabfab4af9c8300a86569f5479a7d420` | EQUAL |
+| `fmcombo__seq-notes-coverage-v1-wet` | `89d42e518eab60e28cac3e308dda7e3cce09e53d074264abb88f75fffbafe333` | `89d42e518eab60e28cac3e308dda7e3cce09e53d074264abb88f75fffbafe333` | EQUAL |
+| `fmcombo__seq-poly-8-v1-dry` | `5405297df3f01786073cffc5f16f64d0fe19240d66ca028908a56743c2462a6b` | `5405297df3f01786073cffc5f16f64d0fe19240d66ca028908a56743c2462a6b` | EQUAL |
+| `fmcombo__seq-poly-8-v1-wet` | `f1b6a0506c98444da021721f50adcac922120894e9b1ec67ee579d4269d77d83` | `f1b6a0506c98444da021721f50adcac922120894e9b1ec67ee579d4269d77d83` | EQUAL |
+| `fmtwang2__seq-notes-coverage-v1-dry` | `12fbca1b65e3733aa9f8caab4d748a5d62efaa2fc69c161a17ea59081934cbe7` | `12fbca1b65e3733aa9f8caab4d748a5d62efaa2fc69c161a17ea59081934cbe7` | EQUAL |
+| `fmtwang2__seq-notes-coverage-v1-wet` | `dea2a3350ba0a34ef3de88ac90c7a7572663620249ede962583d625f7b3fac8d` | `dea2a3350ba0a34ef3de88ac90c7a7572663620249ede962583d625f7b3fac8d` | EQUAL |
+| `fmtwang2__seq-poly-8-v1-dry` | `3e579fbb7e61d0f9e3ada20024052e8a9c8bdc23a4636821441d5b85a80cf59f` | `3e579fbb7e61d0f9e3ada20024052e8a9c8bdc23a4636821441d5b85a80cf59f` | EQUAL |
+| `fmtwang2__seq-poly-8-v1-wet` | `2bfc8311ce6db199eeea36c29c4b332a88229b5448256a05cdc9e58da0d3d1c1` | `2bfc8311ce6db199eeea36c29c4b332a88229b5448256a05cdc9e58da0d3d1c1` | EQUAL |
+
+A second pass with `SXT028C_TAP_DIR` set wrote non-empty tap streams for all
+six renders and gave the same 12 hashes.
+
+Each failure control compares against `fmcombo__seq-poly-8-v1` wet and requires a different WAV hash.
+
+| Control | Mutation | Hash check |
+|---|---|---|
+| NC1 mutated input | Delay MIDI note 43 by one engine block (32 samples), keeping the other seven note-ons at sample 0 | **BLOCKED** pending a corrected render on the rebuilt tap oracle |
+| NC2 one-sample offset | Shift the re-rendered audio by one stereo frame | **PASS** (different hash) |
+| NC3 altered fixture | Flip one bit in a copy of the committed WAV | **PASS** (different hash) |
+
+The original NC1 hash `ad0a43ad…` came from an out-of-order event list.
+The dispatcher stopped at the first future event and played all eight notes
+in block 1. That run failed the single-note stimulus check. The corrected
+replay sorts the events and reloads the scratch JSON through the fixture
+loader. `tests/test_sxt028c.py::test_nc1_dispatches_only_note_43_one_block_late`
+verified that the dispatcher sent 50, 55, 59, 62, 67, 71 and 74 in block 0
+and only 43 in block 1. The review worker lacked the private oracle build.
+
+Transcripts: `rerender-94/install-transcript.txt` (broker fetch and identity
+checks), `rerender-94/transcript.txt` (original run, including the superseded NC1).
+
+Reproduce: run `oracle/fetch-and-build.sh --prebuilt` and
+`oracle/fetch_tap_prebuilt.sh sxt028c-tap`, apply the exports they print,
+then `ORACLE_BUILD_DIR_REL=build-py311-sxt028c-tap "$ORACLE_PYTHON"
+reports/SXT-028c/rerender-94/rerender_pairs.py`.
+
+Not established: the run used the private prebuilt binary, not a source
+checkout of the tap branch (commit and header identity were checked through
+the manifest, the module digest, the engine version string and the
+generator's header digest); one Linux x86_64 host, so no cross-host
+repeatability claim; no fidelity, preset-support, musical-quality or licence
+claim. No committed fixture, budget or verdict changed.
