@@ -314,6 +314,10 @@ def test_recapture_attribution_needs_a_verified_replacement():
     gone = {k: v for k, v in new.items() if k not in (key, sc)}
     assert cls(key, gone) == cls(sc, gone) == "OTHER"
     assert cls(key, {k: v for k, v in new.items() if k != key}) == "OTHER"
+    # a sidecar pin that did not move is not a re-capture
+    still = dict(old, **{sc: new[sc]})
+    assert rsc.classify(_RECORD_270, key, old[key], new[key], new,
+                        still) == "OTHER"
     # invalid value, unverified sidecar, and a record outside the six
     assert cls(key, dict(new, **{key: None})) == "OTHER"
     assert cls(key, dict(new, **{sc: "1" * 64})) == "OTHER"

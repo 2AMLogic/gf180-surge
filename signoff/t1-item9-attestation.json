@@ -1039,7 +1039,7 @@
         "role": "testbench",
         "path": "tests/test_sxt028a.py",
         "passed": true,
-        "content_hash": "sha256:ca68b385d1acd8e6b046f399f604a7611c96061eb8e7ccdec4778e6e5e78157d"
+        "content_hash": "sha256:2bcf3b9a4e61e9b8100f0fd99c459e61760d9760de48ebcd2872bd1d342bf6dd"
       },
       {
         "check": "present",
