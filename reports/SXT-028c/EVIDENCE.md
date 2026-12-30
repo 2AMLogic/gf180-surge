@@ -440,17 +440,24 @@ unchanged, writing to a scratch directory. Pair of record (taps off):
 A second pass with `SXT028C_TAP_DIR` set wrote non-empty tap streams for all
 six renders and gave the same 12 hashes.
 
-Failure controls (each must give a different hash; all **CONTROL-OK**, on
-`fmcombo__seq-poly-8-v1` wet):
+Each failure control compares against `fmcombo__seq-poly-8-v1` wet and requires a different WAV hash.
 
-| Control | What is corrupted |
-|---|---|
-| NC1 mutated input | first `note_on` delayed by one engine block (32 samples), rendered by the engine |
-| NC2 one-sample offset | the re-rendered audio shifted by one frame after rendering (the tap only observes, so it is the output that is offset) |
-| NC3 altered fixture | one bit flipped in a copy of the committed WAV |
+| Control | Mutation | Hash check |
+|---|---|---|
+| NC1 mutated input | Delay MIDI note 43 by one engine block (32 samples), keeping the other seven note-ons at sample 0 | **BLOCKED** pending a corrected render on the rebuilt tap oracle |
+| NC2 one-sample offset | Shift the re-rendered audio by one stereo frame | **PASS** (different hash) |
+| NC3 altered fixture | Flip one bit in a copy of the committed WAV | **PASS** (different hash) |
+
+The original NC1 hash `ad0a43ad…` came from an out-of-order event list.
+The dispatcher stopped at the first future event and played all eight notes
+in block 1. That run failed the single-note stimulus check. The corrected
+replay sorts the events and reloads the scratch JSON through the fixture
+loader. `tests/test_sxt028c.py::test_nc1_dispatches_only_note_43_one_block_late`
+verified that the dispatcher sent 50, 55, 59, 62, 67, 71 and 74 in block 0
+and only 43 in block 1. The review worker lacked the private oracle build.
 
 Transcripts: `rerender-94/install-transcript.txt` (broker fetch and identity
-checks), `rerender-94/transcript.txt` (identity, both legs, controls).
+checks), `rerender-94/transcript.txt` (original run, including the superseded NC1).
 
 Reproduce: run `oracle/fetch-and-build.sh --prebuilt` and
 `oracle/fetch_tap_prebuilt.sh sxt028c-tap`, apply the exports they print,

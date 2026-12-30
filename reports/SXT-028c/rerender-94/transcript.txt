@@ -1,3 +1,7 @@
+# Archived run. NC1 below delayed all eight note-ons. Its CONTROL-OK and
+# the final 3/3 count are superseded for the single-note control. The
+# corrected NC1 WAV comparison is BLOCKED (EVIDENCE.md, section 12).
+# Original stdout follows.
 repo rev            85ca8ca838fe4d864c3f25fa0f47d7e728a81fc2
 engine version      1.4.sxt028c-tap.dae1aee0
 tap branch commit   dae1aee08e8292bc1f879a75915ce0e379437499

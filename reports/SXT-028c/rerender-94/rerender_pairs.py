@@ -18,7 +18,6 @@ Usage (with the exports oracle/fetch_tap_prebuilt.sh prints):
 """
 
 import contextlib
-import copy
 import glob
 import hashlib
 import io
@@ -64,6 +63,18 @@ def check(label, committed, fresh):
 def render(surgepy, slug, seq_id, out_dir):
     with contextlib.redirect_stdout(io.StringIO()):
         return rcf.render_fixture(surgepy, slug, rcf.PRESETS[slug], seq_id, out_dir)
+
+
+def load_nc1_sequence(seq_id, path):
+    """Delay MIDI note 43 and validate the exact scratch input used for NC1."""
+    seq, _, _ = rfx.rf.load_sequence(seq_id)
+    events = seq["events"]
+    note = next(e for e in events if e["type"] == "note_on" and e["note"] == 43)
+    note["t"] += 32
+    events.sort(key=lambda e: e["t"])
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(seq, f)
+    return rfx.rf.load_sequence(path)
 
 
 def main():
@@ -125,22 +136,13 @@ def main():
     wet = os.path.join(FIXTURES, wet_name)
     controls = {}
 
-    real_load = rfx.rf.load_sequence
-
-    def mutated_load(ref):
-        seq, path, digest = real_load(ref)
-        seq = copy.deepcopy(seq)
-        seq["events"][0]["t"] += 32  # first note_on, one engine block late
-        return seq, path, digest
-
-    rfx.rf.load_sequence = mutated_load
-    try:
-        out = os.path.join(scratch, "mutated")
-        render(surgepy, slug, seq_id, out)
-    finally:
-        rfx.rf.load_sequence = real_load
-    print("-- NC1 mutated input: first note_on delayed 32 samples")
-    controls["NC1"] = not check(wet_name, sha(wet), sha(os.path.join(out, wet_name)))
+    seq, _, seq_sha = load_nc1_sequence(seq_id, os.path.join(scratch, "nc1.json"))
+    print(f"-- NC1 mutated input: MIDI note 43 delayed 32 samples, sequence sha256 {seq_sha}")
+    preset = os.path.join(oc.engine_dir(), rcf.PRESETS[slug])
+    audio, _, _ = rfx.render_bus_stereo(surgepy, preset, seq, fx_off=False)
+    nc1_wav = os.path.join(scratch, "nc1-wet.f32.wav")
+    rfx.write_wav_stereo_f32(nc1_wav, audio)
+    controls["NC1"] = not check(wet_name, sha(wet), sha(nc1_wav))
 
     with open(os.path.join(scratch, "off", wet_name), "rb") as f:
         raw = f.read()
