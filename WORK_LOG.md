@@ -9,8 +9,28 @@ Recent merged pull requests and closed issues. Entries record forge events only;
 
 ## Entries
 
+### 2026-12-30
+
+- **PR #930**: SXT-028c: record re-render hash pairs on the rebuilt sxt028c-tap
+- **PR #929**: Re-grade the six SXT-028a AW-49 compare records on the rebuilt tap oracle (#270)
+- **PR #927**: docs(sxt-372): retain a restorable fixture-v3 capture and replay it from a fresh clone (#908)
+- **PR #926**: Record the operator's ratification of the rebuilt tap oracles
+- **PR #924**: Adopt the qualified ext_mem_instr route under klayout-tools 0.10.14
+- **PR #923**: Share the rf_global2_core multiplier and record the bounded synthesis result
+- **Issue #94** (closed): SXT-028c follow-up: pin the tap re-render hash pair for committed reference fixtures
+- **Issue #270** (closed): Re-grade sxt-028a (oracle host) and SXT-028e-sse (glibc host) spectral_corr artifacts left pre-#110 by #165
+- **Issue #908** (closed): SXT-372: retain and replay the fixture-v3 effect-tap capture bundles
+- **Issue #305** (closed): Oracle infra gap: no reachable source/build for sxt028c-tap sibling commit (narrower than #232)
+- **Issue #888** (closed): Ratify or reject the DR-0006 rebuilt tap-oracle amendment (blocks #270 item 1)
+- **Issue #804** (closed): T1 item 4: close the ext_mem_instr LVS mismatch (four input pins the router left open) with a bounded P&R iteration
+- **Issue #580** (closed): T1 item 1: pilot multiplier sharing on rf_global2_core and measure synthesis and cycle cost
+
 ### 2026-12-29
 
+- **PR #925**: chore(loom): resync installed Loom to v0.20.203
+- **PR #921**: SXT-012 (#382): two-window Lap Harp control and live Novuo run (bounded NO_VERDICT)
+- **PR #916**: docs(sxt-372): recapture fixture-v3 effect-tap bundles and replay them from the store (#908)
+- **Issue #382** (closed): SXT-012 follow-up (#310): one-factor voice-path diagnostic for the Novuo Reverb 2 carrier (ALL-OFF dry bus)
 - **PR #919**: chore(loom): resync installed Loom to v0.20.200
 
 ### 2026-12-28
