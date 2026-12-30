@@ -238,12 +238,6 @@ def test_refusal_paths_present():
         assert r["unknown_override"].startswith("unknown override ")
 
 
-def _with_patched(fam, patcher):
-    fc = _import_family(fam)
-    patcher(fc)
-    return fc
-
-
 @pytest.mark.parametrize("fam", sorted(FAMILIES))
 def test_negative_control_wrong_readback_is_refused(fam):
     """A wrong readback must raise Refuse('override readback failed ...')."""
