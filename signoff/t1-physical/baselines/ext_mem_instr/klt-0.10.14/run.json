@@ -1,0 +1,44 @@
+{
+  "group": "ext_mem_instr",
+  "request": "signoff/t1-physical/ext_mem_instr/request.json",
+  "request_sha256": "81d8a73243af98b50a956805f94f23a6333291fdb882574f9da2eb0396397f47",
+  "request_diff": [],
+  "place-and-route": {
+    "argv": [
+      "uvx",
+      "--from",
+      "klayout-tools==0.10.14",
+      "klt",
+      "place-and-route",
+      "signoff/t1-physical/ext_mem_instr/request.json",
+      "--pdk",
+      "gf180mcuD",
+      "--format",
+      "json"
+    ],
+    "exit": 1,
+    "klt_version": "0.10.14",
+    "engine_version": "26Q4-5064-g53b84b1bfd",
+    "seconds": 2039.0
+  },
+  "drc": {
+    "status": "NOT_RUN",
+    "exit": null
+  },
+  "lvs": {
+    "status": "NOT_RUN",
+    "exit": null
+  },
+  "open-pin-probe": {
+    "status": "NOT_RUN",
+    "exit": null
+  },
+  "pin-geometry-probe": {
+    "status": "NOT_RUN",
+    "exit": null
+  },
+  "status": "NO_VERDICT",
+  "stream_produced": false,
+  "finding": "The default 0.6 placement reached detailed routing. The OpenROAD corner sweep failed on define_corners before stream export.",
+  "archived_request": "signoff/t1-physical/baselines/ext_mem_instr/klt-0.8.0/request.json"
+}

@@ -13,7 +13,8 @@ Status as of 2026-12-21, `main` @ `5a334dac`. This file orders the work. It is
 a reading aid only and establishes no fidelity, synthesis, hardware or
 preset-quality claim: the evidence of record is the backlog DAG in the
 [README](../README.md) (`docs/dag.json`), `reports/`, and `signoff/`. Labels
-and PR states are as read on 2026-12-21.
+and PR states are as read on 2026-12-21. The #804 physical-flow and
+tool-version entries were updated on 2026-12-29.
 
 ## Where it stands
 
@@ -39,12 +40,12 @@ and PR states are as read on 2026-12-21.
 | Item | State | Evidence or blocker |
 |---|---|---|
 | 1 Design sources | unmet, partial | [`signoff/t1-item1/README.md`](../signoff/t1-item1/README.md): 4 of 11 product groups synthesize and are attested; 7 are NO_VERDICT (#580, #694) |
-| 2 Layout, 3 DRC, 4 LVS | unmet, partial | [`signoff/t1-physical/README.md`](../signoff/t1-physical/README.md): 3 of 11 groups routed; DRC clean on the curated deck for all 3; LVS match on 2, mismatch on `ext_mem_instr` (#804) |
+| 2 Layout, 3 DRC, 4 LVS | unmet, partial | [`signoff/t1-physical/README.md`](../signoff/t1-physical/README.md): 4 of 11 groups routed and passed their curated DRC decks. LVS matched on 3, including `ext_mem_instr` (#804). LVS is NOT_RUN for `reverb1_core` |
 | 5 Corner verification, 6 statistical, 8 characterization | unmet | need the frozen profile (#12) |
 | 7 Post-layout verification | unmet | needs routed netlists for all groups |
 | 9 Testbenches shipped | **met** | `signoff/t1-item9-attestation.json` |
 | 10 Repo hygiene | **met** | `signoff/item-10.attestation.json` |
-| 11 Power delivery | unmet, partial | ERC reads `clean` for the 3 routed groups under klt 0.9.2 (#803); uncited until all 11 groups have evidence |
+| 11 Power delivery | unmet, partial | ERC under klt 0.9.2 is clean for 3 of the 4 routed groups (#803, #804). ERC is NOT_RUN for `reverb1_core` |
 
 Measured since 2026-11-13, all recorded in the two READMEs above:
 
@@ -64,10 +65,17 @@ Measured since 2026-11-13, all recorded in the two READMEs above:
   The item 1 README says raising the budget again is not the next step.
 - **`rf_ains34_core`** left the exit-0 set: once its inputs became ports (#475)
   the datapath survives and it times out at 300 s like its siblings.
-- **`ext_mem_instr` LVS.** The four open input pins have committed
-  connectivity and geometry probes (#679, #747). Two of three bounded
-  place-and-route trials were spent (#804): neither strap offset cleared the
-  opens, and one slot remains.
+- **`ext_mem_instr` LVS.** The adopted 0.45 placement under klt 0.10.14
+  matched the as-built netlist and power connectivity. The input probe found
+  zero isolated inputs among 21,133 examined. The historical 0.8.0 stream
+  had four among 21,090. Both strap-offset trials and the final density
+  trial are recorded under #804. The 0.6 comparison on the new pin stopped
+  before stream export on a different OpenROAD build, so the measurements
+  cannot attribute the change to density alone.
+- **klayout-tools pin.** Signoff and the adopted `ext_mem_instr` route and
+  checks use 0.10.14 (#804). The surviving Phase A P&R, DRC, LVS and probe
+  records come from 0.8.0. ERC uses 0.9.2. The Phase B batch P&R used
+  0.10.0 and its local DRC used 0.8.0.
 - **Closed from the previous Now list:** #622, #631, #649, #653, #654, #667,
   #167, #677, #678 and #679.
 
@@ -131,21 +139,10 @@ Measured since 2026-11-13, all recorded in the two READMEs above:
 - **Operator decisions:** #16 (review and decision-record ratification remain;
   no Builder work is left per its 2026-11-02 note), #426 (the last open child
   of #331), the parked PRs #446 and #445, and PR #50.
-- **`ext_mem_instr` LVS** (#804): one trial slot remains and no candidate
-  setting with a measured prediction is identified. klayout-tools#6905 is
-  closed: `v0.10.9` detects disconnected routed pins. That is detection; a
-  routing fix for these four pins is not shown.
 - **Oracle host or tap builds:** #94, #101, #135, #150, #155, #270, #305,
   #307, #308, #317. The LP 24 dB leaf (#72) is blocked with them.
 - **Hardware access:** #304. No FPGA board or capture rig is available; the
   procedure is `docs/fpga-capture-calibration-procedure.md`.
-- **klayout-tools pin:** no upstream release is being waited on.
-  [`v0.10.9`](https://github.com/2AMLogic/klayout-tools/releases/tag/v0.10.9)
-  (2026-12-20) contains the `klt drc --rerun` fix (klayout-tools#6986) and the
-  LVS provenance path fix (klayout-tools#5812); request-level placement density
-  (klayout-tools#4716) is in 0.9.x and later. The open work is deciding whether
-  to adopt and validate a newer pin than 0.8.0 (question 3). The recorded 0.8.0
-  and 0.9.2 results stand as measured.
 
 Dispatchable today: Now items 1 and 2. Item 3 is claimed; item 4 needs
 curation first.
@@ -168,10 +165,5 @@ curation first.
    obstacle a schedule and contract question. Should they be re-scheduled to
    share multipliers so they synthesize, or does the project wait for a
    tool-side change? `galactic_core`'s upstream question is separate.
-3. `signoff/requirements.txt` pins `klayout-tools==0.8.0` while ERC and the
-   long synthesis runs use 0.9.2 by override. Should the pin move, accepting
-   the re-attestation and DRC/LVS regeneration #803 describes?
-4. Is the last #804 trial slot to be spent on a die-area congestion
-   diagnostic, or held until a newer pin offers more?
-5. Is FPGA hardware for #304 planned, or does hardware qualification stay
+3. Is FPGA hardware for #304 planned, or does hardware qualification stay
    parked indefinitely?

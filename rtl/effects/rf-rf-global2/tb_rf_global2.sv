@@ -14,7 +14,8 @@
 //                      slot1_c[0..4], slot2_c[0..4] (Q3.29)
 //   +INFILE=<path>     64 words/block: 32 x in_l, 32 x in_r (Q10.21)
 //   +NBLOCKS=n
-//   +TRACE=<path>      output: per block "T <blk> <8 reg words> <glob_out>"
+//   +MODEL_REVISION=<sha256>  frozen model used to generate the stimulus
+//   +TRACE=<path>      output: "R <sha256>", then per block "T <blk> <8 reg words> <glob_out>"
 //                      then "O <blk> <32 out_l> <32 out_r>"
 //   +RESETAT=<comma-separated block indices>  optional state_reset pulses
 //     (issued BEFORE processing the named block; used by the tail /
@@ -23,7 +24,10 @@
 // Original to this repository (Apache-2.0).
 `timescale 1ns/1ps
 
-module tb_rf_global2;
+module tb_rf_global2 #(
+    // Replay the same timing check on the pre-sharing RTL at 26e2c778.
+    parameter bit BASELINE_TIMING = 0
+);
 
   localparam int BLOCK = 32;
   localparam int CTRL_WORDS = 15;
@@ -57,11 +61,12 @@ module tb_rf_global2;
 
   integer fd_t;
   integer b, i, nblocks;
-  string ctrl_name, in_name, trace_name, resetat_str;
+  string ctrl_name, in_name, trace_name, model_revision;
 
   logic [31:0] ctrl_mem [0:1 << 20];   // flat: nblocks * CTRL_WORDS
   logic [31:0] in_mem   [0:1 << 22];   // flat: nblocks * IN_WORDS
   integer resetat;
+  integer active_slots, expected_cycles, cycles;
 
   initial begin
     if (!$value$plusargs("CTRLFILE=%s", ctrl_name)) ctrl_name = "";
@@ -77,6 +82,10 @@ module tb_rf_global2;
 
     fd_t = $fopen(trace_name, "w");
     if (fd_t == 0) $fatal(1, "cannot open trace file %s", trace_name);
+
+    if (!$value$plusargs("MODEL_REVISION=%s", model_revision))
+      $fatal(1, "missing stimulus model revision");
+    $fdisplay(fd_t, "R %s", model_revision);
 
     // power-on reset
     state_reset = 1'b1;
@@ -106,12 +115,35 @@ module tb_rf_global2;
         in_r[i] = $signed(in_mem[b*IN_WORDS + BLOCK + i]);
       end
 
-      @(negedge clk); start_block = 1'b1;
+      // Already at a falling edge. The first rising edge after the
+      // preceding done pulse can accept the next block.
+      start_block = 1'b1;
       @(negedge clk); start_block = 1'b0;
-      while (!block_done) @(negedge clk);
+      if (block_done !== 1'b0) $fatal(1, "unexpected done on start, block %0d", b);
+
+      active_slots = 0;
+      if (cfg_fx_bypass < 2 && glob_in) begin
+        if (cfg_slot1_occupied && !cfg_fx_disable[6]) active_slots++;
+        if (cfg_slot2_occupied && !cfg_fx_disable[7]) active_slots++;
+      end
+      expected_cycles = BASELINE_TIMING ? (cfg_fx_bypass < 2 ? 66 : 2)
+                                        : 2 + active_slots * BLOCK * 2 * 5;
+      for (cycles = 1; cycles <= expected_cycles; cycles++) begin
+        @(negedge clk); // sample after the rising-edge nonblocking updates
+        if (block_done !== (cycles == expected_cycles))
+          $fatal(1, "block %0d interval %0d/%0d done=%b", b, cycles,
+                 expected_cycles, block_done);
+      end
+      $fwrite(fd_t, "C %0d %0d\n", b, cycles-1);
       dump_checkpoint(b);
     end
 
+    // A spurious restart can accept on the first idle edge, then take a
+    // full two-slot block to pulse done. Observe the accepting edge too.
+    repeat (1 + 2 + 2 * BLOCK * 2 * 5) begin
+      @(negedge clk);
+      if (block_done !== 1'b0) $fatal(1, "unexpected completion while idle");
+    end
     $fclose(fd_t);
     $display("DONE blocks=%0d", nblocks);
     $finish;

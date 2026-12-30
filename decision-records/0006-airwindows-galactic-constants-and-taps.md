@@ -122,13 +122,12 @@ DSP-neutrality gate. This record is the SXT-028a successor under 0005.
 
 ## Amendment 2026-12-27 — lost original build, rebuilt oracle identity, equivalence gate (issue #565)
 
-- **Status:** PROPOSED — appended by the #565 Builder; the ratified text
-  above is not rewritten. It carries out two operator rulings (2026-10-31,
-  fleet:decide r5-q85 option 1: rebuild the tap-patched oracle builds from
-  source under a new recorded identity; 2026-12-21, r46-w17 option (a): the
-  fleet artifact broker is the approved private store, never a public
-  location). Until the owner ratifies this amendment, no re-grade uses the
-  rebuilt oracle.
+- **Status:** Ratified on 2026-12-29. The operator accepted the gate below
+  for fresh renders with the two rebuilt identities (`ratify`, effect
+  `proceed`). [Attended resolution on #888](https://github.com/2AMLogic/gf180-surge/issues/888#issuecomment-8188023155).
+- The earlier rulings authorized rebuilding from source under new identities
+  (2026-10-31, fleet:decide r5-q85 option 1) and designated the fleet
+  artifact broker as the private store (2026-12-21, r46-w17 option (a)).
 
 **Lost original.** The `sxt028a-tap` build of record this decision names
 (single commit `962503f3e`, header sha256 `d4c8426b…`, version
@@ -141,7 +140,7 @@ committed; the six `reports/sxt-028a/artifacts/compare-*.json` keep their
 
 **Rebuilt identity.** Both taps are re-derived from the reachable pin as
 original generator scripts — the only committed form — and rebuilt with the
-SXT-307 method; the evidence record is `reports/SXT-565/EVIDENCE.md`.
+SXT-307 method. [Build identities and gate evidence](../reports/SXT-565/EVIDENCE.md).
 
 | | `sxt028a-tap` (this record) | `sxt028c-tap` (DR-0007) |
 |---|---|---|
@@ -181,25 +180,20 @@ different header bytes, a different branch commit.
   captures; the unchanged frozen model driven with the fresh taps passes at
   the same residual class as the committed capture (−113.0 vs −113.1 dB
   rel); DSP neutrality holds taps-on == taps-off == vanilla prebuilt. The
-  eight seed-DEPENDENT arrays are a **named difference** (`gal_in`,
-  `gal_out`, `vibM`, `oldfpd`, `iirAL`, `iirBL`, `fbAL`, `fbAR`): the
-  wall-clock seeding this record itself documents makes them differ between
-  any two renders, committed or rebuilt. Recorded as a difference, never as
-  a match.
+  cross-render bitwise comparison is **FAIL**. Wall-clock seeding accounts
+  for the named differences in eight seed-dependent arrays (`gal_in`,
+  `gal_out`, `vibM`, `oldfpd`, `iirAL`, `iirBL`, `fbAL`, `fbAR`).
 - `sxt028c-tap`, Chorus: **PASS** — the six committed SXT-028c fixtures
   re-render bit-exactly, taps on and taps off, and on the vanilla prebuilt.
 - Twelve negative controls, every one detected.
 
 **Consequences.**
 
-- Once ratified, the rebuilt `sxt028a-tap` and `sxt028c-tap` builds named
-  above are the oracles of record for fresh renders, selectable through
-  `oracle/manifest.json` → `prebuilt_tap` and `oracle/fetch_tap_prebuilt.sh`.
-  They never stand in for the lost builds when a record's identity is what
-  is claimed: an AW-49 comparison conditioned on taps uses the taps of its
-  own render, and its seed-dependent arrays are never compared across
-  renders as if they could match.
-- The unblocking of #270 item (1) and #305 is a follow-up step that reads
-  this amendment and the gate record; it is not done by #565.
+- For #270 item (1), the AW-49 re-grade may use the rebuilt `sxt028a-tap`.
+  Each comparison must use the taps captured in that same fresh render.
+  For #305, fresh Chorus renders may use the rebuilt `sxt028c-tap`.
+  Both builds are pinned under `prebuilt_tap` in `oracle/manifest.json`
+  and selected through `oracle/fetch_tap_prebuilt.sh`.
+- The re-grade and downstream issue handling are follow-up work.
 - This amendment establishes no fidelity, preset-support, musical-quality or
   distribution-licence conclusion.

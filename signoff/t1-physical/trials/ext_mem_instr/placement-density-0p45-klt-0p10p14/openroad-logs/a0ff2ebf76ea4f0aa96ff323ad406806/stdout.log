@@ -1,0 +1,101 @@
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 1 thread(s).
+===KLT_MAX_TRANSITION_LIBRARY_VIOLATIONS_BEGIN===
+max slew
+
+Pin                                    Limit    Slew   Slack
+------------------------------------------------------------
+_14991_/ZN                             20.00   23.06   -3.06 (VIOLATED)
+_15026_/A2                             20.00   23.06   -3.06 (VIOLATED)
+_15029_/A2                             20.00   23.06   -3.06 (VIOLATED)
+_15033_/A2                             20.00   23.06   -3.06 (VIOLATED)
+_15035_/A2                             20.00   23.06   -3.06 (VIOLATED)
+_15039_/A2                             20.00   23.06   -3.06 (VIOLATED)
+_15041_/A2                             20.00   23.06   -3.06 (VIOLATED)
+_15053_/A2                             20.00   23.06   -3.06 (VIOLATED)
+_15055_/A2                             20.00   23.06   -3.06 (VIOLATED)
+_15057_/A2                             20.00   23.06   -3.06 (VIOLATED)
+place233/I                             20.00   23.06   -3.06 (VIOLATED)
+_14920_/ZN                             20.00   21.91   -1.91 (VIOLATED)
+_14955_/A2                             20.00   21.91   -1.91 (VIOLATED)
+_14958_/A2                             20.00   21.91   -1.91 (VIOLATED)
+_14962_/A2                             20.00   21.91   -1.91 (VIOLATED)
+_14964_/A2                             20.00   21.91   -1.91 (VIOLATED)
+_14968_/A2                             20.00   21.91   -1.91 (VIOLATED)
+_14970_/A2                             20.00   21.91   -1.91 (VIOLATED)
+_14982_/A2                             20.00   21.91   -1.91 (VIOLATED)
+_14984_/A2                             20.00   21.91   -1.91 (VIOLATED)
+_14986_/A2                             20.00   21.91   -1.91 (VIOLATED)
+place235/I                             20.00   21.91   -1.91 (VIOLATED)
+_07983_/ZN                             20.00   20.63   -0.63 (VIOLATED)
+_07984_/A2                             20.00   20.63   -0.63 (VIOLATED)
+_08048_/A2                             20.00   20.63   -0.63 (VIOLATED)
+_08107_/A2                             20.00   20.63   -0.63 (VIOLATED)
+_08160_/A2                             20.00   20.63   -0.63 (VIOLATED)
+_08177_/C1                             20.00   20.63   -0.63 (VIOLATED)
+_08193_/B1                             20.00   20.63   -0.63 (VIOLATED)
+
+===KLT_MAX_TRANSITION_LIBRARY_VIOLATIONS_END===
+===KLT_MAX_CAPACITANCE_LIBRARY_VIOLATIONS_BEGIN===
+max capacitance
+
+Pin                                    Limit     Cap   Slack
+------------------------------------------------------------
+_14991_/ZN                              0.11    0.13   -0.02 (VIOLATED)
+
+_14920_/ZN                              0.11    0.12   -0.01 (VIOLATED)
+
+_07983_/ZN                              0.10    0.10   -0.01 (VIOLATED)
+
+===KLT_MAX_CAPACITANCE_LIBRARY_VIOLATIONS_END===
+===KLT_MAX_TRANSITION_VIOLATIONS_BEGIN===
+max slew
+
+Pin                                    Limit    Slew   Slack
+------------------------------------------------------------
+_14991_/ZN                             20.00   23.06   -3.06 (VIOLATED)
+_15026_/A2                             20.00   23.06   -3.06 (VIOLATED)
+_15029_/A2                             20.00   23.06   -3.06 (VIOLATED)
+_15033_/A2                             20.00   23.06   -3.06 (VIOLATED)
+_15035_/A2                             20.00   23.06   -3.06 (VIOLATED)
+_15039_/A2                             20.00   23.06   -3.06 (VIOLATED)
+_15041_/A2                             20.00   23.06   -3.06 (VIOLATED)
+_15053_/A2                             20.00   23.06   -3.06 (VIOLATED)
+_15055_/A2                             20.00   23.06   -3.06 (VIOLATED)
+_15057_/A2                             20.00   23.06   -3.06 (VIOLATED)
+place233/I                             20.00   23.06   -3.06 (VIOLATED)
+_14920_/ZN                             20.00   21.91   -1.91 (VIOLATED)
+_14955_/A2                             20.00   21.91   -1.91 (VIOLATED)
+_14958_/A2                             20.00   21.91   -1.91 (VIOLATED)
+_14962_/A2                             20.00   21.91   -1.91 (VIOLATED)
+_14964_/A2                             20.00   21.91   -1.91 (VIOLATED)
+_14968_/A2                             20.00   21.91   -1.91 (VIOLATED)
+_14970_/A2                             20.00   21.91   -1.91 (VIOLATED)
+_14982_/A2                             20.00   21.91   -1.91 (VIOLATED)
+_14984_/A2                             20.00   21.91   -1.91 (VIOLATED)
+_14986_/A2                             20.00   21.91   -1.91 (VIOLATED)
+place235/I                             20.00   21.91   -1.91 (VIOLATED)
+_07983_/ZN                             20.00   20.63   -0.63 (VIOLATED)
+_07984_/A2                             20.00   20.63   -0.63 (VIOLATED)
+_08048_/A2                             20.00   20.63   -0.63 (VIOLATED)
+_08107_/A2                             20.00   20.63   -0.63 (VIOLATED)
+_08160_/A2                             20.00   20.63   -0.63 (VIOLATED)
+_08177_/C1                             20.00   20.63   -0.63 (VIOLATED)
+_08193_/B1                             20.00   20.63   -0.63 (VIOLATED)
+
+===KLT_MAX_TRANSITION_VIOLATIONS_END===
+===KLT_MAX_CAPACITANCE_VIOLATIONS_BEGIN===
+max capacitance
+
+Pin                                    Limit     Cap   Slack
+------------------------------------------------------------
+_14991_/ZN                              0.11    0.13   -0.02 (VIOLATED)
+
+_14920_/ZN                              0.11    0.12   -0.01 (VIOLATED)
+
+_07983_/ZN                              0.10    0.10   -0.01 (VIOLATED)
+
+===KLT_MAX_CAPACITANCE_VIOLATIONS_END===

@@ -100,6 +100,35 @@ def deep_diff(a, b, path=""):
     return out
 
 
+def archive_driver_outputs(out, tdir):
+    # The generated stage scripts are the proof a request leaf reached the
+    # flow (the placebo trial's density leaf never did); keep them out of
+    # the scratch that is deleted below. m4-strap-offset-0p0's own scripts
+    # were archived by hand mid-run the same way before this line existed.
+    scripts = sorted(out.glob("pnr_*.tcl"))
+    if scripts:
+        (tdir / "pnr-scripts").mkdir(exist_ok=True)
+        for s in scripts:
+            shutil.copy(s, tdir / "pnr-scripts" / s.name)
+    logs = out / "openroad-logs"
+    if logs.is_dir():
+        retained_logs = tdir / "openroad-logs"
+        if retained_logs.exists():
+            shutil.rmtree(retained_logs)
+        logs.rename(retained_logs)
+
+
+def qualifies(steps):
+    """The four #804 acceptance observations, all on the trial stream."""
+    probe = steps["open-pin-probe"]
+    lvs = steps["lvs"]
+    return (probe["exit"] == 0 and probe["input_pins_examined"] > 0
+            and not probe["open_input_pins"]
+            and lvs["exit"] == 0 and lvs["status"] == "match"
+            and lvs["power_connectivity"] not in (None, "mismatch")
+            and steps["drc"]["exit"] == 0 and steps["drc"]["status"] == "clean")
+
+
 def main():
     args = sys.argv[1:]
     sets = []
@@ -129,49 +158,9 @@ def main():
     tdir = BASE / "trials" / group / slug
     tdir.mkdir(parents=True, exist_ok=True)
     run = {"schema": "gf180-surge.pnr-trial/1", "group": group, "slug": slug,
-           "sets": sets, "commands": [], "steps": {}}
+           "sets": sets, "commands": [], "steps": {},
+           "argv": ["python3", str((HERE / "trial.py").relative_to(ROOT)), *args]}
 
-    request = regen.build_request(group)
-    # The trial request lives two levels deeper than the group request, so
-    # the netlist path must be recomputed; recorded separately so the
-    # request_diff stays exactly the one setting the trial changes.
-    synth = ROOT / "signoff" / "t1-item1" / group / f"{group}_synth.v"
-    request["netlist"] = os.path.relpath(synth, tdir)
-    netlist_rewrite = {
-        "group_request": regen.build_request(group)["netlist"],
-        "trial_request": request["netlist"],
-        "reason": "trial requests live at trials/<group>/<slug>/; the "
-                  "referenced bytes are the same committed netlist",
-    }
-    for s in sets:
-        key, _, raw = s.partition("=")
-        try:
-            value = json.loads(raw)
-        except json.JSONDecodeError:
-            value = raw
-        set_path(request, key, value)
-    write_json(tdir / "request.json", request)
-    baseline = json.loads((BASE / group / "request.json").read_text())
-    diff = [d for d in deep_diff(baseline, request)
-            if d[0] != "netlist"]
-    run["request_diff"] = [
-        {"path": p, "baseline": a, "trial": b} for p, a, b in diff]
-    run["netlist_path_rewrite"] = netlist_rewrite
-    print(f"[trial] request diff: {run['request_diff']}", flush=True)
-
-    def step(name, fn):
-        t0 = time.monotonic()
-        p = fn()
-        dt = round(time.monotonic() - t0, 1)
-        run["commands"].append({"step": name, "exit": p.returncode,
-                                "seconds": dt})
-        print(f"[trial] {name}: exit {p.returncode} in {dt}s", flush=True)
-        return p
-
-    req_rel = (tdir / "request.json").relative_to(ROOT)
-    scratch = tdir / ".klt"
-    out = scratch / "place-and-route"
-    adopted = None
     if rerun_geometry:
         # Repair path for the first m4-strap-offset-0p0 run: the
         # connectivity probe's scratch cleanup deleted the trial's
@@ -217,21 +206,66 @@ def main():
         print(f"[trial] pin-geometry-probe summary: "
               f"{run['steps']['pin-geometry-probe']}", flush=True)
         return
+    request = regen.build_request(group)
+    # The trial request lives two levels deeper than the group request, so
+    # the netlist path must be recomputed; recorded separately so the
+    # request_diff stays exactly the one setting the trial changes.
+    synth = ROOT / "signoff" / "t1-item1" / group / f"{group}_synth.v"
+    request["netlist"] = os.path.relpath(synth, tdir)
+    netlist_rewrite = {
+        "group_request": regen.build_request(group)["netlist"],
+        "trial_request": request["netlist"],
+        "reason": "trial requests live at trials/<group>/<slug>/; the "
+                  "referenced bytes are the same committed netlist",
+    }
+    for s in sets:
+        key, _, raw = s.partition("=")
+        try:
+            value = json.loads(raw)
+        except json.JSONDecodeError:
+            value = raw
+        set_path(request, key, value)
+    # A resume adopts outputs of the saved request: validate it before any
+    # write, and never rewrite it (it may predate the current defaults).
+    if resume_pnr:
+        saved = tdir / "request.json"
+        if (not saved.is_file()
+                or saved.read_text() != json.dumps(request, indent=2) + "\n"):
+            raise SystemExit(
+                "--resume-pnr: request.json on disk is missing or differs "
+                "from the --set rebuild; refusing to adopt artifacts of a "
+                "different trial")
+    else:
+        write_json(tdir / "request.json", request)
+    baseline = json.loads((BASE / group / "request.json").read_text())
+    diff = [d for d in deep_diff(baseline, request)
+            if d[0] != "netlist"]
+    run["request_diff"] = [
+        {"path": p, "baseline": a, "trial": b} for p, a, b in diff]
+    run["netlist_path_rewrite"] = netlist_rewrite
+    print(f"[trial] request diff: {run['request_diff']}", flush=True)
+
+    def step(name, fn):
+        t0 = time.monotonic()
+        p = fn()
+        dt = round(time.monotonic() - t0, 1)
+        run["commands"].append({"step": name, "exit": p.returncode,
+                                "seconds": dt, "argv": list(map(str, p.args))})
+        print(f"[trial] {name}: exit {p.returncode} in {dt}s", flush=True)
+        return p
+
+    req_rel = (tdir / "request.json").relative_to(ROOT)
+    scratch = tdir / ".klt"
+    out = scratch / "place-and-route"
+    adopted = None
     if resume_pnr:
         # Adopt a place-and-route driven by an earlier builder step whose
         # driver survived that step's exit (the trial.py parent did not).
         # Legitimate only when the request on disk is byte-identical to the
-        # one this invocation rebuilds from --set, and the driver's own
-        # outputs are all present; the driver's JSON stdout went to the dead
-        # parent's pipe, so no pnr.report.json is written for this trial and
-        # nothing downstream is inferred from it.
-        on_disk = (tdir / "request.json").read_text()
-        rebuilt = json.dumps(request, indent=2) + "\n"
-        if on_disk != rebuilt:
-            raise SystemExit(
-                "--resume-pnr: request.json on disk differs from the "
-                "--set rebuild; refusing to adopt artifacts of a "
-                "different trial")
+        # one this invocation rebuilds from --set (checked above), and the
+        # driver's own outputs are all present; the driver's JSON stdout went
+        # to the dead parent's pipe, so no pnr.report.json is written for
+        # this trial and nothing downstream is inferred from it.
         have = {n: (out / n).exists() for n in
                 (f"{group}.gds", f"{group}.v", f"{group}_route_metrics.json")}
         if not all(have.values()):
@@ -271,27 +305,16 @@ def main():
         if p.returncode != 0:
             (tdir / "pnr.failure.txt").write_text(
                 regen.neutral_paths(p.stdout + "\n" + p.stderr))
+            archive_driver_outputs(out, tdir)
+            for name in ("drc", "lvs", "open-pin-probe", "pin-geometry-probe"):
+                run["steps"][name] = {"status": "NOT_RUN", "exit": None}
             write_json(tdir / "run.json", run)
             print("[trial] place-and-route FAILED; downstream steps NOT_RUN",
                   flush=True)
             return
     shutil.copy(out / f"{group}.gds", tdir / f"{group}.gds")
     shutil.copy(out / f"{group}.v", tdir / f"{group}.v")
-    # The generated stage scripts are the proof a request leaf reached the
-    # flow (the placebo trial's density leaf never did); keep them out of
-    # the scratch that is deleted below. m4-strap-offset-0p0's own scripts
-    # were archived by hand mid-run the same way before this line existed.
-    scripts = sorted(out.glob("pnr_*.tcl"))
-    if scripts:
-        (tdir / "pnr-scripts").mkdir(exist_ok=True)
-        for s in scripts:
-            shutil.copy(s, tdir / "pnr-scripts" / s.name)
-    logs = out / "openroad-logs"
-    if logs.is_dir():
-        retained_logs = tdir / "openroad-logs"
-        if retained_logs.exists():
-            shutil.rmtree(retained_logs)
-        logs.rename(retained_logs)
+    archive_driver_outputs(out, tdir)
     shutil.rmtree(scratch, ignore_errors=True)
 
     gds = (tdir / f"{group}.gds").relative_to(ROOT)
@@ -311,7 +334,8 @@ def main():
     (tdir / "lvs.report.json").write_text(p.stdout)
     lvs = json.loads(p.stdout)
     run["steps"]["lvs"] = {"exit": p.returncode, "status": lvs.get("status"),
-                           "errors": lvs.get("error_count")}
+                           "errors": lvs.get("error_count"),
+                           "power_connectivity": (lvs.get("power_connectivity") or {}).get("status")}
 
     # pack the big artifacts exactly like regen.pack, then run the probes
     # against the packed stream so the trial records bind the same bytes.
@@ -361,14 +385,10 @@ def main():
         }
 
     run["erc"] = {"status": "NOT_RUN",
-                  "reason": "erc is not_changed by a routing trial and "
-                            "stays not_checked (missing antenna PDK) for "
-                            "the committed groups; not part of this "
-                            "trial's acceptance"}
+                  "reason": "ERC is outside this placement trial's acceptance."}
+    ok = qualifies(run["steps"])
+    run["qualifies"] = ok
     write_json(tdir / "run.json", run)
-    ok = (run["steps"]["open-pin-probe"]["open_input_pins"] == []
-          and run["steps"]["lvs"]["status"] == "match"
-          and run["steps"]["drc"]["status"] == "clean")
     print(f"[trial] {group}/{slug}: "
           f"inputs={run['steps']['open-pin-probe']['open_input_pins']} "
           f"lvs={run['steps']['lvs']['status']} "
