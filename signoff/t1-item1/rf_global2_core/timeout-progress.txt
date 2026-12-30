@@ -11,7 +11,7 @@
 1. Executing Liberty frontend: <home>/.ciel/ciel/gf180mcu/versions/f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu9t5v0/lib/gf180mcu_fd_sc_mcu9t5v0__tt_025C_1v80.lib
 [... 2 line(s) omitted ...]
 2. Executing Verilog-2005 frontend: signoff/t1-item1/rf_global2_core/out/rf_global2_core_sv2v.v
-[... 8 line(s) omitted ...]
+[... 4 line(s) omitted ...]
 3. Executing HIERARCHY pass (managing design hierarchy).
 [... 1 line(s) omitted ...]
 3.1. Analyzing design hierarchy..
@@ -29,41 +29,41 @@
 4.2. Executing PROC pass (convert processes to netlists).
 [... 1 line(s) omitted ...]
 4.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
-[... 3 line(s) omitted ...]
+[... 2 line(s) omitted ...]
 4.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
-[... 3 line(s) omitted ...]
+[... 4 line(s) omitted ...]
 4.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
 [... 3 line(s) omitted ...]
 4.2.4. Executing PROC_INIT pass (extract init attributes).
-[... 24 line(s) omitted ...]
+[... 5 line(s) omitted ...]
 4.2.5. Executing PROC_ARST pass (detect async resets in processes).
 [... 1 line(s) omitted ...]
 4.2.6. Executing PROC_ROM pass (convert switches to ROMs).
 [... 1 line(s) omitted ...]
-<suppressed ~34 debug messages>
+<suppressed ~13 debug messages>
 [... 1 line(s) omitted ...]
 4.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
-[... 533 line(s) omitted ...]
+[... 201 line(s) omitted ...]
 4.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
-[... 1 line(s) omitted ...]
+[... 13 line(s) omitted ...]
 4.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
-[... 283 line(s) omitted ...]
+[... 121 line(s) omitted ...]
 4.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
 [... 1 line(s) omitted ...]
 4.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
 [... 8 line(s) omitted ...]
 4.2.12. Executing OPT_EXPR pass (perform const folding).
 [... 1 line(s) omitted ...]
-<suppressed ~15 debug messages>
+<suppressed ~100 debug messages>
 [... 1 line(s) omitted ...]
 4.3. Executing OPT_EXPR pass (perform const folding).
 [... 1 line(s) omitted ...]
-<suppressed ~48 debug messages>
+<suppressed ~18 debug messages>
 [... 1 line(s) omitted ...]
 4.4. Executing OPT_CLEAN pass (remove unused cells and wires).
 [... 1 line(s) omitted ...]
-Removed 1170 unused cells and 2646 unused wires.
-<suppressed ~1263 debug messages>
+Removed 412 unused cells and 955 unused wires.
+<suppressed ~434 debug messages>
 [... 1 line(s) omitted ...]
 4.5. Executing CHECK pass (checking for obvious problems).
 [... 3 line(s) omitted ...]
@@ -73,38 +73,41 @@ Removed 1170 unused cells and 2646 unused wires.
 [... 2 line(s) omitted ...]
 4.6.2. Executing OPT_MERGE pass (detect identical cells).
 [... 1 line(s) omitted ...]
-Computing hashes of 803 cells of `\rf_global2_core'.
+Computing hashes of 944 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 520 cells of `\rf_global2_core'.
+Computing hashes of 354 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 507 cells of `\rf_global2_core'.
+Computing hashes of 351 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 504 cells of `\rf_global2_core'.
+Computing hashes of 350 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 501 cells of `\rf_global2_core'.
+Computing hashes of 349 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 499 cells of `\rf_global2_core'.
-[... 1 line(s) omitted ...]
-<suppressed ~912 debug messages>
-Removed a total of 304 cells.
+<suppressed ~1785 debug messages>
+Removed a total of 595 cells.
 [... 1 line(s) omitted ...]
 4.6.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
-[... 197 line(s) omitted ...]
-<suppressed ~797 debug messages>
+[... 117 line(s) omitted ...]
+<suppressed ~505 debug messages>
 [... 1 line(s) omitted ...]
 4.6.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
-[... 3 line(s) omitted ...]
+[... 104 line(s) omitted ...]
 4.6.5. Executing OPT_MERGE pass (detect identical cells).
 [... 1 line(s) omitted ...]
-Computing hashes of 307 cells of `\rf_global2_core'.
+Computing hashes of 305 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Removed a total of 0 cells.
+Computing hashes of 226 cells of `\rf_global2_core'.
+[... 1 line(s) omitted ...]
+Computing hashes of 225 cells of `\rf_global2_core'.
+[... 1 line(s) omitted ...]
+<suppressed ~240 debug messages>
+Removed a total of 80 cells.
 [... 1 line(s) omitted ...]
 4.6.6. Executing OPT_DFF pass (perform DFF optimizations).
 [... 1 line(s) omitted ...]
 4.6.7. Executing OPT_CLEAN pass (remove unused cells and wires).
 [... 1 line(s) omitted ...]
-Removed 0 unused cells and 511 unused wires.
+Removed 0 unused cells and 791 unused wires.
 <suppressed ~1 debug messages>
 [... 1 line(s) omitted ...]
 4.6.8. Executing OPT_EXPR pass (perform const folding).
@@ -113,13 +116,13 @@ Removed 0 unused cells and 511 unused wires.
 [... 1 line(s) omitted ...]
 4.6.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
 [... 5 line(s) omitted ...]
-<suppressed ~349 debug messages>
+<suppressed ~270 debug messages>
 [... 1 line(s) omitted ...]
 4.6.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
 [... 3 line(s) omitted ...]
 4.6.12. Executing OPT_MERGE pass (detect identical cells).
 [... 1 line(s) omitted ...]
-Computing hashes of 307 cells of `\rf_global2_core'.
+Computing hashes of 225 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
 Removed a total of 0 cells.
 [... 1 line(s) omitted ...]
@@ -155,57 +158,55 @@ Removed a total of 0 cells.
 [... 2 line(s) omitted ...]
 4.8.2. Executing OPT_MERGE pass (detect identical cells).
 [... 1 line(s) omitted ...]
-Computing hashes of 307 cells of `\rf_global2_core'.
+Computing hashes of 225 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
 Removed a total of 0 cells.
 [... 1 line(s) omitted ...]
 4.8.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
 [... 5 line(s) omitted ...]
-<suppressed ~349 debug messages>
+<suppressed ~270 debug messages>
 [... 1 line(s) omitted ...]
 4.8.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
 [... 3 line(s) omitted ...]
 4.8.5. Executing OPT_MERGE pass (detect identical cells).
 [... 1 line(s) omitted ...]
-Computing hashes of 307 cells of `\rf_global2_core'.
+Computing hashes of 225 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
 Removed a total of 0 cells.
 [... 1 line(s) omitted ...]
 4.8.6. Executing OPT_DFF pass (perform DFF optimizations).
-[... 32 line(s) omitted ...]
+[... 13 line(s) omitted ...]
 4.8.7. Executing OPT_CLEAN pass (remove unused cells and wires).
 [... 1 line(s) omitted ...]
-Removed 39 unused cells and 39 unused wires.
-<suppressed ~40 debug messages>
+Removed 12 unused cells and 12 unused wires.
+<suppressed ~13 debug messages>
 [... 1 line(s) omitted ...]
 4.8.8. Executing OPT_EXPR pass (perform const folding).
 [... 1 line(s) omitted ...]
-<suppressed ~4 debug messages>
+<suppressed ~7 debug messages>
 [... 1 line(s) omitted ...]
 4.8.9. Rerunning OPT passes. (Maybe there is more to do..)
 [... 1 line(s) omitted ...]
 4.8.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
 [... 5 line(s) omitted ...]
-<suppressed ~369 debug messages>
+<suppressed ~318 debug messages>
 [... 1 line(s) omitted ...]
 4.8.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
-[... 3 line(s) omitted ...]
+[... 68 line(s) omitted ...]
 4.8.12. Executing OPT_MERGE pass (detect identical cells).
 [... 1 line(s) omitted ...]
-Computing hashes of 304 cells of `\rf_global2_core'.
+Computing hashes of 242 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 290 cells of `\rf_global2_core'.
+Computing hashes of 231 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 287 cells of `\rf_global2_core'.
-[... 1 line(s) omitted ...]
-<suppressed ~51 debug messages>
-Removed a total of 17 cells.
+<suppressed ~33 debug messages>
+Removed a total of 11 cells.
 [... 1 line(s) omitted ...]
 4.8.13. Executing OPT_DFF pass (perform DFF optimizations).
 [... 1 line(s) omitted ...]
 4.8.14. Executing OPT_CLEAN pass (remove unused cells and wires).
 [... 1 line(s) omitted ...]
-Removed 0 unused cells and 17 unused wires.
+Removed 0 unused cells and 11 unused wires.
 <suppressed ~1 debug messages>
 [... 1 line(s) omitted ...]
 4.8.15. Executing OPT_EXPR pass (perform const folding).
@@ -214,13 +215,13 @@ Removed 0 unused cells and 17 unused wires.
 [... 1 line(s) omitted ...]
 4.8.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
 [... 5 line(s) omitted ...]
-<suppressed ~369 debug messages>
+<suppressed ~318 debug messages>
 [... 1 line(s) omitted ...]
 4.8.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
 [... 3 line(s) omitted ...]
 4.8.19. Executing OPT_MERGE pass (detect identical cells).
 [... 1 line(s) omitted ...]
-Computing hashes of 287 cells of `\rf_global2_core'.
+Computing hashes of 231 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
 Removed a total of 0 cells.
 [... 1 line(s) omitted ...]
@@ -233,39 +234,39 @@ Removed a total of 0 cells.
 4.8.23. Finished fast OPT passes. (There is nothing left to do.)
 [... 1 line(s) omitted ...]
 4.9. Executing WREDUCE pass (reducing word size of cells).
-[... 267 line(s) omitted ...]
+[... 52 line(s) omitted ...]
 4.10. Executing PEEPOPT pass (run peephole optimizers).
 [... 1 line(s) omitted ...]
 4.11. Executing OPT_CLEAN pass (remove unused cells and wires).
 [... 1 line(s) omitted ...]
-Removed 0 unused cells and 26 unused wires.
+Removed 0 unused cells and 4 unused wires.
 <suppressed ~1 debug messages>
 [... 1 line(s) omitted ...]
 4.12. Executing ALUMACC pass (create $alu and $macc cells).
-[... 169 line(s) omitted ...]
+[... 44 line(s) omitted ...]
 4.13. Executing SHARE pass (SAT-based resource sharing).
-[... 67 line(s) omitted ...]
+[... 14 line(s) omitted ...]
 4.14. Executing OPT pass (performing simple optimizations).
 [... 1 line(s) omitted ...]
 4.14.1. Executing OPT_EXPR pass (perform const folding).
 [... 1 line(s) omitted ...]
-<suppressed ~12 debug messages>
+<suppressed ~1 debug messages>
 [... 1 line(s) omitted ...]
 4.14.2. Executing OPT_MERGE pass (detect identical cells).
 [... 1 line(s) omitted ...]
-Computing hashes of 351 cells of `\rf_global2_core'.
+Computing hashes of 247 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
 Removed a total of 0 cells.
 [... 1 line(s) omitted ...]
 4.14.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
 [... 5 line(s) omitted ...]
-<suppressed ~369 debug messages>
+<suppressed ~318 debug messages>
 [... 1 line(s) omitted ...]
 4.14.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
 [... 3 line(s) omitted ...]
 4.14.5. Executing OPT_MERGE pass (detect identical cells).
 [... 1 line(s) omitted ...]
-Computing hashes of 351 cells of `\rf_global2_core'.
+Computing hashes of 247 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
 Removed a total of 0 cells.
 [... 1 line(s) omitted ...]
@@ -273,8 +274,8 @@ Removed a total of 0 cells.
 [... 1 line(s) omitted ...]
 4.14.7. Executing OPT_CLEAN pass (remove unused cells and wires).
 [... 1 line(s) omitted ...]
-Removed 12 unused cells and 53 unused wires.
-<suppressed ~13 debug messages>
+Removed 1 unused cells and 8 unused wires.
+<suppressed ~2 debug messages>
 [... 1 line(s) omitted ...]
 4.14.8. Executing OPT_EXPR pass (perform const folding).
 [... 2 line(s) omitted ...]
@@ -282,13 +283,13 @@ Removed 12 unused cells and 53 unused wires.
 [... 1 line(s) omitted ...]
 4.14.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
 [... 5 line(s) omitted ...]
-<suppressed ~369 debug messages>
+<suppressed ~318 debug messages>
 [... 1 line(s) omitted ...]
 4.14.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
 [... 3 line(s) omitted ...]
 4.14.12. Executing OPT_MERGE pass (detect identical cells).
 [... 1 line(s) omitted ...]
-Computing hashes of 339 cells of `\rf_global2_core'.
+Computing hashes of 246 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
 Removed a total of 0 cells.
 [... 1 line(s) omitted ...]
@@ -307,15 +308,15 @@ Removed a total of 0 cells.
 4.15.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
 [... 2 line(s) omitted ...]
 4.15.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
-[... 1 line(s) omitted ...]
+[... 13 line(s) omitted ...]
 4.15.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
 [... 1 line(s) omitted ...]
 4.15.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
-[... 1 line(s) omitted ...]
+[... 9 line(s) omitted ...]
 4.15.6. Executing OPT_CLEAN pass (remove unused cells and wires).
 [... 2 line(s) omitted ...]
 4.15.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
-[... 1 line(s) omitted ...]
+[... 17 line(s) omitted ...]
 4.15.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
 [... 2 line(s) omitted ...]
 4.15.9. Executing OPT_CLEAN pass (remove unused cells and wires).
@@ -328,157 +329,239 @@ Removed a total of 0 cells.
 [... 1 line(s) omitted ...]
 4.17.1. Executing OPT_EXPR pass (perform const folding).
 [... 1 line(s) omitted ...]
-<suppressed ~137 debug messages>
+<suppressed ~120 debug messages>
 [... 1 line(s) omitted ...]
 4.17.2. Executing OPT_MERGE pass (detect identical cells).
 [... 1 line(s) omitted ...]
-Computing hashes of 1046 cells of `\rf_global2_core'.
+Computing hashes of 389 cells of `\rf_global2_core'.
+[... 1 line(s) omitted ...]
+Computing hashes of 306 cells of `\rf_global2_core'.
+[... 1 line(s) omitted ...]
+<suppressed ~249 debug messages>
+Removed a total of 83 cells.
+[... 1 line(s) omitted ...]
+4.17.3. Executing OPT_DFF pass (perform DFF optimizations).
+[... 3 line(s) omitted ...]
+4.17.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+[... 1 line(s) omitted ...]
+Removed 36 unused cells and 241 unused wires.
+<suppressed ~37 debug messages>
+[... 1 line(s) omitted ...]
+4.17.5. Rerunning OPT passes. (Removed registers in this run.)
+[... 1 line(s) omitted ...]
+4.17.6. Executing OPT_EXPR pass (perform const folding).
+[... 2 line(s) omitted ...]
+4.17.7. Executing OPT_MERGE pass (detect identical cells).
+[... 1 line(s) omitted ...]
+Computing hashes of 270 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
 Removed a total of 0 cells.
 [... 1 line(s) omitted ...]
-4.17.3. Executing OPT_DFF pass (perform DFF optimizations).
+4.17.8. Executing OPT_DFF pass (perform DFF optimizations).
 [... 1 line(s) omitted ...]
-4.17.4. Executing OPT_CLEAN pass (remove unused cells and wires).
-[... 1 line(s) omitted ...]
-Removed 756 unused cells and 815 unused wires.
-<suppressed ~757 debug messages>
-[... 1 line(s) omitted ...]
-4.17.5. Finished fast OPT passes.
+4.17.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+[... 2 line(s) omitted ...]
+4.17.10. Finished fast OPT passes.
 [... 1 line(s) omitted ...]
 4.18. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
-[... 1 line(s) omitted ...]
+[... 21 line(s) omitted ...]
 4.19. Executing OPT pass (performing simple optimizations).
 [... 1 line(s) omitted ...]
 4.19.1. Executing OPT_EXPR pass (perform const folding).
-[... 2 line(s) omitted ...]
+[... 1 line(s) omitted ...]
+<suppressed ~11 debug messages>
+[... 1 line(s) omitted ...]
 4.19.2. Executing OPT_MERGE pass (detect identical cells).
 [... 1 line(s) omitted ...]
-Computing hashes of 290 cells of `\rf_global2_core'.
+Computing hashes of 1571 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Removed a total of 0 cells.
+Computing hashes of 1568 cells of `\rf_global2_core'.
+[... 1 line(s) omitted ...]
+<suppressed ~9 debug messages>
+Removed a total of 3 cells.
 [... 1 line(s) omitted ...]
 4.19.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
 [... 5 line(s) omitted ...]
-<suppressed ~172 debug messages>
+<suppressed ~3393 debug messages>
 [... 1 line(s) omitted ...]
 4.19.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
-[... 8 line(s) omitted ...]
+[... 62 line(s) omitted ...]
 4.19.5. Executing OPT_MERGE pass (detect identical cells).
 [... 1 line(s) omitted ...]
-Computing hashes of 290 cells of `\rf_global2_core'.
+Computing hashes of 1568 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Removed a total of 0 cells.
+Computing hashes of 936 cells of `\rf_global2_core'.
+[... 1 line(s) omitted ...]
+<suppressed ~1896 debug messages>
+Removed a total of 632 cells.
 [... 1 line(s) omitted ...]
 4.19.6. Executing OPT_SHARE pass.
-[... 1 line(s) omitted ...]
+[... 8 line(s) omitted ...]
 4.19.7. Executing OPT_DFF pass (perform DFF optimizations).
 [... 1 line(s) omitted ...]
 4.19.8. Executing OPT_CLEAN pass (remove unused cells and wires).
-[... 2 line(s) omitted ...]
+[... 1 line(s) omitted ...]
+Removed 0 unused cells and 665 unused wires.
+<suppressed ~1 debug messages>
+[... 1 line(s) omitted ...]
 4.19.9. Executing OPT_EXPR pass (perform const folding).
-[... 2 line(s) omitted ...]
+[... 1 line(s) omitted ...]
+<suppressed ~12 debug messages>
+[... 1 line(s) omitted ...]
 4.19.10. Rerunning OPT passes. (Maybe there is more to do..)
 [... 1 line(s) omitted ...]
 4.19.11. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
 [... 5 line(s) omitted ...]
-<suppressed ~172 debug messages>
+<suppressed ~3378 debug messages>
 [... 1 line(s) omitted ...]
 4.19.12. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
 [... 3 line(s) omitted ...]
 4.19.13. Executing OPT_MERGE pass (detect identical cells).
 [... 1 line(s) omitted ...]
-Computing hashes of 290 cells of `\rf_global2_core'.
+Computing hashes of 933 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
 Removed a total of 0 cells.
 [... 1 line(s) omitted ...]
 4.19.14. Executing OPT_SHARE pass.
 [... 1 line(s) omitted ...]
 4.19.15. Executing OPT_DFF pass (perform DFF optimizations).
-[... 1 line(s) omitted ...]
+[... 9 line(s) omitted ...]
 4.19.16. Executing OPT_CLEAN pass (remove unused cells and wires).
-[... 2 line(s) omitted ...]
+[... 1 line(s) omitted ...]
+Removed 0 unused cells and 3 unused wires.
+<suppressed ~1 debug messages>
+[... 1 line(s) omitted ...]
 4.19.17. Executing OPT_EXPR pass (perform const folding).
+[... 1 line(s) omitted ...]
+<suppressed ~16 debug messages>
+[... 1 line(s) omitted ...]
+4.19.18. Rerunning OPT passes. (Maybe there is more to do..)
+[... 1 line(s) omitted ...]
+4.19.19. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+[... 5 line(s) omitted ...]
+<suppressed ~2722 debug messages>
+[... 1 line(s) omitted ...]
+4.19.20. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+[... 3 line(s) omitted ...]
+4.19.21. Executing OPT_MERGE pass (detect identical cells).
+[... 1 line(s) omitted ...]
+Computing hashes of 933 cells of `\rf_global2_core'.
+[... 1 line(s) omitted ...]
+Removed a total of 0 cells.
+[... 1 line(s) omitted ...]
+4.19.22. Executing OPT_SHARE pass.
+[... 1 line(s) omitted ...]
+4.19.23. Executing OPT_DFF pass (perform DFF optimizations).
+[... 9 line(s) omitted ...]
+4.19.24. Executing OPT_CLEAN pass (remove unused cells and wires).
+[... 1 line(s) omitted ...]
+Removed 640 unused cells and 648 unused wires.
+<suppressed ~641 debug messages>
+[... 1 line(s) omitted ...]
+4.19.25. Executing OPT_EXPR pass (perform const folding).
 [... 2 line(s) omitted ...]
-4.19.18. Finished fast OPT passes. (There is nothing left to do.)
+4.19.26. Rerunning OPT passes. (Maybe there is more to do..)
+[... 1 line(s) omitted ...]
+4.19.27. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+[... 5 line(s) omitted ...]
+<suppressed ~162 debug messages>
+[... 1 line(s) omitted ...]
+4.19.28. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+[... 3 line(s) omitted ...]
+4.19.29. Executing OPT_MERGE pass (detect identical cells).
+[... 1 line(s) omitted ...]
+Computing hashes of 293 cells of `\rf_global2_core'.
+[... 1 line(s) omitted ...]
+Removed a total of 0 cells.
+[... 1 line(s) omitted ...]
+4.19.30. Executing OPT_SHARE pass.
+[... 1 line(s) omitted ...]
+4.19.31. Executing OPT_DFF pass (perform DFF optimizations).
+[... 1 line(s) omitted ...]
+4.19.32. Executing OPT_CLEAN pass (remove unused cells and wires).
+[... 2 line(s) omitted ...]
+4.19.33. Executing OPT_EXPR pass (perform const folding).
+[... 2 line(s) omitted ...]
+4.19.34. Finished fast OPT passes. (There is nothing left to do.)
 [... 1 line(s) omitted ...]
 4.20. Executing TECHMAP pass (map to technology primitives).
 [... 1 line(s) omitted ...]
-4.20.1. Executing Verilog-2005 frontend: <home>/.cache/yosys-0.67/bin/../share/yosys/techmap.v
+4.20.1. Executing Verilog-2005 frontend: <yosys-data>/techmap.v
 [... 28 line(s) omitted ...]
 4.20.2. Continuing TECHMAP pass.
-[... 96 line(s) omitted ...]
-4.20.33. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+[... 36 line(s) omitted ...]
+4.20.42. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
 [... 16 line(s) omitted ...]
-<suppressed ~1475 debug messages>
+<suppressed ~1775 debug messages>
 [... 1 line(s) omitted ...]
-4.20.34. Executing OPT_EXPR pass (perform const folding).
+4.20.43. Executing OPT_EXPR pass (perform const folding).
 [... 1 line(s) omitted ...]
 <suppressed ~23 debug messages>
 Removed 0 unused cells and 16 unused wires.
-[... 31 line(s) omitted ...]
-<suppressed ~25006 debug messages>
+[... 29 line(s) omitted ...]
+<suppressed ~5242 debug messages>
 [... 1 line(s) omitted ...]
 4.21. Executing OPT pass (performing simple optimizations).
 [... 1 line(s) omitted ...]
 4.21.1. Executing OPT_EXPR pass (perform const folding).
 [... 1 line(s) omitted ...]
-<suppressed ~388560 debug messages>
+<suppressed ~109176 debug messages>
 [... 1 line(s) omitted ...]
 4.21.2. Executing OPT_MERGE pass (detect identical cells).
 [... 1 line(s) omitted ...]
-Computing hashes of 295465 cells of `\rf_global2_core'.
+Computing hashes of 49767 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 294237 cells of `\rf_global2_core'.
+Computing hashes of 48958 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 293939 cells of `\rf_global2_core'.
+Computing hashes of 48500 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 293734 cells of `\rf_global2_core'.
+Computing hashes of 48108 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 293522 cells of `\rf_global2_core'.
+Computing hashes of 47803 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 293219 cells of `\rf_global2_core'.
+Computing hashes of 47341 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 292680 cells of `\rf_global2_core'.
+Computing hashes of 46633 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 291653 cells of `\rf_global2_core'.
+Computing hashes of 45519 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 289634 cells of `\rf_global2_core'.
+Computing hashes of 43391 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 288638 cells of `\rf_global2_core'.
+Computing hashes of 42286 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 288634 cells of `\rf_global2_core'.
+Computing hashes of 42229 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 288630 cells of `\rf_global2_core'.
+Computing hashes of 42194 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 288626 cells of `\rf_global2_core'.
+Computing hashes of 42159 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 288622 cells of `\rf_global2_core'.
+Computing hashes of 42141 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 288618 cells of `\rf_global2_core'.
+Computing hashes of 42140 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 288614 cells of `\rf_global2_core'.
+Computing hashes of 42139 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 288610 cells of `\rf_global2_core'.
+Computing hashes of 42138 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 288606 cells of `\rf_global2_core'.
+Computing hashes of 42137 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 288602 cells of `\rf_global2_core'.
+Computing hashes of 42136 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 288598 cells of `\rf_global2_core'.
+Computing hashes of 42135 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 288594 cells of `\rf_global2_core'.
+Computing hashes of 42134 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-Computing hashes of 288590 cells of `\rf_global2_core'.
+Computing hashes of 42133 cells of `\rf_global2_core'.
 [... 1 line(s) omitted ...]
-<suppressed ~20625 debug messages>
-Removed a total of 6875 cells.
+<suppressed ~22902 debug messages>
+Removed a total of 7634 cells.
 [... 1 line(s) omitted ...]
 4.21.3. Executing OPT_DFF pass (perform DFF optimizations).
 [... 1 line(s) omitted ...]
 4.21.4. Executing OPT_CLEAN pass (remove unused cells and wires).
 [... 1 line(s) omitted ...]
-Removed 39100 unused cells and 14258 unused wires.
-<suppressed ~39101 debug messages>
+Removed 6881 unused cells and 1924 unused wires.
+<suppressed ~6882 debug messages>
 [... 1 line(s) omitted ...]
 4.21.5. Finished fast OPT passes.
 [... 1 line(s) omitted ...]

@@ -120,8 +120,8 @@
    "reason": "measured ~1 s",
    "control": {
     "file": "rtl/effects/rf-rf-global2/rf_global2_core.sv",
-    "old": "r = (x + (144'sd1 <<< (f-1))) >>> f;\n    rndsat32 = sat32(r);",
-    "new": "r = x >>> f;\n    rndsat32 = sat32(r);",
+    "old": "rounded = rndshift(product_t'(x));",
+    "new": "rounded = product_t'(x) >>> C_FRAC;",
     "count": 1
    },
    "control_slow": false

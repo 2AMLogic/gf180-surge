@@ -11,7 +11,9 @@ corresponding leg NOT_RUN, never a pass.
 import json
 import os
 import random
+import shutil
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -21,7 +23,9 @@ sys.path.insert(0, os.path.join(REPO, "tools"))
 sys.path.insert(0, os.path.join(REPO, "oracle"))
 
 import carrier_drift_screen as cds  # noqa: E402
+import compare_rtl_model_rf_global2 as rtl  # noqa: E402
 import rf_global2_model as rm  # noqa: E402
+import rf_global2_negative_controls as controls  # noqa: E402
 import screen_rf_global2_carriers as scr  # noqa: E402
 
 SXT = os.path.join(REPO, "reports", "SXT-028d")
@@ -155,6 +159,22 @@ def test_negative_controls_all_fail_their_checks():
         assert c["ok"] is True and "CONTROL-OK" in c["verdict"], c["control"]
 
 
+def test_rtl_stale_revision_control(tmp_path, monkeypatch):
+    if not shutil.which(rtl.IV) or not shutil.which(rtl.VVP):
+        pytest.skip("NOT_RUN: NC-E requires iverilog and vvp")
+    monkeypatch.setattr(controls, "OUT", tmp_path)
+    assert controls.main(include_rtl=True) == 0
+    report = json.loads((tmp_path / "negative-controls.json").read_text())
+    assert report["status"] == "PASS"
+    assert [c["control"].split()[0] for c in report["controls"]] == [
+        "NC-A", "NC-B", "NC-C", "NC-D", "NC-E"]
+    assert all(c["ok"] for c in report["controls"])
+    metrics = report["controls"][-1]["metrics"]
+    assert metrics["matching_trace_checked"] == {"checkpoints": 1, "outputs": 2 * rm.BLOCK}
+    assert metrics["stale_trace_checked"] == {"checkpoints": 0, "outputs": 0}
+    assert metrics["refusal"]
+
+
 def test_rtl_exactness_record():
     p = os.path.join(SXT, "rtl-exactness.json")
     if not os.path.exists(p):
@@ -162,11 +182,139 @@ def test_rtl_exactness_record():
     d = json.load(open(p))
     assert d["status"] == "PASS"
     assert d["model_revision"] == rm.model_revision(), "stale record"
-    assert len(d["cases"]) == 10
+    assert [c["case"] for c in d["cases"]] == [c["name"] for c in rtl.declared_cases()]
+    assert {"slot1-unload-reload", "slot2-unload-reload"} <= {c["case"] for c in d["cases"]}
     for c in d["cases"]:
         assert c["exact"] is True, c["case"]
         assert c["mismatches"] == 0, c["case"]
         assert c["revision_pin"]["ok"] is True, c["case"]
+        assert c["revision_pin"]["rtl_trace"] == rm.model_revision()
+        assert c["checked"] == {"checkpoints": c["blocks"], "outputs": 2 * rm.BLOCK * c["blocks"]}
+
+
+def test_rtl_full_width_feedback_with_clipped_audio(tmp_path, monkeypatch):
+    if not shutil.which(rtl.IV) or not shutil.which(rtl.VVP):
+        pytest.skip("NOT_RUN: iverilog and vvp required")
+    # Feedback gain of 1.75 grows the signed states beyond 64 bits within
+    # one block. Both audio rails clip while the recurrence keeps its precision.
+    monkeypatch.setattr(rtl, "COEFFS_1", (1 << 29, 0, 0, -(7 << 27), 0))
+    # Hold that history through a second, live-input block with both slots disabled.
+    case = rtl.build_case("wide-feedback", 2, 3, [0, 0], [0, 0xc0],
+                          [True, True], [False, False], [True, True])
+    model, skipped = case["model_blocks"]
+    assert skipped["cp"] == model["cp"]
+    assert model["out_l"][-1] == -(1 << 31) and model["out_r"][-1] == (1 << 31) - 1
+    left, right = model["cp"][0]
+    assert left < -(1 << 63) and right >= 1 << 63
+    sim = tmp_path / "wide.vvp"
+    rtl.compile_tb(sim)
+    checked, failures = rtl.compare_case(case, rtl.run_case(sim, case, tmp_path))
+    assert checked == {"outputs": 128, "checkpoints": 2}
+    assert not failures, failures[:1]
+
+
+def test_bench_rejects_second_completion_after_idle_restart(tmp_path, monkeypatch):
+    if not shutil.which(rtl.IV) or not shutil.which(rtl.VVP):
+        pytest.skip("NOT_RUN: iverilog and vvp required")
+    source = Path(rtl.CORE).read_text()
+    idle = "IDLE: if (start_block)"
+    assert source.count(idle) == 1
+    mutant = tmp_path / "restart.sv"
+    mutant.write_text(source.replace(idle, "IDLE: if (start_block || block_done)"))
+    monkeypatch.setattr(rtl, "CORE", str(mutant))
+    sim = tmp_path / "restart.vvp"
+    rtl.compile_tb(sim)
+    case = rtl.build_case("idle-restart", 1, 1, [0], [0], [True], [True], [True])
+    with pytest.raises(RuntimeError, match="unexpected completion while idle"):
+        rtl.run_case(sim, case, tmp_path)
+
+
+def test_replayed_trace_revision_refuses_pass(tmp_path, monkeypatch):
+    if not shutil.which(rtl.IV) or not shutil.which(rtl.VVP):
+        pytest.skip("NOT_RUN: iverilog and vvp required")
+    case = rtl.build_case("replay", 1, 1, [0], [0], [True], [True], [True])
+    sim = tmp_path / "producer.vvp"
+    rtl.compile_tb(sim)
+    stale = f"{int(case['model_revision'], 16) ^ 1:064x}"
+    rtl.run_case(sim, dict(case, model_revision=stale), tmp_path)
+    # Reproduce a simulator replaying a previously written trace while the
+    # comparator is asking for a fresh simulation at today's model revision.
+    captured = (tmp_path / "replay_trace.txt").read_text()
+    replay = tmp_path / "replay-vvp"
+    replay.write_text("""#!/bin/sh
+for arg do
+    case "$arg" in
+        +TRACE=*) exec cp "$0.trace" "${arg#+TRACE=}" ;;
+    esac
+done
+exit 1
+""")
+    replay.chmod(0o755)
+    monkeypatch.setattr(rtl, "VVP", str(replay))
+    monkeypatch.setattr(rtl, "declared_cases", lambda: [case])
+    report = tmp_path / "result.json"
+    monkeypatch.setattr(sys, "argv", ["compare", "--workdir", str(tmp_path), "--out", str(report)])
+    for payload, expected in [(captured, stale), (captured.split("\n", 1)[1], None), (None, None)]:
+        if payload is None:
+            # A successful simulator that writes nothing must not reuse an old trace.
+            (tmp_path / "replay_trace.txt").write_text(captured.replace(stale, case["model_revision"]))
+            replay.write_text("#!/bin/sh\nexit 0\n")
+        else:
+            replay.with_suffix(".trace").write_text(payload)
+        assert rtl.main() == 1
+        result = json.loads(report.read_text())
+        assert result["status"] == "FAIL"
+        row, = result["cases"]
+        assert row["exact"] is False
+        assert row["revision_pin"] == {"rtl_trace": expected, "ok": False,
+                                       "model_revision": rm.model_revision()}
+        assert row["checked"] == {"outputs": 0, "checkpoints": 0}
+        if payload is None:
+            assert row["first_failures"] == ["missing RTL trace or revision header"]
+    # run_case callers may share a directory: it must drop the earlier trace.
+    pin, _ = rtl.run_case(sim, case, tmp_path)
+    assert pin["rtl_trace"] is None and not (tmp_path / "replay_trace.txt").exists()
+
+
+def test_overlapping_runs_cannot_exchange_compiled_images(tmp_path, monkeypatch):
+    if not shutil.which(rtl.IV) or not shutil.which(rtl.VVP):
+        pytest.skip("NOT_RUN: iverilog and vvp required")
+    healthy_core = rtl.CORE
+    source = Path(healthy_core).read_text()
+    old = "rounded = rndshift(product_t'(x));"
+    assert source.count(old) == 1, "audio-rounding mutant anchor moved"
+    mutant_core = tmp_path / "rounding_mutant.sv"
+    mutant_core.write_text(source.replace(
+        old, "rounded = product_t'(x) >>> C_FRAC;"))
+    case = rtl.build_case("overlap", 2, 1, [0, 0], [0, 0], [True, True],
+                          [True, True], [True, True])
+    monkeypatch.setattr(rtl, "declared_cases", lambda: [case])
+    workdir = str(tmp_path / "shared")
+
+    def run_main(core, tag):
+        report = tmp_path / f"{tag}.json"
+        monkeypatch.setattr(rtl, "CORE", str(core))
+        monkeypatch.setattr(sys, "argv", ["compare", "--workdir", workdir,
+                                          "--out", str(report)])
+        return rtl.main(), json.loads(report.read_text())["status"]
+
+    real_run_case = rtl.run_case
+    healthy = []
+
+    def run_healthy_first(*args):
+        # The mutant has compiled but not simulated: overlap a whole healthy run.
+        monkeypatch.setattr(rtl, "run_case", real_run_case)
+        healthy.append(run_main(healthy_core, "healthy"))
+        return real_run_case(*args)
+
+    monkeypatch.setattr(rtl, "run_case", run_healthy_first)
+    assert run_main(mutant_core, "mutant") == (1, "FAIL")
+    assert healthy == [(0, "PASS")]
+
+    # A compile step that writes nothing must not fall back to an earlier image.
+    monkeypatch.setattr(rtl, "IV", shutil.which("true"))
+    with pytest.raises(RuntimeError, match="simulation failed"):
+        run_main(mutant_core, "no-compile")
 
 
 def test_state_cost_record_no_external_memory_claimed():

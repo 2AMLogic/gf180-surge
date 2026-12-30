@@ -632,7 +632,7 @@
       "recorded_in": [
         "signoff/t1-item9-attestation.json"
       ],
-      "sha256": "74c6280eb98355d1506f7909d297fb601178e76c5404af6f67c5a77164b4bf1c"
+      "sha256": "44c45ae2195f4bbcc65e09da85b2a4f9da07ca228e884d48e122060648cc5bb4"
     },
     {
       "covers": [
@@ -918,7 +918,7 @@
       "recorded_in": [
         "signoff/t1-item9-attestation.json"
       ],
-      "sha256": "7e969f759629e331b3540b2fd3bc3e1409b88c5d8ce5df84e1ee5c4163971c30"
+      "sha256": "2b0b3721a02841b66fbb02a8233d2c91780542c41800f40a8fe1fe7e16ad788d"
     },
     {
       "covers": [

@@ -129,5 +129,5 @@ bypass/disable gate, and the series ring-out threading.
 ```sh
 python3 tools/extract_rf_global2_inputs.py                    # carrier metadata (census+graphs; oracle attempt honestly refused if unbuilt)
 python3 tools/compare_rtl_model_rf_global2.py                  # RTL-vs-model exactness (iverilog)
-python3 tools/rf_global2_negative_controls.py                  # 5 required negative controls (model-side)
+python3 tools/rf_global2_negative_controls.py                  # 5 required negative controls (NC-E uses iverilog and vvp)
 ```

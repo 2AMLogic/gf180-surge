@@ -372,13 +372,25 @@ def _noop_mutation_copy(tmp_path):
     return paths
 
 
-def test_failure_control_noop_mutation_is_reported_not_failing(tmp_path):
+def test_failure_control_noop_mutation_is_reported_not_failing(tmp_path, monkeypatch):
+    # Exercise the same model-only entry point on hosts with and without Icarus.
+    monkeypatch.setenv("PATH", str(tmp_path))
+    # The comparator honors these over PATH; an absolute override would leak in.
+    monkeypatch.delenv("IVERILOG", raising=False)
+    monkeypatch.delenv("VVP", raising=False)
+    ent = _registry()["rf_global2_negative_controls.py"]
+    assert not ent["requires"]
     paths = _noop_mutation_copy(tmp_path)
     with _isolated_imports():
         healthy = _load(paths["healthy"], "ncl_fc_healthy")
         rc_h, out_h = _run_main(healthy, ["OUT"], [], tmp_path / "h")
     assert rc_h == 0, out_h
     assert "CONTROL-BROKEN" not in out_h
+    passed = [line.split()[0] for line in out_h.splitlines() if "CONTROL-OK" in line]
+    assert passed == ["NC-A", "NC-B", "NC-C", "NC-D"]
+    assert not os.path.exists(healthy.OUT)
+    assert healthy.main(include_rtl=True) != 0
+    assert not os.path.exists(healthy.OUT)
 
     with _isolated_imports():
         broken = _load(paths["noop"], "ncl_fc_noop")

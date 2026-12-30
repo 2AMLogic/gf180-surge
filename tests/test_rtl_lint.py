@@ -155,7 +155,7 @@ def _groups():
 
 def test_committed_waivers_validate_and_are_exact_entries():
     w = lint.validate_waivers(_load(WAIVERS), _groups())
-    assert len(w) == 693
+    assert len(w) == 669
     assert all(e["verilator_version"] == "5.050" for e in w.values())
     assert not any(e["rule"] in lint.SEVERE_RULES for e in w.values())
 
@@ -408,7 +408,8 @@ def test_real_source_edit_is_detected(tmp_path):
     shutil.copytree(os.path.join(REPO, "rtl"), str(root / "rtl"))
     subprocess.run(["git", "init", "-q", str(root)], check=True)
     subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
-    p = root / "rtl" / "effects" / "rf-rf-global2" / "rf_global2_core.sv"
+    # Hash drift is observable only for a source with a live waiver.
+    p = root / _load(WAIVERS)["waivers"][0]["source"]
     s = p.read_text()
     i = s.rindex("endmodule")
     p.write_text(s[:i] + "  logic nc_en, nc_q;\n"

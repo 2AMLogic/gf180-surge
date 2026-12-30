@@ -34,7 +34,7 @@ recorded here as a named, bounded gap rather than attempted as an
 unbounded local build or silently skipped:
 
 - **What IS verified without the oracle** (this record, in full): the
-  frozen model itself; RTL-vs-model exactness (10 cases, §2); all 5
+  frozen model itself; RTL-vs-model exactness (12 cases, §2); all 5
   required negative controls (§3); the three named B4-scope carrier
   presets' routing/scheduling metadata — slot occupancy, FX type name,
   `fx_bypass`/`fx_disable` — re-derived from the ALREADY-committed,
@@ -55,7 +55,7 @@ unbounded local build or silently skipped:
 
 | Claim | Status | Evidence |
 |---|---|---|
-| Frozen model ↔ RTL exact | **PASS** (10 cases) | `rtl-exactness.json` |
+| Frozen model ↔ RTL exact | **PASS** (12 cases) | `rtl-exactness.json` |
 | Model ↔ pinned engine vs [PROPOSED] budgets | **NOT_RUN** (oracle unavailable; §0) | — |
 | Negative controls live | **5/5 CONTROL-OK** | `negative-controls/negative-controls.json` |
 | Per-instance state (dual-slot) | **PASS** (model-level NC-D + RTL cases w/ both slots occupied) | `negative-controls.json`, `rtl-exactness.json` |
@@ -73,15 +73,16 @@ apply; SCENE_FX_ONLY/NO_FX skip), the `fx_disable` per-slot bitmask gate
 `process_ringout` across two `GlobalSlotInstance` objects (slot1/global1,
 slot2/global2), each owning one independent `BiquadInstance` (TDF2, Q3.29
 coefficients, 80-bit accumulator). `model_revision()` pins the frozen file's
-sha256 for the stale-stub control (§3, NC-E) and is echoed by the RTL
-comparator (`rtl-exactness.json`).
+SHA-256. The bench writes the stimulus revision into each trace. The
+comparator checks that header against the live model before comparing any
+samples or checkpoints (§3, NC-E).
 
 ## 2. RTL-vs-model exactness
 
 `rtl/effects/rf-rf-global2/{rf_global2_core.sv, tb_rf_global2.sv}`,
 compared via `tools/compare_rtl_model_rf_global2.py` (iverilog; INTEGER
 EQUALITY of every output sample and every per-instance checkpoint — both
-slots' TDF2 registers plus the ring-out flag). 10 declared cases, 6 blocks
+slots' TDF2 registers plus the ring-out flag). 12 declared cases, 6 blocks
 each (384 output samples + 6 checkpoints per case):
 
 | Case | Exercises |
@@ -96,9 +97,12 @@ each (384 output samples + 6 checkpoints per case):
 | `glob-never-true-passthrough` | `glob_in = false` throughout: neither slot ever processes |
 | `glob-goes-false-mid-run` | `glob_in` transitions true→false across blocks (ring-out cutoff) |
 | `mid-run-state-reset` | `state_reset` pulse before block 3: both slots' registers clear |
+| `slot1-unload-reload` | unload and reload slot 1, including during SCENE_FX_ONLY bypass, then disable it while occupied |
+| `slot2-unload-reload` | unload and reload slot 2, including during NO_FX bypass, then disable it while occupied |
 
-**Result: 10/10 exact, 0 mismatches, 3,840 output samples + 60 checkpoint
-fields compared.** Full record: `rtl-exactness.json` (`status: "PASS"`).
+**Coverage** was 12/12 cases and 72/72 blocks. **Agreement** was exact on
+all 4,608 output words, 576 register values and 72 ring flags.
+[Exactness record](rtl-exactness.json).
 
 **Bug found and fixed during this leaf's own construction** (documented
 here per the project's evidence-retention norm, not swept under a passing
@@ -121,13 +125,18 @@ regenerated after the fix.
 
 ## 3. Negative controls (all 5 required; `tools/rf_global2_negative_controls.py`)
 
+The live registry runs NC-A through NC-D with Python alone. The CLI and
+`tests/test_sxt028d.py::test_rtl_stale_revision_control` run all five with
+Icarus. Only the full run writes the five-control report. Without Icarus,
+NC-E is NOT_RUN and a full report request exits nonzero.
+
 | Control | Targets | Verdict |
 |---|---|---|
 | NC-A generic substitute | per-instance-state faithfulness | CONTROL-OK — a pass-through+fixed-gain stand-in FAILS bit-exact reproduction |
 | NC-B dropped tail | declared ring-out span coverage | CONTROL-OK — a render truncated to half the declared span FAILS the coverage/checkpoint check |
 | NC-C wrong order | order-sensitive series composition | CONTROL-OK — swapping the global1/global2 coefficient assignment changes the output |
 | NC-D shared state | dual-instance independence | CONTROL-OK — pooling both slots into one `BiquadInstance` diverges from the correctly-isolated reference |
-| NC-E stale stub | frozen-revision pin | CONTROL-OK — a corrupted revision word is refused, never reported PASS |
+| NC-E stale stub | frozen-revision pin | CONTROL-OK — a trace with a one-bit revision change was refused before comparison. A matching trace checked all 64 output words and the block checkpoint |
 
 **5/5 CONTROL-OK** (a control that passes would be a broken control, per
 issue #56's own framing). Full record:

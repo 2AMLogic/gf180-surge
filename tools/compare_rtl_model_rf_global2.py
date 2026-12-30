@@ -20,6 +20,8 @@ import os
 import random
 import subprocess
 import sys
+import tempfile
+from pathlib import Path
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "model", "effects", "rf-rf-global2"))
@@ -91,6 +93,7 @@ def build_case(name, nblocks, seed, fx_bypass_seq, fx_disable_seq,
                              "cp": st.checkpoint()})
 
     return {"name": name, "nblocks": nblocks, "reset_before": reset_before,
+            "model_revision": rm.model_revision(),
             "ctrl_lines": ctrl_lines, "in_lines": in_lines,
             "model_blocks": model_blocks}
 
@@ -135,6 +138,15 @@ def declared_cases():
         "mid-run-state-reset", N, 10,
         [rm.FXB_ALL_FX] * N, [0] * N, [True] * N, [True] * N, [True] * N,
         reset_before=3))
+    # Build history before each unload, reload, and disable. The first unload
+    # leaves the peer processing. The second falls inside whole-block bypass.
+    occupied = [True, False, True, False, True, True]
+    cases.append(build_case(
+        "slot1-unload-reload", N, 1, [0, 0, 0, rm.FXB_SCENE_FX_ONLY, 0, 0],
+        [0] * 5 + [1 << rm.FXSLOT_GLOBAL1], occupied, [True] * N, [True] * N))
+    cases.append(build_case(
+        "slot2-unload-reload", N, 1, [0, 0, 0, rm.FXB_NO_FX, 0, 0],
+        [0] * 5 + [1 << rm.FXSLOT_GLOBAL2], [True] * N, occupied, [True] * N))
     return cases
 
 
@@ -146,6 +158,13 @@ def write_hex(path, lines):
 def parse_rtl_trace(path):
     blocks = {}
     with open(path) as f:
+        marker, _, value = f.readline().strip().partition(" ")
+        revision = value if marker == "R" else None
+        model_revision = rm.model_revision()
+        pin = {"rtl_trace": revision, "model_revision": model_revision,
+               "ok": revision == model_revision}
+        if not pin["ok"]:
+            return pin, blocks
         lines = [ln.strip() for ln in f if ln.strip()]
     i = 0
     while i < len(lines):
@@ -159,11 +178,11 @@ def parse_rtl_trace(path):
             assert oparts[0] == "O" and int(oparts[1]) == blk
             vals = [int(x) for x in oparts[2:]]
             blocks[blk] = {"cp": cp, "glob": glob, "out_l": vals[:BLOCK],
-                           "out_r": vals[BLOCK:2 * BLOCK]}
+                           "out_r": vals[BLOCK:]}
             i += 1
         else:
             i += 1
-    return blocks
+    return pin, blocks
 
 
 def compile_tb(vvp_path):
@@ -176,17 +195,31 @@ def run_case(vvp_path, case, workdir):
     trace_path = os.path.join(workdir, f"{case['name']}_trace.txt")
     write_hex(ctrl_path, case["ctrl_lines"])
     write_hex(in_path, case["in_lines"])
-    plusargs = [f"+CTRLFILE={ctrl_path}", f"+INFILE={in_path}",
+    # A simulator that exits without writing must not reuse an earlier trace.
+    Path(trace_path).unlink(missing_ok=True)
+    plusargs = [f"+MODEL_REVISION={case['model_revision']}",
+                f"+CTRLFILE={ctrl_path}", f"+INFILE={in_path}",
                 f"+NBLOCKS={case['nblocks']}", f"+TRACE={trace_path}",
                 f"+RESETAT={case['reset_before'] if case['reset_before'] is not None else -1}"]
-    subprocess.run([VVP, vvp_path] + plusargs, check=True,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
-    return parse_rtl_trace(trace_path)
+    sim = subprocess.run([VVP, vvp_path] + plusargs, stdout=subprocess.PIPE,
+                         stderr=subprocess.STDOUT, text=True)
+    if sim.returncode:
+        raise RuntimeError(f"{case['name']}: simulation failed\n{sim.stdout}")
+    try:
+        return parse_rtl_trace(trace_path)
+    except FileNotFoundError:
+        return {"rtl_trace": None, "model_revision": rm.model_revision(), "ok": False}, {}
 
 
-def compare_case(case, rtl_blocks):
+def compare_case(case, trace):
+    pin, rtl_blocks = trace
     fails = []
     checked = {"outputs": 0, "checkpoints": 0}
+    if pin["rtl_trace"] is None:
+        return checked, ["missing RTL trace or revision header"]
+    if not pin["ok"]:
+        return checked, [f"trace revision {pin['rtl_trace']!r} does not match "
+                         f"model {pin['model_revision']}"]
     for b, m in enumerate(case["model_blocks"]):
         r = rtl_blocks.get(b)
         if r is None:
@@ -194,6 +227,8 @@ def compare_case(case, rtl_blocks):
             continue
         exp_out = m["out_l"] + m["out_r"]
         got_out = r["out_l"] + r["out_r"]
+        if len(got_out) != len(exp_out):
+            fails.append(f"block {b}: expected {len(exp_out)} outputs, got {len(got_out)}")
         for k, (a, v) in enumerate(zip(exp_out, got_out)):
             checked["outputs"] += 1
             if a != v:
@@ -209,35 +244,49 @@ def compare_case(case, rtl_blocks):
     return checked, fails
 
 
+def run_declared_cases(workdir):
+    """Compile the bench into ``workdir`` and compare every declared case."""
+    vvp_path = os.path.join(workdir, "rf_global2_tb.vvp")
+    compile_tb(vvp_path)
+
+    cases_out = []
+    for case in declared_cases():
+        trace = run_case(vvp_path, case, workdir)
+        pin, _ = trace
+        checked, fails = compare_case(case, trace)
+        cases_out.append({
+            "case": case["name"],
+            "blocks": case["nblocks"],
+            "exact": not fails,
+            "checked": checked,
+            "mismatches": len(fails),
+            "first_failures": fails[:10],
+            "revision_pin": pin,
+        })
+    return cases_out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out",
                     default=os.path.join(REPO, "reports", "SXT-028d",
                                         "rtl-exactness.json"))
-    ap.add_argument("--workdir", default="/tmp/sxt028d_rtl")
+    ap.add_argument("--workdir",
+                    help="keep the image, stimuli and traces in a new "
+                         "subdirectory of this directory (default: a temporary "
+                         "directory, removed on exit)")
     args = ap.parse_args()
 
-    os.makedirs(args.workdir, exist_ok=True)
-    vvp_path = os.path.join(args.workdir, "rf_global2_tb.vvp")
-    compile_tb(vvp_path)
-
-    cases_out = []
-    all_ok = True
-    for case in declared_cases():
-        rtl_blocks = run_case(vvp_path, case, args.workdir)
-        checked, fails = compare_case(case, rtl_blocks)
-        exact = not fails
-        all_ok = all_ok and exact
-        cases_out.append({
-            "case": case["name"],
-            "blocks": case["nblocks"],
-            "exact": exact,
-            "checked": checked,
-            "mismatches": len(fails),
-            "first_failures": fails[:10],
-            "revision_pin": {"ok": True,
-                             "model_revision": rm.model_revision()},
-        })
+    # Every invocation compiles into its own directory: overlapping runs must
+    # never simulate each other's image, and a failed compile finds no old one.
+    if args.workdir:
+        os.makedirs(args.workdir, exist_ok=True)
+        cases_out = run_declared_cases(
+            tempfile.mkdtemp(prefix="run-", dir=args.workdir))
+    else:
+        with tempfile.TemporaryDirectory(prefix="sxt028d_rtl-") as workdir:
+            cases_out = run_declared_cases(workdir)
+    all_ok = all(c["exact"] for c in cases_out)
 
     summary = {
         "schema_version": 1,
