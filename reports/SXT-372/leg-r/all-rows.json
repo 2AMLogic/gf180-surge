@@ -31,7 +31,8 @@
         "wrong_boundary_verdicts": {
           "0": "PASS"
         },
-        "reason": "a wrong-boundary leg does not FAIL (or no wrong-boundary leg was recorded): the comparison cannot discriminate the boundary on this carrier"
+        "reason": "a wrong-boundary leg does not FAIL (or no wrong-boundary leg was recorded): the comparison cannot discriminate the boundary on this carrier",
+        "declared_boundary_verdict": "PASS"
       },
       "sidecar": "reports/SXT-028c/fixtures/alienappears__seq-notes-coverage-v1.json",
       "sidecar_sha256": "87cab60cb2da549967b2b7d9155e81f46feb8932abd5d1df63f57fd44e646a00",
@@ -842,7 +843,12 @@
           }
         }
       },
-      "open_reason": "NC-C non-discriminating: wrong-boundary comparator did not FAIL"
+      "open_reason": "NC-C non-discriminating: wrong-boundary comparator did not FAIL",
+      "native_prefix": {
+        "status": "PASS",
+        "reason": "zero-filled prefixes and same-schedule outputs match native",
+        "differences": []
+      }
     },
     {
       "carrier": "alienappears",
@@ -871,7 +877,8 @@
         "wrong_boundary_verdicts": {
           "0": "PASS"
         },
-        "reason": "a wrong-boundary leg does not FAIL (or no wrong-boundary leg was recorded): the comparison cannot discriminate the boundary on this carrier"
+        "reason": "a wrong-boundary leg does not FAIL (or no wrong-boundary leg was recorded): the comparison cannot discriminate the boundary on this carrier",
+        "declared_boundary_verdict": "PASS"
       },
       "sidecar": "reports/SXT-028c/fixtures/alienappears__seq-poly-8-v1.json",
       "sidecar_sha256": "8d6d413ee83d0308ad30ea0e01540500af87c39d65912dbfb728bfc915e2fbb4",
@@ -1682,7 +1689,12 @@
           }
         }
       },
-      "open_reason": "NC-C non-discriminating: wrong-boundary comparator did not FAIL"
+      "open_reason": "NC-C non-discriminating: wrong-boundary comparator did not FAIL",
+      "native_prefix": {
+        "status": "PASS",
+        "reason": "zero-filled prefixes and same-schedule outputs match native",
+        "differences": []
+      }
     },
     {
       "carrier": "fmcombo",
@@ -1711,7 +1723,8 @@
         "wrong_boundary_verdicts": {
           "0": "FAIL"
         },
-        "reason": "every wrong-boundary leg FAILs the declared comparison"
+        "reason": "every wrong-boundary leg FAILs the declared comparison",
+        "declared_boundary_verdict": "PASS"
       },
       "sidecar": "reports/SXT-028c/fixtures/fmcombo__seq-notes-coverage-v1.json",
       "sidecar_sha256": "f1efb45e0fbfa0a6675de9671752e51581322d4f3fade5f6e842ea7c6ff879b2",
@@ -2520,6 +2533,11 @@
             }
           }
         }
+      },
+      "native_prefix": {
+        "status": "PASS",
+        "reason": "zero-filled prefixes and same-schedule outputs match native",
+        "differences": []
       }
     },
     {
@@ -2549,7 +2567,8 @@
         "wrong_boundary_verdicts": {
           "0": "FAIL"
         },
-        "reason": "every wrong-boundary leg FAILs the declared comparison"
+        "reason": "every wrong-boundary leg FAILs the declared comparison",
+        "declared_boundary_verdict": "PASS"
       },
       "sidecar": "reports/SXT-028c/fixtures/fmcombo__seq-poly-8-v1.json",
       "sidecar_sha256": "3f764d7768b1353c561025b931c6bc3c80df220b13e08689aa4328bc6dc844f7",
@@ -3358,6 +3377,11 @@
             }
           }
         }
+      },
+      "native_prefix": {
+        "status": "PASS",
+        "reason": "zero-filled prefixes and same-schedule outputs match native",
+        "differences": []
       }
     },
     {
@@ -3387,7 +3411,8 @@
         "wrong_boundary_verdicts": {
           "0": "FAIL"
         },
-        "reason": "every wrong-boundary leg FAILs the declared comparison"
+        "reason": "every wrong-boundary leg FAILs the declared comparison",
+        "declared_boundary_verdict": "PASS"
       },
       "sidecar": "reports/SXT-028c/fixtures/fmtwang2__seq-notes-coverage-v1.json",
       "sidecar_sha256": "0596e7de3caa3bfdc0d3bced9b4bbf2f287ff0135803250565b5ed8ef5e49b3a",
@@ -4196,6 +4221,11 @@
             }
           }
         }
+      },
+      "native_prefix": {
+        "status": "PASS",
+        "reason": "zero-filled prefixes and same-schedule outputs match native",
+        "differences": []
       }
     },
     {
@@ -4225,7 +4255,8 @@
         "wrong_boundary_verdicts": {
           "0": "FAIL"
         },
-        "reason": "every wrong-boundary leg FAILs the declared comparison"
+        "reason": "every wrong-boundary leg FAILs the declared comparison",
+        "declared_boundary_verdict": "PASS"
       },
       "sidecar": "reports/SXT-028c/fixtures/fmtwang2__seq-poly-8-v1.json",
       "sidecar_sha256": "618e73cfe36205f7fa0fd0e7b23504158f2eaeab1f0cc128626bbcbd0f75c063",
@@ -5034,6 +5065,11 @@
             }
           }
         }
+      },
+      "native_prefix": {
+        "status": "PASS",
+        "reason": "zero-filled prefixes and same-schedule outputs match native",
+        "differences": []
       }
     },
     {
@@ -5063,7 +5099,8 @@
         "wrong_boundary_verdicts": {
           "0": "FAIL"
         },
-        "reason": "every wrong-boundary leg FAILs the declared comparison"
+        "reason": "every wrong-boundary leg FAILs the declared comparison",
+        "declared_boundary_verdict": "PASS"
       },
       "sidecar": "reports/sxt-023/fixtures/dexie__seq-notes-coverage-v1.json",
       "sidecar_sha256": "46e2d944600b707ca16e73e087f6b21ad3f54cb19f64541daade145083bd893c",
@@ -5895,6 +5932,11 @@
             }
           }
         }
+      },
+      "native_prefix": {
+        "status": "PASS",
+        "reason": "zero-filled prefixes and same-schedule outputs match native",
+        "differences": []
       }
     },
     {
@@ -5931,7 +5973,8 @@
         "wrong_boundary_verdicts": {
           "0": "FAIL"
         },
-        "reason": "every wrong-boundary leg FAILs the declared comparison"
+        "reason": "every wrong-boundary leg FAILs the declared comparison",
+        "declared_boundary_verdict": "PASS"
       },
       "sidecar": "reports/sxt-023/fixtures/metallic__seq-notes-coverage-v1.json",
       "sidecar_sha256": "819fee8881e330c80a9597840a3aac80e453e295d4c9e37171665c342da36fda",
@@ -7215,6 +7258,11 @@
             }
           }
         }
+      },
+      "native_prefix": {
+        "status": "PASS",
+        "reason": "zero-filled prefixes and same-schedule outputs match native",
+        "differences": []
       }
     },
     {
@@ -7244,7 +7292,8 @@
         "wrong_boundary_verdicts": {
           "0": "FAIL"
         },
-        "reason": "every wrong-boundary leg FAILs the declared comparison"
+        "reason": "every wrong-boundary leg FAILs the declared comparison",
+        "declared_boundary_verdict": "PASS"
       },
       "sidecar": "reports/sxt-023/fixtures/fm_bass_1__seq-notes-coverage-v1.json",
       "sidecar_sha256": "a563a94fb7606d0f315cc0c645925a95678dac1d2c7fb5df1163d2c162561c4b",
@@ -8059,6 +8108,11 @@
             }
           }
         }
+      },
+      "native_prefix": {
+        "status": "PASS",
+        "reason": "zero-filled prefixes and same-schedule outputs match native",
+        "differences": []
       }
     },
     {
@@ -8075,7 +8129,7 @@
         }
       ],
       "coverage": "run",
-      "status": "PASS",
+      "status": "NO_VERDICT",
       "native_gate": "PASS",
       "boundary": {
         "status": "PASS",
@@ -8088,7 +8142,8 @@
         "wrong_boundary_verdicts": {
           "0": "FAIL"
         },
-        "reason": "every wrong-boundary leg FAILs the declared comparison"
+        "reason": "every wrong-boundary leg FAILs the declared comparison",
+        "declared_boundary_verdict": "PASS"
       },
       "sidecar": "reports/SXT-028f/fixtures/moire1__seq-notes-coverage-v1.json",
       "sidecar_sha256": "2ad087782d37aa74622be61a7ad057bb5ef5630929751ec7706751a084b2fa7d",
@@ -8901,7 +8956,28 @@
             }
           }
         }
-      }
+      },
+      "native_prefix": {
+        "status": "NO_VERDICT",
+        "reason": "zero-filled pre-roll or graded output differs from native at the same schedule",
+        "differences": [
+          {
+            "slot": 7,
+            "settle_blocks": 2,
+            "input_changed": true,
+            "changed_graded_windows": []
+          },
+          {
+            "slot": 7,
+            "settle_blocks": 375,
+            "input_changed": true,
+            "changed_graded_windows": [
+              "audio"
+            ]
+          }
+        ]
+      },
+      "open_reason": "zero-filled pre-roll or graded output differs from native at the same schedule"
     },
     {
       "carrier": "moire1",
@@ -8917,7 +8993,7 @@
         }
       ],
       "coverage": "run",
-      "status": "PASS",
+      "status": "NO_VERDICT",
       "native_gate": "PASS",
       "boundary": {
         "status": "PASS",
@@ -8930,7 +9006,8 @@
         "wrong_boundary_verdicts": {
           "0": "FAIL"
         },
-        "reason": "every wrong-boundary leg FAILs the declared comparison"
+        "reason": "every wrong-boundary leg FAILs the declared comparison",
+        "declared_boundary_verdict": "PASS"
       },
       "sidecar": "reports/SXT-028f/fixtures/moire1__seq-poly-8-v1.json",
       "sidecar_sha256": "74ae5953b3b50f54bdf38fb88f5fad19acfad9e7de929bed98e691c3fa3702e9",
@@ -9743,7 +9820,26 @@
             }
           }
         }
-      }
+      },
+      "native_prefix": {
+        "status": "NO_VERDICT",
+        "reason": "zero-filled pre-roll or graded output differs from native at the same schedule",
+        "differences": [
+          {
+            "slot": 7,
+            "settle_blocks": 2,
+            "input_changed": true,
+            "changed_graded_windows": []
+          },
+          {
+            "slot": 7,
+            "settle_blocks": 375,
+            "input_changed": true,
+            "changed_graded_windows": []
+          }
+        ]
+      },
+      "open_reason": "zero-filled pre-roll or graded output differs from native at the same schedule"
     },
     {
       "carrier": "mystical",
@@ -9772,7 +9868,8 @@
         "wrong_boundary_verdicts": {
           "0": "FAIL"
         },
-        "reason": "every wrong-boundary leg FAILs the declared comparison"
+        "reason": "every wrong-boundary leg FAILs the declared comparison",
+        "declared_boundary_verdict": "PASS"
       },
       "sidecar": "reports/SXT-028f/fixtures/mystical__seq-notes-coverage-v1.json",
       "sidecar_sha256": "9006ab4e2b42e4e4e4ceb0e83f3ef948f6c1e86e16680281c40820a2d2019390",
@@ -10585,6 +10682,11 @@
             }
           }
         }
+      },
+      "native_prefix": {
+        "status": "PASS",
+        "reason": "zero-filled prefixes and same-schedule outputs match native",
+        "differences": []
       }
     },
     {
@@ -10614,7 +10716,8 @@
         "wrong_boundary_verdicts": {
           "0": "FAIL"
         },
-        "reason": "every wrong-boundary leg FAILs the declared comparison"
+        "reason": "every wrong-boundary leg FAILs the declared comparison",
+        "declared_boundary_verdict": "PASS"
       },
       "sidecar": "reports/SXT-028f/fixtures/mystical__seq-poly-8-v1.json",
       "sidecar_sha256": "d2656b892ca71ec88c081a621491bcd8df60db066d4dad475d9540f4e859af86",
@@ -11427,6 +11530,11 @@
             }
           }
         }
+      },
+      "native_prefix": {
+        "status": "PASS",
+        "reason": "zero-filled prefixes and same-schedule outputs match native",
+        "differences": []
       }
     },
     {
@@ -11456,7 +11564,8 @@
         "wrong_boundary_verdicts": {
           "0": "FAIL"
         },
-        "reason": "every wrong-boundary leg FAILs the declared comparison"
+        "reason": "every wrong-boundary leg FAILs the declared comparison",
+        "declared_boundary_verdict": "PASS"
       },
       "sidecar": "reports/SXT-028f/fixtures/tacobell__seq-notes-coverage-v1.json",
       "sidecar_sha256": "d8a0f957a9589254ff1db51e34982386a5dd6c4526a0becc6c4645b2e9d7d759",
@@ -12269,6 +12378,11 @@
             }
           }
         }
+      },
+      "native_prefix": {
+        "status": "PASS",
+        "reason": "zero-filled prefixes and same-schedule outputs match native",
+        "differences": []
       }
     },
     {
@@ -12298,7 +12412,8 @@
         "wrong_boundary_verdicts": {
           "0": "FAIL"
         },
-        "reason": "every wrong-boundary leg FAILs the declared comparison"
+        "reason": "every wrong-boundary leg FAILs the declared comparison",
+        "declared_boundary_verdict": "PASS"
       },
       "sidecar": "reports/SXT-028f/fixtures/tacobell__seq-poly-8-v1.json",
       "sidecar_sha256": "8bc37b969e997ef96d2eb261aff0bcaf88b0ca45626ac46fb1a251a1f56755da",
@@ -13111,6 +13226,11 @@
             }
           }
         }
+      },
+      "native_prefix": {
+        "status": "PASS",
+        "reason": "zero-filled prefixes and same-schedule outputs match native",
+        "differences": []
       }
     }
   ],
@@ -13278,5 +13398,8 @@
     "hostname": "5c2e780608d5",
     "python": "3.11.16",
     "numpy": "1.26.4"
+  },
+  "qualification": {
+    "basis": "retained native and matched window hashes and model comparator metrics"
   }
 }

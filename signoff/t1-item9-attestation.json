@@ -563,7 +563,7 @@
         "role": "testbench",
         "path": "tests/test_effect_replay.py",
         "passed": true,
-        "content_hash": "sha256:01fef94f96811721cad7d9ee08672dcb727767d3998d6f4e32e91461cdf0c91f"
+        "content_hash": "sha256:f4411e3a3ad5fb8accb7ebf67d588cda717233e57acb278a95b70ca3ec4f4360"
       },
       {
         "check": "present",

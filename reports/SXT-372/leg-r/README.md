@@ -2,11 +2,13 @@
 
 Measured on 2026-12-30 for the settle-boundary audit in #318.
 
-All 16 effect instances selected the **375-block fixture candidate** under
-each of their three native donor streams. All 15 rows produced different
-model WAV hashes at 0 and 375. At zero the actual leaf comparator returned
-FAIL on 13 rows. Both `alienappears` rows passed at both boundaries, leaving
-those two NC-C controls non-discriminating and the rows **NO_VERDICT**.
+All 16 effect instances selected the **375-block fixture candidate** in
+the zero-filled replay under each of their three native donor streams.
+Eleven rows qualified for a native production inference and discriminated
+the two model candidates. Four rows remain **NO_VERDICT**. Both
+`alienappears` sequences passed the comparator at both boundaries. Both
+`moire1` sequences had nonzero native pre-roll input that the controlled
+drive replaced with zeros.
 
 | Measurement | Run | BLOCKED | NOT_RUN |
 |---|---:|---:|---:|
@@ -14,21 +16,33 @@ those two NC-C controls non-discriminating and the rows **NO_VERDICT**.
 | Effect instances | 16/16 | 0 | 0 |
 | Own-input native equivalence (instance × settle) | 48/48 | 0 | 0 |
 | Matched drives (instance × donor × settle) | 144/144 | 0 | 0 |
+| Native-prefix qualification from retained hashes | 15/15 | 0 | 0 |
 | NC-C controls | 15/15 | 0 | 0 |
 
 The three settles were 0, 2 and 375. Zero differed from 375 in the audio
 or tail output under matched graded input and observed controls. The effect
-processed silence during a positive settle. This selects between the two
-production candidates in DR-0023. The minimum settling time is unmeasured.
+processed silence during a positive settle. The controlled comparison
+tests the two candidates in DR-0023. The minimum settling time is unmeasured.
+
+At slot 7 on both `moire1` sequences, the native prefix differed from the
+zero-filled drive at 2 and 375 blocks. On the notes sequence at target 375
+with donor 375, the native and own-input audio-output hashes agree
+(`6332f28e02c4…`). The zero-filled drive produced `d77cac72daad…` with the
+same graded input and observed target controls. The poly sequence's
+same-schedule output hashes agreed, leaving the effect of the native
+prefix under other donors unmeasured. Both rows retain the controlled
+375-block result and the comparator measurements. Production pre-roll
+remains open for those rows.
 
 ## Row results
 
 Sequence **notes** is `seq-notes-coverage-v1` and **poly** is `seq-poly-8-v1`.
 The two C columns show the comparator verdict and mono RMS error in dBFS /
-maximum absolute error in LSB. NC-C passes when the actual wrong-boundary
-comparator returns FAIL. The JSON retains stereo metrics, both model hashes,
-the committed baseline check, and separate audio and tail input, output,
-control and processing digests.
+maximum absolute error in LSB. NC-C passes when the declared candidate
+passes and the actual wrong-boundary comparator fails. A row PASS also
+requires native-prefix agreement. The JSON retains stereo metrics, both
+model hashes, the committed baseline check, and separate audio and tail
+input, output, control and processing digests.
 
 | Effect | Carrier | Sequence | Slots | R blocks | C at 0 | C at 375 | NC-C | Row |
 |---|---|---|---|---:|---|---|---|---|
@@ -41,8 +55,8 @@ control and processing digests.
 | chorus | `fmcombo` | poly | 1 | 375 | FAIL (-19.91 / 573764.0) | PASS (-106.01 / 114.4) | PASS | PASS |
 | chorus | `fmtwang2` | notes | 0 | 375 | FAIL (-26.39 / 346572.9) | PASS (-101.42 / 186.4) | PASS | PASS |
 | chorus | `fmtwang2` | poly | 0 | 375 | FAIL (-13.45 / 1479919.5) | PASS (-99.58 / 177.2) | PASS | PASS |
-| reverb2 | `moire1` | notes | 7 | 375 | FAIL (-55.17 / 11736.8) | PASS (-130.34 / 1.7) | PASS | PASS |
-| reverb2 | `moire1` | poly | 7 | 375 | FAIL (-45.07 / 33029.1) | PASS (-129.23 / 2.6) | PASS | PASS |
+| reverb2 | `moire1` | notes | 7 | 375 | FAIL (-55.17 / 11736.8) | PASS (-130.34 / 1.7) | PASS | NO_VERDICT |
+| reverb2 | `moire1` | poly | 7 | 375 | FAIL (-45.07 / 33029.1) | PASS (-129.23 / 2.6) | PASS | NO_VERDICT |
 | reverb2 | `mystical` | notes | 7 | 375 | FAIL (-50.79 / 16373.8) | PASS (-126.42 / 2.9) | PASS | PASS |
 | reverb2 | `mystical` | poly | 7 | 375 | FAIL (-51.26 / 17321.5) | PASS (-126.81 / 4.0) | PASS | PASS |
 | reverb2 | `tacobell` | notes | 6 | 375 | FAIL (-51.99 / 20923.3) | PASS (-118.66 / 9.0) | PASS | PASS |
@@ -57,9 +71,9 @@ fixture. Its production baseline reproduced on 13/15 rows. Both
 `alienappears` baselines were STALE on this host.
 [Earlier capture](../artifacts/fixture-v3-restorable/capture-run.json).
 
-The replay selects the production pre-roll for every row. **Zero committed
-PASS records move to #12.** The parent #318 retains the two open controls.
-Leg E continues to report INPUT_DIFFERS on its native inputs.
+The qualified rows produced **zero changes to committed PASS records**
+for #12. The parent #318 retains the four open rows. Leg E continues to
+report INPUT_DIFFERS on its native inputs.
 
 ## Build and fixture
 
@@ -99,7 +113,9 @@ fixture renderer skipped the call to `processMultiBlock` at settle zero
 because surgepy rejects a zero-length buffer. The first event stayed at
 block zero.
 
-The recorded source digests identify the producing run. The regression in
-`tests/test_effect_replay.py` checks inventory coverage and compares the
-retained native, own-input and donor window hashes. A fresh oracle run
-exercises the actual float32 and processing-bit comparisons.
+The recorded source digests identify the producing run. The native-prefix
+qualification and updated row verdicts were derived from the retained
+capture hashes and comparator metrics. A fresh oracle render for this
+qualification was NOT_RUN. The regression in `tests/test_effect_replay.py`
+checks inventory coverage and compares the retained native, own-input and
+donor window hashes.

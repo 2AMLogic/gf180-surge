@@ -147,3 +147,28 @@ def consensus(cases):
     if len(candidates) != 1:
         return boundary("boundary depends on donor or instance")
     return boundary("all compared candidates agree", candidates.pop())
+
+
+def check_native_prefix(native, matched):
+    """Check the zero-filled experiment against each target's native prefix.
+
+    The same-settle donor also gives an output witness for changing only the
+    prefix. An equal witness cannot qualify a changed prefix for other donors.
+    """
+    differences = []
+    for slot, donors in matched.items():
+        for settle, donor in donors.items():
+            observed = donor["targets"][settle]
+            reference = native[settle][slot]
+            changed_prefix = observed["settle"]["input_sha256"] != reference["settle"]["input_sha256"]
+            changed_output = [phase for phase in ("audio", "tail")
+                              if observed[phase]["output_sha256"] != reference[phase]["output_sha256"]]
+            if changed_prefix or changed_output:
+                differences.append({"slot": int(slot), "settle_blocks": int(settle),
+                                    "input_changed": changed_prefix, "changed_graded_windows": changed_output})
+    if differences:
+        return {"status": "NO_VERDICT",
+                "reason": "zero-filled pre-roll or graded output differs from native at the same schedule",
+                "differences": differences}
+    return {"status": "PASS", "reason": "zero-filled prefixes and same-schedule outputs match native",
+            "differences": []}

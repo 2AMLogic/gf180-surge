@@ -27,6 +27,66 @@ Refused = streams.ReplayRefused
 SETTLES = streams.SETTLES
 VARIANT = "sxt372-effect-replay"
 REFUSALS = (capture.Refuse, aud.AuditRefused, ValueError, OSError, ImportError, subprocess.CalledProcessError)
+NOTES = "seq-notes-coverage-v1"
+PILOT_ROW = ("dexie", NOTES)
+CROSS_SLOT_ROW = ("metallic", NOTES)
+REQUIRED_CONTROLS = {
+    PILOT_ROW: ("one sample", "one block", "truncated tail", "parameter word"),
+    CROSS_SLOT_ROW: ("slot 4 into 0",),
+}
+# Reverb 2's audit chain descriptions do not include slot numbers. Keep the
+# required instances available even when their fixture sidecars are missing.
+REVERB2_SLOTS = {"moire1": 7, "mystical": 7, "tacobell": 6}
+
+
+def selected_rows(pilot):
+    """Declare the leg R inventory before reading any fixture bytes."""
+    rows = []
+    for runner in sorted(capture.RUNNERS):
+        spec = aud.RUNNERS[runner]
+        for carrier in spec["carriers"]:
+            key = (carrier["slug"], carrier["seq"])
+            if not pilot or key == PILOT_ROW:
+                path = REPO / spec["report"] / "fixtures" / f"{key[0]}__{key[1]}.json"
+                rows.append((runner, carrier, path))
+    return rows
+
+
+def expected_instances(runner, carrier):
+    slots = ([REVERB2_SLOTS[carrier["slug"]]] if runner == "run_reverb2_model.py" else None)
+    return aud.expected_tap_instances(runner, carrier, {"reverb2_slots": slots})
+
+
+def grade_model(record):
+    """Qualify C against the independently inferred controlled boundary."""
+    declared = record["boundary"]["preroll_blocks"]
+    measured = record["model_comparison"]
+    declared_metrics = measured["legs"][str(declared)]["metrics"]
+    verdict = declared_metrics["verdict_class"]
+    reasons = []
+    if verdict != "PASS":
+        reasons.append(f"model comparator at the declared {declared}-block candidate returned {verdict}")
+    if measured["model_output_preroll_sensitive"]:
+        control = aud._wrong_boundary_control(declared, measured)
+        control["declared_boundary_verdict"] = verdict
+        if control["status"] != "PASS":
+            reasons.append("NC-C non-discriminating: wrong-boundary comparator did not FAIL")
+        elif verdict != "PASS":
+            control.update(status="NO_VERDICT", reason=reasons[0])
+        record["nc_c"] = control
+    else:
+        record["nc_c"] = {"status": "NOT_RUN", "reason": "model WAV hashes identical across candidates"}
+
+    prefix = record["native_prefix"]
+    if prefix["status"] != "PASS":
+        reasons.append(prefix["reason"])
+    record["status"] = "NO_VERDICT" if reasons else "PASS"
+    if reasons:
+        record["open_reason"] = ". ".join(reasons)
+    baseline = record["baseline"]
+    if (prefix["status"] == "PASS" and baseline.get("committed_verdict_class") == "PASS"
+            and verdict != "PASS"):
+        record["route_to_12"] = {"old": baseline["committed_metrics"], "new": declared_metrics}
 
 
 def build_pair(vanilla):
@@ -77,7 +137,7 @@ class Experiment:
         self.native = {}
         record.update(sidecar=aud.rel(path), sidecar_sha256=capture.sha256_file(path),
                       sequence_sha256=self.seq["sha256"], preset_blob=self.preset["census_blob_sha1"],
-                      windows=counts, a0={}, neutrality={}, native={}, equivalence={}, controls={},
+                      windows=counts, a0={}, neutrality={}, native={}, equivalence={},
                       matched={})
 
     def render(self, settle, directory="", vanilla=False):
@@ -154,7 +214,8 @@ class Experiment:
                 return
             raise Refused(f"negative control {name} was accepted")
 
-        if self.carrier["slug"] == "dexie":
+        row = (self.carrier["slug"], self.carrier["seq"])
+        if row == PILOT_ROW:
             perturbed = drive.copy()
             first_sample = np.frombuffer(perturbed["input"][n].tobytes(), dtype="u1").copy()
             first_sample[0] ^= 1
@@ -167,7 +228,7 @@ class Experiment:
             changed = drive.copy()
             changed["context"][n, 4] ^= 1
             must_refuse("parameter word", changed.tobytes(), "native controls differ")
-        if self.carrier["slug"] == "metallic":
+        if row == CROSS_SLOT_ROW:
             other = next(s for s in traces if s != slot)
             must_refuse(f"slot {other} into {slot}", streams.make_drive(traces[other], n).tobytes(),
                         "drive block, instance or native controls differ")
@@ -190,49 +251,65 @@ class Experiment:
                 candidates[f"slot {slot} donor {source}"] = decision
                 donors[source] = {"targets": windows, "boundary": decision}
         self.record["boundary"] = streams.consensus(candidates)
+        self.record["native_prefix"] = streams.check_native_prefix(self.record["native"],
+                                                                  self.record["matched"])
         self.record["coverage"] = "run"
         self.record["status"] = "NO_VERDICT"
 
     def compare_model(self):
-        declared = self.record["boundary"]["preroll_blocks"]
-        if declared is None:
+        if self.record["boundary"]["preroll_blocks"] is None:
             return
         # The only C entry point is after independent inference.
         measured = aud.offline_c(self.runner, self.carrier, str(self.scratch))
-        baseline = aud.baseline_check(self.runner, self.carrier, measured)
         self.record["model_comparison"] = measured
-        self.record["baseline"] = baseline
-        if measured["model_output_preroll_sensitive"]:
-            control = aud._wrong_boundary_control(declared, measured)
-            self.record["nc_c"] = control
-            if control["status"] == "PASS":
-                self.record["status"] = "PASS"
-            else:
-                self.record["open_reason"] = "NC-C non-discriminating: wrong-boundary comparator did not FAIL"
-        else:
-            self.record["nc_c"] = {"status": "NOT_RUN", "reason": "both model WAV hashes identical"}
-            self.record["status"] = "PASS"
-        if (baseline.get("committed_verdict_class") == "PASS" and
-                measured["legs"][str(declared)]["metrics"]["verdict_class"] != "PASS"):
-            self.record["route_to_12"] = {"old": baseline["committed_metrics"],
-                                          "new": measured["legs"][str(declared)]["metrics"]}
+        self.record["baseline"] = aud.baseline_check(self.runner, self.carrier, measured)
+        grade_model(self.record)
 
 
 def execute(rows, record, vanilla, scratch, pilot):
     cases = record["rows"]
-    for runner, carrier, sidecar, _ in rows:
+    required = {PILOT_ROW: REQUIRED_CONTROLS[PILOT_ROW]} if pilot else REQUIRED_CONTROLS
+    fixtures = []
+    missing_controls = set(required)
+    for runner, carrier, path in rows:
+        key = (carrier["slug"], carrier["seq"])
+        missing_controls.discard(key)
+        controls = {name: {"status": "NOT_RUN", "reason": "native gate pending"}
+                    for name in required.get(key, ())}
+        instances = expected_instances(runner, carrier)
         cases.append({"carrier": carrier["slug"], "sequence": carrier["seq"], "leaf": carrier["leaf"],
-                      "instances": aud.expected_tap_instances(runner, carrier, sidecar),
+                      "instances": instances, "controls": controls,
                       "coverage": "NOT_RUN", "status": "NOT_RUN", "native_gate": "NOT_RUN",
                       "boundary": streams.boundary("native gate pending"),
                       "nc_c": {"status": "NOT_RUN", "reason": "no qualified replay boundary"}})
+        try:
+            sidecar = json.loads(path.read_text())
+            if not isinstance(sidecar, dict):
+                raise Refused("expected a sidecar object")
+            if aud.expected_tap_instances(runner, carrier, sidecar) != instances:
+                raise Refused("sidecar instances differ from required inventory")
+        except REFUSALS as exc:
+            reason = f"fixture {aud.rel(path)}: {exc.strerror if isinstance(exc, OSError) else exc}"
+            cases[-1].update(native_gate="BLOCKED", coverage="BLOCKED", status="BLOCKED",
+                             open_reason=reason)
+            for name in controls:
+                controls[name]["reason"] = reason
+        else:
+            fixtures.append((runner, carrier, sidecar, path))
+
     current = None
-    stage = "build identity"
+    stage = "fixture inventory"
     try:
+        if missing_controls:
+            raise Refused(f"required failure-control rows absent: {sorted(missing_controls)}")
+        blocked = [case["open_reason"] for case in cases if case["status"] == "BLOCKED"]
+        if blocked:
+            raise Refused(". ".join(blocked))
+        stage = "build identity"
         builds = build_pair(vanilla)
         record.update(build=builds[1], vanilla_module_sha256=builds[3], environment=builds[4])
         experiments = []
-        for row, current in zip(rows, cases):
+        for row, current in zip(fixtures, cases):
             print(f"native gate: {current['carrier']} {current['sequence']}", flush=True)
             stage = "fixture identity"
             exp = Experiment(row, current, builds, scratch)
@@ -242,6 +319,10 @@ def execute(rows, record, vanilla, scratch, pilot):
             exp.own_input_gate()
             stage = "failure controls"
             exp.failure_controls()
+            key = (current["carrier"], current["sequence"])
+            for name in required.get(key, ()):
+                if current["controls"].get(name, {}).get("status") != "PASS":
+                    raise Refused(f"required negative control {name} did not demonstrate refusal")
             current["native_gate"] = "PASS"
             current["boundary"] = streams.boundary("matched comparison pending")
             experiments.append(exp)
@@ -295,7 +376,7 @@ def main():
         parser.error("choose a new output path")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.scratch.mkdir(parents=True, exist_ok=True)
-    rows = capture.selected_rows(["dexie__seq-notes-coverage-v1"] if args.pilot else [])
+    rows = selected_rows(args.pilot)
     record = {"leg": "R", "schema": "sxt372-controlled-replay-v1", "pilot": args.pilot,
               "engine_pin": aud.ENGINE_PIN, "rows": []}
     files = [Path(__file__), Path(__file__).with_name("apply_tap_patch.py"),

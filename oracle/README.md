@@ -249,9 +249,13 @@ The pilot measures fresh A0, neutrality, own-input equivalence and four
 failure controls on `dexie`. The inventory run repeats these gates, adds the
 cross-slot control on `metallic`, then applies each donor and runs NC-C for
 resolved rows. A refused gate exits 2 and records where comparison stopped.
-Read each row's coverage, boundary and NC-C separately. The engine consumes
-private float32 streams during each child render. The summary retains their
-window hashes. See [DR-0023](../decision-records/0023-controlled-effect-replay.md)
+Read each row's coverage, controlled boundary, native-prefix check and NC-C.
+The prefix check compares each zero-filled same-schedule replay with native
+input and output hashes. A changed prefix leaves production open. A
+discriminating NC-C requires a comparator PASS at the inferred candidate
+and FAIL at the wrong candidate. The engine consumes private float32
+streams during each child render. The summary retains their window hashes.
+See [DR-0023](../decision-records/0023-controlled-effect-replay.md)
 and the [leg R results](../reports/SXT-372/leg-r/README.md).
 
 ## Semantics pinned by this oracle

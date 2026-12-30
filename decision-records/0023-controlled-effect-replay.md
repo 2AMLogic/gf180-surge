@@ -40,8 +40,11 @@ target at the same settle. Require an applied-drive witness on every block,
 complete ordered stereo inputs, outputs and processed bits identical to
 native from block zero through the last tail block, and identical context.
 A one-sample error, shift, truncation, cross-instance stream or changed
-control must be refused. Every instance and settle of a row must pass before
-that row can enter matched comparisons. Stop on a failed equivalence gate.
+control must be refused. Each required row and instance is declared before
+reading its fixture. Missing fixture rows and their unrun controls remain
+in the coverage record. Before matched comparison, the full inventory must
+pass native equivalence and demonstrate all five refusals, including
+`metallic` slots 4 into 0. The pilot demonstrates the four `dexie` refusals.
 
 ## Predeclared inference
 
@@ -64,14 +67,34 @@ For a given donor compare the complete audio and tail output blocks:
   NO_VERDICT with the observed reason.
 
 A row resolves only when every donor and every target instance gives the same
-candidate. These rules read no model output, comparator score or budget.
-After resolution run both production-model candidates through the existing
-leaf comparator. Measure sensitivity by model WAV equality. For a sensitive
-row retain the wrong-boundary comparator result and both sets of metrics.
-A wrong-boundary PASS leaves NC-C non-discriminating and the row open. If
-the model is invariant, record both hashes and the measured scope. Route a
-potential change to a committed PASS to #12 with the old and new metrics
-before changing any publication.
+controlled candidate. These rules read no model output, comparator score or
+budget.
+
+## Native qualification and model verdict
+
+PR #932 review added the native-prefix check below. The producing run used
+the controlled inference above. The updated qualification uses its retained
+window hashes and comparator metrics.
+
+To qualify that candidate for a native production inference, compare the
+zero-filled replay with the native capture at each target schedule using its
+own graded input as donor. Check the settle input hashes and the audio and
+tail output hashes. The same-schedule drive holds the graded input and
+observed target controls fixed, so a changed graded output exposes sensitivity
+to prefix replacement. Any changed prefix leaves production open even if
+its own-donor output agrees. A broader claim would require repeating the
+matched-donor comparisons with the target's captured native prefix. Keep
+the controlled measurement for those rows.
+
+After controlled resolution run both model candidates through the existing
+leaf comparator. Measure sensitivity by model WAV equality and retain both
+comparisons. For a sensitive row, discrimination requires the declared
+candidate to PASS and the wrong candidate to FAIL. A failed or inconclusive
+declared candidate leaves the row open even if the wrong candidate FAILs.
+If the model is invariant, record the hashes and require a comparator PASS
+at the declared candidate. A row PASS additionally requires native-prefix
+agreement. With that agreement, route a potential change to a committed
+PASS to #12 with the old and new metrics before changing any publication.
 
 Leg R measures a controlled intervention. Its verdict covers only the tested
 preset, instance, schedules, donors, observed controls and output windows.

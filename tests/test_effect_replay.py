@@ -1,4 +1,5 @@
 """The DR-0023 decision and native gate on generated, non-musical blocks."""
+import errno
 import hashlib
 import importlib
 import json
@@ -100,6 +101,29 @@ def test_matched_drive_uses_target_context_silent_prefix_and_complete_donor():
     assert np.array_equal(drive["context"], native.context)
 
 
+@pytest.mark.parametrize("has_memory", [True, False])
+def test_changed_prefix_leaves_production_open_even_if_same_donor_output_agrees(has_memory):
+    native, replay = own()
+    settle = 2
+    donor = native.blocks["input"][settle:]
+    replay.blocks["input"] = r.make_drive(native, settle, donor)["input"]
+    for capture in (native, replay):
+        state = 0
+        for block in capture.blocks:
+            state = (state if has_memory else 0) + block["input"].tobytes()[0]
+            block["output"] = bytes([state]) * r.STEREO.itemsize
+    assert np.array_equal(native.blocks["input"][settle:], replay.blocks["input"][settle:])
+    qualified = r.check_native_prefix(
+        {settle: {7: native.summary(settle, 2)}},
+        {7: {settle: {"targets": {settle: replay.summary(settle, 2)}}}},
+    )
+    assert qualified["status"] == "NO_VERDICT"
+    assert qualified["differences"] == [
+        {"slot": 7, "settle_blocks": 2, "input_changed": True,
+         "changed_graded_windows": ["audio", "tail"] if has_memory else []},
+    ]
+
+
 def windows():
     return {n: {p: {"input_sha256": "i", "output_sha256": "o", "controls_sha256": "c",
                     "processed_blocks": n if p == "settle" else 2}
@@ -131,7 +155,7 @@ def test_every_instance_and_donor_must_resolve_and_agree():
 
 
 def test_failed_gate_stops_whole_inventory_before_grading(monkeypatch, tmp_path):
-    rows = driver.capture.inventory_rows()
+    rows = driver.selected_rows(False)
     monkeypatch.setattr(driver, "build_pair", lambda _: (None, {}, None, "", {}))
     monkeypatch.setattr(driver.Experiment, "acquire", lambda self: None)
 
@@ -150,21 +174,78 @@ def test_failed_gate_stops_whole_inventory_before_grading(monkeypatch, tmp_path)
     assert all(row["nc_c"]["status"] == "NOT_RUN" for row in record["rows"])
 
 
-@pytest.mark.parametrize(("wrong_verdict", "status"), [("FAIL", "PASS"), ("PASS", "NO_VERDICT")])
-def test_nc_c_keeps_actual_wrong_verdict_and_non_discriminating_row_open(monkeypatch, tmp_path,
-                                                                       wrong_verdict, status):
-    row = driver.capture.selected_rows(["dexie__seq-notes-coverage-v1"])[0]
-    record = {"boundary": r.boundary("measured", 375), "status": "NO_VERDICT"}
+def test_missing_metallic_fixture_preserves_required_slots_and_blocks_grading(monkeypatch, tmp_path):
+    missing = driver.REPO / "reports/sxt-023/fixtures/metallic__seq-notes-coverage-v1.json"
+    read_text = Path.read_text
+
+    def read_fixture(path, *args, **kwargs):
+        if path == missing:
+            raise FileNotFoundError(errno.ENOENT, "No such file or directory", str(path))
+        return read_text(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", read_fixture)
+    monkeypatch.setattr(driver, "build_pair", lambda _: pytest.fail("opened oracle with a missing fixture"))
+    monkeypatch.setattr(driver.Experiment, "matched", lambda self: pytest.fail("graded after refusal"))
+    monkeypatch.setattr(driver.Experiment, "compare_model", lambda self: pytest.fail("C after refusal"))
+    record = {"rows": []}
+    assert driver.execute(driver.selected_rows(False), record, None, tmp_path, False) == 2
+    assert len(record["rows"]) == 15
+    assert sum(len(row["instances"]) for row in record["rows"]) == 16
+    metallic = next(row for row in record["rows"] if row["carrier"] == "metallic")
+    assert [instance["slot"] for instance in metallic["instances"]] == [0, 4]
+    assert metallic["native_gate"] == metallic["coverage"] == metallic["status"] == "BLOCKED"
+    assert missing.name in metallic["open_reason"]
+    assert metallic["controls"]["slot 4 into 0"] == {
+        "status": "NOT_RUN", "reason": metallic["open_reason"]}
+    assert missing.name in record["stop"]
+    assert all(row["boundary"]["preroll_blocks"] is None for row in record["rows"])
+    assert all(row["nc_c"]["status"] == "NOT_RUN" for row in record["rows"])
+
+
+def test_required_control_must_demonstrate_refusal_before_grading(monkeypatch, tmp_path):
+    monkeypatch.setattr(driver, "build_pair", lambda _: (None, {}, None, "", {}))
+    for method in ("acquire", "own_input_gate", "failure_controls"):
+        monkeypatch.setattr(driver.Experiment, method, lambda self: None)
+    monkeypatch.setattr(driver.Experiment, "matched", lambda self: pytest.fail("graded without controls"))
+    record = {"rows": []}
+    assert driver.execute(driver.selected_rows(False), record, None, tmp_path, False) == 2
+    assert "required negative control one sample did not demonstrate refusal" in record["stop"]
+    assert all(row["nc_c"]["status"] == "NOT_RUN" for row in record["rows"])
+
+
+@pytest.mark.parametrize(("wrong_verdict", "declared_verdict", "prefix", "control", "status"), [
+    ("FAIL", "PASS", "PASS", "PASS", "PASS"),
+    ("PASS", "PASS", "PASS", "FAIL", "NO_VERDICT"),
+    ("FAIL", "FAIL", "PASS", "NO_VERDICT", "NO_VERDICT"),
+    ("FAIL", "NO_VERDICT", "PASS", "NO_VERDICT", "NO_VERDICT"),
+    ("FAIL", "PASS", "NO_VERDICT", "PASS", "NO_VERDICT"),
+    ("FAIL", "FAIL", "NO_VERDICT", "NO_VERDICT", "NO_VERDICT"),
+])
+def test_row_requires_declared_candidate_pass_and_native_prefix(monkeypatch, tmp_path, wrong_verdict,
+                                                               declared_verdict, prefix, control, status):
+    runner, carrier, path = driver.selected_rows(True)[0]
+    row = (runner, carrier, json.loads(path.read_text()), path)
+    record = {"boundary": r.boundary("measured", 375), "status": "NO_VERDICT",
+              "native_prefix": {"status": prefix, "reason": "matched prefix changes the graded output"}}
     experiment = driver.Experiment(row, record, (None, {}, None, "", {}), tmp_path)
     legs = {str(n): {"silent_preroll_blocks": n, "metrics": {"verdict_class": verdict}}
-            for n, verdict in [(0, wrong_verdict), (375, "PASS")]}
+            for n, verdict in [(0, wrong_verdict), (375, declared_verdict)]}
     monkeypatch.setattr(driver.aud, "offline_c", lambda *args: {
         "model_output_preroll_sensitive": True, "legs": legs})
-    monkeypatch.setattr(driver.aud, "baseline_check", lambda *args: {"committed_verdict_class": "PASS"})
+    committed = {"verdict_class": "PASS"}
+    monkeypatch.setattr(driver.aud, "baseline_check", lambda *args: {
+        "committed_verdict_class": "PASS", "committed_metrics": committed})
     experiment.compare_model()
     assert record["status"] == status
+    assert record["nc_c"]["status"] == control
+    assert record["nc_c"]["declared_boundary_verdict"] == declared_verdict
     assert record["nc_c"]["wrong_boundary_verdicts"] == {"0": wrong_verdict}
+    assert record["model_comparison"]["legs"] == legs
     assert record["boundary"]["preroll_blocks"] == 375
+    if prefix == "PASS" and declared_verdict != "PASS":
+        assert record["route_to_12"] == {"old": committed, "new": legs["375"]["metrics"]}
+    else:
+        assert "route_to_12" not in record
 
 
 def test_retained_leg_r_joins_native_replay_and_donor_windows():
@@ -176,12 +257,13 @@ def test_retained_leg_r_joins_native_replay_and_donor_windows():
         build = capture["build"]
         assert build["generator_sha256"] == capture["sources_sha256"][build["generator"]]
     rows = {(row["carrier"], row["sequence"]): row for row in report["rows"]}
-    inventory = driver.capture.inventory_rows()
+    inventory = driver.selected_rows(False)
     assert not report["pilot"] and "stop" not in report
     assert len(rows) == len(report["rows"]) == len(inventory) == 15
-    for runner, carrier, sidecar, _ in inventory:
+    for runner, carrier, path in inventory:
         row = rows[carrier["slug"], carrier["seq"]]
-        instances = driver.aud.expected_tap_instances(runner, carrier, sidecar)
+        sidecar = json.loads(path.read_text())
+        instances = driver.expected_instances(runner, carrier)
         assert row["instances"] == instances
         assert row["windows"] == driver.aud.expected_tap_blocks(sidecar)
         assert row["native_gate"] == "PASS" and row["coverage"] == "run"
@@ -212,22 +294,38 @@ def test_retained_leg_r_joins_native_replay_and_donor_windows():
                 assert case["boundary"] == r.infer_donor(windows)
                 candidates[f"slot {slot} donor {donor}"] = case["boundary"]
         assert row["boundary"] == r.consensus(candidates)
+        prefix = r.check_native_prefix(row["native"], row["matched"])
+        assert row["native_prefix"] == prefix
+        expected_changes = ["audio"] if carrier["seq"] == driver.NOTES else []
+        if carrier["slug"] == "moire1":
+            assert prefix["status"] == "NO_VERDICT"
+            assert prefix["differences"] == [
+                {"slot": 7, "settle_blocks": 2, "input_changed": True, "changed_graded_windows": []},
+                {"slot": 7, "settle_blocks": 375, "input_changed": True,
+                 "changed_graded_windows": expected_changes},
+            ]
+        else:
+            assert prefix["status"] == "PASS"
         declared = row["boundary"]["preroll_blocks"]
         if declared is None:
             assert row["nc_c"]["status"] == "NOT_RUN" and row["status"] == "NO_VERDICT"
         elif row["model_comparison"]["model_output_preroll_sensitive"]:
             wrong = str(375 if declared == 0 else 0)
             actual = row["model_comparison"]["legs"][wrong]["metrics"]["verdict_class"]
+            declared_verdict = row["model_comparison"]["legs"][str(declared)]["metrics"]["verdict_class"]
             assert row["nc_c"]["wrong_boundary_verdicts"] == {wrong: actual}
-            assert row["status"] == ("PASS" if actual == "FAIL" else "NO_VERDICT")
+            assert row["nc_c"]["declared_boundary_verdict"] == declared_verdict
+            qualified = actual == "FAIL" and declared_verdict == prefix["status"] == "PASS"
+            assert row["status"] == ("PASS" if qualified else "NO_VERDICT")
 
 
 def test_matched_refusal_is_local_after_native_equivalence(monkeypatch, tmp_path):
-    rows = driver.capture.selected_rows(["alienappears__seq-notes-coverage-v1",
-                                         "alienappears__seq-poly-8-v1"])
+    rows = driver.selected_rows(False)
     monkeypatch.setattr(driver, "build_pair", lambda _: (None, {}, None, "", {}))
-    for method in ("acquire", "own_input_gate", "failure_controls"):
+    for method in ("acquire", "own_input_gate"):
         monkeypatch.setattr(driver.Experiment, method, lambda self: None)
+    monkeypatch.setattr(driver.Experiment, "failure_controls", lambda self: self.record["controls"].update(
+        {name: {"status": "PASS"} for name in self.record["controls"]}))
     first_sequence = rows[0][1]["seq"]
 
     def match(self):
@@ -239,7 +337,7 @@ def test_matched_refusal_is_local_after_native_equivalence(monkeypatch, tmp_path
     monkeypatch.setattr(driver.Experiment, "compare_model", lambda self: self.record.update(status="PASS"))
     record = {"rows": []}
     assert driver.execute(rows, record, None, tmp_path, False) == 2
-    refused, completed = record["rows"]
+    refused, completed = record["rows"][:2]
     assert all(row["native_gate"] == "PASS" for row in record["rows"])
     assert refused["coverage"] == "BLOCKED" and refused["nc_c"]["status"] == "NOT_RUN"
     assert "graded controls changed" in refused["boundary"]["reason"]
