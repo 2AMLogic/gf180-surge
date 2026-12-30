@@ -1,0 +1,21 @@
+fetch-and-build: ok  prebuilt sha256 d2cc702913c4 matches the manifest
+fetch-and-build: ok  per-user CPython 3.11.16 at /tmp/sxt94.9XWVG3/root/58914e59c608ed4384ba6002e44c3465c58b2e71/cpython-3.11.16
+fetch-and-build: smoke: importing the prebuilt surgepy with /tmp/sxt94.9XWVG3/root/58914e59c608ed4384ba6002e44c3465c58b2e71/venv/bin/python
+engine version: 1.4.HEAD.58914e59c
+sr: 48000.0 block: 32
+fetch-and-build: OK: prebuilt pinned oracle installed. Export these to use it:
+export ORACLE_SURGE_DIR=/tmp/sxt94.9XWVG3/root/58914e59c608ed4384ba6002e44c3465c58b2e71/linux-x86_64
+export ORACLE_PYTHON=/tmp/sxt94.9XWVG3/root/58914e59c608ed4384ba6002e44c3465c58b2e71/venv/bin/python
+export LD_LIBRARY_PATH=/tmp/sxt94.9XWVG3/root/58914e59c608ed4384ba6002e44c3465c58b2e71/cpython-3.11.16/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+fetch_tap_prebuilt: fetching surge-oracle-tap-sxt028c-tap-dae1aee08e8292bc1f879a75915ce0e379437499-linux-x86_64.tar.gz from the fleet artifact broker
+verified 036704cc61c260e233c81c5b8fa8c194bebffe1c37343eb4e4aee230cac61394  3877036 bytes -> /tmp/sxt94.9XWVG3/root/58914e59c608ed4384ba6002e44c3465c58b2e71/surge-oracle-tap-sxt028c-tap-dae1aee08e8292bc1f879a75915ce0e379437499-linux-x86_64.tar.gz
+fetch_tap_prebuilt: ok  tap prebuilt sha256 036704cc61c2 matches the manifest
+fetch_tap_prebuilt: smoke: importing the tap surgepy with /tmp/sxt94.9XWVG3/root/58914e59c608ed4384ba6002e44c3465c58b2e71/venv/bin/python
+engine version: 1.4.sxt028c-tap.dae1aee0
+sr: 48000.0 block: 32
+fetch_tap_prebuilt: OK: tap oracle overlay installed over the vanilla prebuilt root. Export these to use it:
+export ORACLE_SURGE_DIR=/tmp/sxt94.9XWVG3/root/58914e59c608ed4384ba6002e44c3465c58b2e71/linux-x86_64
+export ORACLE_PYTHON=/tmp/sxt94.9XWVG3/root/58914e59c608ed4384ba6002e44c3465c58b2e71/venv/bin/python
+export LD_LIBRARY_PATH=/tmp/sxt94.9XWVG3/root/58914e59c608ed4384ba6002e44c3465c58b2e71/cpython-3.11.16/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+# resources/ and the vanilla build-py311/ cross-build baseline come from the same root (same pin).
+# no tool selects build-py311-sxt028c-tap by default; select it explicitly: export ORACLE_BUILD_DIR_REL=build-py311-sxt028c-tap
