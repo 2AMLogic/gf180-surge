@@ -137,6 +137,16 @@ the RTL `prs-128b-reset48` case. Panic (`allNotesOff`) is a voice-stage
 action: the FX tail continues, and the fixture sequences exercise
 note-offs + declared tails.
 
+### 3a. Re-grade on the rebuilt tap oracle (2026-12-30, #270)
+
+The table and build identity above are the historical 2026 run. The committed
+`artifacts/compare-*.json` now come from fresh captures on
+`1.4.sxt028a-tap.bc7f8695` (#565, ratified in #888), graded with the #110
+`spectral_corr` definition against model revision `ae49a453…`: **6/6 PASS
+(PENDING-FREEZE)**, no verdict flips. This supersedes later remarks here that
+call those six records stale. Values, capture identities and limits:
+[`reports/SXT-270/EVIDENCE.md`](../SXT-270/EVIDENCE.md).
+
 ## 4. RTL vs frozen model — EXACT (iverilog 13.0)
 
 `rtl/effects/aw-49/galactic_core.sv` + `tb_galactic.sv` +

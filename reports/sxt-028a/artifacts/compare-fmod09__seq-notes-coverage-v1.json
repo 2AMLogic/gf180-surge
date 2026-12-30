@@ -1,11 +1,12 @@
 {
   "achieved": {
-    "max_abs_diff": 1.4081597328186035e-06,
-    "ref_rms": 0.08865741263568001,
-    "rms_abs": 2.6561794697654024e-07,
-    "rms_rel_db": -110.46915274306588,
+    "max_abs_diff": 1.385807991027832e-06,
+    "ref_rms": 0.07447770426877952,
+    "rms_abs": 2.2831607026286837e-07,
+    "rms_rel_db": -110.26979600952512,
     "saturations": 0,
-    "spectral_corr": 0.9999999999939412
+    "spectral_corr": 0.9999999999675984,
+    "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)"
   },
   "blocks_compared": 8550,
   "case": "fmod09__seq-notes-coverage-v1",
@@ -16,7 +17,7 @@
   },
   "claim": "model-vs-pinned-engine at the AW-49 slot boundary (tapped; fpd/vibM-conditioned control plane per DR-0006)",
   "leaf": "SXT-028a",
-  "model_frozen_revision": "1901510e97d84c02a1da374be6ce8eb2e7626df42bc8319cb6debf75cf7d7a87",
+  "model_frozen_revision": "ae49a4536d7079fdc4ff9148555a52e6cfca8b90b6f6c3892e59c86544cf63c0",
   "preset": {
     "aw49_slot": 5,
     "census_blob_sha1": "76444c0758e7b117cc06598f1b66ed5b99960229",
@@ -30,17 +31,17 @@
   },
   "schema_version": 1,
   "settle_blocks": 375,
-  "sidecar_sha256": "f29995a8dda6079a6eea51847b6205d5118e18c18385863f6280f3831c90e8a6",
+  "sidecar_sha256": "aa0f02e220d142465efd389702500b6f5755fca46c915f4852d78914932bd267",
   "state_diagnostics": {
     "countM_agree": true,
-    "max_fbAR_delta_q6_25_lsb": 28828227.844390057,
-    "max_iirAL_delta_q6_25_lsb": 7653325.939416027
+    "max_fbAR_delta_q6_25_lsb": 38467107.63269087,
+    "max_iirAL_delta_q6_25_lsb": 6980646.312099369
   },
   "tail": {
     "declared_tail_s": 2.5,
     "tail_blocks_rendered": 3750,
     "tail_present": true,
-    "tail_rms": 0.0647408093873454
+    "tail_rms": 0.05405219107537041
   },
   "verdict": "PASS (PENDING-FREEZE: budgets are proposals, not frozen policy)"
 }
