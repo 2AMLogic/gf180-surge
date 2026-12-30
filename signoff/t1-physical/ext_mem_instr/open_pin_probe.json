@@ -3,8 +3,8 @@
   "group": "ext_mem_instr",
   "doc": "Every abstracted-cell pin on a net with no other pin (top-level ports excluded), from `klt extract` of the committed routed stream. Records where the extraction opens are; no cause claim, no fix claim. The LVS verdict of this group stays whatever its committed lvs.report.json records.",
   "provenance": {
-    "pin": "klayout-tools==0.8.0",
-    "klt_version": "0.8.0",
+    "pin": "klayout-tools==0.10.14",
+    "klt_version": "0.10.14",
     "argv": [
       "extract",
       "ext_mem_instr.gds",
@@ -21,9 +21,9 @@
     ],
     "cwd": "signoff/t1-physical/ext_mem_instr",
     "stream_file": "ext_mem_instr.gds.gz",
-    "stream_content_hash": "sha256:d896d6708e637421fa34889930e29b30ae628c6e111a9c45359881e1b25e553f",
-    "netlist_sha256": "6206e844439bac234c5a8c5551cd6e2d1fdf15dcd9771df4972cae669e3c5baf",
-    "netlist_normalized_sha256": "b453a1bfa65c3657d7fdfbf34a844e8b0ed362ecf6dc6ae6e74da3580df5c6c4",
+    "stream_content_hash": "sha256:3228fdd427fb408de5e74cd5cece2dcbb85570e4385a1d0576cb14c1f88ea9a7",
+    "netlist_sha256": "0201d039ce2bf0bc072f9a22aaccf7a99fe623d69482ec10cb45119816e8ff14",
+    "netlist_normalized_sha256": "dbe4538d84d1e8774913c0c625c97156d89147486bd9c720147e33d8f564c906",
     "liberty": {
       "revision": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
       "content_hash": "sha256:c0b6946a2d48a4604c687a29d3c8b1e05b3da5a42866b21592eaacfeae6e9ca7",
@@ -239,129 +239,139 @@
       "stall_led",
       "stall_strobe"
     ],
-    "pin_entries": 104930,
-    "nets": 9022,
+    "pin_entries": 108483,
+    "nets": 9058,
     "masters": {
-      "gf180mcu_fd_sc_mcu9t5v0__and2_1": 250,
-      "gf180mcu_fd_sc_mcu9t5v0__and2_2": 40,
-      "gf180mcu_fd_sc_mcu9t5v0__and2_4": 43,
-      "gf180mcu_fd_sc_mcu9t5v0__and3_1": 69,
-      "gf180mcu_fd_sc_mcu9t5v0__and3_2": 6,
-      "gf180mcu_fd_sc_mcu9t5v0__and3_4": 9,
-      "gf180mcu_fd_sc_mcu9t5v0__and4_1": 77,
-      "gf180mcu_fd_sc_mcu9t5v0__and4_2": 4,
-      "gf180mcu_fd_sc_mcu9t5v0__and4_4": 10,
+      "gf180mcu_fd_sc_mcu9t5v0__and2_1": 217,
+      "gf180mcu_fd_sc_mcu9t5v0__and2_2": 39,
+      "gf180mcu_fd_sc_mcu9t5v0__and2_4": 78,
+      "gf180mcu_fd_sc_mcu9t5v0__and3_1": 50,
+      "gf180mcu_fd_sc_mcu9t5v0__and3_2": 11,
+      "gf180mcu_fd_sc_mcu9t5v0__and3_4": 24,
+      "gf180mcu_fd_sc_mcu9t5v0__and4_1": 56,
+      "gf180mcu_fd_sc_mcu9t5v0__and4_2": 13,
+      "gf180mcu_fd_sc_mcu9t5v0__and4_4": 22,
       "gf180mcu_fd_sc_mcu9t5v0__aoi211_1": 186,
-      "gf180mcu_fd_sc_mcu9t5v0__aoi211_2": 7,
-      "gf180mcu_fd_sc_mcu9t5v0__aoi211_4": 2,
-      "gf180mcu_fd_sc_mcu9t5v0__aoi21_1": 396,
-      "gf180mcu_fd_sc_mcu9t5v0__aoi21_2": 36,
-      "gf180mcu_fd_sc_mcu9t5v0__aoi21_4": 4,
-      "gf180mcu_fd_sc_mcu9t5v0__aoi221_1": 53,
-      "gf180mcu_fd_sc_mcu9t5v0__aoi222_1": 94,
-      "gf180mcu_fd_sc_mcu9t5v0__aoi22_1": 279,
+      "gf180mcu_fd_sc_mcu9t5v0__aoi211_2": 6,
+      "gf180mcu_fd_sc_mcu9t5v0__aoi211_4": 3,
+      "gf180mcu_fd_sc_mcu9t5v0__aoi21_1": 394,
+      "gf180mcu_fd_sc_mcu9t5v0__aoi21_2": 29,
+      "gf180mcu_fd_sc_mcu9t5v0__aoi21_4": 13,
+      "gf180mcu_fd_sc_mcu9t5v0__aoi221_1": 51,
+      "gf180mcu_fd_sc_mcu9t5v0__aoi221_2": 1,
+      "gf180mcu_fd_sc_mcu9t5v0__aoi221_4": 1,
+      "gf180mcu_fd_sc_mcu9t5v0__aoi222_1": 93,
+      "gf180mcu_fd_sc_mcu9t5v0__aoi222_4": 1,
+      "gf180mcu_fd_sc_mcu9t5v0__aoi22_1": 273,
+      "gf180mcu_fd_sc_mcu9t5v0__aoi22_2": 6,
       "gf180mcu_fd_sc_mcu9t5v0__buf_1": 6,
-      "gf180mcu_fd_sc_mcu9t5v0__buf_12": 208,
-      "gf180mcu_fd_sc_mcu9t5v0__buf_20": 2,
-      "gf180mcu_fd_sc_mcu9t5v0__buf_4": 85,
+      "gf180mcu_fd_sc_mcu9t5v0__buf_12": 228,
+      "gf180mcu_fd_sc_mcu9t5v0__buf_20": 1,
+      "gf180mcu_fd_sc_mcu9t5v0__buf_4": 86,
       "gf180mcu_fd_sc_mcu9t5v0__clkbuf_1": 31,
-      "gf180mcu_fd_sc_mcu9t5v0__clkbuf_12": 7,
-      "gf180mcu_fd_sc_mcu9t5v0__clkbuf_2": 1,
-      "gf180mcu_fd_sc_mcu9t5v0__clkbuf_4": 2,
-      "gf180mcu_fd_sc_mcu9t5v0__clkbuf_8": 2,
-      "gf180mcu_fd_sc_mcu9t5v0__clkinv_1": 721,
+      "gf180mcu_fd_sc_mcu9t5v0__clkbuf_12": 14,
+      "gf180mcu_fd_sc_mcu9t5v0__clkbuf_16": 2,
+      "gf180mcu_fd_sc_mcu9t5v0__clkbuf_20": 2,
+      "gf180mcu_fd_sc_mcu9t5v0__clkbuf_4": 6,
+      "gf180mcu_fd_sc_mcu9t5v0__clkbuf_8": 3,
+      "gf180mcu_fd_sc_mcu9t5v0__clkinv_1": 702,
       "gf180mcu_fd_sc_mcu9t5v0__clkinv_12": 2,
-      "gf180mcu_fd_sc_mcu9t5v0__clkinv_16": 1,
-      "gf180mcu_fd_sc_mcu9t5v0__clkinv_2": 14,
-      "gf180mcu_fd_sc_mcu9t5v0__clkinv_3": 12,
-      "gf180mcu_fd_sc_mcu9t5v0__clkinv_4": 1,
-      "gf180mcu_fd_sc_mcu9t5v0__clkinv_8": 4,
-      "gf180mcu_fd_sc_mcu9t5v0__dffq_1": 910,
-      "gf180mcu_fd_sc_mcu9t5v0__dffq_2": 16,
-      "gf180mcu_fd_sc_mcu9t5v0__dffq_4": 6,
+      "gf180mcu_fd_sc_mcu9t5v0__clkinv_16": 2,
+      "gf180mcu_fd_sc_mcu9t5v0__clkinv_2": 22,
+      "gf180mcu_fd_sc_mcu9t5v0__clkinv_20": 2,
+      "gf180mcu_fd_sc_mcu9t5v0__clkinv_3": 17,
+      "gf180mcu_fd_sc_mcu9t5v0__clkinv_4": 3,
+      "gf180mcu_fd_sc_mcu9t5v0__clkinv_8": 1,
+      "gf180mcu_fd_sc_mcu9t5v0__dffq_1": 864,
+      "gf180mcu_fd_sc_mcu9t5v0__dffq_2": 63,
+      "gf180mcu_fd_sc_mcu9t5v0__dffq_4": 5,
+      "gf180mcu_fd_sc_mcu9t5v0__dlya_1": 1,
       "gf180mcu_fd_sc_mcu9t5v0__endcap": 428,
-      "gf180mcu_fd_sc_mcu9t5v0__fill_1": 4726,
-      "gf180mcu_fd_sc_mcu9t5v0__fill_16": 1787,
-      "gf180mcu_fd_sc_mcu9t5v0__fill_2": 4428,
-      "gf180mcu_fd_sc_mcu9t5v0__fill_32": 2265,
-      "gf180mcu_fd_sc_mcu9t5v0__fill_4": 3920,
-      "gf180mcu_fd_sc_mcu9t5v0__fill_64": 2055,
-      "gf180mcu_fd_sc_mcu9t5v0__fill_8": 5011,
+      "gf180mcu_fd_sc_mcu9t5v0__fill_1": 4995,
+      "gf180mcu_fd_sc_mcu9t5v0__fill_16": 2767,
+      "gf180mcu_fd_sc_mcu9t5v0__fill_2": 4750,
+      "gf180mcu_fd_sc_mcu9t5v0__fill_32": 2565,
+      "gf180mcu_fd_sc_mcu9t5v0__fill_4": 4238,
+      "gf180mcu_fd_sc_mcu9t5v0__fill_64": 1572,
+      "gf180mcu_fd_sc_mcu9t5v0__fill_8": 5000,
       "gf180mcu_fd_sc_mcu9t5v0__filltie": 3890,
-      "gf180mcu_fd_sc_mcu9t5v0__inv_1": 7,
+      "gf180mcu_fd_sc_mcu9t5v0__inv_1": 9,
       "gf180mcu_fd_sc_mcu9t5v0__inv_12": 1,
-      "gf180mcu_fd_sc_mcu9t5v0__inv_2": 6,
-      "gf180mcu_fd_sc_mcu9t5v0__inv_3": 7,
-      "gf180mcu_fd_sc_mcu9t5v0__inv_4": 6,
+      "gf180mcu_fd_sc_mcu9t5v0__inv_2": 8,
+      "gf180mcu_fd_sc_mcu9t5v0__inv_3": 12,
+      "gf180mcu_fd_sc_mcu9t5v0__inv_4": 3,
       "gf180mcu_fd_sc_mcu9t5v0__inv_8": 1,
-      "gf180mcu_fd_sc_mcu9t5v0__mux2_1": 129,
-      "gf180mcu_fd_sc_mcu9t5v0__mux4_1": 40,
-      "gf180mcu_fd_sc_mcu9t5v0__mux4_2": 8,
-      "gf180mcu_fd_sc_mcu9t5v0__nand2_1": 1218,
-      "gf180mcu_fd_sc_mcu9t5v0__nand2_2": 17,
-      "gf180mcu_fd_sc_mcu9t5v0__nand2_4": 2,
-      "gf180mcu_fd_sc_mcu9t5v0__nand3_1": 143,
-      "gf180mcu_fd_sc_mcu9t5v0__nand3_2": 14,
-      "gf180mcu_fd_sc_mcu9t5v0__nand3_4": 3,
-      "gf180mcu_fd_sc_mcu9t5v0__nand4_1": 105,
-      "gf180mcu_fd_sc_mcu9t5v0__nand4_2": 2,
-      "gf180mcu_fd_sc_mcu9t5v0__nand4_4": 3,
-      "gf180mcu_fd_sc_mcu9t5v0__nor2_1": 1022,
-      "gf180mcu_fd_sc_mcu9t5v0__nor2_2": 26,
-      "gf180mcu_fd_sc_mcu9t5v0__nor2_4": 20,
-      "gf180mcu_fd_sc_mcu9t5v0__nor3_1": 175,
-      "gf180mcu_fd_sc_mcu9t5v0__nor3_2": 4,
-      "gf180mcu_fd_sc_mcu9t5v0__nor3_4": 2,
-      "gf180mcu_fd_sc_mcu9t5v0__nor4_1": 54,
-      "gf180mcu_fd_sc_mcu9t5v0__nor4_2": 3,
-      "gf180mcu_fd_sc_mcu9t5v0__oai211_1": 53,
-      "gf180mcu_fd_sc_mcu9t5v0__oai211_2": 1,
-      "gf180mcu_fd_sc_mcu9t5v0__oai211_4": 1,
-      "gf180mcu_fd_sc_mcu9t5v0__oai21_1": 682,
-      "gf180mcu_fd_sc_mcu9t5v0__oai21_2": 17,
+      "gf180mcu_fd_sc_mcu9t5v0__mux2_1": 121,
+      "gf180mcu_fd_sc_mcu9t5v0__mux2_2": 8,
+      "gf180mcu_fd_sc_mcu9t5v0__mux4_1": 41,
+      "gf180mcu_fd_sc_mcu9t5v0__mux4_2": 7,
+      "gf180mcu_fd_sc_mcu9t5v0__nand2_1": 1216,
+      "gf180mcu_fd_sc_mcu9t5v0__nand2_2": 18,
+      "gf180mcu_fd_sc_mcu9t5v0__nand2_4": 3,
+      "gf180mcu_fd_sc_mcu9t5v0__nand3_1": 136,
+      "gf180mcu_fd_sc_mcu9t5v0__nand3_2": 13,
+      "gf180mcu_fd_sc_mcu9t5v0__nand3_4": 11,
+      "gf180mcu_fd_sc_mcu9t5v0__nand4_1": 102,
+      "gf180mcu_fd_sc_mcu9t5v0__nand4_2": 4,
+      "gf180mcu_fd_sc_mcu9t5v0__nand4_4": 4,
+      "gf180mcu_fd_sc_mcu9t5v0__nor2_1": 982,
+      "gf180mcu_fd_sc_mcu9t5v0__nor2_2": 46,
+      "gf180mcu_fd_sc_mcu9t5v0__nor2_4": 40,
+      "gf180mcu_fd_sc_mcu9t5v0__nor3_1": 162,
+      "gf180mcu_fd_sc_mcu9t5v0__nor3_2": 9,
+      "gf180mcu_fd_sc_mcu9t5v0__nor3_4": 10,
+      "gf180mcu_fd_sc_mcu9t5v0__nor4_1": 42,
+      "gf180mcu_fd_sc_mcu9t5v0__nor4_2": 12,
+      "gf180mcu_fd_sc_mcu9t5v0__nor4_4": 3,
+      "gf180mcu_fd_sc_mcu9t5v0__oai211_1": 51,
+      "gf180mcu_fd_sc_mcu9t5v0__oai211_2": 2,
+      "gf180mcu_fd_sc_mcu9t5v0__oai211_4": 2,
+      "gf180mcu_fd_sc_mcu9t5v0__oai21_1": 646,
+      "gf180mcu_fd_sc_mcu9t5v0__oai21_2": 53,
       "gf180mcu_fd_sc_mcu9t5v0__oai21_4": 12,
       "gf180mcu_fd_sc_mcu9t5v0__oai221_1": 20,
       "gf180mcu_fd_sc_mcu9t5v0__oai221_2": 1,
       "gf180mcu_fd_sc_mcu9t5v0__oai222_1": 1,
-      "gf180mcu_fd_sc_mcu9t5v0__oai22_1": 36,
-      "gf180mcu_fd_sc_mcu9t5v0__oai22_2": 14,
+      "gf180mcu_fd_sc_mcu9t5v0__oai22_1": 38,
+      "gf180mcu_fd_sc_mcu9t5v0__oai22_2": 10,
+      "gf180mcu_fd_sc_mcu9t5v0__oai22_4": 2,
       "gf180mcu_fd_sc_mcu9t5v0__oai31_1": 20,
       "gf180mcu_fd_sc_mcu9t5v0__oai31_2": 1,
       "gf180mcu_fd_sc_mcu9t5v0__oai32_1": 13,
       "gf180mcu_fd_sc_mcu9t5v0__oai32_2": 2,
       "gf180mcu_fd_sc_mcu9t5v0__oai33_1": 3,
       "gf180mcu_fd_sc_mcu9t5v0__or2_1": 122,
-      "gf180mcu_fd_sc_mcu9t5v0__or2_2": 3,
-      "gf180mcu_fd_sc_mcu9t5v0__or2_4": 4,
-      "gf180mcu_fd_sc_mcu9t5v0__or3_1": 12,
+      "gf180mcu_fd_sc_mcu9t5v0__or2_2": 2,
+      "gf180mcu_fd_sc_mcu9t5v0__or2_4": 5,
+      "gf180mcu_fd_sc_mcu9t5v0__or3_1": 11,
       "gf180mcu_fd_sc_mcu9t5v0__or3_2": 1,
+      "gf180mcu_fd_sc_mcu9t5v0__or3_4": 1,
       "gf180mcu_fd_sc_mcu9t5v0__or4_1": 2,
       "gf180mcu_fd_sc_mcu9t5v0__or4_4": 1,
       "gf180mcu_fd_sc_mcu9t5v0__tieh": 2,
       "gf180mcu_fd_sc_mcu9t5v0__tiel": 60,
-      "gf180mcu_fd_sc_mcu9t5v0__xnor2_1": 646,
-      "gf180mcu_fd_sc_mcu9t5v0__xnor2_2": 10,
+      "gf180mcu_fd_sc_mcu9t5v0__xnor2_1": 645,
+      "gf180mcu_fd_sc_mcu9t5v0__xnor2_2": 11,
       "gf180mcu_fd_sc_mcu9t5v0__xnor3_1": 138,
       "gf180mcu_fd_sc_mcu9t5v0__xnor3_2": 1,
-      "gf180mcu_fd_sc_mcu9t5v0__xor2_1": 367,
-      "gf180mcu_fd_sc_mcu9t5v0__xor2_2": 45,
-      "gf180mcu_fd_sc_mcu9t5v0__xor3_1": 28,
-      "gf180mcu_fd_sc_mcu9t5v0__xor3_2": 7
+      "gf180mcu_fd_sc_mcu9t5v0__xor2_1": 369,
+      "gf180mcu_fd_sc_mcu9t5v0__xor2_2": 43,
+      "gf180mcu_fd_sc_mcu9t5v0__xor3_1": 27,
+      "gf180mcu_fd_sc_mcu9t5v0__xor3_2": 8
     }
   },
   "pins_examined": {
-    "input": 21090,
-    "power": 37450,
-    "ground": 37450,
-    "output": 8940
+    "input": 21133,
+    "power": 39185,
+    "ground": 39185,
+    "output": 8980
   },
   "summary": {
-    "single_pin_nets": 119,
+    "single_pin_nets": 117,
     "findings_by_direction": {
-      "input": 4,
-      "output": 115
+      "output": 117
     },
-    "input_findings": 4
+    "input_findings": 0
   },
   "corroboration": {
     "pnr_single_pin_markers": 46,
@@ -370,8 +380,8 @@
       "gf180mcu_fd_sc_mcu9t5v0__tieh/Z": 2,
       "gf180mcu_fd_sc_mcu9t5v0__tiel/ZN": 44
     },
-    "non_tie_single_pin_findings": 73,
-    "open_input_findings_not_in_markers": 4,
+    "non_tie_single_pin_findings": 71,
+    "open_input_findings_not_in_markers": 0,
     "marker_scope": "agrees exactly with the unused tie-cell output subset (tiel/ZN, tieh/Z) of summary.single_pin_nets, not with the total; single-pin nets outside that subset are not corroborated by it",
     "note": "pnr.report.json def_net_names.single_pin_markers; a cheap corroboration only, not a substitute signal: wavetable_core matches with 480 of them"
   },
@@ -382,584 +392,568 @@
   "findings": [
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_12_0",
-      "pin": "I",
-      "net": "$21170",
+      "pin": "ZN",
+      "net": "$16835",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_12",
       "master_instances": 2,
-      "direction": "input"
-    },
-    {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_12_1",
-      "pin": "I",
-      "net": "$5283",
-      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_12",
-      "master_instances": 2,
-      "direction": "input"
+      "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_12_1",
       "pin": "ZN",
-      "net": "$5167",
+      "net": "$5720",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_12",
       "master_instances": 2,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_16_0",
-      "pin": "I",
-      "net": "$16017",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_16_1",
+      "pin": "ZN",
+      "net": "$3909",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_16",
-      "master_instances": 1,
-      "direction": "input"
-    },
-    {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_16_0",
-      "pin": "ZN",
-      "net": "$15972",
-      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_16",
-      "master_instances": 1,
+      "master_instances": 2,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_297",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_264",
       "pin": "ZN",
-      "net": "$2077",
+      "net": "$16307",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
+      "master_instances": 702,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_307",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_410",
       "pin": "ZN",
-      "net": "$9094",
+      "net": "$15221",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
+      "master_instances": 702,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_364",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_412",
       "pin": "ZN",
-      "net": "$7664",
+      "net": "$3587",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
+      "master_instances": 702,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_375",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_439",
       "pin": "ZN",
-      "net": "$11281",
+      "net": "$10913",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
+      "master_instances": 702,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_404",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_465",
       "pin": "ZN",
-      "net": "$312",
+      "net": "$8319",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
-      "direction": "output"
-    },
-    {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_408",
-      "pin": "ZN",
-      "net": "$17647",
-      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
-      "direction": "output"
-    },
-    {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_416",
-      "pin": "ZN",
-      "net": "$3891",
-      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
-      "direction": "output"
-    },
-    {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_420",
-      "pin": "ZN",
-      "net": "$15064",
-      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
-      "direction": "output"
-    },
-    {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_427",
-      "pin": "ZN",
-      "net": "$4956",
-      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
-      "direction": "output"
-    },
-    {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_428",
-      "pin": "ZN",
-      "net": "$7292",
-      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
-      "direction": "output"
-    },
-    {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_446",
-      "pin": "ZN",
-      "net": "$10883",
-      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
+      "master_instances": 702,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_466",
       "pin": "ZN",
-      "net": "$13808",
+      "net": "$19436",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
+      "master_instances": 702,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_491",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_467",
       "pin": "ZN",
-      "net": "$3904",
+      "net": "$3378",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
+      "master_instances": 702,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_495",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_487",
       "pin": "ZN",
-      "net": "$18608",
+      "net": "$20647",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
+      "master_instances": 702,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_498",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_507",
       "pin": "ZN",
-      "net": "$20164",
+      "net": "$19136",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
+      "master_instances": 702,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_508",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_511",
       "pin": "ZN",
-      "net": "$1304",
+      "net": "$16975",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
+      "master_instances": 702,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_535",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_590",
       "pin": "ZN",
-      "net": "$7507",
+      "net": "$4971",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
+      "master_instances": 702,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_537",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_610",
       "pin": "ZN",
-      "net": "$11301",
+      "net": "$6618",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
+      "master_instances": 702,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_552",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_638",
       "pin": "ZN",
-      "net": "$13828",
+      "net": "$14081",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
+      "master_instances": 702,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_562",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_643",
       "pin": "ZN",
-      "net": "$18763",
+      "net": "$8513",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
+      "master_instances": 702,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_565",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_654",
       "pin": "ZN",
-      "net": "$20320",
+      "net": "$11879",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
+      "master_instances": 702,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_576",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_655",
       "pin": "ZN",
-      "net": "$6197",
+      "net": "$1760",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
+      "master_instances": 702,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_585",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_689",
       "pin": "ZN",
-      "net": "$15072",
+      "net": "$12841",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
+      "master_instances": 702,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_588",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_693",
       "pin": "ZN",
-      "net": "$3081",
+      "net": "$7473",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
+      "master_instances": 702,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_600",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_700",
       "pin": "ZN",
-      "net": "$13836",
+      "net": "$11889",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
+      "master_instances": 702,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_675",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_20_0",
       "pin": "ZN",
-      "net": "$13605",
-      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
+      "net": "$14512",
+      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_20",
+      "master_instances": 2,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_683",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_20_1",
       "pin": "ZN",
-      "net": "$4520",
-      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
-      "direction": "output"
-    },
-    {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_686",
-      "pin": "ZN",
-      "net": "$968",
-      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
-      "direction": "output"
-    },
-    {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1_712",
-      "pin": "ZN",
-      "net": "$10901",
-      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_1",
-      "master_instances": 721,
+      "net": "$16030",
+      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_20",
+      "master_instances": 2,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2_0",
       "pin": "ZN",
-      "net": "$1895",
+      "net": "$14176",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2",
-      "master_instances": 14,
+      "master_instances": 22,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2_1",
       "pin": "ZN",
-      "net": "$7498",
+      "net": "$14043",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2",
-      "master_instances": 14,
+      "master_instances": 22,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2_10",
       "pin": "ZN",
-      "net": "$17852",
+      "net": "$1512",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2",
-      "master_instances": 14,
+      "master_instances": 22,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2_11",
       "pin": "ZN",
-      "net": "$13096",
+      "net": "$13889",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2",
-      "master_instances": 14,
+      "master_instances": 22,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2_2",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2_13",
       "pin": "ZN",
-      "net": "$21155",
+      "net": "$14852",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2",
-      "master_instances": 14,
+      "master_instances": 22,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2_3",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2_14",
       "pin": "ZN",
-      "net": "$9506",
+      "net": "$20356",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2",
-      "master_instances": 14,
+      "master_instances": 22,
+      "direction": "output"
+    },
+    {
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2_15",
+      "pin": "ZN",
+      "net": "$16060",
+      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2",
+      "master_instances": 22,
+      "direction": "output"
+    },
+    {
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2_17",
+      "pin": "ZN",
+      "net": "$18006",
+      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2",
+      "master_instances": 22,
+      "direction": "output"
+    },
+    {
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2_21",
+      "pin": "ZN",
+      "net": "$4994",
+      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2",
+      "master_instances": 22,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2_4",
       "pin": "ZN",
-      "net": "$5628",
+      "net": "$1725",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2",
-      "master_instances": 14,
+      "master_instances": 22,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2_5",
       "pin": "ZN",
-      "net": "$16983",
+      "net": "$11979",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2",
-      "master_instances": 14,
+      "master_instances": 22,
+      "direction": "output"
+    },
+    {
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2_6",
+      "pin": "ZN",
+      "net": "$20844",
+      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2",
+      "master_instances": 22,
+      "direction": "output"
+    },
+    {
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2_7",
+      "pin": "ZN",
+      "net": "$7627",
+      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2",
+      "master_instances": 22,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2_8",
       "pin": "ZN",
-      "net": "$5419",
+      "net": "$17856",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2",
-      "master_instances": 14,
+      "master_instances": 22,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2_9",
       "pin": "ZN",
-      "net": "$11142",
+      "net": "$5625",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_2",
-      "master_instances": 14,
+      "master_instances": 22,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3_0",
       "pin": "ZN",
-      "net": "$16266",
+      "net": "$21216",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3",
-      "master_instances": 12,
+      "master_instances": 17,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3_1",
       "pin": "ZN",
-      "net": "$11076",
+      "net": "$20843",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3",
-      "master_instances": 12,
+      "master_instances": 17,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3_10",
       "pin": "ZN",
-      "net": "$6963",
+      "net": "$3923",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3",
-      "master_instances": 12,
+      "master_instances": 17,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3_11",
       "pin": "ZN",
-      "net": "$8756",
+      "net": "$1374",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3",
-      "master_instances": 12,
+      "master_instances": 17,
+      "direction": "output"
+    },
+    {
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3_12",
+      "pin": "ZN",
+      "net": "$16469",
+      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3",
+      "master_instances": 17,
+      "direction": "output"
+    },
+    {
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3_13",
+      "pin": "ZN",
+      "net": "$8146",
+      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3",
+      "master_instances": 17,
+      "direction": "output"
+    },
+    {
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3_14",
+      "pin": "ZN",
+      "net": "$19005",
+      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3",
+      "master_instances": 17,
+      "direction": "output"
+    },
+    {
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3_15",
+      "pin": "ZN",
+      "net": "$16016",
+      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3",
+      "master_instances": 17,
+      "direction": "output"
+    },
+    {
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3_16",
+      "pin": "ZN",
+      "net": "$2613",
+      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3",
+      "master_instances": 17,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3_2",
       "pin": "ZN",
-      "net": "$12802",
+      "net": "$5431",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3",
-      "master_instances": 12,
+      "master_instances": 17,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3_3",
       "pin": "ZN",
-      "net": "$17109",
+      "net": "$1884",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3",
-      "master_instances": 12,
+      "master_instances": 17,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3_4",
       "pin": "ZN",
-      "net": "$15249",
+      "net": "$16163",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3",
-      "master_instances": 12,
+      "master_instances": 17,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3_5",
       "pin": "ZN",
-      "net": "$8096",
+      "net": "$21645",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3",
-      "master_instances": 12,
+      "master_instances": 17,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3_6",
       "pin": "ZN",
-      "net": "$8102",
+      "net": "$8138",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3",
-      "master_instances": 12,
+      "master_instances": 17,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3_7",
       "pin": "ZN",
-      "net": "$1311",
+      "net": "$5585",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3",
-      "master_instances": 12,
+      "master_instances": 17,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3_8",
       "pin": "ZN",
-      "net": "$15957",
+      "net": "$13529",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3",
-      "master_instances": 12,
+      "master_instances": 17,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3_9",
       "pin": "ZN",
-      "net": "$6958",
+      "net": "$21514",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_3",
-      "master_instances": 12,
+      "master_instances": 17,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_8_2",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_8_0",
       "pin": "ZN",
-      "net": "$6533",
+      "net": "$3720",
       "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_8",
-      "master_instances": 4,
-      "direction": "output"
-    },
-    {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__clkinv_8_3",
-      "pin": "ZN",
-      "net": "$15076",
-      "master": "gf180mcu_fd_sc_mcu9t5v0__clkinv_8",
-      "master_instances": 4,
+      "master_instances": 1,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__inv_12_0",
       "pin": "ZN",
-      "net": "$3646",
+      "net": "$6430",
       "master": "gf180mcu_fd_sc_mcu9t5v0__inv_12",
       "master_instances": 1,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__inv_3_1",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__inv_3_0",
       "pin": "ZN",
-      "net": "$1672",
+      "net": "$11515",
       "master": "gf180mcu_fd_sc_mcu9t5v0__inv_3",
-      "master_instances": 7,
+      "master_instances": 12,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__inv_3_2",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__inv_3_10",
       "pin": "ZN",
-      "net": "$21129",
+      "net": "$5154",
       "master": "gf180mcu_fd_sc_mcu9t5v0__inv_3",
-      "master_instances": 7,
+      "master_instances": 12,
+      "direction": "output"
+    },
+    {
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__inv_3_11",
+      "pin": "ZN",
+      "net": "$1924",
+      "master": "gf180mcu_fd_sc_mcu9t5v0__inv_3",
+      "master_instances": 12,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__inv_3_3",
       "pin": "ZN",
-      "net": "$18447",
+      "net": "$1105",
       "master": "gf180mcu_fd_sc_mcu9t5v0__inv_3",
-      "master_instances": 7,
+      "master_instances": 12,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__inv_3_4",
       "pin": "ZN",
-      "net": "$3668",
+      "net": "$5409",
       "master": "gf180mcu_fd_sc_mcu9t5v0__inv_3",
-      "master_instances": 7,
+      "master_instances": 12,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__inv_3_5",
       "pin": "ZN",
-      "net": "$3287",
+      "net": "$7746",
       "master": "gf180mcu_fd_sc_mcu9t5v0__inv_3",
-      "master_instances": 7,
+      "master_instances": 12,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__inv_3_6",
       "pin": "ZN",
-      "net": "$4392",
+      "net": "$9543",
       "master": "gf180mcu_fd_sc_mcu9t5v0__inv_3",
-      "master_instances": 7,
+      "master_instances": 12,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__inv_4_0",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__inv_3_7",
       "pin": "ZN",
-      "net": "$20925",
-      "master": "gf180mcu_fd_sc_mcu9t5v0__inv_4",
-      "master_instances": 6,
+      "net": "$11367",
+      "master": "gf180mcu_fd_sc_mcu9t5v0__inv_3",
+      "master_instances": 12,
+      "direction": "output"
+    },
+    {
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__inv_3_8",
+      "pin": "ZN",
+      "net": "$11714",
+      "master": "gf180mcu_fd_sc_mcu9t5v0__inv_3",
+      "master_instances": 12,
+      "direction": "output"
+    },
+    {
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__inv_3_9",
+      "pin": "ZN",
+      "net": "$1693",
+      "master": "gf180mcu_fd_sc_mcu9t5v0__inv_3",
+      "master_instances": 12,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__inv_4_1",
       "pin": "ZN",
-      "net": "$13578",
+      "net": "$13499",
       "master": "gf180mcu_fd_sc_mcu9t5v0__inv_4",
-      "master_instances": 6,
+      "master_instances": 3,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__inv_4_2",
       "pin": "ZN",
-      "net": "$7431",
+      "net": "$9547",
       "master": "gf180mcu_fd_sc_mcu9t5v0__inv_4",
-      "master_instances": 6,
-      "direction": "output"
-    },
-    {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__inv_4_3",
-      "pin": "ZN",
-      "net": "$16980",
-      "master": "gf180mcu_fd_sc_mcu9t5v0__inv_4",
-      "master_instances": 6,
-      "direction": "output"
-    },
-    {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__inv_4_4",
-      "pin": "ZN",
-      "net": "$19245",
-      "master": "gf180mcu_fd_sc_mcu9t5v0__inv_4",
-      "master_instances": 6,
-      "direction": "output"
-    },
-    {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__inv_4_5",
-      "pin": "ZN",
-      "net": "$14893",
-      "master": "gf180mcu_fd_sc_mcu9t5v0__inv_4",
-      "master_instances": 6,
+      "master_instances": 3,
       "direction": "output"
     },
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__inv_8_0",
-      "pin": "I",
-      "net": "$15509",
-      "master": "gf180mcu_fd_sc_mcu9t5v0__inv_8",
-      "master_instances": 1,
-      "direction": "input"
-    },
-    {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__inv_8_0",
       "pin": "ZN",
-      "net": "$15421",
+      "net": "$17834",
       "master": "gf180mcu_fd_sc_mcu9t5v0__inv_8",
       "master_instances": 1,
       "direction": "output"
@@ -967,7 +961,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tieh_0",
       "pin": "Z",
-      "net": "$21752",
+      "net": "$21862",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tieh",
       "master_instances": 2,
       "direction": "output"
@@ -975,55 +969,71 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tieh_1",
       "pin": "Z",
-      "net": "$21606",
+      "net": "$21876",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tieh",
       "master_instances": 2,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_0",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_16",
       "pin": "ZN",
-      "net": "$21728",
+      "net": "$21896",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_1",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_17",
       "pin": "ZN",
-      "net": "$21730",
+      "net": "$21878",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_11",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_18",
       "pin": "ZN",
-      "net": "$21598",
+      "net": "$21824",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_13",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_19",
       "pin": "ZN",
-      "net": "$21521",
+      "net": "$21840",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_14",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_20",
       "pin": "ZN",
-      "net": "$21600",
+      "net": "$21848",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
     },
     {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_2",
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_21",
       "pin": "ZN",
-      "net": "$21702",
+      "net": "$21828",
+      "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
+      "master_instances": 60,
+      "direction": "output"
+    },
+    {
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_22",
+      "pin": "ZN",
+      "net": "$21860",
+      "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
+      "master_instances": 60,
+      "direction": "output"
+    },
+    {
+      "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_23",
+      "pin": "ZN",
+      "net": "$21880",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1031,7 +1041,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_24",
       "pin": "ZN",
-      "net": "$21756",
+      "net": "$21850",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1039,7 +1049,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_25",
       "pin": "ZN",
-      "net": "$21522",
+      "net": "$21830",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1047,7 +1057,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_26",
       "pin": "ZN",
-      "net": "$21764",
+      "net": "$21826",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1055,7 +1065,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_27",
       "pin": "ZN",
-      "net": "$21742",
+      "net": "$21852",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1063,7 +1073,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_28",
       "pin": "ZN",
-      "net": "$21736",
+      "net": "$21890",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1071,15 +1081,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_29",
       "pin": "ZN",
-      "net": "$21734",
-      "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
-      "master_instances": 60,
-      "direction": "output"
-    },
-    {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_3",
-      "pin": "ZN",
-      "net": "$21404",
+      "net": "$21832",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1087,7 +1089,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_30",
       "pin": "ZN",
-      "net": "$21638",
+      "net": "$21842",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1095,7 +1097,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_31",
       "pin": "ZN",
-      "net": "$21602",
+      "net": "$21892",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1103,7 +1105,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_32",
       "pin": "ZN",
-      "net": "$21758",
+      "net": "$21898",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1111,7 +1113,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_33",
       "pin": "ZN",
-      "net": "$21604",
+      "net": "$21822",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1119,7 +1121,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_34",
       "pin": "ZN",
-      "net": "$21745",
+      "net": "$21854",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1127,7 +1129,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_35",
       "pin": "ZN",
-      "net": "$21677",
+      "net": "$21844",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1135,7 +1137,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_36",
       "pin": "ZN",
-      "net": "$21754",
+      "net": "$21820",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1143,7 +1145,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_37",
       "pin": "ZN",
-      "net": "$21762",
+      "net": "$21864",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1151,7 +1153,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_38",
       "pin": "ZN",
-      "net": "$21551",
+      "net": "$21834",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1159,15 +1161,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_39",
       "pin": "ZN",
-      "net": "$21678",
-      "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
-      "master_instances": 60,
-      "direction": "output"
-    },
-    {
-      "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_4",
-      "pin": "ZN",
-      "net": "$21768",
+      "net": "$21836",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1175,7 +1169,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_40",
       "pin": "ZN",
-      "net": "$21679",
+      "net": "$21882",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1183,7 +1177,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_41",
       "pin": "ZN",
-      "net": "$21738",
+      "net": "$21866",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1191,7 +1185,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_42",
       "pin": "ZN",
-      "net": "$21744",
+      "net": "$21868",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1199,7 +1193,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_43",
       "pin": "ZN",
-      "net": "$21144",
+      "net": "$21884",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1207,7 +1201,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_44",
       "pin": "ZN",
-      "net": "$21766",
+      "net": "$21856",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1215,7 +1209,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_45",
       "pin": "ZN",
-      "net": "$21704",
+      "net": "$21870",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1223,7 +1217,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_46",
       "pin": "ZN",
-      "net": "$21746",
+      "net": "$21886",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1231,7 +1225,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_47",
       "pin": "ZN",
-      "net": "$21680",
+      "net": "$21872",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1239,7 +1233,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_48",
       "pin": "ZN",
-      "net": "$21681",
+      "net": "$21858",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1247,7 +1241,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_49",
       "pin": "ZN",
-      "net": "$21660",
+      "net": "$21838",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1255,7 +1249,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_50",
       "pin": "ZN",
-      "net": "$21706",
+      "net": "$21888",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1263,7 +1257,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_51",
       "pin": "ZN",
-      "net": "$21723",
+      "net": "$21874",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1271,7 +1265,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_52",
       "pin": "ZN",
-      "net": "$21770",
+      "net": "$21846",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1279,7 +1273,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_53",
       "pin": "ZN",
-      "net": "$21682",
+      "net": "$21894",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1287,7 +1281,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_54",
       "pin": "ZN",
-      "net": "$21708",
+      "net": "$21900",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1295,7 +1289,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_55",
       "pin": "ZN",
-      "net": "$21750",
+      "net": "$21904",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1303,7 +1297,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_56",
       "pin": "ZN",
-      "net": "$21725",
+      "net": "$21902",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1311,7 +1305,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_57",
       "pin": "ZN",
-      "net": "$21760",
+      "net": "$21908",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1319,7 +1313,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_58",
       "pin": "ZN",
-      "net": "$21732",
+      "net": "$21906",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"
@@ -1327,7 +1321,7 @@
     {
       "instance": "gf180mcu_fd_sc_mcu9t5v0__tiel_59",
       "pin": "ZN",
-      "net": "$21740",
+      "net": "$21910",
       "master": "gf180mcu_fd_sc_mcu9t5v0__tiel",
       "master_instances": 60,
       "direction": "output"

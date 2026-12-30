@@ -1,0 +1,1075 @@
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 1 thread(s).
+Found 0 macro blocks.
+Using 2 tracks default min distance between IO pins.
+[INFO PPL-0001] Number of available slots 3920
+[INFO PPL-0002] Number of I/O             204
+[INFO PPL-0003] Number of I/O w/sink      204
+[INFO PPL-0004] Number of I/O w/o sink    0
+[INFO PPL-0005] Slots per section         200
+[INFO PPL-0008] Successfully assigned pins to sections.
+[INFO PPL-0012] I/O nets HPWL: 123514.88 um.
+[INFO GPL-0001] ---- Initialize GPL Main Data Structures
+[INFO GPL-0002] DBU: 2000
+[INFO GPL-0003] SiteSize: (  0.560  5.040 ) um
+[INFO GPL-0004] CoreBBox: ( 10.080 10.080 ) ( 1089.760 1088.640 ) um
+[INFO GPL-0016] Core area:                  1164499.661 um^2
+[INFO GPL-0036] Movable instances area:     257391.590 um^2
+[INFO GPL-0037] Total instances area:       279349.862 um^2
+[INFO GPL-0035] Pin density area adjust:     32544.344 um^2
+[INFO GPL-0032] ---- Initialize Region: Top-level
+[INFO GPL-0006] Number of instances:             12746
+[INFO GPL-0007] Movable instances:                8856
+[INFO GPL-0008] Fixed instances:                  3890
+[INFO GPL-0009] Dummy instances:                     0
+[INFO GPL-0010] Number of nets:                   8932
+[INFO GPL-0011] Number of pins:                  30065
+[INFO GPL-0012] Die BBox:       (  0.000  0.000 ) ( 1100.000 1100.000 ) um
+[INFO GPL-0013] Placement BBox: ( 10.080 10.080 ) ( 1089.760 1088.640 ) um
+[INFO GPL-0014] Region name: top-level.
+[INFO GPL-0015] Region area:                1164499.661 um^2
+[INFO GPL-0017] Fixed instances area:        21958.272 um^2
+[INFO GPL-0018] Movable instances area:     289935.935 um^2
+[INFO GPL-0019] Utilization:                    25.376 %
+[INFO GPL-0020] Standard cells area:        289935.935 um^2
+[INFO GPL-0021] Large instances area:            0.000 um^2
+[INFO GPL-0005] ---- Execute Conjugate Gradient Initial Placement.
+[INFO GPL-0051] Source of initial instance position counters:
+	Odb location = 0	Core center = 8856	Region center = 0
+[InitialPlace]  Iter: 1 conjugate gradient residual: 0.00219426 HPWL: 470453360
+[InitialPlace]  Iter: 2 conjugate gradient residual: 0.00735341 HPWL: 463955379
+[InitialPlace]  Iter: 3 conjugate gradient residual: 0.00401300 HPWL: 340448796
+[InitialPlace]  Iter: 4 conjugate gradient residual: 0.00007851 HPWL: 281190494
+[InitialPlace]  Iter: 5 conjugate gradient residual: 0.00007772 HPWL: 281644154
+[InitialPlace]  Iter: 6 conjugate gradient residual: 0.00001742 HPWL: 281945952
+[InitialPlace]  Iter: 7 conjugate gradient residual: 0.00000680 HPWL: 282119634
+[INFO GPL-0033] ---- Initialize Nesterov Region: Top-level
+[INFO GPL-0023] Placement target density:       0.4500
+[INFO GPL-0024] Movable insts average area:     32.739 um^2
+[INFO GPL-0025] Ideal bin area:                 72.753 um^2
+[INFO GPL-0026] Ideal bin count:                 16006
+[INFO GPL-0027] Total bin area:             1164499.661 um^2
+[INFO GPL-0028] Bin count (X, Y):          64 ,     64
+[INFO GPL-0029] Bin size (W * H):      16.870 * 16.852 um
+[INFO GPL-0030] Number of bins:                   4096
+[INFO GPL-0084] ---- Execute Nesterov Global Placement.
+[INFO GPL-0031] HPWL: Half-Perimeter Wirelength
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+        0 |   0.9938 |  4.192395e+04 |   +0.00% |  9.15e-18 |      
+       10 |   0.9866 |  5.407051e+04 |  +28.97% |  1.49e-17 |      
+       20 |   0.9863 |  5.500763e+04 |   +1.73% |  2.42e-17 |      
+       30 |   0.9862 |  5.514710e+04 |   +0.25% |  3.94e-17 |      
+       40 |   0.9862 |  5.541019e+04 |   +0.48% |  6.42e-17 |      
+       50 |   0.9862 |  5.574323e+04 |   +0.60% |  1.05e-16 |      
+       60 |   0.9862 |  5.596701e+04 |   +0.40% |  1.70e-16 |      
+       70 |   0.9862 |  5.602821e+04 |   +0.11% |  2.78e-16 |      
+       80 |   0.9862 |  5.596446e+04 |   -0.11% |  4.52e-16 |      
+       90 |   0.9861 |  5.585000e+04 |   -0.20% |  7.36e-16 |      
+      100 |   0.9861 |  5.577765e+04 |   -0.13% |  1.20e-15 |      
+      110 |   0.9861 |  5.582662e+04 |   +0.09% |  1.95e-15 |      
+      120 |   0.9861 |  5.605010e+04 |   +0.40% |  3.18e-15 |      
+      130 |   0.9859 |  5.653642e+04 |   +0.87% |  5.18e-15 |      
+      140 |   0.9856 |  5.738688e+04 |   +1.50% |  8.44e-15 |      
+      150 |   0.9852 |  5.877947e+04 |   +2.43% |  1.37e-14 |      
+      160 |   0.9845 |  6.089142e+04 |   +3.59% |  2.24e-14 |      
+      170 |   0.9831 |  6.409538e+04 |   +5.26% |  3.64e-14 |      
+      180 |   0.9807 |  6.905818e+04 |   +7.74% |  5.93e-14 |      
+      190 |   0.9767 |  7.698073e+04 |  +11.47% |  9.64e-14 |      
+      200 |   0.9708 |  8.853290e+04 |  +15.01% |  1.57e-13 |      
+      210 |   0.9606 |  1.041142e+05 |  +17.60% |  2.54e-13 |      
+      220 |   0.9491 |  1.238554e+05 |  +18.96% |  4.13e-13 |      
+      230 |   0.9328 |  1.474396e+05 |  +19.04% |  6.69e-13 |      
+      240 |   0.9128 |  1.738941e+05 |  +17.94% |  1.08e-12 |      
+      250 |   0.8896 |  2.011093e+05 |  +15.65% |  1.75e-12 |      
+      260 |   0.8644 |  2.271641e+05 |  +12.96% |  2.84e-12 |      
+      270 |   0.8342 |  2.570267e+05 |  +13.15% |  4.60e-12 |      
+      280 |   0.8017 |  2.916408e+05 |  +13.47% |  7.43e-12 |      
+      290 |   0.7677 |  3.177111e+05 |   +8.94% |  1.20e-11 |      
+      300 |   0.7273 |  3.448094e+05 |   +8.53% |  1.95e-11 |      
+      310 |   0.6888 |  3.713227e+05 |   +7.69% |  3.15e-11 |      
+      320 |   0.6466 |  3.940140e+05 |   +6.11% |  5.12e-11 |      
+[INFO GPL-0100] Timing-driven iteration 1/2, virtual: false.
+[INFO GPL-0101]    Iter: 324, overflow: 0.635, keep resizer changes at: 1, HPWL: 804639108
+Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
+---------------------------------------------------------------------
+        0 |     +0.0% |       0 |       0 |             0 |      8932
+    final |     +0.0% |       0 |       0 |             0 |         0
+---------------------------------------------------------------------
+   Iter   |    Area   | Removed | Inserted |   Pins
+          |           | Buffers | Buffers  | Remaining
+-------------------------------------------------------
+        0 |     +0.0% |       0 |        0 |      8464
+      840 |     +0.3% |      16 |       11 |      7624
+     1680 |     +0.5% |      20 |       16 |      6784
+     2520 |     +0.7% |      28 |       22 |      5944
+     3360 |     +0.8% |      38 |       27 |      5104
+     4200 |     +1.0% |      45 |       32 |      4264
+     5040 |     +1.2% |      77 |       43 |      3424
+     5880 |     +1.4% |     107 |       54 |      2584
+     6720 |     +1.9% |     161 |       76 |      1744
+     7560 |     +3.2% |     192 |      115 |       904
+     8400 |     +4.8% |     275 |      170 |        64
+    final |     +4.8% |     293 |      172 |         0
+-------------------------------------------------------
+[INFO GPL-0106] Timing-driven: worst slack -3.3696438e-08
+[INFO GPL-0107] Timing-driven: repair_design delta area: 13462.848 um^2 (+4.64%)
+[INFO GPL-0108] Timing-driven: repair_design, gpl delta gcells: -121 (-1.37%)
+[INFO GPL-0109] Timing-driven: repair_design, gcells created: 172, deleted: 293
+[INFO GPL-0110] Timing-driven: new target density: 0.46178326
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+      330 |   0.5941 |  3.913801e+05 |   -0.67% |  8.29e-11 |      
+[INFO GPL-0038] Routability snapshot saved at iter = 331
+      330 |   0.5941 |  3.913801e+05 |          |           |      
+      340 |   0.5398 |  4.052778e+05 |   +3.55% |  1.35e-10 |      
+      350 |   0.4988 |  4.184697e+05 |   +3.26% |  2.19e-10 |      
+      360 |   0.4471 |  4.278839e+05 |   +2.25% |  3.55e-10 |      
+      370 |   0.3981 |  4.374009e+05 |   +2.22% |  5.78e-10 |      
+      380 |   0.3502 |  4.421330e+05 |   +1.08% |  9.40e-10 |      
+      390 |   0.3100 |  4.452225e+05 |   +0.70% |  1.41e-09 |      
+[INFO GPL-0040] Routability iteration: 1
+[INFO GPL-0041] Total routing overflow: 0.0000
+[INFO GPL-0042] Number of overflowed tiles: 0 (0.00%)
+[INFO GPL-0043] Average top 0.5% routing congestion: 0.7670
+[INFO GPL-0044] Average top 1.0% routing congestion: 0.7288
+[INFO GPL-0045] Average top 2.0% routing congestion: 0.6861
+[INFO GPL-0046] Average top 5.0% routing congestion: 0.6174
+[INFO GPL-0047] Routability iteration weighted routing congestion: 0.7479
+[INFO GPL-0050] Weighted routing congestion is lower than target routing congestion(1.0100), end routability optimization.
+[INFO GPL-0090] Routability finished. Target routing congestion achieved succesfully.
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+      400 |   0.2804 |  4.487166e+05 |   +0.78% |  2.08e-09 |      
+      410 |   0.2513 |  4.507213e+05 |   +0.45% |  3.06e-09 |      
+      420 |   0.2201 |  4.536480e+05 |   +0.65% |  4.51e-09 |      
+[INFO GPL-0100] Timing-driven iteration 2/2, virtual: false.
+[INFO GPL-0101]    Iter: 430, overflow: 0.195, keep resizer changes at: 1, HPWL: 910770416
+Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
+---------------------------------------------------------------------
+        0 |     +0.0% |       0 |       0 |             0 |      8811
+    final |     +0.0% |       2 |       1 |             2 |         0
+---------------------------------------------------------------------
+[INFO RSZ-0034] Found 2 slew violations.
+[INFO RSZ-0039] Resized 2 instances.
+[INFO RSZ-0038] Inserted 1 buffers in 2 nets.
+   Iter   |    Area   | Removed | Inserted |   Pins
+          |           | Buffers | Buffers  | Remaining
+-------------------------------------------------------
+        0 |     +0.0% |       0 |        0 |      8464
+      840 |     +0.1% |      11 |       14 |      7624
+     1680 |     +0.3% |      16 |       24 |      6784
+     2520 |     +0.3% |      22 |       30 |      5944
+     3360 |     +0.3% |      27 |       34 |      5104
+     4200 |     +0.3% |      32 |       40 |      4264
+     5040 |     +0.2% |      43 |       49 |      3424
+     5880 |     +0.5% |      54 |       69 |      2584
+     6720 |     +0.9% |      76 |      102 |      1744
+     7560 |     +1.4% |     116 |      153 |       904
+     8400 |     +2.3% |     171 |      234 |        64
+    final |     +2.3% |     173 |      235 |         0
+-------------------------------------------------------
+[INFO GPL-0106] Timing-driven: worst slack -3.1849115e-08
+[INFO GPL-0107] Timing-driven: repair_design delta area: 6770.825 um^2 (+2.23%)
+[INFO GPL-0108] Timing-driven: repair_design, gpl delta gcells: 63 (+0.72%)
+[INFO GPL-0109] Timing-driven: repair_design, gcells created: 236, deleted: 173
+[INFO GPL-0110] Timing-driven: new target density: 0.46770936
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+      430 |   0.2071 |  4.612830e+05 |   +1.68% |  6.64e-09 |      
+      440 |   0.1709 |  4.646608e+05 |   +0.73% |  9.76e-09 |      
+      450 |   0.1479 |  4.642386e+05 |   -0.09% |  1.44e-08 |      
+      460 |   0.1280 |  4.644819e+05 |   +0.05% |  2.12e-08 |      
+      470 |   0.1090 |  4.643622e+05 |   -0.03% |  3.12e-08 |      
+      476 |   0.0995 |  4.645942e+05 |          |  4.09e-08 |      
+---------------------------------------------------------------
+[INFO GPL-1001] Global placement finished at iteration 476
+[INFO GPL-1017] Routability mode iteration count: 63
+[INFO GPL-1005] Routability final weighted congestion: 0.7382
+[INFO GPL-1002] Placed Cell Area            310169.6075
+[INFO GPL-1003] Available Free Area         1142541.3888
+[INFO GPL-1004] Minimum Feasible Density        0.2600 (cell_area / free_area)
+[INFO GPL-1006]   Suggested Target Densities:
+[INFO GPL-1007]     - For 90% usage of free space: 0.3016
+[INFO GPL-1008]     - For 80% usage of free space: 0.3393
+[INFO GPL-1009]     - For 50% usage of free space: 0.5429
+[INFO GPL-1011] Original area (um^2): 289935.93
+[INFO GPL-1012] Total routability artificial inflation: 0.00 (+0.00%)
+[INFO GPL-1013] Total timing-driven delta area: 20233.67 (+6.98%)
+[INFO GPL-1014] Final placement area: 310169.61 (+6.98%)
+Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
+---------------------------------------------------------------------
+        0 |     +0.0% |       0 |       0 |             0 |      8874
+    final |     +0.0% |       0 |       0 |             0 |         0
+---------------------------------------------------------------------
+[INFO RSZ-0504] Runtime: 1.27s
+[INFO RSZ-0100] Repair move sequence: UnbufferMove SizeUpMove SwapPinsMove BufferMove CloneMove SplitLoadMove 
+[INFO RSZ-0094] Found 810 endpoints with setup violations.
+[INFO RSZ-0099] Repairing 810 out of 810 (100.00%) violating endpoints...
+   Iter   | Removed | Resized | Inserted | Cloned |  Pin  |   Area   |    WNS   |   StTNS    |   EnTNS    |  Viol  |  Worst  
+          | Buffers |  Gates  | Buffers  |  Gates | Swaps |          |          |            |            | Endpts | St/EnPt 
+------------------------------------------------------------------------------------------------------------------------------
+       0* |       0 |       0 |        0 |      0 |     0 |    +0.0% |  -31.719 |    -7554.8 |   -10704.4 |    810 | _16045_/D
+    1200* |       1 |     290 |        8 |      7 |   159 |    +1.7% |  -26.822 |    -6417.9 |    -8760.9 |    810 | _16043_/D
+    1200+ |       1 |     290 |        8 |      7 |   159 |    +1.7% |  -26.822 |    -6417.9 |    -8760.9 |    810 | _16043_/D
+    final |       1 |     363 |        8 |      7 |   162 |    +2.0% |  -26.822 |    -5622.0 |    -7067.0 |    807 | _16043_/D
+------------------------------------------------------------------------------------------------------------------------------
+[INFO RSZ-0059] Removed 1 buffers.
+[INFO RSZ-0040] Inserted 8 buffers.
+[INFO RSZ-0051] Resized 363 instances: 363 up, 0 up match, 0 down, 0 VT
+[INFO RSZ-0043] Swapped pins on 162 instances.
+[INFO RSZ-0049] Cloned 7 instances.
+[WARNING RSZ-0062] Unable to repair all setup violations.
+[INFO RSZ-0505] Runtime: 53.08s
+[INFO RSZ-0033] No hold violations found.
+[INFO RSZ-0506] Runtime: 0.01s
+[INFO DPL-0006] Core area: 1164499.66 um^2
+[INFO DPL-0007] Movable instances area: 283600.40 um^2
+[INFO DPL-0008] Fixed instances area within core: 24374.25 um^2
+[INFO DPL-0009] Utilization: 26.4%
+[INFO DPL-0005] Diamond search max displacement: +/- 500 sites horizontally, +/- 100 rows vertically.
+[INFO DPL-1102] Legalizing using negotiation legalizer.
+[INFO DPL-1103] Negotiation base search window: +/-20 sites horizontally, +/-5 rows vertically 
+	Automatic search window extension enabled.
+	Search window extendable up to the max displacement cap of +/-500 sites, +/-100 rows near walls.
+[INFO DPL-1104] NegotiationLegalizer DRC penalty: 5.
+[INFO DPL-0392] Negotiation cell height distribution (1 unique row-count(s)):
+[INFO DPL-0393]   height 1 row(s): 13130 cells
+          |      Total |  Illegal |  Illegal
+Iteration | Violations |    Cells |    Sites
+---------------------------------------------
+        0 |        123 |        23 |       100
+        1 |          0 |         0 |         0
+Negotiation phase 1 converged at iteration 1.
+[INFO DPL-0500] Runtime: 0.20s
+Placement Analysis
+---------------------------------
+total displacement      55790.1 u
+average displacement        4.2 u
+max displacement           42.1 u
+original HPWL          469699.1 u
+legalized HPWL         522727.8 u
+delta HPWL                   11 %
+
+===KLT_SETUP_VIOLATIONS_BEGIN===
+max_delay/setup group clk
+
+                                     Required  Actual
+Endpoint                               Delay   Delay   Slack
+------------------------------------------------------------
+_16043_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   45.68  -26.82 (VIOLATED)
+_16045_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.29   46.10  -26.81 (VIOLATED)
+_16046_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.29   46.07  -26.78 (VIOLATED)
+_16044_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   45.35  -26.50 (VIOLATED)
+_16038_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   43.98  -24.93 (VIOLATED)
+_16041_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   43.92  -24.88 (VIOLATED)
+_16042_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   43.72  -24.67 (VIOLATED)
+_16035_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.94   43.08  -24.14 (VIOLATED)
+_16037_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   43.02  -24.10 (VIOLATED)
+_16040_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.86   42.68  -23.82 (VIOLATED)
+_16039_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.20   41.83  -22.63 (VIOLATED)
+_16053_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.94   41.37  -22.43 (VIOLATED)
+_16036_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   40.34  -21.41 (VIOLATED)
+_16034_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   40.14  -21.29 (VIOLATED)
+_16190_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.89   40.17  -21.27 (VIOLATED)
+_16189_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.99   40.15  -21.16 (VIOLATED)
+_16052_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.96   40.09  -21.13 (VIOLATED)
+_16493_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.99   39.67  -20.67 (VIOLATED)
+_16492_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   39.85  -20.59 (VIOLATED)
+_16050_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.96   38.76  -19.80 (VIOLATED)
+_16188_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.25   38.92  -19.67 (VIOLATED)
+_16051_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.95   38.51  -19.56 (VIOLATED)
+_16491_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.25   38.65  -19.40 (VIOLATED)
+_16032_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   38.37  -19.33 (VIOLATED)
+_16489_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.03   38.00  -18.96 (VIOLATED)
+_16389_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   37.79  -18.87 (VIOLATED)
+_16030_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   37.52  -18.60 (VIOLATED)
+_16049_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.96   37.46  -18.51 (VIOLATED)
+_16419_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.99   37.36  -18.37 (VIOLATED)
+_16187_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.27   37.45  -18.19 (VIOLATED)
+_16031_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   36.80  -17.97 (VIOLATED)
+_16488_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.25   37.17  -17.93 (VIOLATED)
+_16460_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   37.04  -17.90 (VIOLATED)
+_16388_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.99   36.59  -17.60 (VIOLATED)
+_16461_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.07   36.55  -17.47 (VIOLATED)
+_16486_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   36.50  -17.46 (VIOLATED)
+_16033_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   36.36  -17.43 (VIOLATED)
+_16525_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   36.29  -17.25 (VIOLATED)
+_16418_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   36.27  -17.23 (VIOLATED)
+_16583_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   36.00  -17.07 (VIOLATED)
+_16186_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.27   36.24  -16.97 (VIOLATED)
+_16185_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.90   35.83  -16.94 (VIOLATED)
+_16417_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   35.69  -16.84 (VIOLATED)
+_16490_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   35.80  -16.75 (VIOLATED)
+_16459_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.79   35.46  -16.67 (VIOLATED)
+_16047_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.95   35.59  -16.63 (VIOLATED)
+_16026_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.97   35.42  -16.45 (VIOLATED)
+_16485_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.91   35.34  -16.43 (VIOLATED)
+_16022_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.97   35.36  -16.39 (VIOLATED)
+_16021_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.97   35.35  -16.37 (VIOLATED)
+_16020_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.97   35.31  -16.33 (VIOLATED)
+_16027_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.97   35.29  -16.33 (VIOLATED)
+_16024_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.97   35.27  -16.29 (VIOLATED)
+_16019_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.97   35.27  -16.29 (VIOLATED)
+_16018_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.97   35.22  -16.25 (VIOLATED)
+_16387_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   35.29  -16.24 (VIOLATED)
+_16017_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.95   35.18  -16.23 (VIOLATED)
+_16014_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.96   35.16  -16.21 (VIOLATED)
+_16023_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.97   35.17  -16.19 (VIOLATED)
+_16025_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.98   35.15  -16.17 (VIOLATED)
+_16015_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.96   35.12  -16.16 (VIOLATED)
+_16054_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.95   35.11  -16.16 (VIOLATED)
+_16016_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.96   35.12  -16.16 (VIOLATED)
+_16011_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_4)   19.01   35.09  -16.08 (VIOLATED)
+_16048_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.07   35.03  -15.96 (VIOLATED)
+_16524_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.98   34.92  -15.94 (VIOLATED)
+_16483_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   34.96  -15.91 (VIOLATED)
+_16585_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   34.74  -15.89 (VIOLATED)
+_16028_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.94   34.75  -15.81 (VIOLATED)
+_16458_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.25   35.05  -15.80 (VIOLATED)
+_16584_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.00   34.71  -15.71 (VIOLATED)
+_16582_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.23   34.91  -15.68 (VIOLATED)
+_16184_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.27   34.63  -15.37 (VIOLATED)
+_16386_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   34.37  -15.33 (VIOLATED)
+_16416_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.27   34.52  -15.26 (VIOLATED)
+_16581_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   34.49  -15.23 (VIOLATED)
+_16580_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   34.03  -15.11 (VIOLATED)
+_16013_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   33.91  -14.99 (VIOLATED)
+_16482_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   33.91  -14.98 (VIOLATED)
+_16352_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   33.87  -14.95 (VIOLATED)
+_16012_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_2)   18.90   33.81  -14.91 (VIOLATED)
+_16055_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.00   33.79  -14.79 (VIOLATED)
+_16457_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.25   33.92  -14.67 (VIOLATED)
+_16420_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.91   33.58  -14.66 (VIOLATED)
+_16487_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   33.70  -14.66 (VIOLATED)
+_16523_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   33.59  -14.54 (VIOLATED)
+_16385_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   33.48  -14.43 (VIOLATED)
+_16480_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   33.48  -14.43 (VIOLATED)
+_16183_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   33.44  -14.18 (VIOLATED)
+_16414_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   32.92  -14.07 (VIOLATED)
+_16415_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.27   33.32  -14.06 (VIOLATED)
+_16477_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.16   33.04  -13.88 (VIOLATED)
+_16354_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   33.02  -13.87 (VIOLATED)
+_16353_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   32.62  -13.70 (VIOLATED)
+_16351_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.10   32.77  -13.67 (VIOLATED)
+_16522_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   32.68  -13.63 (VIOLATED)
+_16479_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   32.54  -13.62 (VIOLATED)
+_15763_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   32.54  -13.62 (VIOLATED)
+_15810_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.94   32.55  -13.61 (VIOLATED)
+_15955_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   32.62  -13.61 (VIOLATED)
+_15769_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   32.53  -13.60 (VIOLATED)
+_15842_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.95   32.54  -13.59 (VIOLATED)
+_15970_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.61  -13.59 (VIOLATED)
+_16579_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   32.62  -13.57 (VIOLATED)
+_15961_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.59  -13.57 (VIOLATED)
+_15973_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.56  -13.54 (VIOLATED)
+_15967_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.55  -13.54 (VIOLATED)
+_15778_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   32.54  -13.52 (VIOLATED)
+_15839_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.95   32.47  -13.52 (VIOLATED)
+_16384_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   32.56  -13.52 (VIOLATED)
+_15807_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.94   32.46  -13.52 (VIOLATED)
+_15767_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   32.45  -13.52 (VIOLATED)
+_15756_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   32.45  -13.52 (VIOLATED)
+_15801_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   32.52  -13.51 (VIOLATED)
+_15795_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.53  -13.51 (VIOLATED)
+_15827_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.53  -13.51 (VIOLATED)
+_15959_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.53  -13.51 (VIOLATED)
+_15948_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.52  -13.50 (VIOLATED)
+_15833_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   32.52  -13.50 (VIOLATED)
+_15804_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.94   32.44  -13.49 (VIOLATED)
+_15964_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.52  -13.49 (VIOLATED)
+_15775_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   32.48  -13.47 (VIOLATED)
+_15813_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   32.48  -13.47 (VIOLATED)
+_15781_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.47  -13.46 (VIOLATED)
+_15845_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.47  -13.46 (VIOLATED)
+_16456_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.25   32.69  -13.44 (VIOLATED)
+_15820_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.45  -13.43 (VIOLATED)
+_15772_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.45  -13.43 (VIOLATED)
+_15799_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.45  -13.43 (VIOLATED)
+_15788_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.45  -13.43 (VIOLATED)
+_15836_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.44  -13.42 (VIOLATED)
+_15831_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.44  -13.42 (VIOLATED)
+_15952_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.43  -13.41 (VIOLATED)
+_16350_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   32.66  -13.40 (VIOLATED)
+_15951_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.41  -13.40 (VIOLATED)
+_15808_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.94   32.33  -13.39 (VIOLATED)
+_15968_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.41  -13.39 (VIOLATED)
+_15950_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.41  -13.39 (VIOLATED)
+_15758_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   32.32  -13.38 (VIOLATED)
+_15766_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   32.31  -13.38 (VIOLATED)
+_15965_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.39  -13.38 (VIOLATED)
+_15958_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.40  -13.37 (VIOLATED)
+_15840_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.95   32.32  -13.37 (VIOLATED)
+_15962_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.39  -13.37 (VIOLATED)
+_15770_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   32.30  -13.37 (VIOLATED)
+_15949_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.39  -13.37 (VIOLATED)
+_15974_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.38  -13.36 (VIOLATED)
+_15805_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.94   32.30  -13.36 (VIOLATED)
+_15971_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.38  -13.36 (VIOLATED)
+_15757_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   32.29  -13.36 (VIOLATED)
+_15956_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.37  -13.36 (VIOLATED)
+_15843_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.95   32.30  -13.35 (VIOLATED)
+_15811_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.94   32.29  -13.35 (VIOLATED)
+_15764_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   32.28  -13.35 (VIOLATED)
+_15792_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.35  -13.33 (VIOLATED)
+_15824_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.35  -13.33 (VIOLATED)
+_15760_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.34  -13.32 (VIOLATED)
+_15790_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.33  -13.31 (VIOLATED)
+_15759_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.33  -13.31 (VIOLATED)
+_15776_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.32  -13.30 (VIOLATED)
+_15791_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.32  -13.30 (VIOLATED)
+_15823_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.32  -13.29 (VIOLATED)
+_15822_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.32  -13.29 (VIOLATED)
+_15798_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.31  -13.29 (VIOLATED)
+_15837_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.31  -13.29 (VIOLATED)
+_15773_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.31  -13.29 (VIOLATED)
+_15779_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.30  -13.29 (VIOLATED)
+_15802_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.31  -13.29 (VIOLATED)
+_15814_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   32.30  -13.28 (VIOLATED)
+_15834_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.30  -13.28 (VIOLATED)
+_15830_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.31  -13.28 (VIOLATED)
+_15789_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.29  -13.27 (VIOLATED)
+_15821_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.29  -13.27 (VIOLATED)
+_15846_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.29  -13.27 (VIOLATED)
+_15782_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.28  -13.26 (VIOLATED)
+_15796_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.28  -13.26 (VIOLATED)
+_15828_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   32.28  -13.25 (VIOLATED)
+_16182_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   32.17  -13.12 (VIOLATED)
+_16163_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   31.84  -13.00 (VIOLATED)
+_16521_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   31.72  -12.66 (VIOLATED)
+_16383_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   31.66  -12.62 (VIOLATED)
+_16484_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   31.57  -12.57 (VIOLATED)
+_16181_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.89   31.39  -12.50 (VIOLATED)
+_16413_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   31.75  -12.49 (VIOLATED)
+_16578_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   31.75  -12.49 (VIOLATED)
+_16349_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.10   31.38  -12.29 (VIOLATED)
+_16476_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_2)   18.88   31.16  -12.28 (VIOLATED)
+_15957_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   31.30  -12.17 (VIOLATED)
+_15755_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   31.10  -12.17 (VIOLATED)
+_15947_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   31.19  -12.17 (VIOLATED)
+_16179_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.89   31.05  -12.16 (VIOLATED)
+_15819_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   31.11  -12.10 (VIOLATED)
+_16589_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   31.13  -12.08 (VIOLATED)
+_15953_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.12   31.20  -12.07 (VIOLATED)
+_15787_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.03   31.09  -12.06 (VIOLATED)
+_15972_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.16   31.22  -12.05 (VIOLATED)
+_15960_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.16   31.16  -11.99 (VIOLATED)
+_15966_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.16   31.15  -11.99 (VIOLATED)
+_15963_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.16   31.15  -11.99 (VIOLATED)
+_15969_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.16   31.15  -11.99 (VIOLATED)
+_15976_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.16   31.14  -11.98 (VIOLATED)
+_15844_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   31.13  -11.98 (VIOLATED)
+_15765_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   31.12  -11.98 (VIOLATED)
+_15797_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   31.11  -11.96 (VIOLATED)
+_15780_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   31.12  -11.96 (VIOLATED)
+_15829_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   31.11  -11.96 (VIOLATED)
+_15803_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   31.09  -11.94 (VIOLATED)
+_15812_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   31.08  -11.93 (VIOLATED)
+_15784_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   31.07  -11.92 (VIOLATED)
+_15800_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   31.07  -11.92 (VIOLATED)
+_15832_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   31.07  -11.92 (VIOLATED)
+_15768_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   31.07  -11.91 (VIOLATED)
+_15777_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   31.06  -11.91 (VIOLATED)
+_15774_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   31.06  -11.91 (VIOLATED)
+_15838_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   31.06  -11.91 (VIOLATED)
+_15806_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   31.06  -11.91 (VIOLATED)
+_15809_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   31.06  -11.91 (VIOLATED)
+_15816_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   31.06  -11.91 (VIOLATED)
+_15848_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   31.05  -11.90 (VIOLATED)
+_16475_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_2)   19.25   31.15  -11.90 (VIOLATED)
+_15771_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   31.05  -11.89 (VIOLATED)
+_15835_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.16   31.05  -11.89 (VIOLATED)
+_15841_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.16   31.04  -11.89 (VIOLATED)
+_15761_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   31.01  -11.87 (VIOLATED)
+_15793_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   30.99  -11.85 (VIOLATED)
+_15825_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   30.99  -11.84 (VIOLATED)
+_16382_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   30.77  -11.72 (VIOLATED)
+_15954_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.16   30.87  -11.70 (VIOLATED)
+_15794_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   30.74  -11.59 (VIOLATED)
+_15826_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.16   30.74  -11.59 (VIOLATED)
+_16520_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   30.84  -11.58 (VIOLATED)
+_16162_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.89   30.45  -11.57 (VIOLATED)
+_15762_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   30.70  -11.55 (VIOLATED)
+_15975_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.16   30.70  -11.54 (VIOLATED)
+_16656_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.82   30.35  -11.53 (VIOLATED)
+_15815_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   30.65  -11.50 (VIOLATED)
+_16577_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   30.44  -11.50 (VIOLATED)
+_16664_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.81   30.30  -11.49 (VIOLATED)
+_16455_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.78   30.27  -11.49 (VIOLATED)
+_15783_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   30.64  -11.49 (VIOLATED)
+_16661_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   30.30  -11.48 (VIOLATED)
+_15847_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   30.62  -11.47 (VIOLATED)
+_16668_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   30.30  -11.46 (VIOLATED)
+_16667_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   30.30  -11.46 (VIOLATED)
+_16654_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   30.29  -11.46 (VIOLATED)
+_16660_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   30.28  -11.45 (VIOLATED)
+_16666_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   30.29  -11.45 (VIOLATED)
+_16659_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   30.28  -11.45 (VIOLATED)
+_16658_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   30.29  -11.45 (VIOLATED)
+_16669_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   30.28  -11.45 (VIOLATED)
+_16665_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.82   30.27  -11.45 (VIOLATED)
+_16663_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.82   30.27  -11.44 (VIOLATED)
+_16657_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   30.27  -11.42 (VIOLATED)
+_16662_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   30.25  -11.42 (VIOLATED)
+_16655_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   30.26  -11.41 (VIOLATED)
+_16474_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   30.39  -11.34 (VIOLATED)
+_16412_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.27   30.54  -11.28 (VIOLATED)
+_16411_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.86   30.10  -11.25 (VIOLATED)
+_16588_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.99   30.21  -11.22 (VIOLATED)
+_16180_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.09   30.31  -11.22 (VIOLATED)
+_16576_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   29.92  -10.99 (VIOLATED)
+_16540_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   29.79  -10.95 (VIOLATED)
+_16638_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   30.19  -10.90 (VIOLATED)
+_16639_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   30.18  -10.90 (VIOLATED)
+_16649_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   30.17  -10.89 (VIOLATED)
+_16641_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   30.17  -10.89 (VIOLATED)
+_16650_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   30.17  -10.89 (VIOLATED)
+_16644_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   30.17  -10.89 (VIOLATED)
+_16642_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   30.17  -10.89 (VIOLATED)
+_16646_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   30.17  -10.89 (VIOLATED)
+_16643_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   30.17  -10.88 (VIOLATED)
+_16651_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   30.17  -10.88 (VIOLATED)
+_16652_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   30.16  -10.88 (VIOLATED)
+_16648_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   30.16  -10.88 (VIOLATED)
+_16645_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   30.16  -10.88 (VIOLATED)
+_16647_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   30.16  -10.88 (VIOLATED)
+_16640_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   30.16  -10.88 (VIOLATED)
+_16653_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   30.16  -10.88 (VIOLATED)
+_16473_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   29.78  -10.87 (VIOLATED)
+_16178_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   29.85  -10.81 (VIOLATED)
+_16348_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.09   29.82  -10.73 (VIOLATED)
+_15818_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.89   29.55  -10.66 (VIOLATED)
+_15850_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.91   29.55  -10.64 (VIOLATED)
+_16541_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   29.50  -10.58 (VIOLATED)
+_16381_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   29.81  -10.55 (VIOLATED)
+_15786_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   29.56  -10.54 (VIOLATED)
+_15978_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   29.54  -10.52 (VIOLATED)
+_16672_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   29.34  -10.51 (VIOLATED)
+_16159_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   29.34  -10.51 (VIOLATED)
+_16675_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   29.33  -10.50 (VIOLATED)
+_16671_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   29.33  -10.50 (VIOLATED)
+_16676_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   29.33  -10.49 (VIOLATED)
+_16685_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.82   29.31  -10.49 (VIOLATED)
+_16677_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   29.32  -10.49 (VIOLATED)
+_16674_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   29.32  -10.48 (VIOLATED)
+_16683_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   29.32  -10.48 (VIOLATED)
+_16539_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   29.33  -10.48 (VIOLATED)
+_16684_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   29.32  -10.48 (VIOLATED)
+_16681_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   29.31  -10.47 (VIOLATED)
+_16454_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.25   29.72  -10.47 (VIOLATED)
+_16680_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   29.31  -10.47 (VIOLATED)
+_16670_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   29.31  -10.46 (VIOLATED)
+_16673_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   29.31  -10.46 (VIOLATED)
+_16682_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   29.29  -10.45 (VIOLATED)
+_16679_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   29.29  -10.45 (VIOLATED)
+_16678_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   29.29  -10.45 (VIOLATED)
+_15977_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   29.54  -10.39 (VIOLATED)
+_15817_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   29.41  -10.39 (VIOLATED)
+_16161_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.89   29.28  -10.39 (VIOLATED)
+_16481_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.03   29.39  -10.36 (VIOLATED)
+_15849_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   29.40  -10.35 (VIOLATED)
+_16519_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   29.40  -10.35 (VIOLATED)
+_15785_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   29.41  -10.26 (VIOLATED)
+_16176_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.89   29.06  -10.17 (VIOLATED)
+_16469_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_2)   18.74   28.90  -10.17 (VIOLATED)
+_16158_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   29.13   -9.86 (VIOLATED)
+_16470_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.76   28.62   -9.86 (VIOLATED)
+_16472_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   28.77   -9.84 (VIOLATED)
+_16587_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.25   29.07   -9.82 (VIOLATED)
+_15928_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.08   28.86   -9.78 (VIOLATED)
+_16538_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.99   28.73   -9.74 (VIOLATED)
+_15992_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.82   -9.69 (VIOLATED)
+_16007_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.12   28.81   -9.69 (VIOLATED)
+_15986_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.12   28.80   -9.68 (VIOLATED)
+_16001_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.80   -9.68 (VIOLATED)
+_16410_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.27   28.94   -9.67 (VIOLATED)
+_15995_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.12   28.79   -9.67 (VIOLATED)
+_15998_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.79   -9.66 (VIOLATED)
+_16004_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.12   28.78   -9.65 (VIOLATED)
+_16329_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   28.47   -9.64 (VIOLATED)
+_15996_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.53   -9.52 (VIOLATED)
+_15993_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.53   -9.51 (VIOLATED)
+_15937_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.64   -9.51 (VIOLATED)
+_15864_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.64   -9.51 (VIOLATED)
+_15867_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.62   -9.50 (VIOLATED)
+_15896_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.63   -9.50 (VIOLATED)
+_15980_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.52   -9.50 (VIOLATED)
+_16005_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.51   -9.49 (VIOLATED)
+_15987_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.51   -9.49 (VIOLATED)
+_15879_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.62   -9.49 (VIOLATED)
+_15905_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.61   -9.48 (VIOLATED)
+_15991_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.50   -9.48 (VIOLATED)
+_15934_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.61   -9.48 (VIOLATED)
+_15911_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.61   -9.48 (VIOLATED)
+_15902_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.61   -9.48 (VIOLATED)
+_15899_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.60   -9.48 (VIOLATED)
+_15890_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.61   -9.48 (VIOLATED)
+_15943_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.61   -9.47 (VIOLATED)
+_16002_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.49   -9.47 (VIOLATED)
+_15908_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.60   -9.47 (VIOLATED)
+_15873_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.60   -9.47 (VIOLATED)
+_15922_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.60   -9.46 (VIOLATED)
+_15876_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.59   -9.46 (VIOLATED)
+_15870_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.59   -9.46 (VIOLATED)
+_15931_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.59   -9.46 (VIOLATED)
+_15858_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.59   -9.45 (VIOLATED)
+_16518_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   28.50   -9.45 (VIOLATED)
+_15900_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   28.46   -9.45 (VIOLATED)
+_15940_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.58   -9.44 (VIOLATED)
+_16575_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   28.70   -9.44 (VIOLATED)
+_15852_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   28.45   -9.43 (VIOLATED)
+_15868_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.45   -9.43 (VIOLATED)
+_15877_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   28.45   -9.43 (VIOLATED)
+_15909_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.45   -9.43 (VIOLATED)
+_15932_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.45   -9.43 (VIOLATED)
+_15863_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   28.44   -9.43 (VIOLATED)
+_15897_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.44   -9.43 (VIOLATED)
+_15865_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.44   -9.42 (VIOLATED)
+_15884_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.44   -9.42 (VIOLATED)
+_15929_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.44   -9.42 (VIOLATED)
+_15895_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.43   -9.41 (VIOLATED)
+_15916_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.43   -9.41 (VIOLATED)
+_15891_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.43   -9.41 (VIOLATED)
+_15941_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.43   -9.40 (VIOLATED)
+_15923_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.42   -9.40 (VIOLATED)
+_15906_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.42   -9.40 (VIOLATED)
+_15982_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   28.41   -9.40 (VIOLATED)
+_15927_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.42   -9.40 (VIOLATED)
+_15859_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.42   -9.40 (VIOLATED)
+_15938_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.41   -9.39 (VIOLATED)
+_15874_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.41   -9.39 (VIOLATED)
+_15981_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.39   -9.38 (VIOLATED)
+_15979_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.38   -9.36 (VIOLATED)
+_15997_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.36   -9.35 (VIOLATED)
+_15988_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.37   -9.34 (VIOLATED)
+_15984_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.36   -9.34 (VIOLATED)
+_15983_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.35   -9.34 (VIOLATED)
+_16347_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.09   28.43   -9.33 (VIOLATED)
+_16003_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.35   -9.33 (VIOLATED)
+_16006_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.35   -9.33 (VIOLATED)
+_15990_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.35   -9.33 (VIOLATED)
+_15994_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.34   -9.32 (VIOLATED)
+_15886_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   28.33   -9.32 (VIOLATED)
+_16000_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.03   28.34   -9.32 (VIOLATED)
+_15918_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   28.32   -9.31 (VIOLATED)
+_15885_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   28.32   -9.30 (VIOLATED)
+_15854_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.32   -9.30 (VIOLATED)
+_15853_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   28.31   -9.30 (VIOLATED)
+_16008_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.31   -9.29 (VIOLATED)
+_15883_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.31   -9.29 (VIOLATED)
+_15915_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.31   -9.29 (VIOLATED)
+_16380_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   28.55   -9.29 (VIOLATED)
+_15856_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   28.29   -9.28 (VIOLATED)
+_15851_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.30   -9.28 (VIOLATED)
+_15985_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.12   28.40   -9.27 (VIOLATED)
+_15917_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.29   -9.27 (VIOLATED)
+_15910_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   28.28   -9.27 (VIOLATED)
+_15901_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   28.28   -9.27 (VIOLATED)
+_15892_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.28   -9.26 (VIOLATED)
+_15860_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.28   -9.26 (VIOLATED)
+_15924_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.28   -9.26 (VIOLATED)
+_15894_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.27   -9.25 (VIOLATED)
+_15888_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.27   -9.25 (VIOLATED)
+_15936_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.27   -9.25 (VIOLATED)
+_15862_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.27   -9.25 (VIOLATED)
+_15887_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.27   -9.25 (VIOLATED)
+_15869_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.27   -9.25 (VIOLATED)
+_15942_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.27   -9.25 (VIOLATED)
+_15878_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.27   -9.25 (VIOLATED)
+_15920_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.27   -9.25 (VIOLATED)
+_15904_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.27   -9.25 (VIOLATED)
+_15926_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.27   -9.24 (VIOLATED)
+_15898_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.26   -9.24 (VIOLATED)
+_15999_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.26   -9.24 (VIOLATED)
+_15875_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.26   -9.24 (VIOLATED)
+_15933_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.26   -9.24 (VIOLATED)
+_16339_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.91   28.14   -9.24 (VIOLATED)
+_15872_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.26   -9.24 (VIOLATED)
+_15866_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.25   -9.23 (VIOLATED)
+_15855_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.25   -9.23 (VIOLATED)
+_15930_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.25   -9.23 (VIOLATED)
+_15907_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.25   -9.23 (VIOLATED)
+_15919_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.25   -9.23 (VIOLATED)
+_15880_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.24   -9.22 (VIOLATED)
+_15939_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.24   -9.22 (VIOLATED)
+_15912_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.22   -9.20 (VIOLATED)
+_15944_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.22   -9.20 (VIOLATED)
+_16336_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.90   28.09   -9.19 (VIOLATED)
+_16227_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   28.02   -9.18 (VIOLATED)
+_16558_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   28.00   -9.17 (VIOLATED)
+_16453_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.21   28.38   -9.17 (VIOLATED)
+_15871_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.18   -9.16 (VIOLATED)
+_16559_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   28.08   -9.16 (VIOLATED)
+_15935_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.18   -9.15 (VIOLATED)
+_15903_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   28.17   -9.15 (VIOLATED)
+_15921_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.28   -9.15 (VIOLATED)
+_16570_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   28.08   -9.15 (VIOLATED)
+_16561_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   28.06   -9.14 (VIOLATED)
+_16562_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   28.06   -9.14 (VIOLATED)
+_16571_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   28.07   -9.14 (VIOLATED)
+_16569_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   28.06   -9.13 (VIOLATED)
+_16567_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   28.05   -9.12 (VIOLATED)
+_16563_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   28.05   -9.12 (VIOLATED)
+_16160_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.09   28.21   -9.11 (VIOLATED)
+_16560_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   28.03   -9.11 (VIOLATED)
+_15925_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.08   28.19   -9.11 (VIOLATED)
+_16564_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   28.03   -9.10 (VIOLATED)
+_16566_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   28.01   -9.08 (VIOLATED)
+_16586_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   27.93   -9.08 (VIOLATED)
+_16568_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   28.00   -9.07 (VIOLATED)
+_16565_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   28.00   -9.07 (VIOLATED)
+_15889_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   28.21   -9.07 (VIOLATED)
+_16088_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   27.88   -9.06 (VIOLATED)
+_15857_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   28.19   -9.05 (VIOLATED)
+_16144_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   28.07   -9.02 (VIOLATED)
+_16175_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   28.05   -9.00 (VIOLATED)
+_16072_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.82   27.81   -8.99 (VIOLATED)
+_16141_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   27.98   -8.93 (VIOLATED)
+_15989_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   28.04   -8.91 (VIOLATED)
+_16346_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   28.17   -8.91 (VIOLATED)
+_16537_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   27.89   -8.84 (VIOLATED)
+_16157_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.09   27.87   -8.78 (VIOLATED)
+_16468_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_4)   18.92   27.67   -8.74 (VIOLATED)
+_15893_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   27.86   -8.71 (VIOLATED)
+_15861_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   27.85   -8.70 (VIOLATED)
+_16226_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.99   27.67   -8.68 (VIOLATED)
+_16009_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   27.66   -8.52 (VIOLATED)
+_16517_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   27.57   -8.52 (VIOLATED)
+_16408_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.86   27.37   -8.51 (VIOLATED)
+_16409_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   27.73   -8.46 (VIOLATED)
+_15913_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   27.53   -8.40 (VIOLATED)
+_15881_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   27.52   -8.39 (VIOLATED)
+_15945_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   27.52   -8.38 (VIOLATED)
+_16177_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.89   27.26   -8.37 (VIOLATED)
+_16344_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   27.26   -8.34 (VIOLATED)
+_16338_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.03   27.31   -8.27 (VIOLATED)
+_16328_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.03   27.29   -8.26 (VIOLATED)
+_16478_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   27.28   -8.24 (VIOLATED)
+_16574_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   27.49   -8.22 (VIOLATED)
+_16335_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   27.25   -8.20 (VIOLATED)
+_16452_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.79   26.96   -8.16 (VIOLATED)
+_16192_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   26.95   -8.11 (VIOLATED)
+_16147_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   27.15   -8.11 (VIOLATED)
+_16172_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.25   27.33   -8.09 (VIOLATED)
+_16169_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.27   27.34   -8.08 (VIOLATED)
+_16379_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   27.32   -8.06 (VIOLATED)
+_16331_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.90   26.91   -8.01 (VIOLATED)
+_16333_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   26.83   -7.98 (VIOLATED)
+_16143_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   26.93   -7.90 (VIOLATED)
+_16174_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   26.92   -7.87 (VIOLATED)
+_16140_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   26.91   -7.86 (VIOLATED)
+_16345_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.09   26.91   -7.82 (VIOLATED)
+_16327_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.90   26.70   -7.79 (VIOLATED)
+_16225_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.91   26.69   -7.78 (VIOLATED)
+_16193_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.89   26.65   -7.76 (VIOLATED)
+_16334_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.91   26.63   -7.73 (VIOLATED)
+_16151_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   26.54   -7.71 (VIOLATED)
+_16330_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.90   26.58   -7.69 (VIOLATED)
+_16516_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   26.68   -7.63 (VIOLATED)
+_16168_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   26.65   -7.60 (VIOLATED)
+_16171_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   26.64   -7.59 (VIOLATED)
+_16536_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   26.60   -7.56 (VIOLATED)
+_16071_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.10   26.66   -7.56 (VIOLATED)
+_16087_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.10   26.64   -7.55 (VIOLATED)
+_16467_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_4)   18.95   26.45   -7.50 (VIOLATED)
+_16152_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   26.21   -7.35 (VIOLATED)
+_16156_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.09   26.42   -7.33 (VIOLATED)
+_15914_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.00   26.25   -7.24 (VIOLATED)
+_15946_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   26.25   -7.24 (VIOLATED)
+_16010_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   26.24   -7.23 (VIOLATED)
+_16337_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.03   26.25   -7.22 (VIOLATED)
+_15882_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.01   26.23   -7.22 (VIOLATED)
+_16145_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   25.95   -7.10 (VIOLATED)
+_16466_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_2)   18.74   25.83   -7.10 (VIOLATED)
+_16343_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   26.14   -7.00 (VIOLATED)
+_16355_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   25.84   -6.99 (VIOLATED)
+_16573_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   26.02   -6.97 (VIOLATED)
+_16148_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   25.82   -6.97 (VIOLATED)
+_16451_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   26.23   -6.96 (VIOLATED)
+_16342_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   26.09   -6.95 (VIOLATED)
+_16146_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   26.21   -6.94 (VIOLATED)
+_16135_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   25.78   -6.93 (VIOLATED)
+_16535_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.93   25.80   -6.87 (VIOLATED)
+_16378_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.27   26.12   -6.86 (VIOLATED)
+_16407_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   26.11   -6.85 (VIOLATED)
+_16326_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   25.87   -6.83 (VIOLATED)
+_16224_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.99   25.76   -6.77 (VIOLATED)
+_16332_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.03   25.81   -6.77 (VIOLATED)
+_16173_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   25.77   -6.72 (VIOLATED)
+_16142_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   25.97   -6.71 (VIOLATED)
+_16139_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   25.96   -6.70 (VIOLATED)
+_16191_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   25.74   -6.69 (VIOLATED)
+_16515_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   25.74   -6.68 (VIOLATED)
+_16465_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_2)   18.71   25.37   -6.67 (VIOLATED)
+_16271_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.98   25.53   -6.55 (VIOLATED)
+_16167_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   25.57   -6.53 (VIOLATED)
+_16267_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   25.43   -6.51 (VIOLATED)
+_16266_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   25.43   -6.51 (VIOLATED)
+_16170_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   25.56   -6.50 (VIOLATED)
+_16289_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.97   25.43   -6.46 (VIOLATED)
+_16292_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.97   25.43   -6.45 (VIOLATED)
+_16291_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.98   25.43   -6.45 (VIOLATED)
+_16286_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.98   25.42   -6.45 (VIOLATED)
+_16290_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.98   25.42   -6.45 (VIOLATED)
+_16194_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   25.24   -6.42 (VIOLATED)
+_16264_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   25.68   -6.39 (VIOLATED)
+_16275_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   25.67   -6.39 (VIOLATED)
+_16270_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   25.67   -6.39 (VIOLATED)
+_16293_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   25.67   -6.39 (VIOLATED)
+_16265_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   25.67   -6.38 (VIOLATED)
+_16288_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   25.67   -6.38 (VIOLATED)
+_16263_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   25.66   -6.38 (VIOLATED)
+_16273_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   25.66   -6.38 (VIOLATED)
+_16268_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   25.66   -6.38 (VIOLATED)
+_16287_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   25.66   -6.38 (VIOLATED)
+_16272_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   25.66   -6.38 (VIOLATED)
+_16274_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   25.66   -6.37 (VIOLATED)
+_16269_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   25.66   -6.37 (VIOLATED)
+_16262_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   25.66   -6.37 (VIOLATED)
+_16464_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_4)   18.81   25.01   -6.20 (VIOLATED)
+_16279_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.97   25.16   -6.19 (VIOLATED)
+_16284_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.98   25.12   -6.14 (VIOLATED)
+_16281_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.98   25.11   -6.13 (VIOLATED)
+_16572_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.16   25.29   -6.12 (VIOLATED)
+_16283_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.98   25.09   -6.11 (VIOLATED)
+_16285_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   25.36   -6.08 (VIOLATED)
+_16277_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   25.36   -6.07 (VIOLATED)
+_16278_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   25.35   -6.07 (VIOLATED)
+_16276_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   25.35   -6.07 (VIOLATED)
+_16280_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   25.35   -6.07 (VIOLATED)
+_16282_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   25.35   -6.06 (VIOLATED)
+_16155_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.03   25.04   -6.00 (VIOLATED)
+_16534_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   24.75   -5.90 (VIOLATED)
+_16138_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.02   24.90   -5.88 (VIOLATED)
+_16086_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   24.65   -5.81 (VIOLATED)
+_16450_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.25   25.05   -5.81 (VIOLATED)
+_16514_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   24.84   -5.78 (VIOLATED)
+_16341_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.90   24.65   -5.75 (VIOLATED)
+_16150_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.25   24.96   -5.71 (VIOLATED)
+_16377_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   24.93   -5.67 (VIOLATED)
+_16070_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   24.48   -5.63 (VIOLATED)
+_16471_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   24.63   -5.59 (VIOLATED)
+_16463_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_2)   18.68   24.26   -5.58 (VIOLATED)
+_16405_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   24.40   -5.55 (VIOLATED)
+_16223_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   24.58   -5.53 (VIOLATED)
+_16154_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   24.79   -5.53 (VIOLATED)
+_16406_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   24.73   -5.47 (VIOLATED)
+_16166_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   24.42   -5.37 (VIOLATED)
+_16134_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   24.39   -5.35 (VIOLATED)
+_16557_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   24.36   -5.32 (VIOLATED)
+_16195_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   24.14   -5.30 (VIOLATED)
+_16069_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   23.88   -5.03 (VIOLATED)
+_16356_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.27   24.16   -4.89 (VIOLATED)
+_16513_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   23.90   -4.85 (VIOLATED)
+_16533_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   23.89   -4.84 (VIOLATED)
+_16357_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.94   23.70   -4.77 (VIOLATED)
+_16449_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   23.45   -4.52 (VIOLATED)
+_16153_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.03   23.52   -4.49 (VIOLATED)
+_16401_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   23.33   -4.48 (VIOLATED)
+_16197_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   23.40   -4.48 (VIOLATED)
+_16376_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.27   23.72   -4.46 (VIOLATED)
+_16085_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.99   23.42   -4.43 (VIOLATED)
+_16340_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   23.53   -4.40 (VIOLATED)
+_16137_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.07   23.28   -4.20 (VIOLATED)
+_16029_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_2)   18.84   23.03   -4.19 (VIOLATED)
+_16222_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   23.19   -4.14 (VIOLATED)
+_16164_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   23.38   -4.12 (VIOLATED)
+_16402_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   22.95   -4.11 (VIOLATED)
+_16532_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   23.01   -4.10 (VIOLATED)
+_16165_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.94   23.02   -4.08 (VIOLATED)
+_16556_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.99   23.06   -4.07 (VIOLATED)
+_16512_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   23.00   -3.95 (VIOLATED)
+_16462_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_2)   19.21   23.15   -3.94 (VIOLATED)
+_16404_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   23.10   -3.84 (VIOLATED)
+_16196_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.10   22.78   -3.69 (VIOLATED)
+_16068_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   22.33   -3.47 (VIOLATED)
+_16403_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   22.40   -3.37 (VIOLATED)
+_16448_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   22.24   -3.32 (VIOLATED)
+_16220_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.90   22.19   -3.29 (VIOLATED)
+_16375_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.27   22.50   -3.23 (VIOLATED)
+_16511_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   22.08   -3.02 (VIOLATED)
+_16242_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   21.83   -3.00 (VIOLATED)
+_16233_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.82   21.80   -2.98 (VIOLATED)
+_16235_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   21.79   -2.96 (VIOLATED)
+_16240_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   21.79   -2.95 (VIOLATED)
+_16255_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   21.78   -2.95 (VIOLATED)
+_16239_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   21.77   -2.93 (VIOLATED)
+_16256_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   21.75   -2.92 (VIOLATED)
+_16230_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   21.75   -2.92 (VIOLATED)
+_16238_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   21.76   -2.91 (VIOLATED)
+_16232_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   21.74   -2.91 (VIOLATED)
+_16244_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   21.75   -2.91 (VIOLATED)
+_16231_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   21.74   -2.91 (VIOLATED)
+_16236_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   21.73   -2.90 (VIOLATED)
+_16250_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   21.74   -2.90 (VIOLATED)
+_16249_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   21.74   -2.90 (VIOLATED)
+_16241_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   21.74   -2.89 (VIOLATED)
+_16245_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   21.74   -2.89 (VIOLATED)
+_16246_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   21.74   -2.89 (VIOLATED)
+_16252_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   21.73   -2.89 (VIOLATED)
+_16254_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   21.73   -2.89 (VIOLATED)
+_16253_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   21.74   -2.89 (VIOLATED)
+_16251_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   21.73   -2.89 (VIOLATED)
+_16234_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   21.72   -2.88 (VIOLATED)
+_16243_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   21.72   -2.87 (VIOLATED)
+_16400_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.03   21.89   -2.87 (VIOLATED)
+_16248_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   21.71   -2.86 (VIOLATED)
+_16247_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   21.71   -2.86 (VIOLATED)
+_16257_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.86   21.69   -2.83 (VIOLATED)
+_16555_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.23   22.04   -2.81 (VIOLATED)
+_16084_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   21.50   -2.66 (VIOLATED)
+_16531_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.16   21.82   -2.65 (VIOLATED)
+_16149_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   21.34   -2.49 (VIOLATED)
+_16447_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.79   21.22   -2.43 (VIOLATED)
+_16219_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   21.46   -2.41 (VIOLATED)
+_16553_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   21.66   -2.38 (VIOLATED)
+_16067_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   21.13   -2.28 (VIOLATED)
+_16260_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.82   21.00   -2.18 (VIOLATED)
+_16510_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   21.17   -2.12 (VIOLATED)
+_16259_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   20.95   -2.12 (VIOLATED)
+_16261_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   20.94   -2.11 (VIOLATED)
+_16258_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   20.90   -2.07 (VIOLATED)
+_16374_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.27   21.32   -2.06 (VIOLATED)
+_16530_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   21.07   -2.02 (VIOLATED)
+_16228_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.27   21.22   -1.95 (VIOLATED)
+_16446_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   21.06   -1.92 (VIOLATED)
+_16229_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.94   20.75   -1.81 (VIOLATED)
+_16552_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   20.69   -1.77 (VIOLATED)
+_16554_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   20.73   -1.68 (VIOLATED)
+_16549_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.96   20.58   -1.62 (VIOLATED)
+_16611_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   20.75   -1.62 (VIOLATED)
+_16608_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   20.74   -1.62 (VIOLATED)
+_16542_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   20.54   -1.62 (VIOLATED)
+_16607_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   20.73   -1.60 (VIOLATED)
+_16609_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   20.73   -1.60 (VIOLATED)
+_16398_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   20.72   -1.59 (VIOLATED)
+_16221_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.90   20.47   -1.58 (VIOLATED)
+_16616_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   20.69   -1.56 (VIOLATED)
+_16618_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   20.68   -1.55 (VIOLATED)
+_16083_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   20.37   -1.53 (VIOLATED)
+_16619_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   20.65   -1.52 (VIOLATED)
+_16606_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   20.66   -1.51 (VIOLATED)
+_16428_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   20.65   -1.51 (VIOLATED)
+_16430_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   20.65   -1.50 (VIOLATED)
+_16621_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   20.64   -1.50 (VIOLATED)
+_16429_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   20.64   -1.50 (VIOLATED)
+_16427_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   20.64   -1.49 (VIOLATED)
+_16617_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   20.63   -1.49 (VIOLATED)
+_16425_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   20.63   -1.49 (VIOLATED)
+_16620_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   20.62   -1.48 (VIOLATED)
+_16426_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   20.62   -1.47 (VIOLATED)
+_16421_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   20.62   -1.47 (VIOLATED)
+_16424_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   20.62   -1.46 (VIOLATED)
+_16423_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   20.61   -1.46 (VIOLATED)
+_16422_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.15   20.61   -1.45 (VIOLATED)
+_16526_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.92   20.21   -1.30 (VIOLATED)
+_16218_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.04   20.32   -1.28 (VIOLATED)
+_16509_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   20.29   -1.24 (VIOLATED)
+_16551_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.24   20.46   -1.21 (VIOLATED)
+_16545_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.24   20.45   -1.20 (VIOLATED)
+_16089_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.81   19.97   -1.16 (VIOLATED)
+_16397_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.26   20.23   -0.97 (VIOLATED)
+_16610_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.12   20.08   -0.96 (VIOLATED)
+_16614_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   20.04   -0.91 (VIOLATED)
+_16613_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   20.04   -0.90 (VIOLATED)
+_16615_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   20.03   -0.90 (VIOLATED)
+_16612_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   20.02   -0.88 (VIOLATED)
+_16605_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   20.02   -0.88 (VIOLATED)
+_16550_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.99   19.86   -0.87 (VIOLATED)
+_16596_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.12   19.99   -0.87 (VIOLATED)
+_16601_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.12   19.98   -0.86 (VIOLATED)
+_16594_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.12   19.98   -0.86 (VIOLATED)
+_16590_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   19.99   -0.85 (VIOLATED)
+_16548_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.69   -0.84 (VIOLATED)
+_16373_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.27   20.10   -0.84 (VIOLATED)
+_16598_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   19.96   -0.83 (VIOLATED)
+_16593_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   19.96   -0.83 (VIOLATED)
+_16604_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   19.97   -0.83 (VIOLATED)
+_16592_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   19.96   -0.83 (VIOLATED)
+_16547_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   19.97   -0.83 (VIOLATED)
+_16600_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   19.95   -0.82 (VIOLATED)
+_16597_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   19.95   -0.82 (VIOLATED)
+_16602_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   19.94   -0.81 (VIOLATED)
+_16066_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.66   -0.81 (VIOLATED)
+_16434_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   19.94   -0.81 (VIOLATED)
+_16595_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   19.94   -0.81 (VIOLATED)
+_16436_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   19.92   -0.79 (VIOLATED)
+_16599_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   19.92   -0.78 (VIOLATED)
+_16435_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   19.91   -0.78 (VIOLATED)
+_16441_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   19.91   -0.77 (VIOLATED)
+_16546_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.13   19.90   -0.77 (VIOLATED)
+_16432_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   19.91   -0.77 (VIOLATED)
+_16440_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   19.90   -0.76 (VIOLATED)
+_16439_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   19.89   -0.75 (VIOLATED)
+_16433_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   19.88   -0.74 (VIOLATED)
+_16437_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   19.88   -0.74 (VIOLATED)
+_16603_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.14   19.87   -0.73 (VIOLATED)
+_16296_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.82   19.54   -0.72 (VIOLATED)
+_16445_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.79   19.48   -0.69 (VIOLATED)
+_16298_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   19.49   -0.66 (VIOLATED)
+_16306_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   19.50   -0.66 (VIOLATED)
+_16303_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   19.49   -0.66 (VIOLATED)
+_16308_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   19.49   -0.65 (VIOLATED)
+_16294_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   19.48   -0.65 (VIOLATED)
+_16312_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   19.49   -0.65 (VIOLATED)
+_16295_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   19.47   -0.65 (VIOLATED)
+_16325_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.82   19.47   -0.64 (VIOLATED)
+_16529_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   19.70   -0.64 (VIOLATED)
+_16309_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   19.48   -0.64 (VIOLATED)
+_16302_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   19.48   -0.64 (VIOLATED)
+_16304_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   19.48   -0.64 (VIOLATED)
+_16297_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.83   19.47   -0.63 (VIOLATED)
+_16305_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   19.47   -0.63 (VIOLATED)
+_16300_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   19.47   -0.63 (VIOLATED)
+_16315_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   19.47   -0.62 (VIOLATED)
+_16317_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   19.47   -0.62 (VIOLATED)
+_16318_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   19.47   -0.62 (VIOLATED)
+_16301_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.46   -0.62 (VIOLATED)
+_16307_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.46   -0.62 (VIOLATED)
+_16320_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   19.45   -0.61 (VIOLATED)
+_16299_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.46   -0.61 (VIOLATED)
+_16316_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.45   -0.60 (VIOLATED)
+_16323_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   19.44   -0.60 (VIOLATED)
+_16322_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   19.44   -0.60 (VIOLATED)
+_16324_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   19.44   -0.60 (VIOLATED)
+_16313_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.44   -0.60 (VIOLATED)
+_16319_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   19.44   -0.59 (VIOLATED)
+_16311_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.44   -0.59 (VIOLATED)
+_16321_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.43   -0.58 (VIOLATED)
+_16310_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.43   -0.58 (VIOLATED)
+_16056_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.12   19.70   -0.58 (VIOLATED)
+_16314_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.43   -0.58 (VIOLATED)
+_16217_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.90   19.43   -0.53 (VIOLATED)
+_16544_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.05   19.57   -0.52 (VIOLATED)
+_16082_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   19.24   -0.40 (VIOLATED)
+_16216_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.90   19.26   -0.36 (VIOLATED)
+_16058_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   19.05   -0.21 (VIOLATED)
+_16399_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.98   19.19   -0.21 (VIOLATED)
+_16062_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   19.04   -0.20 (VIOLATED)
+_16077_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.84   19.03   -0.19 (VIOLATED)
+_16443_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.96   19.14   -0.18 (VIOLATED)
+_16078_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.03   -0.18 (VIOLATED)
+_16079_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.03   -0.18 (VIOLATED)
+_16061_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.02   -0.18 (VIOLATED)
+_16076_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.01   -0.16 (VIOLATED)
+_16080_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.01   -0.16 (VIOLATED)
+_16060_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.01   -0.16 (VIOLATED)
+_16074_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.01   -0.16 (VIOLATED)
+_16065_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.01   -0.16 (VIOLATED)
+_16063_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.01   -0.16 (VIOLATED)
+_16081_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.01   -0.16 (VIOLATED)
+_16064_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.01   -0.16 (VIOLATED)
+_16075_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.00   -0.15 (VIOLATED)
+_16059_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.85   19.00   -0.15 (VIOLATED)
+_16237_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.28   19.42   -0.13 (VIOLATED)
+_16508_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   19.27   19.39   -0.13 (VIOLATED)
+_16396_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)   18.97   19.01   -0.03 (VIOLATED)
+
+===KLT_SETUP_VIOLATIONS_END===
+===KLT_HOLD_VIOLATIONS_BEGIN===
+No paths found.
+
+===KLT_HOLD_VIOLATIONS_END===

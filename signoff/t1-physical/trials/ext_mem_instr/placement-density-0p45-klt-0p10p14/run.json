@@ -1,0 +1,122 @@
+{
+  "schema": "gf180-surge.pnr-trial/1",
+  "group": "ext_mem_instr",
+  "slug": "placement-density-0p45-klt-0p10p14",
+  "sets": [
+    "placement_density=0.45"
+  ],
+  "commands": [
+    {
+      "step": "place-and-route",
+      "exit": 0,
+      "seconds": 3628.7,
+      "argv": [
+        "uvx",
+        "--from",
+        "klayout-tools==0.10.14",
+        "klt",
+        "place-and-route",
+        "signoff/t1-physical/trials/ext_mem_instr/placement-density-0p45-klt-0p10p14/request.json",
+        "--pdk",
+        "gf180mcuD",
+        "--format",
+        "json"
+      ]
+    },
+    {
+      "step": "drc",
+      "exit": 0,
+      "seconds": 530.2,
+      "argv": [
+        "uvx",
+        "--from",
+        "klayout-tools==0.10.14",
+        "klt",
+        "drc",
+        "signoff/t1-physical/trials/ext_mem_instr/placement-density-0p45-klt-0p10p14/ext_mem_instr.gds",
+        "--deck",
+        "gf180mcu",
+        "--pdk",
+        "gf180mcuD",
+        "--format",
+        "json"
+      ]
+    },
+    {
+      "step": "lvs",
+      "exit": 0,
+      "seconds": 35.8,
+      "argv": [
+        "uvx",
+        "--from",
+        "klayout-tools==0.10.14",
+        "klt",
+        "lvs",
+        "signoff/t1-physical/trials/ext_mem_instr/placement-density-0p45-klt-0p10p14/lvs.request.json",
+        "--format",
+        "json"
+      ]
+    },
+    {
+      "step": "open-pin-probe",
+      "exit": 0,
+      "seconds": 57.9
+    },
+    {
+      "step": "pin-geometry-probe",
+      "exit": 0,
+      "seconds": 24.1
+    }
+  ],
+  "steps": {
+    "place-and-route": {
+      "exit": 0
+    },
+    "drc": {
+      "exit": 0,
+      "status": "clean",
+      "violations": 0
+    },
+    "lvs": {
+      "exit": 0,
+      "status": "match",
+      "errors": 0,
+      "power_connectivity": "match"
+    },
+    "open-pin-probe": {
+      "exit": 0,
+      "single_pin_nets": 117,
+      "open_input_pins": [],
+      "input_pins_examined": 21133
+    },
+    "pin-geometry-probe": {
+      "exit": 0,
+      "isolated_input_masters": []
+    }
+  },
+  "argv": [
+    "python3",
+    "signoff/t1-physical/trial.py",
+    "ext_mem_instr",
+    "placement-density-0p45-klt-0p10p14",
+    "--set",
+    "placement_density=0.45"
+  ],
+  "request_diff": [
+    {
+      "path": "placement_density",
+      "baseline": null,
+      "trial": 0.45
+    }
+  ],
+  "netlist_path_rewrite": {
+    "group_request": "../../t1-item1/ext_mem_instr/ext_mem_instr_synth.v",
+    "trial_request": "../../../../t1-item1/ext_mem_instr/ext_mem_instr_synth.v",
+    "reason": "trial requests live at trials/<group>/<slug>/; the referenced bytes are the same committed netlist"
+  },
+  "erc": {
+    "status": "NOT_RUN",
+    "reason": "ERC is outside this placement trial's acceptance."
+  },
+  "qualifies": true
+}

@@ -158,7 +158,7 @@ file in an inventory, and `.github/workflows/signoff.yml` re-checks both on ever
 
 | Envelope | Inventory — the authoritative list | Content-hashed files | Rest of the envelope |
 |---|---|---|---|
-| `signoff/t1-item9-attestation.json` | `signoff/t1-item9-inventory.json`, key `testbenches` | 236 of 239 checks: 130 under `tests/`, 59 `rtl/*.sv` benches and mutant controls, 46 `tools/*.py`, and `model/integration/negative_controls.py` | one `cold_start` command check, two `pin` checks |
+| `signoff/t1-item9-attestation.json` | `signoff/t1-item9-inventory.json`, key `testbenches` | 236 of 475 checks: 130 under `tests/`, 59 `rtl/*.sv` benches and mutant controls, 46 `tools/*.py`, and `model/integration/negative_controls.py` | 236 `dependency_binding` checks (one per bench), one `cold_start` command check, two `pin` checks |
 | `signoff/item-10.attestation.json` | `signoff/hygiene-inventory.json`, key `hygiene` | 5 of 9 checks: `README.md`, `LICENSE`, `.github/workflows/ci.yml`, `.github/workflows/signoff.yml`, `.github/workflows/slow-controls.yml` | four `command` audit checks |
 
 **Read the inventories; this registry does not transcribe them.** The
@@ -219,8 +219,7 @@ always silent, it is silent *specifically* for files it has no row for.
 ### Regenerating either envelope
 
 The `klayout-tools` pin lives only in
-[`signoff/requirements.txt`](../signoff/requirements.txt) (`klayout-tools==0.8.0`
-as of `d5ac9f6`), the same pin `signoff.yml` installs.
+[`signoff/requirements.txt`](../signoff/requirements.txt) and is the version `signoff.yml` installs.
 
 ```sh
 python3 -m venv /tmp/klt-venv
@@ -238,6 +237,13 @@ python3 -m venv /tmp/klt-venv
 /tmp/klt-venv/bin/klt signoff --attest 9 --inventory signoff/t1-item9-inventory.json \
     --check signoff/t1-item9-attestation.json
 ```
+
+For a producer-version change, the suite checks the producer stamp in the
+envelope it is regenerating. Klt 0.10.14 supports an initial
+`--attest 9 --skip-local-only -o` refresh against the existing envelope. It
+carries the previous cold-start result forward. Then run the ordinary
+item 9 generation above to execute the suite under the new pin. Re-render
+the manifest after both envelopes are final.
 
 **Item 9 regeneration runs the `cold_start` full suite; `--check` does not.**
 Measured: `--attest 9` refuses an inventory with no `cold_start` (exit 1, "item 9

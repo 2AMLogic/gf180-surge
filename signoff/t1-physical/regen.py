@@ -38,10 +38,8 @@ CELL_LIBRARY = "gf180mcu_fd_sc_mcu9t5v0"
 SITE = "GF018hv5v_green_sc9"
 PDK = "gf180mcuD"
 PIN = (ROOT / "signoff" / "requirements.txt").read_text().strip()
-# ERC alone runs under the newer klt that has the gf180mcu antenna table
-# (#803; 2AMLogic/klayout-tools#4003, in v0.9.2, absent from v0.8.0). A
-# per-check override only: the flow pin stays 0.8.0 for P&R/DRC/LVS, and
-# regenerating those under a moved pin is deliberately out of scope.
+# ERC uses the #803 producer with the gf180mcu antenna table
+# (2AMLogic/klayout-tools#4003).
 ERC_KLT = "klayout-tools==0.9.2"
 # Square die edge (um): sized for the top-level pin count (PPL-0024) and a
 # routable utilization. Block-level, pin-limited; not a floorplan proposal.
@@ -60,10 +58,9 @@ LVS_POWER = {"VDD": "VDD", "VNW": "VDD", "VPW": "VSS", "VSS": "VSS"}
 # (`batch_input_outside_tree`), so the request is staged under `.klt/` with
 # the committed netlist copied beside it: the committed `request.json` and the
 # staged one differ only in the `netlist` path, never in the netlist's bytes.
-# The pinned 0.8.0 refuses a single-unit batch request ("needs at least two
+# The Phase A pin (0.8.0) refused a single-unit batch request ("needs at least two
 # corners"; the single-unit form is klayout-tools #5799), so this P&R alone
-# is submitted by a 0.10.x klt -- a per-group override like ERC_KLT: the flow
-# pin and the DRC/LVS reports stay 0.8.0. The submitting klt is 2am's
+# was submitted by a 0.10.x klt. The submitting klt is 2am's
 # `batch-image-pins.env` PIN_KLAYOUT_TOOLS_VERSION; the report is the runner's
 # own and records the klt the deployed heavy image actually ran
 # (`provenance.klt_version`, `environment.remote.runner_klt_version`).
@@ -215,6 +212,7 @@ def build_request(top):
         "portable_paths": True,
         **({"batch": BATCH_REQUEST["batch"], "threads": BATCH_REQUEST["threads"]}
            if top in BATCH_GROUPS else {}),
+        **({"placement_density": 0.45} if top == "ext_mem_instr" else {}),
     }
 
 

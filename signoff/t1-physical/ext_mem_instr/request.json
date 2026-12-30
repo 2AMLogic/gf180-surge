@@ -80,5 +80,6 @@
   },
   "seed": 1,
   "target_stage": "route",
-  "portable_paths": true
+  "portable_paths": true,
+  "placement_density": 0.45
 }
