@@ -36,6 +36,25 @@
   "audit": "tests/test_byte_frozen_sources.py",
   "claim": "Bookkeeping only: this registry says which source files have a sha256 of their bytes recorded in committed evidence, and which of those recordings are re-derived live. It establishes no RTL-exactness, model-vs-reference, or preset claim.",
   "doc": "docs/byte-frozen-sources.md",
+  "capture_source_manifests": [
+    {
+      "field": "sources_sha256",
+      "paths": [
+        "decision-records/0023-controlled-effect-replay.md",
+        "oracle/manifest.json",
+        "oracle/sxt372-effect-replay/apply_tap_patch.py",
+        "oracle/sxt372-effect-replay/run_replay.py",
+        "oracle/sxt372-effect-replay/streams.py",
+        "oracle/sxt372-effect-tap/capture_effect_tap.py",
+        "tools/audit_effect_settle_boundaries.py",
+        "tools/render_reverb2_fixtures.py"
+      ],
+      "records": [
+        "reports/SXT-372/leg-r/pilot.json",
+        "reports/SXT-372/leg-r/all-rows.json"
+      ]
+    }
+  ],
   "historical_provenance": [
     {
       "current_bytes_recorded": true,

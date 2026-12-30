@@ -9,7 +9,9 @@ What this pins, and what it does NOT:
     committed record carries, and every script that stamps a one-shot
     `script_sha256`/`tool_sha256` provenance digest of itself (*historical
     provenance*). The registry's own digests are recomputed here, so an edit
-    to any covered file fails this file as well as the owning leaf's test.
+    to a live-pinned file fails this file as well as the owning leaf's test.
+    Capture-time source manifests can also identify other files used by a
+    producer. Their hashes belong to the named capture only.
   * DOES NOT: establish RTL exactness, model-vs-reference agreement, or any
     preset claim. This is evidence bookkeeping only: it says which bytes a
     committed record pins, never that the record's verdict is right.
@@ -216,6 +218,32 @@ def audit_live_pins(reg):
     return findings
 
 
+def capture_manifest_entries(manifests, corpus, tracked):
+    """Index historical (path, digest) pairs only in their declared records."""
+    findings = []
+    entries = {}
+    for manifest in manifests:
+        expected = set(manifest["paths"])
+        field = manifest["field"]
+        for rel in sorted(expected - tracked):
+            findings.append(f"{rel}: untracked capture source")
+        for record in manifest["records"]:
+            try:
+                sources = json.loads(corpus[record])[field]
+            except (KeyError, TypeError, ValueError):
+                findings.append(f"{record}: missing or invalid capture manifest {field}")
+                continue
+            if not isinstance(sources, dict) or set(sources) != expected:
+                findings.append(f"{record}: capture source paths differ from registry")
+                continue
+            for rel, digest in sources.items():
+                if not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest):
+                    findings.append(f"{record}: invalid capture digest for {rel}")
+                    continue
+                entries.setdefault((rel, digest), set()).add(record)
+    return findings, entries
+
+
 def audit_completeness(reg):
     """Findings for drift between the tree's pin sites and the registry."""
     findings = []
@@ -234,13 +262,18 @@ def audit_completeness(reg):
         findings.append(f"registry names a pin site absent from the tree: "
                         f"{pin}")
 
+    capture_findings, captures = capture_manifest_entries(
+        reg["capture_source_manifests"], record_corpus(), set(tracked_files()))
+    findings.extend(capture_findings)
     known = covered_files(reg) | {e["path"] for e in provenance(reg)}
     for rel, digest in sorted(discover_recorded_sources().items()):
-        if rel not in known:
+        if rel in known:
+            continue
+        unexplained = set(records_containing(digest)) - captures.get((rel, digest), set())
+        if unexplained:
             findings.append(
                 f"{rel}: its current bytes ({digest[:12]}...) are hashed "
-                f"into {records_containing(digest)} but it is not in the "
-                "registry")
+                f"into {sorted(unexplained)} without a registered source")
 
     declared_prov = {e["path"]: e["stamped_field"] for e in provenance(reg)}
     discovered_prov = discover_self_stamping_scripts()
@@ -676,7 +709,8 @@ def test_the_documentation_names_every_registry_entry():
     with open(os.path.join(REPO, DOC_REL), encoding="utf-8") as f:
         doc = f.read()
     assert REGISTRY_REL.replace(os.sep, "/") in doc
-    for rel in sorted(covered_files() | {e["path"] for e in provenance()}):
+    capture_paths = {p for m in registry()["capture_source_manifests"] for p in m["paths"]}
+    for rel in sorted(covered_files() | {e["path"] for e in provenance()} | capture_paths):
         assert rel in doc, f"{rel} is in the registry but not in {DOC_REL}"
 
 
@@ -965,6 +999,21 @@ def test_control_the_completeness_audit_fires_on_registry_drift(doctor):
             "covers": ["model/nonexistent.py"], "sha256": "0" * 64,
             "recorded_in": [], "freshness_test": "tests/test_sxt028a.py"})
     assert audit_completeness(reg), f"the {doctor} leg did not fire"
+
+
+def test_capture_manifest_scopes_a_historical_digest_to_one_path_and_record():
+    historical = "a" * 64
+    manifest = {"field": "sources", "records": ["capture.json"], "paths": ["input.py"]}
+    tracked = {"input.py", "other.py"}
+
+    def check(sources):
+        corpus = {name: json.dumps({"sources": sources}) for name in ("capture.json", "other.json")}
+        return capture_manifest_entries([manifest], corpus, tracked)
+
+    assert check({"input.py": historical}) == ([], {("input.py", historical): {"capture.json"}})
+    for invalid in ({"other.py": historical}, {"input.py": "invalid"}, {}):
+        findings, entries = check(invalid)
+        assert findings and not entries
 
 
 def test_control_the_completeness_audit_is_not_always_firing():

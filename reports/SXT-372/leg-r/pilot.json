@@ -1,0 +1,448 @@
+{
+  "leg": "R",
+  "schema": "sxt372-controlled-replay-v1",
+  "pilot": true,
+  "engine_pin": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+  "rows": [
+    {
+      "carrier": "dexie",
+      "sequence": "seq-notes-coverage-v1",
+      "leaf": "SXT-023 (fx:Delay)",
+      "instances": [
+        {
+          "slot": 0,
+          "scene": "A",
+          "chain_position": 0,
+          "effect_type": "delay",
+          "channels": 2
+        }
+      ],
+      "coverage": "NOT_RUN",
+      "status": "NOT_RUN",
+      "native_gate": "PASS",
+      "boundary": {
+        "status": "NO_VERDICT",
+        "preroll_blocks": null,
+        "reason": "matched comparison pending"
+      },
+      "nc_c": {
+        "status": "NOT_RUN",
+        "reason": "no qualified replay boundary"
+      },
+      "sidecar": "reports/sxt-023/fixtures/dexie__seq-notes-coverage-v1.json",
+      "sidecar_sha256": "46e2d944600b707ca16e73e087f6b21ad3f54cb19f64541daade145083bd893c",
+      "sequence_sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016",
+      "preset_blob": "1dafae1015ad5f455702eef36f44049670195125",
+      "windows": {
+        "audio_blocks": 4800,
+        "tail_blocks": 3750
+      },
+      "a0": {
+        "0": {
+          "wet_sha256": [
+            "da1f2073f5bcfba4e02a0560f8bdeac16e989e5e92e84cf9834fcd111a043454",
+            "da1f2073f5bcfba4e02a0560f8bdeac16e989e5e92e84cf9834fcd111a043454"
+          ],
+          "tap_on": "da1f2073f5bcfba4e02a0560f8bdeac16e989e5e92e84cf9834fcd111a043454"
+        },
+        "2": {
+          "wet_sha256": [
+            "bdaa0444428a6273b192d9512cda9c903b4a79a5e7812913467d2f66bc4672a6",
+            "bdaa0444428a6273b192d9512cda9c903b4a79a5e7812913467d2f66bc4672a6"
+          ],
+          "tap_on": "bdaa0444428a6273b192d9512cda9c903b4a79a5e7812913467d2f66bc4672a6"
+        },
+        "375": {
+          "wet_sha256": [
+            "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9",
+            "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9"
+          ],
+          "tap_on": "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9"
+        }
+      },
+      "neutrality": {
+        "tap_on": "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9",
+        "tap_off": "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9",
+        "patched_off": "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9",
+        "unpatched": "f3f37ec5159cf0dce51561956912e1b2b7aa42d32c9312884282bad7213702f9"
+      },
+      "native": {
+        "0": {
+          "0": {
+            "settle": {
+              "blocks": 0,
+              "applied_blocks": 0,
+              "processed_blocks": 0,
+              "input_sha256": null,
+              "output_sha256": null,
+              "processed_sha256": null,
+              "controls_sha256": null
+            },
+            "audio": {
+              "blocks": 4800,
+              "applied_blocks": 0,
+              "processed_blocks": 4800,
+              "input_sha256": "81ddfba8d689b6ebb0315512e5112c2935c697e65b07eafb35da39daf43fce2b",
+              "output_sha256": "bcc38e286352f4abe2caef1b58869ee21ed9e2167664e688f33ded0fdd5efa40",
+              "processed_sha256": "b0b9a760a8f862be7d190c64c011121daa1b445c2a27716ea3be89c231a7c67e",
+              "controls_sha256": "d44649fc5ca58b00b185ec701014de5c233f1c3f62c3c86c51c4d15822c11e14"
+            },
+            "tail": {
+              "blocks": 3750,
+              "applied_blocks": 0,
+              "processed_blocks": 3750,
+              "input_sha256": "16831823baed5752f6b592376d48d06626a99ec33689681dbe7a428f980c9de9",
+              "output_sha256": "253b726fd1e14649daf722f4b10e97a5bd58f907f45b881a58795a1d06401d23",
+              "processed_sha256": "6ccbb4d4921b80ff47432868213ab896b36f78b29c9e807b5264ded453a02b93",
+              "controls_sha256": "9b955a1df05dd98ee5746f51f9d11a9626f0a9ff6922e9bf08bd37329c2ad4e4"
+            }
+          }
+        },
+        "2": {
+          "0": {
+            "settle": {
+              "blocks": 2,
+              "applied_blocks": 0,
+              "processed_blocks": 2,
+              "input_sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+              "output_sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+              "processed_sha256": "9dcf97a184f32623d11a73124ceb99a5709b083721e878a16d78f596718ba7b2",
+              "controls_sha256": "2608892950ce03381cb056cfadf162ad05719a1269453d4d1d28040823acd976"
+            },
+            "audio": {
+              "blocks": 4800,
+              "applied_blocks": 0,
+              "processed_blocks": 4800,
+              "input_sha256": "63f6c650bfd28afac1dc934b41267a2db62ae5e02d2263bf5977f1b78eb17179",
+              "output_sha256": "652da4b6c71c27ebad9cbaee548d93bf36c8a764c4d736e1047709061b9350e9",
+              "processed_sha256": "b0b9a760a8f862be7d190c64c011121daa1b445c2a27716ea3be89c231a7c67e",
+              "controls_sha256": "d44649fc5ca58b00b185ec701014de5c233f1c3f62c3c86c51c4d15822c11e14"
+            },
+            "tail": {
+              "blocks": 3750,
+              "applied_blocks": 0,
+              "processed_blocks": 3750,
+              "input_sha256": "84b245c8eb2c58efd9fe7f15b00b2b79e07efb360ba2abd12ca293724ba1f624",
+              "output_sha256": "ab8032f9d5173e55b92c64cfe1143d5b0c07b5e81564103cbf39b3d6fb750fbd",
+              "processed_sha256": "6ccbb4d4921b80ff47432868213ab896b36f78b29c9e807b5264ded453a02b93",
+              "controls_sha256": "9b955a1df05dd98ee5746f51f9d11a9626f0a9ff6922e9bf08bd37329c2ad4e4"
+            }
+          }
+        },
+        "375": {
+          "0": {
+            "settle": {
+              "blocks": 375,
+              "applied_blocks": 0,
+              "processed_blocks": 375,
+              "input_sha256": "55873fecc61a79e87ca550c7072e38ccdd7ecb600ace286fe4717952a97c42b0",
+              "output_sha256": "55873fecc61a79e87ca550c7072e38ccdd7ecb600ace286fe4717952a97c42b0",
+              "processed_sha256": "64d8baae2fec5c8f80118f7f9febb7330a3fa8b7956dfdb43ac909a0ee1764de",
+              "controls_sha256": "c6c07626fa6ebf3256d41d437d5a277c14eb9195ae41afb27d209915a23520e5"
+            },
+            "audio": {
+              "blocks": 4800,
+              "applied_blocks": 0,
+              "processed_blocks": 4800,
+              "input_sha256": "63f6c650bfd28afac1dc934b41267a2db62ae5e02d2263bf5977f1b78eb17179",
+              "output_sha256": "1389449ff261a868de8b9281aaf8dd933dc20bde041cccf2235e83e709e5eb1f",
+              "processed_sha256": "b0b9a760a8f862be7d190c64c011121daa1b445c2a27716ea3be89c231a7c67e",
+              "controls_sha256": "d44649fc5ca58b00b185ec701014de5c233f1c3f62c3c86c51c4d15822c11e14"
+            },
+            "tail": {
+              "blocks": 3750,
+              "applied_blocks": 0,
+              "processed_blocks": 3750,
+              "input_sha256": "84b245c8eb2c58efd9fe7f15b00b2b79e07efb360ba2abd12ca293724ba1f624",
+              "output_sha256": "62fdfda3cf8c45ea5f6344b1b4f49209865c0b0289240e237c3e69860b1b4d1f",
+              "processed_sha256": "6ccbb4d4921b80ff47432868213ab896b36f78b29c9e807b5264ded453a02b93",
+              "controls_sha256": "9b955a1df05dd98ee5746f51f9d11a9626f0a9ff6922e9bf08bd37329c2ad4e4"
+            }
+          }
+        }
+      },
+      "equivalence": {
+        "0": {
+          "0": {
+            "settle": {
+              "blocks": 0,
+              "applied_blocks": 0,
+              "processed_blocks": 0,
+              "input_sha256": null,
+              "output_sha256": null,
+              "processed_sha256": null,
+              "controls_sha256": null
+            },
+            "audio": {
+              "blocks": 4800,
+              "applied_blocks": 4800,
+              "processed_blocks": 4800,
+              "input_sha256": "81ddfba8d689b6ebb0315512e5112c2935c697e65b07eafb35da39daf43fce2b",
+              "output_sha256": "bcc38e286352f4abe2caef1b58869ee21ed9e2167664e688f33ded0fdd5efa40",
+              "processed_sha256": "b0b9a760a8f862be7d190c64c011121daa1b445c2a27716ea3be89c231a7c67e",
+              "controls_sha256": "d44649fc5ca58b00b185ec701014de5c233f1c3f62c3c86c51c4d15822c11e14"
+            },
+            "tail": {
+              "blocks": 3750,
+              "applied_blocks": 3750,
+              "processed_blocks": 3750,
+              "input_sha256": "16831823baed5752f6b592376d48d06626a99ec33689681dbe7a428f980c9de9",
+              "output_sha256": "253b726fd1e14649daf722f4b10e97a5bd58f907f45b881a58795a1d06401d23",
+              "processed_sha256": "6ccbb4d4921b80ff47432868213ab896b36f78b29c9e807b5264ded453a02b93",
+              "controls_sha256": "9b955a1df05dd98ee5746f51f9d11a9626f0a9ff6922e9bf08bd37329c2ad4e4"
+            }
+          }
+        },
+        "2": {
+          "0": {
+            "settle": {
+              "blocks": 2,
+              "applied_blocks": 2,
+              "processed_blocks": 2,
+              "input_sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+              "output_sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+              "processed_sha256": "9dcf97a184f32623d11a73124ceb99a5709b083721e878a16d78f596718ba7b2",
+              "controls_sha256": "2608892950ce03381cb056cfadf162ad05719a1269453d4d1d28040823acd976"
+            },
+            "audio": {
+              "blocks": 4800,
+              "applied_blocks": 4800,
+              "processed_blocks": 4800,
+              "input_sha256": "63f6c650bfd28afac1dc934b41267a2db62ae5e02d2263bf5977f1b78eb17179",
+              "output_sha256": "652da4b6c71c27ebad9cbaee548d93bf36c8a764c4d736e1047709061b9350e9",
+              "processed_sha256": "b0b9a760a8f862be7d190c64c011121daa1b445c2a27716ea3be89c231a7c67e",
+              "controls_sha256": "d44649fc5ca58b00b185ec701014de5c233f1c3f62c3c86c51c4d15822c11e14"
+            },
+            "tail": {
+              "blocks": 3750,
+              "applied_blocks": 3750,
+              "processed_blocks": 3750,
+              "input_sha256": "84b245c8eb2c58efd9fe7f15b00b2b79e07efb360ba2abd12ca293724ba1f624",
+              "output_sha256": "ab8032f9d5173e55b92c64cfe1143d5b0c07b5e81564103cbf39b3d6fb750fbd",
+              "processed_sha256": "6ccbb4d4921b80ff47432868213ab896b36f78b29c9e807b5264ded453a02b93",
+              "controls_sha256": "9b955a1df05dd98ee5746f51f9d11a9626f0a9ff6922e9bf08bd37329c2ad4e4"
+            }
+          }
+        },
+        "375": {
+          "0": {
+            "settle": {
+              "blocks": 375,
+              "applied_blocks": 375,
+              "processed_blocks": 375,
+              "input_sha256": "55873fecc61a79e87ca550c7072e38ccdd7ecb600ace286fe4717952a97c42b0",
+              "output_sha256": "55873fecc61a79e87ca550c7072e38ccdd7ecb600ace286fe4717952a97c42b0",
+              "processed_sha256": "64d8baae2fec5c8f80118f7f9febb7330a3fa8b7956dfdb43ac909a0ee1764de",
+              "controls_sha256": "c6c07626fa6ebf3256d41d437d5a277c14eb9195ae41afb27d209915a23520e5"
+            },
+            "audio": {
+              "blocks": 4800,
+              "applied_blocks": 4800,
+              "processed_blocks": 4800,
+              "input_sha256": "63f6c650bfd28afac1dc934b41267a2db62ae5e02d2263bf5977f1b78eb17179",
+              "output_sha256": "1389449ff261a868de8b9281aaf8dd933dc20bde041cccf2235e83e709e5eb1f",
+              "processed_sha256": "b0b9a760a8f862be7d190c64c011121daa1b445c2a27716ea3be89c231a7c67e",
+              "controls_sha256": "d44649fc5ca58b00b185ec701014de5c233f1c3f62c3c86c51c4d15822c11e14"
+            },
+            "tail": {
+              "blocks": 3750,
+              "applied_blocks": 3750,
+              "processed_blocks": 3750,
+              "input_sha256": "84b245c8eb2c58efd9fe7f15b00b2b79e07efb360ba2abd12ca293724ba1f624",
+              "output_sha256": "62fdfda3cf8c45ea5f6344b1b4f49209865c0b0289240e237c3e69860b1b4d1f",
+              "processed_sha256": "6ccbb4d4921b80ff47432868213ab896b36f78b29c9e807b5264ded453a02b93",
+              "controls_sha256": "9b955a1df05dd98ee5746f51f9d11a9626f0a9ff6922e9bf08bd37329c2ad4e4"
+            }
+          }
+        }
+      },
+      "controls": {
+        "one sample": {
+          "status": "PASS",
+          "refusal": "observed stereo input differs"
+        },
+        "one block": {
+          "status": "PASS",
+          "refusal": "observed stereo input differs"
+        },
+        "truncated tail": {
+          "status": "PASS",
+          "refusal": "truncated stereo input"
+        },
+        "parameter word": {
+          "status": "PASS",
+          "refusal": "native controls differ"
+        }
+      },
+      "matched": {},
+      "vanilla_version": "1.4.HEAD.58914e5",
+      "preset_sha256": "112ec6fce1099b08ed50d553ac05216d345d6ef638a08e5e105922f01b1f499c",
+      "fixture_wet_sha256": "948025c23e4b114798f46d53a041f2697b7d13f032eca192df423452971d4a61"
+    }
+  ],
+  "sources_sha256": {
+    "oracle/sxt372-effect-replay/run_replay.py": "fceebb70363011f2e0b4e4e82deb7ffa7d3e283ccc7146241c7c5147d5df4098",
+    "oracle/sxt372-effect-replay/apply_tap_patch.py": "516c85cc5ea96fe5d17c6c9c20c32c50617eec283740a522f1bca0af1fb13661",
+    "oracle/sxt372-effect-replay/streams.py": "fb3cc03555993a01adc1b719f7dde38c11471324534f70435601e8e2e189d4d9",
+    "oracle/sxt372-effect-tap/capture_effect_tap.py": "b6cd9a3bd89c05490c73088496d1db5295cb7655e902c907d448e4f2b9f96f03",
+    "tools/audit_effect_settle_boundaries.py": "29cb84da8fbb1516dde0160980c3a9c4e9319d0cfad8804dc8fba553b841e1ac",
+    "tools/render_reverb2_fixtures.py": "c0c9359d21e037ef9ca8c732a4f0936c6e3de9d7d0061a78cb7d9fb798e8c4cb",
+    "oracle/manifest.json": "de374b2f3edc36a631b737a8852c3b56ad68edb9fc82a4bf5092f95ebae24eb1",
+    "decision-records/0023-controlled-effect-replay.md": "8bc57a0cd35f5f1ab166b0d0bac5698ba342a66176e8cb58382b6dcb06486a80"
+  },
+  "build": {
+    "build_dir_rel": "build-py311-sxt372-effect-replay",
+    "build_type": "Release",
+    "built": "2026-12-30T17:13:32Z",
+    "cmake_generator": "Unix Makefiles",
+    "commits_on_top_of_pin": 1,
+    "compiler": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+    "engine_block_size": 32,
+    "engine_sample_rate": 48000.0,
+    "generator": "oracle/sxt372-effect-replay/apply_tap_patch.py",
+    "generator_sha256": "516c85cc5ea96fe5d17c6c9c20c32c50617eec283740a522f1bca0af1fb13661",
+    "header_rel": "src/common/sxt372_effect_tap.h",
+    "header_sha256": "18007bc8ae87e9e05213c2e6b65270b4139d0f12af2eb32a7ae882fbdb0eeb11",
+    "note": "",
+    "numpy_version": "1.26.4",
+    "observer_generator_sha256": "a2e8cdc20f287c418d3d9540088057d5b7b7d1776a1d9e9b5a9bad982b130c34",
+    "parent_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+    "patch_files": [
+      "src/common/SurgeSynthesizer.cpp",
+      "src/common/dsp/Effect.cpp",
+      "src/common/sxt372_effect_tap.h"
+    ],
+    "patch_sha256": "842590af18159176949f14505ff05292226ff6ce5fc19222afb701e464255756",
+    "python_version": "3.11.16",
+    "schema": "sxt372-effect-replay-v1",
+    "submodules": [
+      {
+        "commit": "a8c7c714c7564b9248749e1e8cefcc5ef2b6f0cc",
+        "path": "libs/JUCE"
+      },
+      {
+        "commit": "64af78c6a7959cd5753ad165ec9f65591aa96f2d",
+        "path": "libs/PEGTL"
+      },
+      {
+        "commit": "16e9d4ca7b1e86c76e04584b2c08e85a764bcda8",
+        "path": "libs/clap-juce-extensions"
+      },
+      {
+        "commit": "888298b0e3ec5daabf96c5ab912ffc42825a2b4c",
+        "path": "libs/eurorack/eurorack"
+      },
+      {
+        "commit": "e424e3f2e607da02742f73db84873b8084fc714c",
+        "path": "libs/fmt"
+      },
+      {
+        "commit": "18b087cd2cd4ddc4a79782bf155383a689d5093d",
+        "path": "libs/luajitlib/LuaJIT"
+      },
+      {
+        "commit": "b859bf0ffd1ca447b09a6384c99846fcfe3e27b7",
+        "path": "libs/luajitlib/cmake"
+      },
+      {
+        "commit": "9e91e4e3d6cc41688c8d2108ef7ed33c1a90dcc9",
+        "path": "libs/melatonin_inspector"
+      },
+      {
+        "commit": "ec13f5749ea8c4ad45158477ce284082f3ce4e0d",
+        "path": "libs/oddsound-mts/MTS-ESP"
+      },
+      {
+        "commit": "d027f2a290ca0047d95513c2a20570d13557e381",
+        "path": "libs/pffft"
+      },
+      {
+        "commit": "7c33cdc2d39c7b99a122579f53bc94c8eb3332ff",
+        "path": "libs/pybind11"
+      },
+      {
+        "commit": "b3f0753d90b3325b8ea8a08fd699e8e6db26e5b5",
+        "path": "libs/r8brain-free-src"
+      },
+      {
+        "commit": "71fd833d9666141edcd1d3c109a80e228303d8d7",
+        "path": "libs/simde"
+      },
+      {
+        "commit": "a32b8aec14d661e415bb676bb2e2a0a4da4efc96",
+        "path": "libs/sst/sst-basic-blocks"
+      },
+      {
+        "commit": "49008aacfe82507be59b08f25809cc271cdc0bf6",
+        "path": "libs/sst/sst-cmake"
+      },
+      {
+        "commit": "52c4b749c0e155077ee1df79fee5d237bef7a1a8",
+        "path": "libs/sst/sst-cpputils"
+      },
+      {
+        "commit": "adcac6950292dacc529651093e7ece2d1c8c0d4b",
+        "path": "libs/sst/sst-effects"
+      },
+      {
+        "commit": "e92d93a92beabde03fa4ab767b285fa21c6608d6",
+        "path": "libs/sst/sst-filters"
+      },
+      {
+        "commit": "ebdaf5e936361994a30b0d51d2ff6cb750232d4b",
+        "path": "libs/sst/sst-plugininfra"
+      },
+      {
+        "commit": "dd12f31a5a9016c9895e52d1a00eee0e1eebe6ce",
+        "path": "libs/sst/sst-waveshapers"
+      },
+      {
+        "commit": "5a18353a0444caa068b648383cae37d156b97e1c",
+        "path": "libs/tuning-library"
+      },
+      {
+        "commit": "92505deb29bc17fe014ed918e67f15a84d70b230",
+        "path": "libs/zstd"
+      }
+    ],
+    "submodules_sha256": "61823b187e8751bc043541753f7eb35ea0977e16e20c8eda57dff1d94782a553",
+    "surgepy_bytes": 9340936,
+    "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+    "surgepy_sha256": "ce656ff1a9f5cf96a6ef07dc30522ef6a18485463e956b3968528a6e631d6fc2",
+    "tap_branch": "sxt372-effect-replay",
+    "tap_commit": "5d80c893fe242c893b8ce9793efb58a20674373c",
+    "tap_env_var": "SXT372_TAP_DIR",
+    "tree_clean": true,
+    "version_string": "1.4.sxt372-effect-replay.5d80c89",
+    "nested_submodules": [
+      {
+        "path": "libs/clap-juce-extensions/clap-libs/clap",
+        "commit": "29ffcc273be7c7c651f6c9953b99e69700e2387a"
+      },
+      {
+        "path": "libs/clap-juce-extensions/clap-libs/clap-helpers",
+        "commit": "a61bcdf0ecc2c8db1e80bfe8bf9cb7e8d9fd2bbc"
+      },
+      {
+        "path": "libs/simde/test/munit",
+        "commit": "da8f73412998e4f1adf1100dc187533a51af77fd"
+      },
+      {
+        "path": "libs/sst/sst-plugininfra/libs/filesystem/ghc-filesystem",
+        "commit": "614bbe87b80435d87ab8791564370e0c1d13627d"
+      },
+      {
+        "path": "libs/sst/sst-plugininfra/libs/miniz",
+        "commit": "16413c213de38e703d883006193734e8b1178d5d"
+      }
+    ]
+  },
+  "vanilla_module_sha256": "2661148e2bf5845c378d97a02bf0d490745f0509c0b1cbee1fb100d13aaccba1",
+  "environment": {
+    "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "hostname": "5c2e780608d5",
+    "python": "3.11.16",
+    "numpy": "1.26.4"
+  }
+}

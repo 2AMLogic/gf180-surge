@@ -61,10 +61,10 @@ def git(engine, *args):
     return run(["git", "-C", engine, *args]).strip()
 
 
-def source_identity(engine):
+def source_identity(engine, variant=VARIANT):
     """Reproduce the generator's edits from the pinned blobs. Both the writer
     and the live audit use this evidence, independently of BUILDINFO."""
-    gen = importlib.import_module("oracle.sxt372-effect-tap.apply_tap_patch")
+    gen = importlib.import_module(f"oracle.{variant}.apply_tap_patch")
     head = git(engine, "rev-parse", "HEAD")
     parent = git(engine, "rev-parse", "HEAD^")
     branch = git(engine, "branch", "--show-current")
@@ -154,6 +154,7 @@ def engine_version(so_dir, python_bin):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--variant", choices=(VARIANT, "sxt372-effect-replay"), default=VARIANT)
     ap.add_argument("--engine-dir", required=True)
     ap.add_argument("--python", required=True,
                     help="the interpreter the binding was built against")
@@ -164,12 +165,12 @@ def main(argv=None):
     args = ap.parse_args(argv)
     try:
         engine = os.path.abspath(args.engine_dir)
-        cfg = json.load(open(os.path.join(VDIR, "build.json")))
+        cfg = json.load(open(os.path.join(REPO, "oracle", args.variant, "build.json")))
         build_dir_rel = args.build_dir_rel or cfg["build_dir_rel"]
         build_dir = os.path.join(engine, build_dir_rel)
         so_dir = os.path.join(build_dir, "src", "surge-python")
 
-        source = source_identity(engine)
+        source = source_identity(engine, args.variant)
         head = source["tap_commit"]
 
         # ---- the built module and the engine's own version string
@@ -203,11 +204,12 @@ def main(argv=None):
             raise Refuse(f"{cxx} --version reported nothing")
 
         plat = f"{platform.system()}-{platform.machine()}".lower()
+        key = cfg["buildinfo_kind"].replace("-", "_")
         bi = {
             "kind": cfg["buildinfo_kind"],
             "engine_commit": PIN,
             "platform": plat,
-            "effect_tap": {
+            key: {
                 "schema": cfg["record_schema"],
                 **source,
                 "surgepy_module": so[0],
@@ -232,23 +234,26 @@ def main(argv=None):
                              "the engine they become part of that work, which Apache-2.0 "
                              "permits. No Surge source, patch text or binary is committed.",
         }
-        check_build_metadata(bi["effect_tap"])
+        if key == "effect_replay":
+            bi[key]["observer_generator_sha256"] = sha256_file(os.path.join(VDIR, "apply_tap_patch.py"))
+            bi["license_route"] = "DR-0023: original replay generator, external GPL engine build."
+        check_build_metadata(bi[key])
         path = os.path.join(engine, "BUILDINFO.json")
         if args.check:
             got = json.load(open(path))
-            recorded = got["effect_tap"]
+            recorded = got[key]
             datetime.datetime.strptime(recorded.pop("built"), "%Y-%m-%dT%H:%M:%SZ")
             if not args.note:
-                bi["effect_tap"]["note"] = recorded.get("note")
+                bi[key]["note"] = recorded.get("note")
             if got != bi:
                 raise Refuse(f"{path} does not match the live tree and build")
             print(f"OK: {path} matches the live tree, build and engine version")
             return 0
-        bi["effect_tap"]["built"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        bi[key]["built"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         with open(path, "w", encoding="utf-8") as f:
             json.dump(bi, f, indent=2, sort_keys=True)
             f.write("\n")
-        print(f"wrote {path}: {version} patch={source['patch_sha256'][:12]} so={bi['effect_tap']['surgepy_sha256'][:12]}")
+        print(f"wrote {path}: {version} patch={source['patch_sha256'][:12]} so={bi[key]['surgepy_sha256'][:12]}")
         return 0
     except (Refuse, OSError, KeyError, ValueError, TypeError, subprocess.CalledProcessError) as e:
         print(f"REFUSING: {e}", file=sys.stderr)

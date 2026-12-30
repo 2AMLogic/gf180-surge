@@ -220,6 +220,44 @@ unset SXT372_TAP_DIR
   reports AVAILABLE. The tap is enabled only when `SXT372_TAP_DIR` names a
   directory. Evidence of the first application: `reports/SXT-372/`.
 
+### Controlled effect replay (leg R, DR-0023)
+
+Leg R uses a separate generated build. It needs a clean external checkout at
+the manifest pin with all submodules initialized, the CPython 3.11.16 /
+NumPy 1.26.4 runtime and an unpatched comparison build. The vanilla build
+can be the verified prebuilt or a clean source build at the same pin with
+its module under `build-py311/src/surge-python`. Build the latter with Release,
+Unix Makefiles, `SURGE_BUILD_PYTHON_BINDINGS=ON`, `PYBIND11_FINDPYTHON=OFF`
+and `PYTHON_EXECUTABLE` and `PYTHON_LIBRARY` pointing to the pinned runtime.
+
+```sh
+# ORACLE_SURGE_DIR is a separate clean external checkout for replay.
+# ORACLE_PYTHON is the pinned interpreter, ORACLE_SYSROOT the JUCE header sysroot.
+# VANILLA is the unpatched root, WORK a private directory outside this repository.
+export ORACLE_BUILD_DIR_REL=build-py311-sxt372-effect-replay
+oracle/fetch-and-build.sh --verify-only
+python3 oracle/sxt372-effect-replay/apply_tap_patch.py --engine-dir "$ORACLE_SURGE_DIR"
+oracle/build_tap_oracle.sh sxt372-effect-replay
+
+"$ORACLE_PYTHON" oracle/sxt372-effect-replay/run_replay.py --pilot \
+    --vanilla-dir "$VANILLA" --scratch "$WORK/raw" --out "$WORK/pilot.json" &&
+"$ORACLE_PYTHON" oracle/sxt372-effect-replay/run_replay.py \
+    --vanilla-dir "$VANILLA" --scratch "$WORK/raw" --out "$WORK/all-rows.json"
+```
+
+The pilot measures fresh A0, neutrality, own-input equivalence and four
+failure controls on `dexie`. The inventory run repeats these gates, adds the
+cross-slot control on `metallic`, then applies each donor and runs NC-C for
+resolved rows. A refused gate exits 2 and records where comparison stopped.
+Read each row's coverage, controlled boundary, native-prefix check and NC-C.
+The prefix check compares each zero-filled same-schedule replay with native
+input and output hashes. A changed prefix leaves production open. A
+discriminating NC-C requires a comparator PASS at the inferred candidate
+and FAIL at the wrong candidate. The engine consumes private float32
+streams during each child render. The summary retains their window hashes.
+See [DR-0023](../decision-records/0023-controlled-effect-replay.md)
+and the [leg R results](../reports/SXT-372/leg-r/README.md).
+
 ## Semantics pinned by this oracle
 
 - Sample rate 48 kHz; compiled block size 32 (`SURGE_COMPILE_BLOCK_SIZE`

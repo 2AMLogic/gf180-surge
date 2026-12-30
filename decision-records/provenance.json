@@ -26,6 +26,24 @@
   ],
   "entries": [
     {
+      "path": "oracle/sxt372-effect-replay/run_replay.py",
+      "class": "external-build-client",
+      "content": "Schedules and verifies native and controlled renders of the external engine.",
+      "upstream": "Surge Effect::process_ringout and FxStorage parameter interface, via the DR-0022 observer",
+      "pinned_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+      "upstream_license": "GPL-3.0-or-later",
+      "decision_record": "0023"
+    },
+    {
+      "path": "oracle/sxt372-effect-replay/apply_tap_patch.py",
+      "class": "external-build-client",
+      "content": "Original generator for in-place single-slot replay and parameter observation in the external engine.",
+      "upstream": "Surge Effect::process_ringout and FxStorage parameter interface, via the DR-0022 observer",
+      "pinned_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+      "upstream_license": "GPL-3.0-or-later",
+      "decision_record": "0023"
+    },
+    {
       "path": "tools/audit_effect_settle_boundaries.py",
       "class": "external-build-client",
       "content": "The audit drives the external engine. FX_SLOT_GROUPS maps its slot index convention to scene and group position. Send positions identify parallel sends. The effect tap and engine implementation stay external.",
