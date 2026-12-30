@@ -1,0 +1,66 @@
+{
+  "applicability_complete_wet_possible": false,
+  "audio_policy": "stereo float32 (IEEE fmt 3), raw engine output, no clip, no normalization, no fades",
+  "claim_scope": "tapped slot-boundary reference of the pinned engine; no fidelity/support/quality claim; complete-wet renders refused (unlanded sibling FX classes)",
+  "engine": {
+    "block_size_samples": 32,
+    "engine_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+    "engine_version_string": "1.4.sxt028a-tap.bc7f8695",
+    "sample_rate": 48000,
+    "surgepy_module": "surgepy.cpython-311-x86_64-linux-gnu.so",
+    "tempo_bpm": 120
+  },
+  "fixture_id": "unity__seq-notes-coverage-v1",
+  "leaf": "SXT-028a",
+  "neutrality_gate": {
+    "baseline_build": "build-py311 (sxt037-tap tree; FX-path DSP-identical per DR-0005)",
+    "cross_build_baseline_eq": true,
+    "method": "DR-0005 adapted for nondeterministic fixtures: probe carrier (2x bit-identical self-check) with an injected AW49 insert (Modulation 0); taps-on == taps-off; structural side pinned by the sxt028a-tap single-commit diff (DR-0006)",
+    "probe_deterministic_taps_off_x2": true,
+    "probe_taps_on_eq_taps_off": true
+  },
+  "preset": {
+    "aw49_slot": 4,
+    "census_blob_sha1": "c3978e7ce1fbede44c06aa28db2d1473ae34f58a",
+    "path": "resources/data/patches_3rdparty/Altenberg/Pads/Unity.fxp",
+    "slug": "unity"
+  },
+  "render": {
+    "block_size": 32,
+    "blocks": 8550,
+    "frames": 273600,
+    "policies": "fixtures/render_fixture.py (reset/scheduling/tail); single render - conditioned-on-tap repeatability class (no 3x gate; cross-instance spread measured in EVIDENCE.md)",
+    "sample_rate": 48000,
+    "settle_blocks": 375,
+    "settle_s": 0.25,
+    "tail_s": 2.5,
+    "tapped_blocks": 8925
+  },
+  "schema_version": 1,
+  "sequence": {
+    "id": "seq-notes-coverage-v1",
+    "sha256": "f819f9ac30b59b6800d241d78c6575ab59ba07d53f311c76ad3618ac82c03016"
+  },
+  "tap_build": "build-py311-aw49",
+  "taps": {
+    "aw_slot_record_counts": {
+      "4-49": 8925,
+      "7-42": 8925
+    },
+    "fpd_records": [
+      [
+        3241893870,
+        2353745266
+      ]
+    ],
+    "galactic_blocks": 8925,
+    "npz": "reports/SXT-270/renders/unity__seq-notes-coverage-v1-aw49-taps.npz",
+    "npz_sha256": "b6319cea248b4c4a074f4929a42085b892e87eca524fe30326c23cacce45381a",
+    "record_layout": "aw_iostream.bin {tag=1,slot,algid,seq,n}+n*{inL,inR,outL,outR} f32; aw_fpd.bin {tag=2,fpdL,fpdR}; aw_galstate.bin 56B/sample"
+  },
+  "wet": {
+    "peak_abs_float": 0.03625349700450897,
+    "sha256": "a55729d58278fa9b80635e3cbc92293633f9593ccdec77dc26c5085ee2fc5de1",
+    "wav": "reports/SXT-270/renders/unity__seq-notes-coverage-v1-wet.f32.wav"
+  }
+}
