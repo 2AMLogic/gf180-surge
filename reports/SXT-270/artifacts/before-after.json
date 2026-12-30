@@ -1,0 +1,155 @@
+{
+  "cases": {
+    "fmod09__seq-notes-coverage-v1": {
+      "checks_changed": false,
+      "committed_before": {
+        "max_abs_diff": 1.4081597328186035e-06,
+        "model_frozen_revision": "1901510e97d84c02a1da374be6ce8eb2e7626df42bc8319cb6debf75cf7d7a87",
+        "rms_rel_db": -110.46915274306588,
+        "spectral_corr": 0.9999999999939412,
+        "spectral_definition": "pre-#110 log1p (unstamped)",
+        "verdict": "PASS (PENDING-FREEZE: budgets are proposals, not frozen policy)"
+      },
+      "fresh_capture_adopted_after": {
+        "max_abs_diff": 1.385807991027832e-06,
+        "model_frozen_revision": "ae49a4536d7079fdc4ff9148555a52e6cfca8b90b6f6c3892e59c86544cf63c0",
+        "rms_rel_db": -110.26979600952512,
+        "spectral_corr": 0.9999999999675984,
+        "spectral_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+        "verdict": "PASS (PENDING-FREEZE: budgets are proposals, not frozen policy)"
+      },
+      "fresh_capture_legacy_definition": {
+        "max_abs_diff": 1.385807991027832e-06,
+        "rms_rel_db": -110.26979600952512,
+        "spectral_corr": 0.9999999999937589
+      },
+      "verdict_flip": false
+    },
+    "fmod09__seq-poly-8-v1": {
+      "checks_changed": false,
+      "committed_before": {
+        "max_abs_diff": 3.3974647521972656e-06,
+        "model_frozen_revision": "1901510e97d84c02a1da374be6ce8eb2e7626df42bc8319cb6debf75cf7d7a87",
+        "rms_rel_db": -111.29624112499587,
+        "spectral_corr": 0.9999999999982163,
+        "spectral_definition": "pre-#110 log1p (unstamped)",
+        "verdict": "PASS (PENDING-FREEZE: budgets are proposals, not frozen policy)"
+      },
+      "fresh_capture_adopted_after": {
+        "max_abs_diff": 3.337860107421875e-06,
+        "model_frozen_revision": "ae49a4536d7079fdc4ff9148555a52e6cfca8b90b6f6c3892e59c86544cf63c0",
+        "rms_rel_db": -111.48943406164257,
+        "spectral_corr": 0.9999999999834883,
+        "spectral_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+        "verdict": "PASS (PENDING-FREEZE: budgets are proposals, not frozen policy)"
+      },
+      "fresh_capture_legacy_definition": {
+        "max_abs_diff": 3.337860107421875e-06,
+        "rms_rel_db": -111.48943406164257,
+        "spectral_corr": 0.9999999999977317
+      },
+      "verdict_flip": false
+    },
+    "temple__seq-notes-coverage-v1": {
+      "checks_changed": false,
+      "committed_before": {
+        "max_abs_diff": 5.029141902923584e-07,
+        "model_frozen_revision": "1901510e97d84c02a1da374be6ce8eb2e7626df42bc8319cb6debf75cf7d7a87",
+        "rms_rel_db": -113.06059404345093,
+        "spectral_corr": 0.999999999991623,
+        "spectral_definition": "pre-#110 log1p (unstamped)",
+        "verdict": "PASS (PENDING-FREEZE: budgets are proposals, not frozen policy)"
+      },
+      "fresh_capture_adopted_after": {
+        "max_abs_diff": 4.507601261138916e-07,
+        "model_frozen_revision": "ae49a4536d7079fdc4ff9148555a52e6cfca8b90b6f6c3892e59c86544cf63c0",
+        "rms_rel_db": -111.38637546974587,
+        "spectral_corr": 0.9999999998450511,
+        "spectral_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+        "verdict": "PASS (PENDING-FREEZE: budgets are proposals, not frozen policy)"
+      },
+      "fresh_capture_legacy_definition": {
+        "max_abs_diff": 4.507601261138916e-07,
+        "rms_rel_db": -111.38637546974587,
+        "spectral_corr": 0.9999999999708085
+      },
+      "verdict_flip": false
+    },
+    "temple__seq-poly-8-v1": {
+      "checks_changed": false,
+      "committed_before": {
+        "max_abs_diff": 3.5390257835388184e-07,
+        "model_frozen_revision": "1901510e97d84c02a1da374be6ce8eb2e7626df42bc8319cb6debf75cf7d7a87",
+        "rms_rel_db": -113.31652055055356,
+        "spectral_corr": 0.9999999999878013,
+        "spectral_definition": "pre-#110 log1p (unstamped)",
+        "verdict": "PASS (PENDING-FREEZE: budgets are proposals, not frozen policy)"
+      },
+      "fresh_capture_adopted_after": {
+        "max_abs_diff": 4.1350722312927246e-07,
+        "model_frozen_revision": "ae49a4536d7079fdc4ff9148555a52e6cfca8b90b6f6c3892e59c86544cf63c0",
+        "rms_rel_db": -113.49051595119323,
+        "spectral_corr": 0.9999999997974683,
+        "spectral_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+        "verdict": "PASS (PENDING-FREEZE: budgets are proposals, not frozen policy)"
+      },
+      "fresh_capture_legacy_definition": {
+        "max_abs_diff": 4.1350722312927246e-07,
+        "rms_rel_db": -113.49051595119323,
+        "spectral_corr": 0.9999999999880476
+      },
+      "verdict_flip": false
+    },
+    "unity__seq-notes-coverage-v1": {
+      "checks_changed": false,
+      "committed_before": {
+        "max_abs_diff": 1.1135125532746315e-07,
+        "model_frozen_revision": "1901510e97d84c02a1da374be6ce8eb2e7626df42bc8319cb6debf75cf7d7a87",
+        "rms_rel_db": -83.67776619689724,
+        "spectral_corr": 0.9999999981537621,
+        "spectral_definition": "pre-#110 log1p (unstamped)",
+        "verdict": "PASS (PENDING-FREEZE: budgets are proposals, not frozen policy)"
+      },
+      "fresh_capture_adopted_after": {
+        "max_abs_diff": 1.1880183592438698e-07,
+        "model_frozen_revision": "ae49a4536d7079fdc4ff9148555a52e6cfca8b90b6f6c3892e59c86544cf63c0",
+        "rms_rel_db": -82.8352900834001,
+        "spectral_corr": 0.9999999960381672,
+        "spectral_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+        "verdict": "PASS (PENDING-FREEZE: budgets are proposals, not frozen policy)"
+      },
+      "fresh_capture_legacy_definition": {
+        "max_abs_diff": 1.1880183592438698e-07,
+        "rms_rel_db": -82.8352900834001,
+        "spectral_corr": 0.9999999977529291
+      },
+      "verdict_flip": false
+    },
+    "unity__seq-poly-8-v1": {
+      "checks_changed": false,
+      "committed_before": {
+        "max_abs_diff": 1.5890691429376602e-07,
+        "model_frozen_revision": "1901510e97d84c02a1da374be6ce8eb2e7626df42bc8319cb6debf75cf7d7a87",
+        "rms_rel_db": -99.16705488611429,
+        "spectral_corr": 0.9999999998497515,
+        "spectral_definition": "pre-#110 log1p (unstamped)",
+        "verdict": "PASS (PENDING-FREEZE: budgets are proposals, not frozen policy)"
+      },
+      "fresh_capture_adopted_after": {
+        "max_abs_diff": 1.1292286217212677e-07,
+        "model_frozen_revision": "ae49a4536d7079fdc4ff9148555a52e6cfca8b90b6f6c3892e59c86544cf63c0",
+        "rms_rel_db": -102.82002218332403,
+        "spectral_corr": 0.9999999996128476,
+        "spectral_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
+        "verdict": "PASS (PENDING-FREEZE: budgets are proposals, not frozen policy)"
+      },
+      "fresh_capture_legacy_definition": {
+        "max_abs_diff": 1.1292286217212677e-07,
+        "rms_rel_db": -102.82002218332403,
+        "spectral_corr": 0.9999999999581957
+      },
+      "verdict_flip": false
+    }
+  },
+  "issue": 270
+}

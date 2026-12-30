@@ -40,6 +40,9 @@ invisible -- the PR #166 re-review finding.)
                   model on this host); leg 4 of the #110 checks runs the
                   pre-#110 comparator on the same render to show the diff is
                   the render's, not the metric's
+  RE-CAPTURE-#270 a measured, capture-dependent leaf of an SXT-028a compare
+                  record re-graded from a fresh tapped capture (its
+                  sidecar_sha256 moved); never a budget, check or verdict
   SCHEMA-#100     a key the #100 wet-path tail gate emits, ADDED (absent at
                   the base) to a pre-#100 sxt-023 record that is now
                   re-emitted by the gated tool
@@ -76,9 +79,12 @@ MAIN_REF = "origin/main"
 # This script's own output lives here, so it must not try to attribute its own
 # records: #110's (`spectral-corr-fs-floor`) and #165's
 # (`spectral-corr-per-leaf-migration`, which also holds
-# tools/spectral_corr_per_leaf_checks.py's transcripts).
+# tools/spectral_corr_per_leaf_checks.py's transcripts), and #270's
+# (`SXT-270`: its own ledger plus the re-capture sidecars, which are new
+# records with no base counterpart).
 SELF_RECORD_DIRS = ("reports/spectral-corr-fs-floor/",
-                    "reports/spectral-corr-per-leaf-migration/")
+                    "reports/spectral-corr-per-leaf-migration/",
+                    "reports/SXT-270/")
 
 
 def resolve_base_rev(explicit=None, main_ref=MAIN_REF):
@@ -122,6 +128,17 @@ RERENDER_ARTIFACTS = re.compile(
     r"sxt-035/artifacts/negative-controls\.json|"
     r"SXT-042/artifacts/audio-nc-|SXT-042/artifacts/negative-controls\.json|"
     r"SXT-034/artifacts/(uni2-poly|uni16-smoke)\.json)")
+# #270: the six SXT-028a compare records were re-graded from FRESH tapped
+# captures (the originals' taps were lost; the AW-49 seeds are wall-clock, so
+# no re-render repeats them). Only the measured, capture-dependent leaves below
+# may classify, and only when the record's sidecar_sha256 really moved. Budget,
+# check, verdict, countM and tail_present leaves are deliberately not listed.
+RECAPTURE_ARTIFACTS = re.compile(
+    r"^reports/sxt-028a/artifacts/compare-[^/]+\.json$")
+RECAPTURE_KEYS = re.compile(
+    r"^/(achieved/(max_abs_diff|rms_abs|rms_rel_db|ref_rms)|tail/tail_rms|"
+    r"state_diagnostics/max_(iirAL|fbAR)_delta_q6_25_lsb|sidecar_sha256|"
+    r"model_frozen_revision)$")
 # pre-#100 sxt-023 records re-emitted by the #100-gated fx tool
 SCHEMA100_ARTIFACTS = re.compile(
     r"^reports/sxt-023/(artifacts/audio-|artifacts-followup/nc-b/nc-b-)")
@@ -149,19 +166,6 @@ NOT_MIGRATED = [
     # here only where the TOOL is migrated but its committed record cannot be
     # re-graded on an ordinary host, so the record's values are still
     # pre-#110. See reports/spectral-corr-per-leaf-migration/EVIDENCE.md.
-    (r"^reports/sxt-028a/artifacts/compare-",
-     "STALE-AFTER-#165: compare_aw49_reference.py now grades the SHARED "
-     "#110 definition (float32 full scale 1.0), so every value in these six "
-     "records is pre-#110 and must not be compared with #110 values. They "
-     "are NOT re-graded here for two separate reasons, both recorded: (a) "
-     "five of the six cases have no committed aw49 taps .npz (only "
-     "temple__seq-notes-coverage-v1 does), so they cannot run on any host "
-     "without the DR-0006 oracle renders; (b) ALL SIX -- including the "
-     "runnable one -- carry model_frozen_revision 1901510e..., while the "
-     "committed model's frozen_revision() is 569bff13... (the "
-     "docs/byte-frozen-sources.json pin), so re-emitting one would also "
-     "republish a model-revision change that is NOT #165's. The leaf must be "
-     "republished as one set on the oracle host: routed to #270"),
     (r"^reports/SXT-028c/negative-controls/|^reports/sxt-028a/negative-",
      "BUDGET-ONLY: records the spectral_corr_min budget value, no measured "
      "spectral_corr"),
@@ -353,6 +357,10 @@ def classify(rel, key, old, new, flat_new, flat_old=None):
         return "VERDICT"
     if last == "spectral_corr":
         return "SPECTRAL"
+    if RECAPTURE_ARTIFACTS.search(rel) and RECAPTURE_KEYS.search(key) and \
+            flat_old is not None and \
+            flat_old.get("/sidecar_sha256") != flat_new.get("/sidecar_sha256"):
+        return "RE-CAPTURE-#270"
     if isinstance(old, float) and isinstance(new, float) and \
             abs(old - new) <= 1e-12 * max(abs(old), abs(new)):
         return "ULP"

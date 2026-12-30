@@ -167,6 +167,8 @@ def test_committed_reference_comparisons_coherent():
     assert files, "no committed reference comparisons"
     for fn in files:
         d = json.load(open(os.path.join(comp, fn)))
+        assert d["model_frozen_revision"] == gm.frozen_revision(), \
+            f"{fn} is STALE against the frozen model"
         assert d["verdict"].startswith("PASS"), fn
         assert d["achieved"]["max_abs_diff"] <= d["proposed_budgets"][
             "max_abs_diff"], fn

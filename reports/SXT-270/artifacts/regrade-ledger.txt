@@ -1,0 +1,215 @@
+Issue #110 regrade ledger: committed artifacts at base 481216242d48 (main as this branch last merged it) vs working tree
+definition: tools/compare_audio_reference.py SPECTRAL_CORR_* (fs-log-floor-v2, -100 dBFS/bin)
+
+REGENERATED (6 artifacts)
+  reports/sxt-028a/artifacts/compare-fmod09__seq-notes-coverage-v1.json   [DEFINITION=1, RE-CAPTURE-#270=9, SPECTRAL=1]
+      SPECTRAL      /achieved/spectral_corr                              1.000000 -> 1.000000
+  reports/sxt-028a/artifacts/compare-fmod09__seq-poly-8-v1.json   [DEFINITION=1, RE-CAPTURE-#270=9, SPECTRAL=1]
+      SPECTRAL      /achieved/spectral_corr                              1.000000 -> 1.000000
+  reports/sxt-028a/artifacts/compare-temple__seq-notes-coverage-v1.json   [DEFINITION=1, RE-CAPTURE-#270=9, SPECTRAL=1]
+      SPECTRAL      /achieved/spectral_corr                              1.000000 -> 1.000000
+  reports/sxt-028a/artifacts/compare-temple__seq-poly-8-v1.json   [DEFINITION=1, RE-CAPTURE-#270=9, SPECTRAL=1]
+      SPECTRAL      /achieved/spectral_corr                              1.000000 -> 1.000000
+  reports/sxt-028a/artifacts/compare-unity__seq-notes-coverage-v1.json   [DEFINITION=1, RE-CAPTURE-#270=9, SPECTRAL=1]
+      SPECTRAL      /achieved/spectral_corr                              1.000000 -> 1.000000
+  reports/sxt-028a/artifacts/compare-unity__seq-poly-8-v1.json   [DEFINITION=1, RE-CAPTURE-#270=9, SPECTRAL=1]
+      SPECTRAL      /achieved/spectral_corr                              1.000000 -> 1.000000
+
+VERDICT / CONTROL-STATUS FLIPS (0)
+
+CARRY spectral_corr BUT NOT REGENERATED (193)
+  reports/SXT-028c/artifacts/compare-alienappears__seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028c/artifacts/compare-alienappears__seq-poly-8-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028c/artifacts/compare-fmcombo__seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028c/artifacts/compare-fmcombo__seq-poly-8-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028c/artifacts/compare-fmtwang2__seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028c/artifacts/compare-fmtwang2__seq-poly-8-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e-sse/artifacts/compare-syn-d0-m3__seq-poly-8-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e-sse/artifacts/compare-syn-d12-m3__seq-poly-8-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e-sse/artifacts/compare-syn-d18-m3__seq-poly-8-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e-sse/artifacts/compare-syn-d6-m3__seq-poly-8-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e-sse/artifacts/compare-syn-m3__seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e-sse/artifacts/compare-syn-m3__seq-poly-8-v1-bypass-fx0.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e-sse/artifacts/compare-syn-m3__seq-poly-8-v1-bypass-fx4.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e-sse/artifacts/compare-syn-m3__seq-poly-8-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e-sse/artifacts/compare-syn-m4__seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e-sse/artifacts/compare-syn-m4__seq-poly-8-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e-sse/artifacts/compare-syn-m5__seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e-sse/artifacts/compare-syn-m5__seq-poly-8-v1-NC-A.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e-sse/artifacts/compare-syn-m5__seq-poly-8-v1-NC-A2.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e-sse/artifacts/compare-syn-m5__seq-poly-8-v1-NC-B.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e-sse/artifacts/compare-syn-m5__seq-poly-8-v1-NC-C.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e-sse/artifacts/compare-syn-m5__seq-poly-8-v1-NC-SHARED.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e-sse/artifacts/compare-syn-m5__seq-poly-8-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e-sse/artifacts/compare-syn-m6__seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e-sse/artifacts/compare-syn-m6__seq-poly-8-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e-sse/artifacts/compare-syn-m7__seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e-sse/artifacts/compare-syn-m7__seq-poly-8-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e-sse/artifacts/reference-leg.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e-sse/negative-controls/negative-controls.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028e/negative-controls/negative-controls.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028f/artifacts/compare-moire1__seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028f/artifacts/compare-moire1__seq-poly-8-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028f/artifacts/compare-mystical__seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028f/artifacts/compare-mystical__seq-poly-8-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028f/artifacts/compare-tacobell__seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028f/artifacts/compare-tacobell__seq-poly-8-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028f/negative-controls/negative-controls.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028f/negative-controls/reference-controls.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-028j/model-vs-reference.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-033/artifacts/budget-crush-seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-033/artifacts/budget-crush-seq-notes-repeated-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-033/artifacts/budget-edges-seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-033/artifacts/budget-edges-seq-notes-repeated-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-033/artifacts/budget-horn-seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-033/artifacts/budget-horn-seq-notes-repeated-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-033/artifacts/budget-tentacles-seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-033/artifacts/budget-tentacles-seq-notes-repeated-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-033/artifacts/nc-submode-confusion-crush.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-033/artifacts/nc-submode-confusion-horn.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-034/artifacts/nc1-collapsed.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-034/artifacts/nc1-diff-vs-true.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-034/artifacts/nc2-detune-zeroed.json -- NOT-REPRODUCIBLE: NC-2 mutant input uni2-detune-zeroed.json is in no commit (git log --all --oneline -- '*uni2-detune-zeroed*' is empty), so this record cannot be re-rendered; it keeps its legacy log1p spectral_corr, carries no spectral_corr_definition, and is NOT a #110 result (see EVIDENCE.md)
+  reports/SXT-034/artifacts/nc2-diff-vs-true.json -- NOT-REPRODUCIBLE: NC-2 mutant input uni2-detune-zeroed.json is in no commit (git log --all --oneline -- '*uni2-detune-zeroed*' is empty), so this record cannot be re-rendered; it keeps its legacy log1p spectral_corr, carries no spectral_corr_definition, and is NOT a #110 result (see EVIDENCE.md)
+  reports/SXT-034/artifacts/uni1-rep.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-034/artifacts/uni16-smoke.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-034/artifacts/uni2-cov.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-034/artifacts/uni2-poly.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-034/artifacts/uni4-rep.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-040/artifacts/budget-badnews-seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-040/artifacts/budget-badnews-seq-notes-repeated-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-040/artifacts/budget-popcorn2k-seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-040/artifacts/budget-popcorn2k-seq-notes-repeated-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-040/artifacts/budget-tentacles-seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-040/artifacts/budget-tentacles-seq-notes-repeated-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-040/artifacts/nc-classic-substitution.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-040/artifacts/nc-shape-migration.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-041/artifacts/audio-fast-corner.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-041/artifacts/audio-nc-all-routes-zeroed.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-041/artifacts/audio-nc-baseline-seq-modwheel-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-041/artifacts/audio-nc-baseline-seq-notes-repeated-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-041/artifacts/audio-nc-baseline-sxt041-slfo-overlap-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-041/artifacts/audio-nc-cutoff-zeroed.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-041/artifacts/audio-nc-gated-process.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-041/artifacts/audio-nc-per-note-retrigger.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-041/artifacts/audio-nc-reso-zeroed.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-041/artifacts/audio-nc-shared-instance.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-041/artifacts/audio-nc-source-swap.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-041/artifacts/audio-nc-zero-delay-route.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-041/artifacts/audio-seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-041/artifacts/audio-seq-notes-holds-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-041/artifacts/negative-controls.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-042/artifacts/audio-nc-baseline.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-042/artifacts/audio-nc-cutoff-zeroed.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-042/artifacts/audio-nc-ignore-keytrack-root.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-042/artifacts/audio-nc-probe-velocity-cutoff-zeroed.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-042/artifacts/audio-nc-shared-keytrack-word.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-042/artifacts/audio-nc-source-swap-modwheel.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-042/artifacts/audio-nc-source-swap-velocity.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-042/artifacts/negative-controls.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-043/artifacts/budget-bass2-seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-043/artifacts/budget-bass2-seq-notes-holds-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-043/artifacts/budget-bass2-seq-notes-repeated-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-043/artifacts/budget-bass5-seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-043/artifacts/budget-bass5-seq-notes-holds-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-043/artifacts/budget-bass5-seq-notes-repeated-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-043/artifacts/budget-digibass-seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-043/artifacts/budget-digibass-seq-notes-holds-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-043/artifacts/budget-digibass-seq-notes-repeated-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-043/artifacts/neg-control-forced-poly-negative-control.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-043/artifacts/rev2/budget-bass2-seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-043/artifacts/rev2/budget-bass2-seq-notes-holds-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-043/artifacts/rev2/budget-bass2-seq-notes-repeated-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-043/artifacts/rev2/budget-bass5-seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-043/artifacts/rev2/budget-bass5-seq-notes-repeated-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-043/artifacts/rev2/budget-digibass-seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-043/artifacts/rev2/budget-digibass-seq-notes-holds-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-043/artifacts/rev2/budget-digibass-seq-notes-repeated-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-043/artifacts/rev2/neg-control-forced-poly-negative-control.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-372/artifacts/fixture-v3-recapture/replay/chorus.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-372/artifacts/fixture-v3-recapture/replay/fx.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-372/artifacts/fixture-v3-recapture/replay/reverb2.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-372/artifacts/fixture-v3/audit.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-372/artifacts/fixture-v3/dexie-full-audit.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-372/artifacts/shifted-v2/audit/chorus.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-372/artifacts/shifted-v2/audit/fx.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-372/artifacts/shifted-v2/audit/reverb2.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-565/artifacts/gate-aw49.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-565/artifacts/model-leg-compare-committed-capture.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/SXT-565/artifacts/model-leg-compare-fresh.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/effect-settle-boundary-audit/chorus.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/effect-settle-boundary-audit/distortion_sse.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/effect-settle-boundary-audit/fx.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/effect-settle-boundary-audit/reverb2.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/halfband-branch-order/artifacts/before-after-fixtures.json -- HISTORICAL: #146 before/after measurement (no committed producing tool; the b_even renders are not committed); values are pre-#110 by construction and are not a current verdict
+  reports/halfband-republication/artifacts/republication-record.json -- HISTORICAL: #145 before/after republication record (legacy-metric spectral values quoted as the measurements #145 made; not a current verdict)
+  reports/shared-comparator-tail-gate/artifacts/tailgate-drop-full-tail-second-preset.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/shared-comparator-tail-gate/artifacts/tailgate-drop-full-tail.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/shared-comparator-tail-gate/artifacts/tailgate-full-tail-within-budget.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/shared-comparator-tail-gate/artifacts/tailgate-tail-decays-too-fast.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/shared-comparator-tail-gate/artifacts/tailgate-truncate-at-tail-start.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/stereo-comparator-tail-gate/artifacts/checks-summary.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/stereo-comparator-tail-gate/artifacts/control-drop-full-tail-fmcombo.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/stereo-comparator-tail-gate/artifacts/control-tail-decays-too-fast-alienappears.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/stereo-comparator-tail-gate/artifacts/control-tail-decays-too-fast-fmcombo.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/stereo-comparator-tail-gate/artifacts/spectral-corr-sweep.json -- HISTORICAL: #100 leg 4 characterization of the LEGACY metric (the runner now calls spectral_corr_legacy_log1p explicitly)
+  reports/stereo-comparator-tail-gate/artifacts/sxt023-rerun/audio-dexie.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/stereo-comparator-tail-gate/artifacts/sxt023-rerun/audio-fm_bass_1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/stereo-comparator-tail-gate/artifacts/sxt023-rerun/audio-metallic.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-022/artifacts/audio-seq-modwheel-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-022/artifacts/audio-seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-022/artifacts/audio-seq-notes-repeated-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/budget-diagnosis/diag-base-dexie.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/budget-diagnosis/diag-base-metallic.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/budget-diagnosis/diag-f32both-metallic.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/budget-diagnosis/diag-f32lag-dexie.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/budget-diagnosis/diag-f32lag-metallic.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/budget-diagnosis/diag-f32table-metallic.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/budget-diagnosis/diag-k0.9-dexie.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/budget-diagnosis/diag-k0.95-dexie.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/budget-diagnosis/diag-k1.05-dexie.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/budget-diagnosis/diag-lfosamedir-dexie.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/budget-diagnosis/diag-lfosamedir-metallic.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/budget-diagnosis/diag-nomod-dexie.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/budget-diagnosis/diag-nomod-metallic.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/budget-diagnosis/diag-nomodf32lag-metallic.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/budget-diagnosis/diag-nowidth-dexie.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/budget-diagnosis/diag-nowidth-metallic.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/budget-diagnosis/diag-slowrate-dexie.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/budget-diagnosis/diag-tgtlag1-dexie.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/budget-diagnosis/diag-tgtlag1-metallic.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/nc-b/nc-b-dexie.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/nc-b/nc-b-metallic.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/recheck-2026-11/nc-b/baseline-frozen-dexie.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/recheck-2026-11/nc-b/baseline-frozen-metallic.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/recheck-2026-11/nc-b/nc-b-dexie.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts-followup/recheck-2026-11/nc-b/nc-b-metallic.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts/audio-dexie.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts/audio-fm_bass_1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-023/artifacts/audio-metallic.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-025/artifacts/compare__sxt025-accept-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-025/artifacts/compare__sxt025-smoke-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-025/negative-controls/nc-a-sxt025-accept-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-025/negative-controls/nc-a-sxt025-smoke-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-026/artifacts/budget-metrics.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-026a/artifacts/compare__sxt025-accept-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-032/artifacts/audio-coverage.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-032/artifacts/audio-holds.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-032/artifacts/audio-modwheel.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-032/artifacts/audio-nc-cutoff-zeroed.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-032/artifacts/audio-nc-free-running.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-032/artifacts/audio-nc-reso-zeroed.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-032/artifacts/audio-nc-source-swap.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-032/artifacts/audio-repeated.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-035/artifacts/audio-nc-baseline.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-035/artifacts/audio-nc-cutoff-zeroed.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-035/artifacts/audio-nc-reso-zeroed.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-035/artifacts/audio-nc-smoothing-bypass.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-035/artifacts/audio-nc-source-swap-lfo.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-035/artifacts/audio-nc-vca-zeroed.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-035/artifacts/audio-seq-modwheel-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-035/artifacts/audio-seq-notes-coverage-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-035/artifacts/audio-seq-notes-repeated-v1.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+  reports/sxt-035/artifacts/negative-controls.json -- UNTOUCHED: graded by a migrated comparator but NOT regenerated -- must be explained in EVIDENCE.md
+
+UNEXPLAINED diffs: 0

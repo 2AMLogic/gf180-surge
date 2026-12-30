@@ -309,7 +309,7 @@
   },
   "reports/coverage-v1/leaf-verification.json": {
    "role": "leaf/gate verification table",
-   "sha256": "8f73d9d7efb9872225562780d167b898f0093c3f40c926208b3b3edfd47ed799"
+   "sha256": "67b80f4dc9d10172048673a958c4d156d48dc5d8bd439c959098fa14d18cff4e"
   },
   "reports/sxt-013/candidates/slate-256-balanced.json": {
    "role": "structural input (pinned)",
@@ -397,7 +397,7 @@
   },
   "reports/sxt-028a/EVIDENCE.md": {
    "role": "evidence record for leaf fx:AW-49-Galactic",
-   "sha256": "d0fe24e77570cdf94312245f7a1d20fffe326c6c2de4f3f7d179e55a31185a40"
+   "sha256": "73be1c1429054c03590f553e89d927df3e86ddd3a3fc278ec53fcb0b1d6b3ddf"
   },
   "reports/sxt-032/EVIDENCE.md": {
    "role": "evidence record for leaf mod:lfo",

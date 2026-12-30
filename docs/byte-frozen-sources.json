@@ -146,6 +146,12 @@
       "mechanism": "self_hash",
       "pin": "model/effects/aw-49/galactic_model.py::frozen_revision()",
       "recorded_in": [
+        "reports/sxt-028a/artifacts/compare-fmod09__seq-notes-coverage-v1.json",
+        "reports/sxt-028a/artifacts/compare-fmod09__seq-poly-8-v1.json",
+        "reports/sxt-028a/artifacts/compare-temple__seq-notes-coverage-v1.json",
+        "reports/sxt-028a/artifacts/compare-temple__seq-poly-8-v1.json",
+        "reports/sxt-028a/artifacts/compare-unity__seq-notes-coverage-v1.json",
+        "reports/sxt-028a/artifacts/compare-unity__seq-poly-8-v1.json",
         "reports/sxt-028a/rtl-exactness.json"
       ],
       "recorded_word_in": [
