@@ -77,8 +77,9 @@ construction formula). Every constant is either:
 
 ## Amendment 2026-12-27 — the `sxt028c-tap` build named above was lost and has been rebuilt (issue #565)
 
-- **Status:** PROPOSED — appended by the #565 Builder; the ratified text
-  above is not rewritten.
+- **Status:** On 2026-12-29 the operator ratified the DR-0006 amendment.
+  Fresh Chorus renders for #305 may use the rebuilt `sxt028c-tap` identified
+  below. [Attended resolution on #888](https://github.com/2AMLogic/gf180-surge/issues/888#issuecomment-8188023155).
 
 The `sxt028c-tap` build the Consequences section cites (single commit
 `21056f915` on the pin, tap header sha256 `556581c6…`) existed only in a
