@@ -12,10 +12,11 @@ the other Phase A P&R, DRC, LVS and pin-probe records retain their 0.8.0
 producer. Archive paths in reports are the paths at measurement time.
 The Phase B batch and local checks have separate producer versions below.
 
-Per group: `request.json` (place-and-route), routed stream `<g>.gds.gz`, as-built
+Each group holds `request.json` (place-and-route), a routed stream
+(`<g>.gds.gz` or `<g>.gds.ref.json`), the as-built
 netlist `<g>.v`, `lvs.request.json`, and `pnr` / `drc` / `lvs` / `erc` reports
-(`*.report.json.gz`), plus `exit_status.json`. Large artifacts are gzipped
-deterministically; the content hashes inside the reports bind the
+(`*.report.json.gz`), plus `exit_status.json`. Reports are gzipped
+deterministically. Their content hashes bind the
 **uncompressed** stream. ERC uses `erc-supply-spec.json`, which declares `ties[]`.
 A check that did not run is recorded `null` in `exit_status.json` with no
 report, never as a pass. `lvs.request.json` is one definition,
@@ -28,9 +29,85 @@ ERC uses `klayout-tools==0.9.2` (#803), the first release with the gf180mcu
 antenna-ratio table (2AMLogic/klayout-tools#4003). `regen.py` selects that
 release through `ERC_KLT`. Refresh only
 the ERC reports with `python3 signoff/t1-physical/regen.py --erc-only`
-(re-reads each committed `<g>.gds.gz`, rewrites only `erc.report.json.gz` and
+(stages each selected layout, rewrites only `erc.report.json.gz` and
 the `erc` field of `exit_status.json`); the lowercase failure control with
 `--erc-control`.
+
+## Routed layout storage and replay (#940)
+
+Group and trial writers measure the **uncompressed GDS**. Up to and including
+5 MB (5,000,000 bytes), they write deterministic `<g>.gds.gz`. Above that
+limit they upload the raw file with the pinned `klt artifact put`. The entry
+names the full repository-relative `.gds` path, including any trial slug,
+and records the raw size, SHA-256 and `application/x-gdsii` media type.
+This also applies to `regen.py <group> --pack` on pending raw outputs.
+An upload or verification failure stops the writer. Keep the driver scratch
+for recovery. Never commit scratch, split the GDS, use LFS or compress it to
+fit the limit.
+
+Each stored revision gets its own `layout-*.manifest.json` and
+`*.summary.md` in [manifests/artifacts](../../manifests/artifacts/). Commit
+both files and the adjacent `<g>.gds.ref.json` in the group or trial directory.
+The latter selects the manifest by basename and raw SHA-256. It takes
+precedence over any older gzip or unpacked file. A broken selection fails
+closed. Preserve earlier manifests, summaries and historical Git layouts.
+Use the physical writer for layouts. The generic evidence writer merges runs.
+
+### Offline comparisons
+
+The hosted tests compare report and probe hashes against the selected
+entry, or hash the decompressed Git layout. To compare an independently
+regenerated **raw** GDS, name the logical output path and the new file.
+For example, from the repository root, with `candidate` pointing at that file,
+run
+
+```sh
+flow=signoff/t1-physical
+layout="$flow/control_top/control_top.gds"
+python3 "$flow/regen.py" --compare-stream "$layout" "$candidate"
+python3 tools/check_artifact_manifests.py
+```
+
+A mismatch fails. Neither this comparison, the summary, a schema check nor
+`klt artifact verify --local` establishes custody.
+
+### Worker checks
+
+Use a worker configured with `KLT_ARTIFACT_BROKER` for stored layouts.
+Keep the broker address and temporary URLs out of Git and logs. With the
+same variables, the following command checks the selected layout and cleans
+up after itself.
+
+```sh
+python3 "$flow/regen.py" --verify-stream "$layout"
+```
+
+For a stored stream, the worker runs broker-backed
+`klt artifact verify MANIFEST --format json`. Only an exit-zero `ok` for
+the exact name, digest and size counts as custody. The worker then uses
+`klt artifact get MANIFEST#NAME` and checks the staged size and SHA-256.
+Retain the sanitized verification and staging lines with the revision.
+Without the broker, record custody as **NOT_RUN**. A scratch result covers
+only that fixture. A Git layout is unpacked locally.
+
+The same staging applies to `--checks-only`, `--erc-only`, extraction,
+geometry and trial geometry repair. It restores any previous unpacked input
+even after an interrupted check. For example, to reuse a saved DRC, run
+`python3 signoff/t1-physical/regen.py control_top --checks-only --reuse-drc`.
+The DRC input hash must match and its exit must be recorded. LVS and ERC
+retain their own measured exits. To repair geometry, repeat the original
+`trial.py` command with `--rerun-geometry`. The trial directory selects
+its own stream even when the group has the same basename.
+
+### Public release with the first stored revision
+
+In the change that first stores a layout, publish the GDS as a GitHub
+release asset. A gzip asset is fine. Download it, decompress if needed,
+and check that the raw SHA-256 equals the selected manifest entry. Publish
+that digest with the asset, link the root README's GDS entry directly to
+the asset and use that asset for any layout preview. The public copy and
+the worker custody check serve separate purposes. This preparation leaves
+all existing layouts in Git and publishes no new layout.
 
 ## Recorded outcomes (as the tools reported them, nothing waived)
 
@@ -128,8 +205,8 @@ job. Its dollar cost is outstanding.
   netlist, deck and configuration are not changed to get a result). It opens
   the packed stream and DRC report directly,
   verifies the DRC input hash against the stream, retains the measured DRC
-  exit and runs LVS then ERC. `--pack` compresses available artifacts and
-  preserves the recorded process exits. Until then `reverb1_core` has a stream and
+  exit and runs LVS then ERC. `--pack` applies the storage rule to pending
+  streams, compresses reports and preserves the recorded process exits. Until then `reverb1_core` has a stream and
   is not passing evidence (tests/test_t1_physical_flow.py,
   `test_not_run_checks_cannot_count_as_coverage`).
 

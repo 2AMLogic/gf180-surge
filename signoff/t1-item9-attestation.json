@@ -493,7 +493,7 @@
         "role": "testbench",
         "path": "tests/test_check_artifact_manifests.py",
         "passed": true,
-        "content_hash": "sha256:d688c96c4498112f5f99eadfa04c3efdad9690c50c4830bc80241414464e79d2"
+        "content_hash": "sha256:d0b7c9438a59c3c254e59b1642bbc2db9a9b8482e7df7935f4b0870ea2ca603b"
       },
       {
         "check": "present",
@@ -850,7 +850,7 @@
         "role": "testbench",
         "path": "tests/test_store_evidence.py",
         "passed": true,
-        "content_hash": "sha256:605f2853ca031b225737430c5eccec6c31ebc66b449020eb085921780c3bc8ed"
+        "content_hash": "sha256:8107f3facf2111b6b0ad2161ee759ee4b23338e39a107a1b9a7d9ff6935f1fbc"
       },
       {
         "check": "present",
@@ -1319,7 +1319,7 @@
         "role": "testbench",
         "path": "tests/test_t1_physical_flow.py",
         "passed": true,
-        "content_hash": "sha256:8e868f5df36e2cf8c6c3e976618cbd21006ff70f506bc4841369d53ebba96b82"
+        "content_hash": "sha256:74ac48cd23f63041073975fecdfedc9ecb36bbe9f125a0908511c10f6cae08d7"
       },
       {
         "check": "present",

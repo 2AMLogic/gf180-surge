@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Committed extraction probe for open (single-pin) abstracted-cell pins (#679).
 
-For one routed product group: gunzips the committed stream, runs `klt extract`
+For one routed product group: stages the committed stream, runs `klt extract`
 with the pinned `klayout-tools` (signoff/requirements.txt) through the flow's
 one pinned-klt launcher (`regen.klt`, #907), started in the group directory --
 or the trial directory for a #804 trial -- so the relative names resolve there,
@@ -238,27 +238,18 @@ def probe(group, d=None, stream_gz=None, out_name="open_pin_probe.json"):
     so a trial record never overwrites the committed one."""
     d = BASE / group if d is None else pathlib.Path(d)
     stream_gz = f"{group}.gds.gz" if stream_gz is None else stream_gz
-    archive = d / stream_gz
-    if not archive.is_file():
-        raise SystemExit(f"no committed stream for {group}")
+    stream = regen.layout_stream.Layout(ROOT, d / stream_gz.removesuffix(".gz"))
     scratch_gds = d / f"{group}.gds"
     scratch_spice = f"{group}.probe.spice"
     argv = ["extract", scratch_gds.name, "--deck", "gf180mcu", "--top", group,
             "--abstract-cells", f"{CELL_LIBRARY}__*", "-o", scratch_spice,
             "--format", "json"]
-    digest = hashlib.sha256()
-    try:
-        with gzip.open(archive, "rb") as src, scratch_gds.open("wb") as dst:
-            while chunk := src.read(1024 * 1024):
-                dst.write(chunk)
-                digest.update(chunk)
+    with stream.staged(regen.klt, scratch_gds) as (_, digest):
         p = regen.klt(*argv, cwd=d)
         if p.returncode != 0:
             raise SystemExit(f"klt extract failed ({p.returncode}):\n"
                              f"{p.stdout}\n{p.stderr}")
         summary = json.loads(p.stdout)
-    finally:
-        scratch_gds.unlink(missing_ok=True)
 
     entries_text = (d / scratch_spice).read_text()
     ports, entries, masters = parse_spice(entries_text, group)
@@ -320,8 +311,8 @@ def probe(group, d=None, stream_gz=None, out_name="open_pin_probe.json"):
             "klt_version": ver,
             "argv": argv,
             "cwd": os.path.relpath(d, ROOT),
-            "stream_file": stream_gz,
-            "stream_content_hash": "sha256:" + digest.hexdigest(),
+            "stream_file": stream.ref.name if stream.stored else stream_gz,
+            "stream_content_hash": "sha256:" + digest,
             "netlist_sha256": summary.get("netlist_sha256"),
             "netlist_normalized_sha256":
                 summary.get("netlist_normalized_sha256"),

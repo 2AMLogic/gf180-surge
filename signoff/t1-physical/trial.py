@@ -22,7 +22,6 @@ code and wall time lands in run.json together with the baseline-relative
 request diff and the outcome summary. Sequential, single run at a time;
 place-and-route alone is ~40 minutes for ext_mem_instr.
 """
-import gzip
 import json
 import os
 import pathlib
@@ -156,6 +155,7 @@ def main():
                          "pinned liberty/LEF under it; it is never recorded)")
 
     tdir = BASE / "trials" / group / slug
+    stream = regen.layout(tdir, group)
     tdir.mkdir(parents=True, exist_ok=True)
     run = {"schema": "gf180-surge.pnr-trial/1", "group": group, "slug": slug,
            "sets": sets, "commands": [], "steps": {},
@@ -173,11 +173,9 @@ def main():
         if not run_path.is_file():
             raise SystemExit("--rerun-geometry: no run.json to repair")
         run = json.loads(run_path.read_text())
-        for need in (f"{group}.gds.gz", "open_pin_probe.json"):
-            if not (tdir / need).is_file():
-                raise SystemExit(
-                    f"--rerun-geometry: {need} missing; nothing to re-run "
-                    "against")
+        if not ((stream.stored or stream.archive.is_file())
+                and (tdir / "open_pin_probe.json").is_file()):
+            raise SystemExit("--rerun-geometry: layout or connectivity record missing")
         t0 = time.monotonic()
         gp = launch_geometry_probe(group, tdir)
         dt = round(time.monotonic() - t0, 1)
@@ -186,22 +184,20 @@ def main():
         if gp.returncode != 0:
             print(gp.stdout[-2000:], gp.stderr[-2000:], flush=True)
             raise SystemExit("--rerun-geometry: probe still failing")
+        first = next((c for c in run["commands"] if c["step"] == "pin-geometry-probe"), None)
+        error = first.get("error") if first else None
         run["commands"].append({
             "step": "pin-geometry-probe", "exit": gp.returncode,
             "seconds": dt,
-            "note": "re-execution after the trial's original geometry step "
-                    "failed on FileNotFoundError: open_pin_probe's scratch "
-                    "cleanup had deleted the unpacked trial .gds (same "
-                    "name); fixed by reading the packed .gds.gz, and this "
-                    "rerun path, in the same change",
+            "note": f"re-execution after {error}" if error else "geometry re-execution",
         })
         geo = json.loads((tdir / "pin_geometry_probe.json").read_text())
-        run["steps"]["pin-geometry-probe"] = {
-            "exit": gp.returncode,
-            "isolated_input_masters":
-                geo["summary"]["masters_with_isolated_inputs"],
-            "first_attempt": "exit 1 (FileNotFoundError; see commands)",
-        }
+        result = {"exit": gp.returncode, "isolated_input_masters":
+                  geo["summary"]["masters_with_isolated_inputs"]}
+        if first:
+            detail = f" ({error}; see commands)" if error else ""
+            result["first_attempt"] = f"exit {first['exit']}{detail}"
+        run["steps"]["pin-geometry-probe"] = result
         write_json(run_path, run)
         print(f"[trial] pin-geometry-probe summary: "
               f"{run['steps']['pin-geometry-probe']}", flush=True)
@@ -300,9 +296,9 @@ def main():
         p = step("place-and-route",
                  lambda: regen.klt("place-and-route", req_rel, "--pdk", PDK,
                                    "--format", "json"))
-        (tdir / "pnr.report.json").write_text(p.stdout)
         run["steps"]["place-and-route"] = {"exit": p.returncode}
         if p.returncode != 0:
+            (tdir / "pnr.report.json").write_text(p.stdout)
             (tdir / "pnr.failure.txt").write_text(
                 regen.neutral_paths(p.stdout + "\n" + p.stderr))
             archive_driver_outputs(out, tdir)
@@ -312,51 +308,40 @@ def main():
             print("[trial] place-and-route FAILED; downstream steps NOT_RUN",
                   flush=True)
             return
-    shutil.copy(out / f"{group}.gds", tdir / f"{group}.gds")
-    shutil.copy(out / f"{group}.v", tdir / f"{group}.v")
-    archive_driver_outputs(out, tdir)
-    shutil.rmtree(scratch, ignore_errors=True)
+    regen.pack_layout(tdir, out / f"{group}.gds", route=None if resume_pnr else p,
+                      adopted=adopted)
+    with stream.staged(regen.klt):
+        if not resume_pnr:
+            (tdir / "pnr.report.json").write_text(p.stdout)
+        shutil.copy(out / f"{group}.v", tdir / f"{group}.v")
+        archive_driver_outputs(out, tdir)
+        shutil.rmtree(scratch, ignore_errors=True)
 
-    gds = (tdir / f"{group}.gds").relative_to(ROOT)
-    p = step("drc", lambda: regen.klt("drc", gds, "--deck", "gf180mcu", "--pdk",
-                                      PDK, "--format", "json"))
-    (tdir / "drc.report.json").write_text(p.stdout)
-    drc = json.loads(p.stdout)
-    run["steps"]["drc"] = {"exit": p.returncode,
-                           "status": drc.get("status"),
-                           "violations": drc.get("violation_count")}
+        gds = (tdir / f"{group}.gds").relative_to(ROOT)
+        p = step("drc", lambda: regen.klt("drc", gds, "--deck", "gf180mcu", "--pdk",
+                                          PDK, "--format", "json"))
+        regen.write_report(stream, "drc", p.stdout)
+        drc = json.loads(p.stdout)
+        run["steps"]["drc"] = {"exit": p.returncode,
+                               "status": drc.get("status"),
+                               "violations": drc.get("violation_count")}
 
-    write_json(tdir / "lvs.request.json",
-               regen.lvs_request(group, f"{group}.gds", f"{group}.v"))
-    p = step("lvs", lambda: regen.klt(
-        "lvs", (tdir / "lvs.request.json").relative_to(ROOT), "--format",
-        "json"))
-    (tdir / "lvs.report.json").write_text(p.stdout)
-    lvs = json.loads(p.stdout)
-    run["steps"]["lvs"] = {"exit": p.returncode, "status": lvs.get("status"),
-                           "errors": lvs.get("error_count"),
-                           "power_connectivity": (lvs.get("power_connectivity") or {}).get("status")}
+        write_json(tdir / "lvs.request.json",
+                   regen.lvs_request(group, f"{group}.gds", f"{group}.v"))
+        p = step("lvs", lambda: regen.klt(
+            "lvs", (tdir / "lvs.request.json").relative_to(ROOT), "--format",
+            "json"))
+        regen.write_report(stream, "lvs", p.stdout)
+        lvs = json.loads(p.stdout)
+        run["steps"]["lvs"] = {"exit": p.returncode, "status": lvs.get("status"),
+                               "errors": lvs.get("error_count"),
+                               "power_connectivity": (lvs.get("power_connectivity") or {}).get("status")}
 
-    # pack the big artifacts exactly like regen.pack, then run the probes
-    # against the packed stream so the trial records bind the same bytes.
-    (tdir / f"{group}.gds.gz").write_bytes(gzip.compress(
-        (tdir / f"{group}.gds").read_bytes(), 9, mtime=0))
-    pack_reports = [n for n in ("pnr.report.json", "drc.report.json",
-                                "lvs.report.json")
-                    if (tdir / n).exists()]
-    for n in pack_reports:
-        (tdir / (n + ".gz")).write_bytes(gzip.compress(
-            (tdir / n).read_bytes(), 9, mtime=0))
-    for n in pack_reports:
-        (tdir / n).unlink()
-
+    regen.pack_reports(tdir)
     t0 = time.monotonic()
-    try:
-        open_pin_probe.probe(group, d=tdir, stream_gz=f"{group}.gds.gz")
-        conn_rc = 0
-    except SystemExit as e:
-        print(f"[trial] connectivity probe failed: {e}", flush=True)
-        conn_rc = 1
+    # A failed fetch or extraction must never pick up a prior probe record.
+    open_pin_probe.probe(group, d=tdir, stream_gz=f"{group}.gds.gz")
+    conn_rc = 0
     run["commands"].append({"step": "open-pin-probe", "exit": conn_rc,
                             "seconds": round(time.monotonic() - t0, 1)})
     conn = json.loads((tdir / "open_pin_probe.json").read_text())
@@ -375,6 +360,8 @@ def main():
                             "seconds": round(time.monotonic() - t0, 1)})
     print(f"[trial] pin-geometry-probe: exit {gp.returncode}", flush=True)
     if gp.returncode != 0:
+        if "FileNotFoundError" in gp.stderr:
+            run["commands"][-1]["error"] = "FileNotFoundError"
         print(gp.stdout[-2000:], gp.stderr[-2000:], flush=True)
     else:
         geo = json.loads((tdir / "pin_geometry_probe.json").read_text())

@@ -23,17 +23,19 @@ Per-block physical-flow evidence only: no timing closure, no corners, no
 tools report them, never waived.
 """
 import gzip
-import hashlib
 import json
 import os
 import pathlib
+import shlex
 import shutil
 import subprocess
 import sys
-from contextlib import nullcontext
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BASE = ROOT / "signoff" / "t1-physical"
+sys.path.insert(0, str(BASE))
+import layout_stream  # noqa: E402
+
 CELL_LIBRARY = "gf180mcu_fd_sc_mcu9t5v0"
 SITE = "GF018hv5v_green_sc9"
 PDK = "gf180mcuD"
@@ -138,26 +140,56 @@ def run_erc(gds, spec, top):
     return p.returncode, p.stdout
 
 
-class unpacked_stream:
-    """Context manager: `<top>.gds` for the duration of a refresh, restoring
-    whatever was there before (bytes, or absence) on exit, success or not."""
+def layout(d, top):
+    return layout_stream.Layout(ROOT, d / f"{top}.gds")
 
-    def __init__(self, top):
-        self.d = BASE / top
-        self.path = self.d / f"{top}.gds"
-        self.packed = self.d / f"{top}.gds.gz"
 
-    def __enter__(self):
-        self.prior = self.path.read_bytes() if self.path.exists() else None
-        self.path.write_bytes(gzip.decompress(self.packed.read_bytes()))
-        return self.path
+def pack_layout(d, source, route=None, adopted=None):
+    """One writer for group, trial and --pack. Keep raw driver outputs in
+    scratch until storage succeeds. A failed upload never publishes a route."""
+    stream = layout(d, source.stem)
 
-    def __exit__(self, *exc):
-        if self.prior is None:
-            self.path.unlink(missing_ok=True)
+    def summary(entry):
+        revision = entry["producer"].get("commit")
+        if not revision:
+            sys.exit("missing design revision in layout manifest")
+        pdk = json.loads((ROOT / "signoff/t1-item1/pdk-pin.json").read_text())["pdk"]
+        trial = d.parent.parent == BASE / "trials"
+        batch = not trial and source.stem in BATCH_GROUPS
+        producer = PNR_BATCH_KLT if batch else PIN
+        request = d / (".klt/batch/request.json" if batch else "request.json")
+        command = (f"uvx --from {producer} klt place-and-route {request.relative_to(ROOT)}"
+                   f" --pdk {PDK}" + (" --backend batch" if batch else "") + " --format json")
+        if route is not None:
+            command = shlex.join(map(str, route.args))
+            report = json.loads(route.stdout)
+        elif adopted:
+            command = adopted["driver"]
+            report = {}
+        elif (d / "pnr.report.json").is_file():
+            report = json.loads((d / "pnr.report.json").read_text())
+        elif (d / "pnr.report.json.gz").is_file():
+            with gzip.open(d / "pnr.report.json.gz") as f:
+                report = json.load(f)
         else:
-            self.path.write_bytes(self.prior)
-        return False
+            report = {}
+        checks = ("DRC, LVS, connectivity and geometry probe commands and exits in `run.json`"
+                  if trial else f"DRC, LVS and ERC ({ERC_KLT}) exits in `exit_status.json`")
+        label = "Route command" if route or adopted else "Route reproduction command"
+        return (f"# Routed layout for `{entry['name']}`\n\n"
+                f"Design revision `{revision}` with {pdk['name']} `{pdk['revision']}`.\n\n"
+                f"{label} `{command}`. "
+                f"Reported klt `{report.get('provenance', {}).get('klt_version', 'unreported')}`, "
+                f"OpenROAD `{report.get('engine_version', 'unreported')}`.\n\n"
+                f"Raw GDS has {entry['size']} bytes of type `{entry['media_type']}` "
+                f"and SHA-256 `{entry['sha256']}`.\n\n"
+                f"Check pin `{PIN}`. See {checks} beside the layout. "
+                "A null exit means NOT_RUN.\n\n"
+                f"Use `python3 signoff/t1-physical/regen.py --verify-stream {entry['name']}` "
+                "to verify custody and fetch the selected revision.\n")
+
+    stream.pack(source, klt, summary)
+    return stream
 
 
 def write_json(path, obj):
@@ -176,14 +208,19 @@ def neutral_paths(text):
     return text.replace(str(ROOT), "<repo>").replace(str(pathlib.Path.home()), "<home>")
 
 
-PACKED = ("*.gds", "drc.report.json", "erc.report.json", "lvs.report.json",
+PACKED = ("drc.report.json", "erc.report.json", "lvs.report.json",
           "pnr.report.json")
 
 
 def pack(d):
-    """gzip the large artifacts deterministically (mtime 0) to keep the repo
-    small. Hashes inside the reports bind the *uncompressed* stream; `gunzip`
-    before any `klt ... --check`."""
+    """Pack pending raw outputs, leaving already packed evidence alone."""
+    for source in d.glob("*.gds"):
+        pack_layout(d, source)
+        source.unlink()
+    pack_reports(d)
+
+
+def pack_reports(d):
     for pat in PACKED:
         for f in d.glob(pat):
             f.with_name(f.name + ".gz").write_bytes(
@@ -362,16 +399,16 @@ def run_group(top, submit_only=False, attach=False):
         artifact = out / name
         if not artifact.is_file() or not artifact.stat().st_size:
             sys.exit(f"{top}: missing or empty {name}; staging retained")
-    shutil.copy(out / f"{top}.gds", d / f"{top}.gds")
-    shutil.copy(out / f"{top}.v", d / f"{top}.v")
-    (d / "pnr.report.json").write_text(p.stdout)
-    record(d, status)
-    # A submitter can be interrupted after klt writes the manifest but
-    # before the receipt is saved. Keep that original job record on attach.
-    if top not in BATCH_GROUPS or (d / "batch-submit.json").is_file():
-        shutil.rmtree(scratch, ignore_errors=True)
-    check_group(top, status)
-    pack(d)
+    stream = pack_layout(d, out / f"{top}.gds", route=p)
+    with stream.staged(klt):
+        shutil.copy(out / f"{top}.v", d / f"{top}.v")
+        (d / "pnr.report.json").write_text(p.stdout)
+        record(d, status)
+        # Keep the original job record on attach if submission was interrupted.
+        if top not in BATCH_GROUPS or (d / "batch-submit.json").is_file():
+            shutil.rmtree(scratch, ignore_errors=True)
+        check_group(top, status)
+    pack_reports(d)
 
 
 CHECKS = ("drc", "lvs", "erc")
@@ -385,39 +422,58 @@ def record(d, status):
                {**status, **{k: status.get(k) for k in CHECKS}})
 
 
+def require_input(check, report, sha):
+    if check == "lvs":
+        actual = "sha256:" + report["environment"]["layout_sha256"]
+    else:
+        actual = report["provenance"]["input"]["content_hash"]
+    if actual != "sha256:" + sha:
+        sys.exit(f"{check.upper()} report belongs to a different stream")
+
+
+def check_drc(d, top):
+    report = d / "drc.report.json"
+    if report.exists():
+        rep = json.loads(report.read_bytes())
+    else:
+        with gzip.open(d / "drc.report.json.gz", "rt") as packed:
+            rep = json.load(packed)
+    require_input("drc", rep, layout_stream.digest(d / f"{top}.gds"))
+
+
+def write_report(stream, check, text):
+    """Reject a stale tool result before replacing a stored layout's record."""
+    if stream.stored:
+        require_input(check, json.loads(text), stream.expected())
+    (stream.raw.parent / f"{check}.report.json").write_text(text)
+
+
 def check_group(top, status, reuse_drc=False):
     """DRC, LVS and ERC on the routed stream already in the group directory."""
     d = BASE / top
-    gds = (d / f"{top}.gds").relative_to(ROOT)
+    stream = layout(d, top)
+    gds = stream.raw.relative_to(ROOT)
     if reuse_drc:
-        report = d / "drc.report.json"
-        if report.exists():
-            rep = json.loads(report.read_bytes())
-        else:
-            with gzip.open(d / "drc.report.json.gz", "rt") as packed:
-                rep = json.load(packed)
-        with (ROOT / gds).open("rb") as stream:
-            digest = hashlib.file_digest(stream, "sha256").hexdigest()
-        if rep["provenance"]["input"]["content_hash"] != "sha256:" + digest:
-            sys.exit(f"{top}: DRC report belongs to a different stream")
+        check_drc(d, top)
         if type(status.get("drc")) is not int:
             sys.exit(f"{top}: DRC has no recorded process exit to reuse")
     else:
         p = klt("drc", gds, "--deck", "gf180mcu", "--pdk", PDK, "--format", "json")
         status["drc"] = p.returncode
-        (d / "drc.report.json").write_text(p.stdout)
+        write_report(stream, "drc", p.stdout)
+    status.update(lvs=None, erc=None)
     record(d, status)
 
     write_json(d / "lvs.request.json",
                lvs_request(top, f"{top}.gds", f"{top}.v"))
     p = klt("lvs", (d / "lvs.request.json").relative_to(ROOT), "--format", "json")
     status["lvs"] = p.returncode
-    (d / "lvs.report.json").write_text(p.stdout)
+    write_report(stream, "lvs", p.stdout)
     record(d, status)
 
     spec = (BASE / "erc-supply-spec.json").relative_to(ROOT)
     status["erc"], out = run_erc(gds, spec, top)
-    (d / "erc.report.json").write_text(out)
+    write_report(stream, "erc", out)
     record(d, status)
     print(top, status, flush=True)
 
@@ -427,17 +483,23 @@ def resume_checks(top, reuse_drc):
     status = json.loads((d / "exit_status.json").read_text())
     if status["place-and-route"] != 0:
         sys.exit(f"{top}: checks require a recorded successful route")
-    stream = d / f"{top}.gds"
-    stream_context = nullcontext() if stream.exists() else unpacked_stream(top)
-    with stream_context:
+    stream = layout(d, top)
+    if not stream.stored and stream.raw.is_file():
+        # An interrupted route may still have its raw output. Check reusable
+        # evidence before publishing anything, and store before writing exits.
+        if reuse_drc:
+            check_drc(d, top)
+        pack_layout(d, stream.raw)
+        stream.raw.unlink()
+    with stream.staged(klt):
         check_group(top, status, reuse_drc)
-    pack(d)
+    pack_reports(d)
 
 
 def erc_only(top):
     """ERC refresh under `ERC_KLT` on the *committed* stream (#803).
 
-    Unpacks `<top>.gds.gz` (the reports bind the uncompressed stream) to
+    Stages the selected layout (the reports bind the uncompressed stream) to
     `<top>.gds`, runs `run_erc` against `erc-supply-spec.json`, and only after
     a usable report rewrites `erc.report.json.gz` and the `erc` field of
     `exit_status.json`. Every other committed artifact stays byte-identical,
@@ -445,11 +507,14 @@ def erc_only(top):
     """
     d = BASE / top
     spec = (BASE / "erc-supply-spec.json").relative_to(ROOT)
-    with unpacked_stream(top) as gds:
+    stream = layout(d, top)
+    with stream.staged(klt) as (gds, _):
+        if (d / "drc.report.json").exists() or (d / "drc.report.json.gz").exists():
+            check_drc(d, top)
         rc, out = run_erc(gds.relative_to(ROOT), spec, top)
     status = json.loads((d / "exit_status.json").read_text())
     status["erc"] = rc
-    (d / "erc.report.json").write_text(out)
+    write_report(stream, "erc", out)
     write_json(d / "exit_status.json", status)
     pack_erc(d)
     print(top, "erc", rc, flush=True)
@@ -471,7 +536,7 @@ def erc_control():
     top = "wavetable_core"
     nc = BASE / "negative-control"
     spec = (nc / "erc-supply-spec-lowercase.json").relative_to(ROOT)
-    with unpacked_stream(top) as gds:
+    with layout(BASE / top, top).staged(klt) as (gds, _):
         rc, out = run_erc(gds.relative_to(ROOT), spec, top)
     (nc / "erc.report.json").write_text(out)
     pack_erc(nc)
@@ -484,9 +549,23 @@ def erc_control():
 if __name__ == "__main__":
     # --checks-only resumes from packed or unpacked evidence. --reuse-drc
     # carries the measured exit after binding the saved DRC to this stream.
-    # --pack only compresses files. --erc-only and --erc-control refresh
+    # --pack stores new streams and compresses reports. --erc-only and --erc-control refresh
     # ERC under its separate pin on the committed streams.
     args = sys.argv[1:]
+    if args and args[0] in ("--compare-stream", "--verify-stream"):
+        compare = args[0] == "--compare-stream"
+        if len(args) != (3 if compare else 2):
+            sys.exit("use --compare-stream PATH.gds REGENERATED or --verify-stream PATH.gds")
+        raw = (ROOT / args[1]).resolve()
+        if raw.suffix != ".gds" or not raw.is_relative_to(BASE):
+            sys.exit("expected a raw .gds path under signoff/t1-physical")
+        stream = layout_stream.Layout(ROOT, raw)
+        if compare:
+            stream.compare(pathlib.Path(args[2]))
+        else:
+            with stream.staged(klt) as (_, sha):
+                print("stored" if stream.stored else "tracked", stream.name, sha)
+        sys.exit(0)
     if "--erc-control" in args:
         erc_control()
         sys.exit(0)

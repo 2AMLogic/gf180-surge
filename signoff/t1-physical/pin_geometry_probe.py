@@ -3,7 +3,7 @@
 
 Companion to open_pin_probe.py (#679 measured WHERE the extraction opens
 are; this one measures the GEOMETRY at and above those pins). For one
-routed product group: gunzips the committed stream, loads it with the
+routed product group: stages the committed stream, loads it with the
 klayout module from the pinned klayout-tools environment (re-execing
 itself through `uvx` when importable `klayout` is absent), resolves the
 inverter masters' I-pin rectangles from the pinned cell-library LEF (under
@@ -32,7 +32,7 @@ not a pytest-time run. The record carries no cause claim and no fix claim:
 the LVS verdict of the group stays whatever its committed lvs.report.json
 records.
 """
-import gzip
+from contextlib import nullcontext
 import hashlib
 import json
 import os
@@ -42,6 +42,9 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BASE = ROOT / "signoff" / "t1-physical"
+sys.path.insert(0, str(BASE))
+import regen  # noqa: E402
+
 CELL_LIBRARY = "gf180mcu_fd_sc_mcu9t5v0"
 PIN = (ROOT / "signoff" / "requirements.txt").read_text().strip()
 PDK_PIN = json.loads((ROOT / "signoff" / "t1-item1" / "pdk-pin.json").read_text())
@@ -325,6 +328,8 @@ def measure(group, stream_path, stream_hash, source_name, out_path,
         conn_path = BASE / group / "open_pin_probe.json"
     if pathlib.Path(conn_path).is_file():
         conn = json.loads(pathlib.Path(conn_path).read_text())
+        if conn["provenance"]["stream_content_hash"] != stream_hash:
+            raise SystemExit(f"{group}: connectivity record belongs to a different stream")
     open_masters = {}
     if conn:
         for f in conn["findings"]:
@@ -510,39 +515,27 @@ def main():
             group = a
     if group is None:
         raise SystemExit(__doc__)
-    cleanup = None
+    # Re-exec before staging so exec cannot strand a temporary layout.
+    try:
+        import klayout  # noqa: F401
+    except ImportError:
+        os.execvp("uvx", ["uvx", "--from", PIN, "python",
+                          str(pathlib.Path(__file__).resolve()), *args])
     if stream is None:
-        gz = BASE / group / f"{group}.gds.gz"
-        if not gz.is_file():
-            raise SystemExit(f"no committed stream for {group}")
-        raw = gzip.decompress(gz.read_bytes())
-        source_name = f"{group}.gds.gz"
-        scratch = BASE / group / f"{group}.gds"
-        scratch.write_bytes(raw)
-        stream = scratch
-        cleanup = scratch
-    else:
-        raw = gzip.decompress(stream.read_bytes()) \
-            if str(stream).endswith(".gz") else stream.read_bytes()
-        source_name = stream.name
+        stream = BASE / group / f"{group}.gds.gz"
     if out is None:
         out = BASE / group / "pin_geometry_probe.json"
-    stream_hash = "sha256:" + hashlib.sha256(raw).hexdigest()
-    try:
-        # Re-exec under the pinned environment when klayout is not
-        # importable, so the measurement always runs against the pinned
-        # klayout module (recorded in provenance.klayout_module).
-        try:
-            import klayout  # noqa: F401
-        except ImportError:
-            os.execvp("uvx", ["uvx", "--from", PIN, "python",
-                              str(pathlib.Path(__file__).resolve()),
-                              *args])
-        measure(group, stream, stream_hash, source_name, out,
+    raw = pathlib.Path(str(stream).removesuffix(".gz")).resolve()
+    layout = regen.layout_stream.Layout(ROOT, raw)
+    if layout.stored or stream.suffix == ".gz":
+        staging = layout.staged(regen.klt)
+        source_name = layout.ref.name if layout.stored else stream.name
+    else:
+        staging = nullcontext((raw, regen.layout_stream.digest(raw)))
+        source_name = stream.name
+    with staging as (path, sha):
+        measure(group, path, "sha256:" + sha, source_name, out,
                 ["pin_geometry_probe.py", *args], conn_path=conn)
-    finally:
-        if cleanup is not None:
-            cleanup.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

@@ -48,6 +48,9 @@ from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BASE = ROOT / "signoff" / "t1-physical"
+with patch.object(sys, "path", [str(BASE), *sys.path]):
+    import layout_stream
+
 ITEMS = ("2", "3", "4", "11")
 # Producer of the retained local group reports and open-pin/geometry probes.
 PHASE_A_KLT = "0.8.0"
@@ -129,17 +132,38 @@ def load(group, name):
 def has_report(group, name):
     """True when a group holds a committed `<name>` report; a check that did
     not run leaves no report and a null exit."""
-    return any((BASE / group / n).exists()
-               for n in (name, name + ".gz"))
+    names = [name, name + ".gz"]
+    if name.endswith(".gds"):
+        names.append(name + ".ref.json")
+    return any((BASE / group / n).exists() for n in names)
 
 
 def checked_groups(name):
     return [g for g in routed_groups() if has_report(g, name)]
 
 
-def stream_hash(group):
-    top = group
-    return "sha256:" + sha(read(group, f"{top}.gds"))
+def stream_hash(group, top=None):
+    """Offline binding only. The live custody check runs on a broker worker."""
+    raw = BASE / group / f"{top or group}.gds"
+    return "sha256:" + layout_stream.Layout(ROOT, raw).expected()
+
+
+def copy_stream_fixture(group, dest):
+    """Use committed archives where available. A stored layout's bytes are
+    unnecessary for launch tests. Bind a scratch DRC to the fixture instead."""
+    raw = BASE / group / f"{group}.gds"
+    stream = layout_stream.Layout(ROOT, raw)
+    if stream.stored:
+        data = b"offline launch fixture"
+        (dest / stream.archive.name).write_bytes(gzip.compress(data, mtime=0))
+        drc = dest / "drc.report.json.gz"
+        if drc.exists():
+            report = json.loads(gzip.decompress(drc.read_bytes()))
+            report["provenance"]["input"]["content_hash"] = "sha256:" + sha(data)
+            drc.write_bytes(gzip.compress(json.dumps(report).encode(), mtime=0))
+    else:
+        shutil.copy(stream.archive, dest)
+
 
 
 def binding_problems(group):
@@ -188,7 +212,7 @@ class T1Physical(unittest.TestCase):
                     {k: st[k] for k in ("drc", "lvs", "erc")},
                     {"drc": None, "lvs": None, "erc": None}, g)
                 self.assertTrue(read(g, "pnr.failure.txt").strip(), g)
-                self.assertFalse((BASE / g / f"{g}.gds.gz").exists(), g)
+                self.assertFalse(has_report(g, f"{g}.gds"), g)
                 continue
             for k in ("drc", "lvs", "erc"):
                 self.assertIn(k, st, g)
@@ -460,8 +484,10 @@ class T1PhysicalRecovery(unittest.TestCase):
         self.assertEqual(self.status.read_bytes(), prior)
 
     def test_resume_packed_record_runs_only_lvs_and_erc(self):
-        for name in ("drc.report.json.gz", f"{BATCH_GROUP}.gds.gz", "exit_status.json"):
+        for name in ("drc.report.json.gz", "exit_status.json"):
             shutil.copy(BASE / BATCH_GROUP / name, self.d)
+        copy_stream_fixture(BATCH_GROUP, self.d)
+        original = (self.d / "drc.report.json.gz").read_bytes()
         commands = []
 
         def checks(cmd, **kwargs):
@@ -479,8 +505,7 @@ class T1PhysicalRecovery(unittest.TestCase):
         self.assertEqual(json.loads(self.status.read_bytes()),
                          {"place-and-route": 0, "drc": 0, "lvs": 1, "erc": 4})
         self.assertFalse((self.d / f"{BATCH_GROUP}.gds").exists())
-        self.assertEqual((self.d / "drc.report.json.gz").read_bytes(),
-                         (BASE / BATCH_GROUP / "drc.report.json.gz").read_bytes())
+        self.assertEqual((self.d / "drc.report.json.gz").read_bytes(), original)
 
     def test_reuse_refuses_foreign_stream_before_any_check_or_status_write(self):
         status = read(BATCH_GROUP, "exit_status.json")
@@ -961,7 +986,7 @@ def geometry_violations(rec, g):
     if prov["pin"] != f"klayout-tools=={local_producer(g)}":
         v.append(f"{g}: recorded pin differs from the recorded producer")
     if prov["stream_content_hash"] != stream_hash(g):
-        v.append(f"{g}: stream hash differs from the committed .gds.gz")
+        v.append(f"{g}: stream hash differs from the selected layout")
     pin = json.loads((ROOT / "signoff" / "t1-item1" / "pdk-pin.json").read_text())
     if prov["lef"]["pdk_revision"] != pin["pdk"]["revision"]:
         v.append(f"{g}: LEF pdk revision differs from "
@@ -1009,7 +1034,7 @@ def probe_violations(rec):
     if prov["pin"] != f"klayout-tools=={local_producer(g)}":
         v.append(f"{g}: recorded pin differs from the recorded producer")
     if prov["stream_content_hash"] != stream_hash(g):
-        v.append(f"{g}: stream hash differs from the committed .gds.gz")
+        v.append(f"{g}: stream hash differs from the selected layout")
     pin = json.loads((ROOT / "signoff" / "t1-item1" / "pdk-pin.json").read_text())
     lib = prov["liberty"]
     if lib["content_hash"] != pin["liberty"]["content_hash"] \
@@ -1295,7 +1320,7 @@ def trial_violations(slug, group="ext_mem_instr", run=None, floorplan_tcl=None,
     if run.get("group") != group:
         v.append(f"{slug}: run group is {run.get('group')!r}, not {group}")
     if run.get("status") == "interrupted":
-        if (d / f"{group}.gds.gz").exists():
+        if has_report(d, f"{group}.gds"):
             v.append(f"{slug}: interrupted trial claims a stream")
         for step in ("drc", "lvs", "open-pin-probe", "pin-geometry-probe"):
             st = run.get("steps", {}).get(step, {})
@@ -1368,7 +1393,7 @@ def trial_violations(slug, group="ext_mem_instr", run=None, floorplan_tcl=None,
         with opener(d / name, "rb") as source:
             return json.load(source)
 
-    stream = "sha256:" + sha(gzip.decompress((d / f"{group}.gds.gz").read_bytes()))
+    stream = stream_hash(d, group)
     geo = record("pin_geometry_probe.json")
     if geo["provenance"]["stream_content_hash"] != stream:
         v.append(f"{slug}: geometry record hash differs from trial stream")
@@ -1516,7 +1541,8 @@ class T1PhysicalPNRTrials(unittest.TestCase):
                          {**request, "netlist": run["netlist_path_rewrite"]["trial_request"]})
         for other in set(routed_groups()) - {group}:
             self.assertNotIn("placement_density", load(other, "request.json"), other)
-        for name in (f"{group}.gds", f"{group}.v", "pnr.report.json"):
+        self.assertEqual(stream_hash(d, group), stream_hash(group))
+        for name in (f"{group}.v", "pnr.report.json"):
             self.assertEqual(sha(read(d, name)), sha(read(group, name)), name)
         self.assertEqual(load(group, "pnr.report.json")["engine_version"],
                          "26Q3-1510-g6cb3f2b704")
@@ -1535,7 +1561,7 @@ class T1PhysicalPNRTrials(unittest.TestCase):
 
     def test_archived_four_open_inputs_and_reports_bind_the_original_stream(self):
         group = "ext_mem_instr"
-        digest = sha(read(PHASE_A_EXT, group + ".gds"))
+        digest = stream_hash(PHASE_A_EXT, group).removeprefix("sha256:")
         conn = probe_record(PHASE_A_EXT)
         self.assertEqual(conn["provenance"]["klt_version"], PHASE_A_KLT)
         self.assertEqual(conn["provenance"]["stream_content_hash"], "sha256:" + digest)
@@ -2082,12 +2108,13 @@ class T1PhysicalLVSRequest(unittest.TestCase):
                         self.root / "signoff/requirements.txt")
         for group, names in (
                 (LVS_LOCAL_GROUP, ("wavetable_core.gds.gz", "wavetable_core.v")),
-                (BATCH_GROUP, ("reverb1_core.gds.gz", "reverb1_core.v",
+                (BATCH_GROUP, ("reverb1_core.v",
                                "drc.report.json.gz", "exit_status.json")),
                 (TRIAL_GROUP, ("request.json",))):
             (self.base / group).mkdir()
             for name in names:
                 shutil.copyfile(BASE / group / name, self.base / group / name)
+        copy_stream_fixture(BATCH_GROUP, self.base / BATCH_GROUP)
         self.calls = []
         self.lvs_inputs = []
         self.lvs_netlists = []
@@ -2545,9 +2572,11 @@ class T1PhysicalKltLaunch(unittest.TestCase):
         shutil.copyfile(BASE / "erc-supply-spec.json",
                         self.base / "erc-supply-spec.json")
         (self.base / TRIAL_GROUP).mkdir()
+        copy_stream_fixture(TRIAL_GROUP, self.base / TRIAL_GROUP)
         for name in GROUP_INPUTS:
-            shutil.copyfile(BASE / TRIAL_GROUP / name,
-                            self.base / TRIAL_GROUP / name)
+            if not name.endswith(".gds.gz"):
+                shutil.copyfile(BASE / TRIAL_GROUP / name,
+                                self.base / TRIAL_GROUP / name)
         self.tdir = self.base / "trials" / TRIAL_GROUP / KLT_SLUG
         self.launches = []
         self.environ = None
@@ -2555,11 +2584,11 @@ class T1PhysicalKltLaunch(unittest.TestCase):
         self.extract_stderr = ""
         self.archive_to_replace = None
         self.geometry_error = ""
-        self.stream = None
+        self.stream = b"new launch fixture"
 
     def fake_run(self, cmd, **kwargs):
         """The stubbed tools: records (argv, options) and answers by verb.
-        place-and-route leaves the committed ext_mem_instr stream (and a
+        place-and-route leaves a small fixture stream (and a
         placeholder netlist) beside its request, or plays the batch backend's
         submit and attach with the committed receipt and report; drc, lvs and
         erc return the smallest report each caller accepts; extract writes its
@@ -2598,8 +2627,6 @@ class T1PhysicalKltLaunch(unittest.TestCase):
             top = json.loads(request.read_text())["hdl_toplevel"]
             out = request.parent / ".klt" / "place-and-route"
             out.mkdir(parents=True, exist_ok=True)
-            if self.stream is None:
-                self.stream = read(TRIAL_GROUP, f"{TRIAL_GROUP}.gds")
             (out / f"{top}.gds").write_bytes(self.stream)
             (out / f"{top}.v").write_text("x")
         elif verb == "drc":
@@ -2685,11 +2712,16 @@ class T1PhysicalKltLaunch(unittest.TestCase):
                          (committed["schema"], TRIAL_GROUP))
         self.assertEqual(rec["provenance"]["pin"], FLOW_KLT)
         self.assertEqual(rec["provenance"]["klt_version"], flow_pin())
-        for key in ("argv", "stream_content_hash"):
-            self.assertEqual(rec["provenance"][key], committed["provenance"][key],
-                             key)
+        self.assertEqual(rec["provenance"]["argv"], committed["provenance"]["argv"])
+        if cwd == KLT_TRIAL_DIR and not stream_file:
+            expected_hash = "sha256:" + sha(self.stream)
+        elif layout_stream.Layout(ROOT, BASE / TRIAL_GROUP / f"{TRIAL_GROUP}.gds").stored:
+            expected_hash = "sha256:" + sha(b"offline launch fixture")
+        else:
+            expected_hash = committed["provenance"]["stream_content_hash"]
+        self.assertEqual(rec["provenance"]["stream_content_hash"], expected_hash)
         self.assertEqual(rec["provenance"]["stream_file"],
-                         stream_file or committed["provenance"]["stream_file"])
+                         stream_file or f"{TRIAL_GROUP}.gds.gz")
         self.assertEqual(rec["provenance"]["cwd"], cwd)
         self.assertEqual(rec["provenance"]["netlist_sha256"], STUB_SPICE_SHA)
         liberty = rec["provenance"]["liberty"]
@@ -2899,6 +2931,307 @@ class T1PhysicalKltLaunch(unittest.TestCase):
         self.assert_probe_record(self.tdir / "open_pin_probe.json",
                                  KLT_TRIAL_DIR, None)
         self.assertTrue((self.tdir / "run.json").is_file())
+
+
+class T1StoredLayouts(unittest.TestCase):
+    """#940. Exercise the real writers, selectors, recovery and both probes.
+    Artifact and physical commands use scratch doubles. No custody claim."""
+
+    def setUp(self):
+        self.root = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.base = self.root / PHYS
+        self.d = self.base / TRIAL_GROUP
+        self.tdir = self.base / "trials" / TRIAL_GROUP / "stored"
+        self.d.mkdir(parents=True)
+        for name in (*KLT_LAUNCH_SCRIPTS, PROBE_SCRIPT):
+            shutil.copy(BASE / name, self.base)
+        shutil.copy(BASE / TRIAL_GROUP / "request.json", self.d)
+        (self.root / "signoff/t1-item1").mkdir()
+        for name in ("requirements.txt", "t1-item1/pdk-pin.json"):
+            shutil.copy(ROOT / "signoff" / name, self.root / "signoff" / name)
+        self.enterContext(patch.object(sys, "path", [str(self.base), *sys.path]))
+        self.enterContext(patch.dict(sys.modules, {"klayout": types.ModuleType("klayout")}))
+        for mod in ("regen", "open_pin_probe", "pin_geometry_probe", "trial"):
+            sys.modules.pop(mod, None)
+        import regen
+        import trial
+        import pin_geometry_probe
+        self.flow, self.trial, self.geo = regen, trial, pin_geometry_probe
+        self.enterContext(patch.dict(os.environ, {
+            "KLT_ARTIFACT_BROKER": "https://unused.invalid", "PDK_ROOT": "/nonexistent"}))
+        self.enterContext(patch.object(regen, "klt", self.command))
+        self.enterContext(patch.object(self.geo, "measure", self.measure))
+        self.enterContext(patch("subprocess.run", side_effect=self.geometry_launch))
+        self.data = b"A" * 5_000_001
+        self.objects = {}
+        self.calls = []
+        self.fault = None
+        self.group = regen.layout(self.d, TRIAL_GROUP)
+        self.trial_stream = regen.layout(self.tdir, TRIAL_GROUP)
+
+    def artifact(self, verb, *args):
+        self.calls.append(verb)
+        self.assertNotIn("--local", args)
+        if verb == "put":
+            if self.fault == "refused":
+                return 1, {}
+            raw = args[-1].read_bytes()
+            h = sha(raw)
+            self.objects[h] = raw
+            entry = {"name": args[args.index("--name") + 1],
+                     "media_type": args[args.index("--media-type") + 1],
+                     "sha256": h, "kind": "evidence", "size": len(raw),
+                     "producer": {"tool": "klt", "commit": "b" * 40},
+                     "uri": f"artifact:evidence/o__r/{h[:2]}/{h}"}
+            path = args[args.index("--manifest") + 1]
+            self.assertFalse(path.exists())
+            path.write_text(json.dumps({"schema_version": 1, "entries": [entry]}))
+            return 0, {}
+        manifest, _, selector = str(args[0]).partition("#")
+        entry, = json.loads(pathlib.Path(manifest).read_text())["entries"]
+        if verb == "verify":
+            self.assertEqual(args[1:], ("--format", "json"))
+            row = {k: entry[k] for k in ("name", "size", "sha256")}
+            report = {"schema_version": 1, "manifest": manifest, "status": "ok",
+                      "entry_count": 1, "failed_count": 0, "entries": [row]}
+            row["status"] = "ok"
+            if self.fault == "local":
+                report["mode"] = "local"
+            if self.fault == "foreign":
+                row["name"] = self.trial_stream.name
+            if self.fault == "stale":
+                row["sha256"] = "0" * 64
+            return 0, report
+        self.assertEqual(verb, "get")
+        self.assertEqual(selector, entry["name"])
+        self.assertEqual(args[1], "-o")
+        if self.fault != "missing":
+            data = self.objects[entry["sha256"]]
+            args[2].write_bytes(data if self.fault != "corrupt" else data[:-1] + b"!")
+        return 0, {}
+
+    def command(self, verb, *args, **kwargs):
+        rc, report = 0, {}
+        if verb == "artifact":
+            rc, report = self.artifact(*args)
+        elif verb == "place-and-route":
+            out = (self.root / args[0]).parent / ".klt/place-and-route"
+            out.mkdir(parents=True, exist_ok=True)
+            (out / f"{TRIAL_GROUP}.gds").write_bytes(self.data)
+            (out / f"{TRIAL_GROUP}.v").write_text("fixture")
+        else:
+            self.calls.append(verb)
+            path = kwargs.get("cwd", self.root) / args[0]
+            if verb == "lvs":
+                path = path.parent / json.loads(path.read_text())["layout"]["file"]
+            self.assertEqual(path.read_bytes(), self.data)
+            if verb == "lvs":
+                rc, report = 3, {"status": "mismatch",
+                                 "environment": {"layout_sha256": sha(self.data)}}
+            elif verb == "extract":
+                (path.parent / args[args.index("-o") + 1]).write_text(STUB_SPICE)
+            else:
+                self.assertIn(verb, ("drc", "erc"))
+                if verb == "erc" and self.fault == "interrupted":
+                    raise InterruptedError
+                rc = 4 if verb == "erc" else 0
+                data = b"foreign" if self.fault == verb + "-hash" else self.data
+                report = {"coverage": {}, "provenance": {
+                    "klt_version": ERC_KLT, "input": {"content_hash": "sha256:" + sha(data)}}}
+        return subprocess.CompletedProcess([verb, *args], rc, json.dumps(report), "")
+
+    def measure(self, group, path, stream_hash, source, out, argv, conn_path):
+        self.assertEqual(path.read_bytes(), self.data)
+        self.assertEqual(stream_hash, "sha256:" + sha(self.data))
+        self.calls.append("geometry")
+        out.write_text(json.dumps({"summary": {"masters_with_isolated_inputs": []},
+                                   "provenance": {"stream_content_hash": stream_hash,
+                                                  "stream_file": source}}))
+
+    def geometry_launch(self, cmd, cwd, **kwargs):
+        from contextlib import chdir
+        self.assertEqual(cmd[1], str(self.base / PROBE_SCRIPT))
+        with chdir(cwd), patch.object(sys, "argv", cmd[1:]):
+            self.geo.main()
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    def route(self, stream, *args):
+        if stream is self.group:
+            self.flow.run_group(TRIAL_GROUP)
+        else:
+            with patch.object(sys, "argv", ["trial.py", TRIAL_GROUP, "stored",
+                                            "--set", "seed=2", *args]):
+                self.trial.main()
+
+    def test_group_and_trial_boundary_and_append_only_revisions(self):
+        for stream in (self.group, self.trial_stream):
+            self.data = b"A" * 5_000_000
+            self.calls.clear()
+            self.route(stream)
+            self.assertNotIn("put", self.calls)
+            self.assertFalse(stream.stored)
+            old = stream.archive.read_bytes()
+            self.assertEqual(gzip.decompress(old), self.data)
+            self.data += b"B"
+            self.route(stream)
+            self.assertEqual(stream.archive.read_bytes(), old)
+            self.assertFalse(stream.raw.exists())
+            path, entry = stream.selected()
+            original = path.read_bytes()
+            self.assertEqual(entry["name"], stream.raw.relative_to(self.root).as_posix())
+            self.assertEqual(entry["media_type"], "application/x-gdsii")
+            self.assertEqual((entry["sha256"], entry["size"]), (sha(self.data), 5_000_001))
+            summary = path.with_name(path.name.replace(".manifest.json", ".summary.md"))
+            text = summary.read_text()
+            for field in ("b" * 40, sha(self.data), "open_pdks", "place-and-route", FLOW_KLT,
+                          "DRC", "LVS", entry["name"]):
+                self.assertIn(field, text)
+            self.data = b"C" + self.data[1:]
+            self.route(stream)
+            self.assertNotEqual(stream.selected()[0], path)
+            self.assertEqual(path.read_bytes(), original)
+            self.assertEqual(summary.read_text(), text)
+
+    def test_refused_upload_never_publishes_a_success_or_falls_back(self):
+        self.fault = "refused"
+        for stream in (self.group, self.trial_stream):
+            with self.assertRaisesRegex(SystemExit, "upload failed"):
+                self.route(stream)
+            for name in ("run.json", "exit_status.json", "pnr.report.json",
+                         stream.archive.name, stream.raw.name, stream.ref.name):
+                self.assertFalse((stream.raw.parent / name).exists(), name)
+            self.assertFalse(stream.directory.exists())
+        self.assertEqual(self.calls, ["put", "put"])
+
+    def test_pack_without_broker_preserves_pending_stream_and_prior_selection(self):
+        self.route(self.group)
+        prior = self.group.ref.read_bytes()
+        self.group.raw.write_bytes(b"x" * 5_000_001)
+        os.environ.pop("KLT_ARTIFACT_BROKER")
+        self.calls.clear()
+        with self.assertRaisesRegex(SystemExit, "no gzip fallback"):
+            self.flow.pack(self.d)
+        with self.assertRaisesRegex(SystemExit, "NOT_RUN"):
+            self.flow.erc_only(TRIAL_GROUP)
+        self.assertEqual(self.calls, [])
+        self.assertEqual(self.group.ref.read_bytes(), prior)
+        self.assertEqual(self.group.raw.read_bytes(), b"x" * 5_000_001)
+        self.assertFalse(self.group.archive.exists())
+
+    def test_new_foreign_report_cannot_overwrite_prior_evidence(self):
+        self.route(self.group)
+        for check in ("drc", "erc"):
+            self.fault = check + "-hash"
+            self.calls.clear()
+            old = {p.name: p.read_bytes() for p in self.d.iterdir()}
+            with self.assertRaisesRegex(SystemExit, "different stream"):
+                if check == "drc":
+                    self.flow.resume_checks(TRIAL_GROUP, reuse_drc=False)
+                else:
+                    self.flow.erc_only(TRIAL_GROUP)
+            self.assertEqual(self.calls, ["verify", "get", check])
+            self.assertEqual({p.name: p.read_bytes() for p in self.d.iterdir()}, old)
+
+    def test_offline_revision_selection_and_report_binding(self):
+        self.route(self.group)
+        self.data = b"T" + self.data[1:]
+        self.route(self.trial_stream)
+        self.calls.clear()
+        os.environ.pop("KLT_ARTIFACT_BROKER")
+        candidate = self.root / "regenerated.gds"
+        with patch.multiple(sys.modules[__name__], ROOT=self.root, BASE=self.base):
+            for stream in (self.group, self.trial_stream):
+                data = self.objects[stream.expected()]
+                candidate.write_bytes(data)
+                stream.compare(candidate)
+                stream.archive.write_bytes(gzip.compress(b"old"))
+                stream.compare(candidate)
+                d = stream.raw.parent
+                self.assertEqual(stream_hash(d, TRIAL_GROUP), "sha256:" + sha(data))
+                candidate.write_bytes(data[:-1] + b"!")
+                with self.assertRaisesRegex(SystemExit, "regenerated GDS differs"):
+                    stream.compare(candidate)
+            self.assertEqual(binding_problems(TRIAL_GROUP), [])
+            shutil.copy(self.tdir / "drc.report.json.gz", self.d)
+            self.assertEqual(binding_problems(TRIAL_GROUP), ["drc"])
+            ref = json.loads(self.group.ref.read_bytes())
+            self.group.ref.write_text(json.dumps({**ref, "sha256": "0" * 64}))
+            with self.assertRaisesRegex(SystemExit, "wrong layout or revision"):
+                stream_hash(TRIAL_GROUP)
+            self.group.ref.write_bytes(self.trial_stream.ref.read_bytes())
+            with self.assertRaisesRegex(SystemExit, "wrong layout"):
+                stream_hash(TRIAL_GROUP)
+        self.assertEqual(self.calls, [])
+        tracked = layout_stream.Layout(ROOT, BASE / "wavetable_core/wavetable_core.gds")
+        candidate.write_bytes(read("wavetable_core", "wavetable_core.gds"))
+        self.assertEqual(candidate.stat().st_size, 993602)
+        tracked.compare(candidate)
+        candidate.write_bytes(candidate.read_bytes()[:-1] + b"!")
+        with self.assertRaisesRegex(SystemExit, "regenerated GDS differs"):
+            tracked.compare(candidate)
+
+    def test_recovery_erc_and_probes_stage_the_selected_bytes(self):
+        self.route(self.group)
+        self.group.archive.write_bytes(gzip.compress(b"older"))
+        self.group.raw.write_bytes(b"prior")
+        self.calls.clear()
+        self.flow.resume_checks(TRIAL_GROUP, reuse_drc=True)
+        self.flow.erc_only(TRIAL_GROUP)
+        self.trial.open_pin_probe.probe(TRIAL_GROUP)
+        with patch.object(sys, "argv", [PROBE_SCRIPT, TRIAL_GROUP]):
+            self.geo.main()
+        get = ["verify", "get"]
+        self.assertEqual(self.calls, [*get, "lvs", "erc", *get, "erc",
+                                      *get, "extract", *get, "geometry"])
+        self.assertEqual(self.group.raw.read_bytes(), b"prior")
+        for name in ("pin_geometry_probe.json", "open_pin_probe.json"):
+            prov = json.loads((self.d / name).read_text())["provenance"]
+            self.assertEqual(prov["stream_content_hash"], "sha256:" + sha(self.data))
+            self.assertEqual(prov["stream_file"], self.group.ref.name)
+        status = self.d / "exit_status.json"
+        self.assertEqual(json.loads(status.read_text()),
+                         {"place-and-route": 0, "drc": 0, "lvs": 3, "erc": 4})
+        self.fault = "interrupted"
+        with self.assertRaises(InterruptedError):
+            self.flow.resume_checks(TRIAL_GROUP, reuse_drc=True)
+        self.assertEqual(json.loads(status.read_text()),
+                         {"place-and-route": 0, "drc": 0, "lvs": 3, "erc": None})
+        self.assertEqual(self.group.raw.read_bytes(), b"prior")
+
+    def test_trial_geometry_repair_uses_its_own_manifest(self):
+        self.route(self.trial_stream)
+        self.calls.clear()
+        self.route(self.trial_stream, "--rerun-geometry")
+        self.assertEqual(self.calls, ["verify", "get", "geometry"])
+        run = json.loads((self.tdir / "run.json").read_text())
+        self.assertEqual(run["steps"]["pin-geometry-probe"]["first_attempt"], "exit 0")
+        self.assertNotIn("FileNotFoundError", run["commands"][-1]["note"])
+        self.assertFalse(self.trial_stream.raw.exists())
+        for name in ("run.json", "pin_geometry_probe.json"):
+            previous = (self.tdir / name).read_bytes()
+            self.fault = "missing"
+            with self.assertRaisesRegex(SystemExit, "download"):
+                self.route(self.trial_stream, "--rerun-geometry")
+            self.assertEqual((self.tdir / name).read_bytes(), previous)
+
+    def test_invalid_custody_download_or_foreign_drc_preserves_evidence(self):
+        self.route(self.group)
+        self.group.raw.write_bytes(b"prior")
+        self.group.archive.write_bytes(gzip.compress(b"old"))
+        for fault in ("local", "foreign", "stale", "missing", "corrupt", "drc"):
+            self.fault = fault
+            if fault == "drc":
+                shutil.copy(BASE / "wavetable_core/drc.report.json.gz", self.d)
+            old = {p.name: p.read_bytes() for p in self.d.iterdir()}
+            for replay in (lambda: self.flow.resume_checks(TRIAL_GROUP, reuse_drc=True),
+                           lambda: self.flow.erc_only(TRIAL_GROUP)):
+                self.calls.clear()
+                with self.assertRaisesRegex(SystemExit, "verification|download|different stream"):
+                    replay()
+                expected = ["verify"] if fault in ("local", "foreign", "stale") else ["verify", "get"]
+                self.assertEqual(self.calls, expected)
+                self.assertEqual({p.name: p.read_bytes() for p in self.d.iterdir()}, old)
+
 
 if __name__ == "__main__":
     unittest.main()
