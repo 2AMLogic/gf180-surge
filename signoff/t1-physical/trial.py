@@ -3,10 +3,10 @@
 
     python3 signoff/t1-physical/trial.py <group> <slug> --set key=value [...]
 
---resume-pnr adopts a place-and-route whose driver was started by an
-earlier step and completed after that step exited (refuses unless the
-request on disk is byte-identical to the --set rebuild and all driver
-outputs are present; no pnr report is written in that mode).
+--resume-pnr publishes a finished place-and-route that an earlier run of this
+trial saved in scratch but could not store, without routing again. It refuses
+unless the request on disk is byte-identical to the --set rebuild and the
+saved record names its producer and matches the driver outputs.
 
 Builds the group's request exactly as regen.py writes it (regen.build_request),
 applies the --set overlays (dotted path, one request setting per trial by
@@ -232,6 +232,7 @@ def main():
                 "from the --set rebuild; refusing to adopt artifacts of a "
                 "different trial")
     else:
+        regen.refuse_unpublished(tdir / ".klt")
         write_json(tdir / "request.json", request)
     baseline = json.loads((BASE / group / "request.json").read_text())
     diff = [d for d in deep_diff(baseline, request)
@@ -253,45 +254,20 @@ def main():
     req_rel = (tdir / "request.json").relative_to(ROOT)
     scratch = tdir / ".klt"
     out = scratch / "place-and-route"
-    adopted = None
     if resume_pnr:
-        # Adopt a place-and-route driven by an earlier builder step whose
-        # driver survived that step's exit (the trial.py parent did not).
-        # Legitimate only when the request on disk is byte-identical to the
-        # one this invocation rebuilds from --set (checked above), and the
-        # driver's own outputs are all present; the driver's JSON stdout went
-        # to the dead parent's pipe, so no pnr.report.json is written for
-        # this trial and nothing downstream is inferred from it.
-        have = {n: (out / n).exists() for n in
-                (f"{group}.gds", f"{group}.v", f"{group}_route_metrics.json")}
-        if not all(have.values()):
-            raise SystemExit(
-                f"--resume-pnr: driver outputs incomplete {have}; the "
-                "place-and-route did not finish")
-        adopted = {
-            "driver": "uvx --from klayout-tools==0.8.0 klt place-and-route "
-                      f"{req_rel} --pdk {PDK} --format json",
-            "driver_note": "started 2026-11-21T02:23:13Z by the predecessor "
-                           "builder step (klt pid observed alive at adoption "
-                           "time); the trial.py parent of that step exited, "
-                           "orphaning the driver mid-route",
-            "adoption_checks": {k: ("present" if v else "absent")
-                                for k, v in have.items()},
-            "pnr_report": "absent: the driver's stdout was captured by the "
-                          "dead parent's pipe; route metrics, DEF, stage "
-                          "ODBs and openroad logs are the driver's own "
-                          "files, archived below",
-        }
+        # The command, exit, time and report are the saved ones, measured by
+        # the run that routed. Nothing here is rebuilt from current defaults.
+        p, saved = regen.load_route(out.parent, out, tdir / "request.json")
         run["steps"]["place-and-route"] = {
-            "exit": None, "status": "adopted_completed_driver",
-            "adoption": adopted,
+            "exit": p.returncode, "status": "adopted_saved_route",
+            "adoption": {k: saved[k] for k in ("argv", "request_sha256", "outputs")},
         }
         run["commands"].append({
-            "step": "place-and-route", "exit": None,
-            "note": "not executed by this step: adopted completed driver "
-                    "(see steps.place-and-route.adoption)",
+            "step": "place-and-route", "exit": p.returncode,
+            "seconds": saved["seconds"], "argv": p.args,
+            "note": "run by an earlier invocation, adopted from its saved record",
         })
-        print("[trial] resuming after adopted place-and-route", flush=True)
+        print("[trial] resuming after saved place-and-route", flush=True)
     else:
         p = step("place-and-route",
                  lambda: regen.klt("place-and-route", req_rel, "--pdk", PDK,
@@ -308,11 +284,11 @@ def main():
             print("[trial] place-and-route FAILED; downstream steps NOT_RUN",
                   flush=True)
             return
-    regen.pack_layout(tdir, out / f"{group}.gds", route=None if resume_pnr else p,
-                      adopted=adopted)
+        regen.save_route(scratch, out, group, tdir / "request.json", p,
+                         seconds=run["commands"][-1]["seconds"])
+    regen.pack_layout(tdir, out / f"{group}.gds", route=p, resumed=resume_pnr)
     with stream.staged(regen.klt):
-        if not resume_pnr:
-            (tdir / "pnr.report.json").write_text(p.stdout)
+        (tdir / "pnr.report.json").write_text(p.stdout)
         shutil.copy(out / f"{group}.v", tdir / f"{group}.v")
         archive_driver_outputs(out, tdir)
         shutil.rmtree(scratch, ignore_errors=True)

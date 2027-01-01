@@ -2585,6 +2585,7 @@ class T1PhysicalKltLaunch(unittest.TestCase):
         self.archive_to_replace = None
         self.geometry_error = ""
         self.stream = b"new launch fixture"
+        self.batch_stream = b"fixture"
 
     def fake_run(self, cmd, **kwargs):
         """The stubbed tools: records (argv, options) and answers by verb.
@@ -2621,7 +2622,7 @@ class T1PhysicalKltLaunch(unittest.TestCase):
                     return subprocess.CompletedProcess(
                         cmd, 0, read(BATCH_GROUP, "batch-submit.json").decode(), "")
                 for suffix in (".gds", ".v"):
-                    (out / (BATCH_GROUP + suffix)).write_bytes(b"fixture")
+                    (out / (BATCH_GROUP + suffix)).write_bytes(self.batch_stream)
                 return subprocess.CompletedProcess(
                     cmd, 0, read(BATCH_GROUP, "pnr.report.json").decode(), "")
             top = json.loads(request.read_text())["hdl_toplevel"]
@@ -2793,6 +2794,24 @@ class T1PhysicalKltLaunch(unittest.TestCase):
             (d / "pnr.report.json.gz").read_bytes()),
             read(BATCH_GROUP, "pnr.report.json"))
 
+    def test_batch_route_resumes_from_its_saved_record(self):
+        # Without a broker the upload stops each time. The resumed run must
+        # reach it from the saved record, with no submit, attach or route.
+        script = self.base / "regen.py"
+        self.batch_stream = b"A" * 5_000_001
+        with patch.dict(os.environ):
+            os.environ.pop("KLT_ARTIFACT_BROKER", None)
+            self.invoke(script, BATCH_GROUP, "--submit-only")
+            for flag, launches in (("--attach", BATCH_LAUNCHES[1:2]), ("--resume-pnr", [])):
+                with self.assertRaisesRegex(SystemExit, "KLT_ARTIFACT_BROKER required"):
+                    self.invoke(script, BATCH_GROUP, flag)
+                self.assert_launches(launches)
+            with self.assertRaisesRegex(SystemExit, "unpublished route"):
+                self.invoke(script, BATCH_GROUP)
+            for args in ((), (BATCH_GROUP, "--attach")):
+                with self.assertRaisesRegex(SystemExit, "--resume-pnr takes a group"):
+                    self.invoke(script, *args, "--resume-pnr")
+
     def test_standalone_extraction_launches_in_the_group_directory(self):
         d = self.base / TRIAL_GROUP
         (d / "open_pin_probe.json").write_text("prior record")
@@ -2938,7 +2957,7 @@ class T1StoredLayouts(unittest.TestCase):
     Artifact and physical commands use scratch doubles. No custody claim."""
 
     def setUp(self):
-        self.root = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.root = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.base = self.root / PHYS
         self.d = self.base / TRIAL_GROUP
         self.tdir = self.base / "trials" / TRIAL_GROUP / "stored"
@@ -2965,6 +2984,9 @@ class T1StoredLayouts(unittest.TestCase):
         self.data = b"A" * 5_000_001
         self.objects = {}
         self.calls = []
+        self.routes = []
+        self.pnr_report = {"engine_version": "test-openroad",
+                           "provenance": {"klt_version": flow_pin()}}
         self.fault = None
         self.group = regen.layout(self.d, TRIAL_GROUP)
         self.trial_stream = regen.layout(self.tdir, TRIAL_GROUP)
@@ -3019,6 +3041,8 @@ class T1StoredLayouts(unittest.TestCase):
             out.mkdir(parents=True, exist_ok=True)
             (out / f"{TRIAL_GROUP}.gds").write_bytes(self.data)
             (out / f"{TRIAL_GROUP}.v").write_text("fixture")
+            self.routes.append(args)
+            report = self.pnr_report
         else:
             self.calls.append(verb)
             path = kwargs.get("cwd", self.root) / args[0]
@@ -3038,7 +3062,10 @@ class T1StoredLayouts(unittest.TestCase):
                 data = b"foreign" if self.fault == verb + "-hash" else self.data
                 report = {"coverage": {}, "provenance": {
                     "klt_version": ERC_KLT, "input": {"content_hash": "sha256:" + sha(data)}}}
-        return subprocess.CompletedProcess([verb, *args], rc, json.dumps(report), "")
+        if self.fault == verb + "-no-report":
+            rc, report = 1, {}
+        return subprocess.CompletedProcess(
+            ["uvx", "--from", FLOW_KLT, "klt", verb, *args], rc, json.dumps(report), "")
 
     def measure(self, group, path, stream_hash, source, out, argv, conn_path):
         self.assertEqual(path.read_bytes(), self.data)
@@ -3057,7 +3084,7 @@ class T1StoredLayouts(unittest.TestCase):
 
     def route(self, stream, *args):
         if stream is self.group:
-            self.flow.run_group(TRIAL_GROUP)
+            self.flow.run_group(TRIAL_GROUP, resume="--resume-pnr" in args)
         else:
             with patch.object(sys, "argv", ["trial.py", TRIAL_GROUP, "stored",
                                             "--set", "seed=2", *args]):
@@ -3102,6 +3129,112 @@ class T1StoredLayouts(unittest.TestCase):
                 self.assertFalse((stream.raw.parent / name).exists(), name)
             self.assertFalse(stream.directory.exists())
         self.assertEqual(self.calls, ["put", "put"])
+
+    def manifests(self, stream):
+        return sorted(stream.directory.glob("*.manifest.json")) \
+            if stream.directory.exists() else []
+
+    def test_refused_upload_recovers_the_saved_route_without_rerouting(self):
+        for stream in (self.group, self.trial_stream):
+            d = stream.raw.parent
+            self.routes.clear()
+            self.fault = "refused"
+            with self.assertRaisesRegex(SystemExit, "upload failed"):
+                self.route(stream)
+            self.fault = None
+            scratch = {p: p.read_bytes() for p in d.rglob("*") if p.is_file()}
+            with self.assertRaisesRegex(SystemExit, "unpublished route"):
+                self.route(stream)
+            self.assertEqual({p: p.read_bytes() for p in d.rglob("*") if p.is_file()}, scratch)
+            # A later pin must not rewrite which tool produced the route.
+            with patch.object(self.flow, "PIN", "klayout-tools==9.9.9"):
+                self.route(stream, "--resume-pnr")
+            self.assertEqual(len(self.routes), 1)
+            path, entry = stream.selected()
+            self.assertEqual(entry["sha256"], sha(self.data))
+            text = path.with_name(path.name.replace(".manifest.json", ".summary.md")).read_text()
+            request = (d / "request.json").relative_to(self.root)
+            command = ["uvx", "--from", FLOW_KLT, "klt", "place-and-route", str(request),
+                       "--pdk", FLOW_PDK, "--format", "json"]
+            self.assertIn(f"Route command `{' '.join(command)}`. Reported klt `{flow_pin()}`, "
+                          "OpenROAD `test-openroad`.", text)
+            self.assertEqual(load(d, "pnr.report.json"), self.pnr_report)
+            self.assertFalse((d / ".klt").exists())
+        run = json.loads((self.tdir / "run.json").read_text())
+        step, first = run["steps"]["place-and-route"], run["commands"][0]
+        self.assertEqual((step["exit"], step["adoption"]["argv"]), (0, command))
+        self.assertEqual((first["exit"], first["argv"]), (0, command))
+        self.assertIsInstance(first["seconds"], float)
+
+    def test_recovery_refuses_an_unknown_producer_or_changed_scratch(self):
+        unknown = json.dumps({**self.pnr_report, "provenance": {}})
+        for stream in (self.group, self.trial_stream):
+            self.fault = "refused"
+            with self.assertRaisesRegex(SystemExit, "upload failed"):
+                self.route(stream)
+            self.fault = None
+            self.calls.clear()
+            self.routes.clear()
+            scratch = stream.raw.parent / ".klt"
+            saved = scratch / "route.json"
+            good = saved.read_bytes()
+            for change, message in (
+                    ({"report": unknown}, "producer unknown"),
+                    ({"report": ""}, "producer unknown"),
+                    ({"argv": []}, "does not match"),
+                    ({"exit": 1}, "does not match"),
+                    ({"request_sha256": "0" * 64}, "does not match")):
+                saved.write_text(json.dumps({**json.loads(good), **change}))
+                with self.subTest(change), self.assertRaisesRegex(SystemExit, message):
+                    self.route(stream, "--resume-pnr")
+            saved.write_bytes(good)
+            for name in (stream.raw.name, f"{TRIAL_GROUP}.v"):
+                artifact = scratch / "place-and-route" / name
+                data = artifact.read_bytes()
+                artifact.write_bytes(data[:-1] + b"!")
+                with self.assertRaisesRegex(SystemExit, "does not match"):
+                    self.route(stream, "--resume-pnr")
+                artifact.write_bytes(data)
+            saved.unlink()
+            with self.assertRaisesRegex(SystemExit, "no saved route"):
+                self.route(stream, "--resume-pnr")
+            self.assertEqual((self.calls, self.routes, self.manifests(stream)), ([], [], []))
+
+    def test_recovery_after_a_failed_download_does_not_upload_twice(self):
+        for stream in (self.group, self.trial_stream):
+            self.calls.clear()
+            self.routes.clear()
+            self.fault = "missing"
+            with self.assertRaisesRegex(SystemExit, "download"):
+                self.route(stream)
+            before = self.manifests(stream)
+            self.fault = None
+            self.route(stream, "--resume-pnr")
+            self.assertEqual((self.calls.count("put"), len(self.routes)), (1, 1))
+            self.assertEqual(self.manifests(stream), before)
+            self.assertFalse((stream.raw.parent / ".klt").exists())
+            # The same bytes from another producer still get their own summary.
+            with patch.dict(self.pnr_report, engine_version="other-openroad"):
+                self.fault = "refused"
+                with self.assertRaisesRegex(SystemExit, "upload failed"):
+                    self.route(stream)
+                self.fault = None
+                self.route(stream, "--resume-pnr")
+            self.assertEqual(len(self.manifests(stream)), len(before) + 1)
+            summary = stream.selected()[0].name.replace(".manifest.json", ".summary.md")
+            self.assertIn("other-openroad", (stream.directory / summary).read_text())
+
+    def test_failed_check_without_a_report_keeps_its_measured_exit(self):
+        self.route(self.group)
+        for check, want in (("drc", {"drc": 1, "lvs": None, "erc": None}),
+                            ("lvs", {"drc": 0, "lvs": 1, "erc": None})):
+            report = (self.d / f"{check}.report.json.gz").read_bytes()
+            self.fault = check + "-no-report"
+            with self.assertRaisesRegex(SystemExit, "no usable report"):
+                self.flow.resume_checks(TRIAL_GROUP, reuse_drc=False)
+            self.assertEqual(json.loads((self.d / "exit_status.json").read_text()),
+                             {"place-and-route": 0, **want})
+            self.assertEqual((self.d / f"{check}.report.json.gz").read_bytes(), report)
 
     def test_pack_without_broker_preserves_pending_stream_and_prior_selection(self):
         self.route(self.group)

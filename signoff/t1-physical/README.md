@@ -41,8 +41,22 @@ limit they upload the raw file with the pinned `klt artifact put`. The entry
 names the full repository-relative `.gds` path, including any trial slug,
 and records the raw size, SHA-256 and `application/x-gdsii` media type.
 This also applies to `regen.py <group> --pack` on pending raw outputs.
-An upload or verification failure stops the writer. Keep the driver scratch
-for recovery. Never commit scratch, split the GDS, use LFS or compress it to
+An upload or verification failure stops the writer and publishes nothing.
+
+Before the upload, the writer saves the route's actual command, exit, report
+and output hashes in `.klt/route.json` beside the driver outputs. Publish that
+route later, without routing again, with
+
+```sh
+python3 signoff/t1-physical/regen.py control_top --resume-pnr
+```
+
+For a trial, repeat the original `trial.py` command with `--resume-pnr`. The
+summary and the trial's adoption record come from the saved file. Recovery
+refuses a missing record, a report that names no klt or OpenROAD version, and
+a changed request, GDS or netlist. Until the route is published, a new run of
+the same group or trial refuses to start. To discard the route, delete its
+`.klt/` directory. Never commit scratch, split the GDS, use LFS or compress it to
 fit the limit.
 
 Each stored revision gets its own `layout-*.manifest.json` and
