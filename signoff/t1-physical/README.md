@@ -45,8 +45,15 @@ and a download both succeed. A missing or corrupt download leaves the
 previous selection, reports and pending raw input in place. Retrying the
 same route reuses the pending manifest.
 
-The writer records the Git revision at launch (at submission for batch
-jobs). Before uploading, it saves that revision, the actual command, exit,
+The writer records the Git revision at launch. For batch jobs it writes
+the submission command and revision to `.klt/submission.json` before
+starting klt. If the submitter stops after klt writes `par-submit.json`
+but before saving the receipt, keep the staging directory and use
+`--attach` to collect the same job. The summary keeps both commands.
+The report's `client_klt_version` identifies the attaching client, which
+can differ from the submitter and the remote runner.
+
+Before uploading, the writer saves the revision, the actual command, exit,
 P&R report and request and output hashes in `.klt/route.json`. The manifest
 uses the saved revision even if HEAD has moved. The P&R report supplies
 the PDK, klt and OpenROAD versions. Publish the saved route without routing
@@ -58,14 +65,19 @@ python3 signoff/t1-physical/regen.py control_top --resume-pnr
 
 For a trial, repeat the original `trial.py` command with `--resume-pnr`.
 The trial writes measured exits to `run.json` as each stage finishes.
-Unrun checks have null exits. If fetching the stream for extraction fails,
-the saved route remains available. Recovery checks the saved DRC and LVS
-report hashes and their stream bindings before reusing those results.
+Unrun checks have null exits. A failed fetch leaves extraction unrun.
+Once `klt extract` returns, the trial records its command and exit even
+on failure. A zero exit stays NO_VERDICT until the probe reads its outputs.
+To retry either failure, keep the saved route and use the same check pin.
+Recovery checks the saved DRC and LVS report hashes and their stream
+bindings before reusing those results.
 
 For oversized raw outputs already beside the group reports, `--pack` and
 `--checks-only` require the same saved route, matching request, as-built
 netlist and P&R report. A report alone cannot identify which command or
-revision produced the bytes. Retry the same command after a failed fetch.
+revision produced the bytes. Retry the same command after a failed fetch
+or check. A successful `--checks-only` retry removes the pending raw file
+and saved route only when both match the selected revision.
 A new route refuses to start while a saved route is pending. To discard
 the route, delete its `.klt/` directory. Never commit scratch, split the
 GDS, use LFS or compress it to fit the limit.

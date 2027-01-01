@@ -231,11 +231,12 @@ def parse_spice(text, top):
     return ports, entries, masters
 
 
-def probe(group, d=None, stream_gz=None, out_name="open_pin_probe.json"):
+def probe(group, d=None, stream_gz=None, out_name="open_pin_probe.json", *, on_extract=None):
     """Connectivity-probe one routed stream. Defaults keep the committed
     behavior (`<group>/<group>.gds.gz` -> `<group>/open_pin_probe.json`);
     #804 trials pass a trial directory and its own stream/report names,
-    so a trial record never overwrites the committed one."""
+    so a trial record never overwrites the committed one. Notify the trial
+    of the completed extraction before interpreting its exit or outputs."""
     d = BASE / group if d is None else pathlib.Path(d)
     stream_gz = f"{group}.gds.gz" if stream_gz is None else stream_gz
     stream = regen.layout_stream.Layout(ROOT, d / stream_gz.removesuffix(".gz"))
@@ -246,6 +247,8 @@ def probe(group, d=None, stream_gz=None, out_name="open_pin_probe.json"):
             "--format", "json"]
     with stream.staged(regen.klt, scratch_gds) as (_, digest):
         p = regen.klt(*argv, cwd=d)
+        if on_extract is not None:
+            on_extract(p)
         if p.returncode != 0:
             raise SystemExit(f"klt extract failed ({p.returncode}):\n"
                              f"{p.stdout}\n{p.stderr}")

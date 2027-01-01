@@ -441,7 +441,7 @@ class T1PhysicalRecovery(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = pathlib.Path(tmp.name)
+        self.root = pathlib.Path(tmp.name).resolve()
         self.d = self.root / "signoff" / "t1-physical" / BATCH_GROUP
         self.d.mkdir(parents=True)
         self.script = self.d.parent / "regen.py"
@@ -1929,7 +1929,7 @@ class T1PhysicalTrialProbeLaunch(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = pathlib.Path(tmp.name)
+        self.root = pathlib.Path(tmp.name).resolve()
         self.base = self.root / "signoff" / "t1-physical"
         self.base.mkdir(parents=True)
         for name in ("trial.py", "regen.py", "open_pin_probe.py"):
@@ -2098,7 +2098,7 @@ class T1PhysicalLVSRequest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = pathlib.Path(tmp.name)
+        self.root = pathlib.Path(tmp.name).resolve()
         self.base = self.root / "signoff" / "t1-physical"
         (self.base / LVS_CONTROL).mkdir(parents=True)
         for name in ("regen.py", "trial.py", "open_pin_probe.py",
@@ -2558,7 +2558,7 @@ class T1PhysicalKltLaunch(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = pathlib.Path(tmp.name)
+        self.root = pathlib.Path(tmp.name).resolve()
         self.base = self.root / PHYS
         self.base.mkdir(parents=True)
         for name in KLT_LAUNCH_SCRIPTS:
@@ -2940,7 +2940,10 @@ class T1PhysicalKltLaunch(unittest.TestCase):
                                          self.root, self.environ),
                          [f"launch 3: cwd {self.root}, want {self.tdir}"])
         interrupted = load(self.tdir, "run.json")
-        self.assertIsNone(interrupted["steps"]["open-pin-probe"]["exit"])
+        # Extraction exited 0, but the missing SPICE prevents a verdict.
+        self.assertEqual(interrupted["steps"]["open-pin-probe"],
+                         {"exit": 0, "status": "NO_VERDICT"})
+        self.assertEqual(interrupted["commands"][-1]["argv"][4:], EXTRACT_ARGV)
         self.assertIsNone(interrupted["steps"]["pin-geometry-probe"]["exit"])
         self.assertNotIn("qualifies", interrupted)
         self.assertFalse((self.tdir / f"{TRIAL_GROUP}.gds").exists())
@@ -3064,7 +3067,10 @@ class T1StoredLayouts(unittest.TestCase):
                 rc, report = 3, {"status": "mismatch",
                                  "environment": {"layout_sha256": sha(self.data)}}
             elif verb == "extract":
-                (path.parent / args[args.index("-o") + 1]).write_text(STUB_SPICE)
+                if self.fault == "extract-failed":
+                    rc = 17
+                else:
+                    (path.parent / args[args.index("-o") + 1]).write_text(STUB_SPICE)
             else:
                 self.assertIn(verb, ("drc", "erc"))
                 if verb == "erc" and self.fault == "interrupted":
@@ -3100,6 +3106,75 @@ class T1StoredLayouts(unittest.TestCase):
             with patch.object(sys, "argv", ["trial.py", TRIAL_GROUP, "stored",
                                             "--set", "seed=2", *args]):
                 self.trial.main()
+
+    def batch_fixture(self, *, interrupted=False, client=FLOW_KLT):
+        """One submitted job. Only attachment downloads its oversized outputs."""
+        netlist = self.root / "signoff/t1-item1" / BATCH_GROUP / f"{BATCH_GROUP}_synth.v"
+        netlist.parent.mkdir()
+        netlist.write_text("fixture")
+        manifest = self.root / BATCH_MANIFEST
+        submitted = load(BATCH_GROUP, "batch-submit.json")
+        report = load(BATCH_GROUP, "pnr.report.json")
+        report["environment"]["remote"]["client_klt_version"] = client.split("==")[1]
+
+        def backend(verb, *args, **kwargs):
+            if verb != "place-and-route":
+                return self.command(verb, *args, **kwargs)
+            cmd = ["uvx", "--from", kwargs["version"], "klt", verb, *map(str, args)]
+            self.routes.append(cmd)
+            if "--submit-only" in cmd:
+                manifest.parent.mkdir(parents=True)
+                manifest.write_text(json.dumps(submitted))
+                if interrupted:
+                    raise InterruptedError("after manifest")
+                return subprocess.CompletedProcess(cmd, 0, json.dumps(submitted), "")
+            self.assertEqual(cmd[-2:], ["--attach", BATCH_MANIFEST])
+            (manifest.parent / f"{BATCH_GROUP}.gds").write_bytes(self.data)
+            (manifest.parent / f"{BATCH_GROUP}.v").write_text("fixture")
+            return subprocess.CompletedProcess(cmd, 0, json.dumps(report), "")
+
+        self.enterContext(patch.object(self.flow, "klt", backend))
+        return self.flow.layout(self.base / BATCH_GROUP, BATCH_GROUP)
+
+    def test_batch_publication_distinguishes_submit_collect_and_runner_pins(self):
+        stream = self.batch_fixture()
+        self.flow.run_group(BATCH_GROUP, submit_only=True)
+        self.revision.return_value = "c" * 40
+        with patch.object(self.flow, "PNR_BATCH_KLT", FLOW_KLT):
+            self.flow.run_group(BATCH_GROUP, attach=True)
+        path, entry = stream.selected()
+        self.assertEqual((entry["producer"]["commit"], entry["sha256"]),
+                         ("b" * 40, sha(self.data)))
+        self.assertEqual([cmd[2] for cmd in self.routes], [BATCH_KLT, FLOW_KLT])
+        summary = path.with_name(path.name.replace(".manifest.json", ".summary.md")).read_text()
+        for cmd in self.routes:
+            self.assertIn(" ".join(cmd), summary)
+        self.assertIn("Reported klt `0.10.0`", summary)
+        self.assertEqual(self.calls, ["put", "verify", "get", "drc", "lvs", "erc"])
+
+    def test_oversized_batch_attaches_after_interrupted_submit(self):
+        stream = self.batch_fixture(interrupted=True, client=BATCH_KLT)
+        with self.assertRaisesRegex(InterruptedError, "after manifest"):
+            self.flow.run_group(BATCH_GROUP, submit_only=True)
+        d = stream.raw.parent
+        self.assertFalse((d / "batch-submit.json").exists())
+        self.revision.return_value = "c" * 40
+        self.flow.run_group(BATCH_GROUP, attach=True)
+        self.assertEqual(stream.selected()[1]["producer"]["commit"], "b" * 40)
+        self.assertEqual(stream.expected(), sha(self.data))
+        self.assertEqual(len(self.routes), 2)
+        self.assertEqual(load(d, ".klt/submission.json")["argv"], self.routes[0])
+        self.assertTrue((self.root / BATCH_MANIFEST).is_file())
+        self.assertEqual(self.calls.count("put"), 1)
+
+    def test_batch_rejects_report_naming_submitter_instead_of_collector(self):
+        stream = self.batch_fixture(client=BATCH_KLT)
+        self.flow.run_group(BATCH_GROUP, submit_only=True)
+        with patch.object(self.flow, "PNR_BATCH_KLT", FLOW_KLT), \
+                self.assertRaisesRegex(SystemExit, "producer unknown"):
+            self.flow.run_group(BATCH_GROUP, attach=True)
+        self.assertFalse(stream.stored)
+        self.assertEqual(self.calls, [])
 
     def test_group_and_trial_boundary_and_append_only_revisions(self):
         for stream in (self.group, self.trial_stream):
@@ -3254,7 +3329,7 @@ class T1StoredLayouts(unittest.TestCase):
             self.assertEqual(stream.expected(), sha(self.data))
             self.assertEqual(self.calls.count("put"), 1)
 
-    def test_pending_raw_survives_missing_download_and_retries(self):
+    def pending_raw(self):
         self.fault = "refused"
         with self.assertRaisesRegex(SystemExit, "upload failed"):
             self.route(self.group)
@@ -3267,6 +3342,9 @@ class T1StoredLayouts(unittest.TestCase):
         report.write_text(json.dumps(self.pnr_report))
         self.flow.record(self.d, {"place-and-route": 0})
         self.calls.clear()
+
+    def test_pending_raw_survives_missing_download_and_retries(self):
+        self.pending_raw()
         self.fault = "missing"
         with self.assertRaisesRegex(SystemExit, "download"):
             self.flow.resume_checks(TRIAL_GROUP, reuse_drc=False)
@@ -3278,6 +3356,69 @@ class T1StoredLayouts(unittest.TestCase):
         self.assertEqual(self.group.expected(), sha(self.data))
         self.assertFalse(self.group.raw.exists())
         self.assertFalse((self.d / ".klt/route.json").exists())
+
+    def test_checks_retry_consumes_only_the_published_pending_route(self):
+        self.pending_raw()
+        self.fault = "lvs-no-report"
+        with self.assertRaisesRegex(SystemExit, "no usable report"):
+            self.flow.resume_checks(TRIAL_GROUP, reuse_drc=False)
+        self.assertTrue(self.group.stored)
+        self.fault = None
+        # An unrelated file put back at the same path is never consumed.
+        self.group.raw.write_bytes(b"prior")
+        self.flow.resume_checks(TRIAL_GROUP, reuse_drc=True)
+        self.assertEqual(self.group.raw.read_bytes(), b"prior")
+        self.assertTrue((self.d / ".klt/route.json").exists())
+        self.group.raw.write_bytes(self.data)
+        self.flow.resume_checks(TRIAL_GROUP, reuse_drc=True)
+        self.assertEqual(self.calls.count("put"), 1)
+        self.assertFalse(self.group.raw.exists())
+        self.assertFalse((self.d / ".klt/route.json").exists())
+        self.flow.refuse_unpublished(self.d / ".klt")
+
+    def test_checks_preserve_another_launch_with_identical_bytes(self):
+        self.route(self.group)
+        selected = self.group.ref.read_bytes()
+        self.pending_raw()
+        saved = self.d / ".klt/route.json"
+        original = saved.read_bytes()
+        self.fault = None
+        self.flow.resume_checks(TRIAL_GROUP, reuse_drc=False)
+        self.assertEqual(self.group.ref.read_bytes(), selected)
+        self.assertEqual(saved.read_bytes(), original)
+        self.assertEqual(self.group.raw.read_bytes(), self.data)
+        self.assertNotIn("put", self.calls)
+
+    def test_failed_extraction_is_recorded_and_retried(self):
+        self.fault = "extract-failed"
+        with self.assertRaisesRegex(SystemExit, "klt extract failed"):
+            self.route(self.trial_stream)
+        run = load(self.tdir, "run.json")
+        self.assertEqual(run["steps"]["open-pin-probe"], {"exit": 17, "status": "FAIL"})
+        command = run["commands"][-1]
+        self.assertEqual((command["step"], command["exit"]), ("open-pin-probe", 17))
+        self.assertEqual(command["argv"], ["uvx", "--from", FLOW_KLT, "klt", *EXTRACT_ARGV])
+        self.assertIsNone(run["steps"]["pin-geometry-probe"]["exit"])
+        self.assertNotIn("qualifies", run)
+        self.fault = None
+        self.route(self.trial_stream, "--resume-pnr")
+        done = load(self.tdir, "run.json")
+        self.assertEqual(done["commands"][:4], run["commands"])
+        self.assertEqual([c["exit"] for c in done["commands"]], [0, 0, 3, 17, 0, 0])
+        self.assertEqual(done["steps"]["open-pin-probe"]["exit"], 0)
+        self.assertEqual(len(self.routes), 1)
+
+    def test_trial_resume_explains_changed_check_pin(self):
+        self.fault = "probe-missing"
+        with self.assertRaisesRegex(SystemExit, "download"):
+            self.route(self.trial_stream)
+        before = (self.tdir / "run.json").read_bytes()
+        self.fault = None
+        with patch.object(self.flow, "PIN", "klayout-tools==9.9.9"), \
+                self.assertRaisesRegex(SystemExit, "check pin"):
+            self.route(self.trial_stream, "--resume-pnr")
+        self.assertEqual((self.tdir / "run.json").read_bytes(), before)
+        self.assertNotIn("extract", self.calls)
 
     def test_failed_connectivity_fetch_checkpoints_trial_and_resumes(self):
         self.fault = "probe-missing"

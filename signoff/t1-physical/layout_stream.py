@@ -83,6 +83,9 @@ class Layout:
     def name(self):
         return self.raw.relative_to(self.root).as_posix()
 
+    def manifest_path(self, route_id):
+        return self.directory / f"layout-{self.raw.stem}-{route_id}{manifests.MANIFEST_SUFFIX}"
+
     def selected(self):
         ref = json.loads(self.ref.read_text())
         filename = ref["manifest"]
@@ -148,8 +151,8 @@ class Layout:
             return
 
         sha = route["outputs"][self.raw.name]
-        stem = f"layout-{self.raw.stem}-{route['id']}"
-        manifest = self.directory / (stem + manifests.MANIFEST_SUFFIX)
+        manifest = self.manifest_path(route["id"])
+        stem = manifest.name.removesuffix(manifests.MANIFEST_SUFFIX)
         described = self.directory / (stem + manifests.SUMMARY_SUFFIX)
         scratch = self.raw.parent / ".klt"
         pending = scratch / manifest.name

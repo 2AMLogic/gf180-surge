@@ -124,6 +124,12 @@ __pycache__/
 # store; only manifests/artifacts/ is committed)
 .evidence-scratch/
 
+# Physical-flow staging and uncompressed route outputs. Commit the selected
+# archive or manifest reference after publication.
+/signoff/t1-physical/**/.klt/
+/signoff/t1-physical/**/*.gds
+!/signoff/t1-physical/negative-control/drc-sliver.gds
+
 # Repo Skills Codex-side machine-local install metadata (never committed)
 .agents/skills/repo/.install-local.json
 

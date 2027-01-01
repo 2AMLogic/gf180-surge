@@ -107,6 +107,10 @@ POWER = {
 }
 
 
+def klt_argv(*args, version=None):
+    return ["uvx", "--from", version or PIN, "klt", *map(str, args)]
+
+
 def klt(*args, version=None, cwd=ROOT):
     """The one pinned-klt launch (#907), shared by the group regeneration,
     the bounded trials (trial.py) and the connectivity probe
@@ -116,7 +120,7 @@ def klt(*args, version=None, cwd=ROOT):
     repository root, where the checks name their inputs relative to it; the
     extraction passes its group or trial directory so its relative stream
     and SPICE names resolve there."""
-    cmd = ["uvx", "--from", version or PIN, "klt", *map(str, args)]
+    cmd = klt_argv(*args, version=version)
     p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
                        env={**os.environ, "PDK": PDK})
     return p
@@ -148,7 +152,7 @@ def layout(d, top):
     return layout_stream.Layout(ROOT, d / f"{top}.gds")
 
 
-def producer(route, top, request):
+def producer(route, top, request, *, batch):
     """Only the route report knows which PDK and engine actually ran."""
     try:
         report = json.loads(route["report"])
@@ -157,16 +161,30 @@ def producer(route, top, request):
         version = provenance["klt_version"]
         engine = report["engine_version"]
         command = route["argv"]
-        remote = report.get("environment", {}).get("remote", {})
-        client = remote.get("client_klt_version", version)
+        if batch:
+            # The report is assembled by the attaching client. Its pin can
+            # differ from both the submitter and the remote OpenROAD runner.
+            remote = report["environment"]["remote"]
+            client = remote["client_klt_version"]
+            stage = request.parent
+            launch_ok = (
+                re.fullmatch(r"klayout-tools==\S+", command[2])
+                and command == klt_argv(*batch_args(stage, "--submit-only"), version=command[2])
+                and route["collection_argv"] == klt_argv(
+                    *batch_args(stage, "--attach", (stage / MANIFEST).relative_to(ROOT)),
+                    version=f"klayout-tools=={client}")
+                and remote.get("runner_klt_version") in (None, version))
+        else:
+            launch_ok = command == klt_argv(
+                "place-and-route", request.relative_to(ROOT), "--pdk", PDK,
+                "--format", "json", version=f"klayout-tools=={version}")
         ok = (report["hdl_toplevel"] == top and report["engine"] == "openroad"
               and report["stage_reached"] == "route" and report["status"] in ("ok", "ok_partial")
               and pdk["name"] == PDK
               and all(isinstance(v, str) and v.strip() for v in (version, engine, pdk["version"]))
               and re.fullmatch(r"[0-9a-f]{40}", route["revision"])
-              and command[2:6] == [f"klayout-tools=={client}", "klt", "place-and-route",
-                                   str(request.relative_to(ROOT))])
-    except (ValueError, KeyError, TypeError, AttributeError):
+              and launch_ok)
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
         ok = False
     if not ok:
         sys.exit(f"{top}: route producer unknown or unrelated P&R report; nothing published")
@@ -253,15 +271,17 @@ def pack_layout(d, source, route=None):
                 gzip.decompress(packed.read_bytes()) if packed.is_file() else None)
         if text != route["report"].encode():
             sys.exit(f"{stream.name}: P&R report differs from saved route")
-    version, engine, pdk = producer(route, source.stem, request)
+    version, engine, pdk = producer(route, source.stem, request, batch=batch)
 
     def summary(entry):
         checks = ("DRC, LVS, connectivity and geometry probe commands and exits in `run.json`"
                   if trial else f"DRC, LVS and ERC ({ERC_KLT}) exits in `exit_status.json`")
+        collection = (f"Collection command `{shlex.join(route['collection_argv'])}`.\n\n"
+                      if batch else "")
         return (f"# Routed layout for `{entry['name']}`\n\n"
                 f"Design revision `{route['revision']}` with {pdk['name']} `{pdk['version']}`.\n\n"
                 f"Route command `{shlex.join(route['argv'])}`. Reported klt `{version}`, "
-                f"OpenROAD `{engine}`.\n\n"
+                f"OpenROAD `{engine}`.\n\n{collection}"
                 f"Request SHA-256 `{route['request_sha256']}`, "
                 f"as-built netlist SHA-256 `{route['outputs'][source.stem + '.v']}`.\n\n"
                 f"Raw GDS has {entry['size']} bytes of type `{entry['media_type']}` "
@@ -391,9 +411,13 @@ def submit_batch(d, top, pnr_req):
                  "existing job before submitting again")
     stage = stage_batch(d, top, pnr_req)
     write_json(d / "request.json", pnr_req)
-    revision = layout_stream.design_revision(ROOT)
-    p = batch_command(stage, "--submit-only")
-    write_json(d / ".klt/submission.json", {"revision": revision, "argv": list(map(str, p.args))})
+    # klt can leave an attachable manifest even if the submitter never
+    # returns. Save the launch identity first, separately from the receipt.
+    args = batch_args(stage, "--submit-only")
+    write_json(d / ".klt/submission.json", {
+        "revision": layout_stream.design_revision(ROOT),
+        "argv": klt_argv(*args, version=PNR_BATCH_KLT)})
+    p = klt(*args, version=PNR_BATCH_KLT)
     if p.returncode:
         batch_error(p, f"{top}: submit failed; staging retained")
     try:
@@ -411,10 +435,9 @@ def submit_batch(d, top, pnr_req):
     print(top, submitted["job_id"], "submitted; collect with --attach", flush=True)
 
 
-def batch_command(stage, *args):
-    return klt("place-and-route", (stage / "request.json").relative_to(ROOT),
-               "--pdk", PDK, "--backend", "batch", "--format", "json",
-               *args, version=PNR_BATCH_KLT)
+def batch_args(stage, *args):
+    return ["place-and-route", (stage / "request.json").relative_to(ROOT),
+            "--pdk", PDK, "--backend", "batch", "--format", "json", *args]
 
 
 def collect_batch(d, top):
@@ -426,11 +449,11 @@ def collect_batch(d, top):
     receipt = d / "batch-submit.json"
     if receipt.exists() and json.loads(receipt.read_text())["job_id"] != job_id:
         sys.exit(f"{top}: submit receipt and staged manifest name different jobs")
-    p = batch_command(stage, "--attach", manifest.relative_to(ROOT))
+    p = klt(*batch_args(stage, "--attach", manifest.relative_to(ROOT)), version=PNR_BATCH_KLT)
     if p.returncode:
         # klt also exits nonzero for a poll timeout or a failed download. Its
         # exit alone cannot tell us what happened to the runner.
-        query = batch_command(stage, "--job-status", job_id)
+        query = klt(*batch_args(stage, "--job-status", job_id), version=PNR_BATCH_KLT)
         try:
             state = json.loads(query.stdout)
             terminal_failure = (
@@ -586,13 +609,28 @@ def check_group(top, status, reuse_drc=False):
     print(top, status, flush=True)
 
 
+def pending_input(stream):
+    """A retry may already have selected this route before a check failed.
+    Never consume an unrelated raw file restored by a previous replay."""
+    if not stream.raw.is_file():
+        return False
+    if not stream.stored:
+        return True
+    saved = stream.raw.parent / ".klt/route.json"
+    if not saved.is_file():
+        return False
+    manifest, entry = stream.selected()
+    return (manifest == stream.manifest_path(json.loads(saved.read_text())["id"])
+            and entry["sha256"] == layout_stream.digest(stream.raw))
+
+
 def resume_checks(top, reuse_drc):
     d = BASE / top
     status = json.loads((d / "exit_status.json").read_text())
     if status["place-and-route"] != 0:
         sys.exit(f"{top}: checks require a recorded successful route")
     stream = layout(d, top)
-    if not stream.stored and stream.raw.is_file():
+    if pending_input(stream):
         # An interrupted route may still have its raw output. Check reusable
         # evidence before publishing anything, and store before writing exits.
         if reuse_drc:

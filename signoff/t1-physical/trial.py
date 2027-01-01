@@ -294,11 +294,15 @@ def main():
 
     run_path = tdir / "run.json"
     run["route_id"] = saved["id"]
+    run["check_pin"] = regen.PIN
     for name in ("drc", "lvs", "open-pin-probe", "pin-geometry-probe"):
         run["steps"][name] = {"exit": None, "status": "NOT_RUN"}
     if resume_pnr and run_path.exists():
         previous = json.loads(run_path.read_text())
         if previous.get("route_id") == saved["id"]:
+            if previous.get("check_pin", regen.PIN) != regen.PIN:
+                raise SystemExit(f"--resume-pnr: check pin changed to {regen.PIN}. "
+                                 f"Resume with {previous['check_pin']} to reuse these checks.")
             run = previous
 
     def check(name, *args):
@@ -340,16 +344,25 @@ def main():
         check("lvs", (tdir / "lvs.request.json").relative_to(ROOT))
 
     regen.pack_reports(tdir)
+
+    def record_extraction(result):
+        # A failed download never reaches this point. Even a zero exit
+        # gives no verdict until the probe has parsed the extracted SPICE.
+        run["commands"].append({
+            "step": "open-pin-probe", "exit": result.returncode,
+            "seconds": round(time.monotonic() - t0, 1), "argv": list(map(str, result.args))})
+        run["steps"]["open-pin-probe"] = {
+            "exit": result.returncode, "status": "FAIL" if result.returncode else "NO_VERDICT"}
+        write_json(run_path, run)
+
     t0 = time.monotonic()
     # A failed fetch or extraction must never pick up a prior probe record.
-    open_pin_probe.probe(group, d=tdir, stream_gz=f"{group}.gds.gz")
-    conn_rc = 0
-    run["commands"].append({"step": "open-pin-probe", "exit": conn_rc,
-                            "seconds": round(time.monotonic() - t0, 1)})
+    open_pin_probe.probe(group, d=tdir, stream_gz=f"{group}.gds.gz",
+                         on_extract=record_extraction)
     conn = json.loads((tdir / "open_pin_probe.json").read_text())
     inputs = [f for f in conn["findings"] if f["direction"] == "input"]
     run["steps"]["open-pin-probe"] = {
-        "exit": conn_rc,
+        "exit": 0,
         "single_pin_nets": conn["summary"]["single_pin_nets"],
         "open_input_pins": [f["instance"] for f in inputs],
         "input_pins_examined": conn["pins_examined"].get("input", 0),
