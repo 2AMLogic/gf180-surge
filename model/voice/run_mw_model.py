@@ -342,7 +342,7 @@ def main():
         mw_routes.extend([DEST_CODE[dst], vm.qint(depth)])
 
     voices = []
-    draw_sets = []          # distinct per-creation init oscstate sets
+    draw_sets = {}          # init oscstate tuple -> row index in first-seen order
     events = list(seq["events"])
     ei = 0
     bs = BLOCK_SIZE
@@ -351,15 +351,6 @@ def main():
     blocks_json = []
     ctrl = []
     mw_ctrl = []
-
-    def draw_set_index_of(v):
-        key = tuple(v.init_oscstate_set)
-        if key not in draw_set_index_of.table:
-            draw_set_index_of.table[key] = len(draw_sets)
-            draw_sets.append(list(v.init_oscstate_set))
-        return draw_set_index_of.table[key]
-
-    draw_set_index_of.table = {}
 
     for b in range(total_blocks):
         blk = {"b": b, "create": [], "release": [], "voices": []}
@@ -372,7 +363,8 @@ def main():
                             if all(v.slot != i for v in voices))
                 v = MwVoice(inp, e["note"], e.get("velocity", 0))
                 v.slot = slot
-                v.draw_set_index = draw_set_index_of(v)
+                draw_set = tuple(v.init_oscstate_set)
+                v.draw_set_index = draw_sets.setdefault(draw_set, len(draw_sets))
                 voices.append(v)
                 blk["create"].append(slot)
             elif e["type"] == "note_off":
@@ -476,7 +468,7 @@ def main():
     # SXT-034 draw table (cfg words 128+, after the SXT-026a and unison
     # appendices): n_sets, then each 16-word set. Only distinct sets are
     # stored; ctrl word 31 indexes them at creation.
-    padded_sets = [s + [0] * (16 - len(s)) for s in draw_sets]
+    padded_sets = [s + (0,) * (16 - len(s)) for s in draw_sets]
     init_words += [len(padded_sets)] + [w for s in padded_sets for w in s]
 
     vm.write_wav16(os.path.join(args.out_dir, "model.wav"), out_mono, vm.SR)
