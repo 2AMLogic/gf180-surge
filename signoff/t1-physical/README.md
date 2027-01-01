@@ -40,7 +40,8 @@ Group and trial writers measure the **uncompressed GDS**. Up to and including
 limit they upload the raw file with the pinned `klt artifact put`. The entry
 names the full repository-relative `.gds` path, including any trial slug,
 and records the raw size, SHA-256 and `application/x-gdsii` media type.
-This also applies to `regen.py <group> --pack` on pending raw outputs.
+This also applies to `regen.py <group> --pack` on pending raw outputs, which
+needs a P&R report beside them that names its klt and OpenROAD versions.
 An upload or verification failure stops the writer and publishes nothing.
 
 Before the upload, the writer saves the route's actual command, exit, report
@@ -56,8 +57,8 @@ summary and the trial's adoption record come from the saved file. Recovery
 refuses a missing record, a report that names no klt or OpenROAD version, and
 a changed request, GDS or netlist. Until the route is published, a new run of
 the same group or trial refuses to start. To discard the route, delete its
-`.klt/` directory. Never commit scratch, split the GDS, use LFS or compress it to
-fit the limit.
+`.klt/` directory. Never commit scratch, split the GDS, use LFS or compress it
+to fit the limit.
 
 Each stored revision gets its own `layout-*.manifest.json` and
 `*.summary.md` in [manifests/artifacts](../../manifests/artifacts/). Commit
