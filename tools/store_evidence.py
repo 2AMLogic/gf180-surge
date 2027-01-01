@@ -105,12 +105,21 @@ def store(bench, run_id, scratch, repo_root=REPO_ROOT, env=None):
             raise Refused(f"--{label} {value!r} is not a plain identifier")
     preflight(env)
     files = collect(scratch)
+    if any(chk.is_layout(f.relative_to(scratch).as_posix()) for f in files):
+        raise Refused("use the physical flow to store a layout revision")
     mdir = Path(repo_root) / chk.MANIFEST_DIR
     final = mdir / f"{bench}-{run_id}{chk.MANIFEST_SUFFIX}"
     final_summary = mdir / f"{bench}-{run_id}{chk.SUMMARY_SUFFIX}"
     with tempfile.TemporaryDirectory(prefix="store-evidence-") as tmp:
         work = Path(tmp) / final.name
         if final.exists():
+            try:
+                entries = json.loads(final.read_text())["entries"]
+                layout = any(chk.is_layout(e.get("name")) for e in entries)
+            except (ValueError, TypeError, KeyError, AttributeError) as exc:
+                raise Refused(f"cannot read existing manifest: {exc}") from exc
+            if layout:
+                raise Refused("layout manifests are append-only, use the physical flow")
             shutil.copyfile(final, work)  # klt merges into existing entries
         for f in files:
             name = f.relative_to(scratch).as_posix()

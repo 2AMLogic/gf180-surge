@@ -161,3 +161,16 @@ def test_unparsable_json_fails(repo):
 def test_no_manifests_is_not_run_not_pass(repo, capsys):
     assert chk.main(["--root", str(repo)]) == 2
     assert "NOT_RUN" in capsys.readouterr().out
+
+
+def test_layout_requires_media_type_and_its_own_manifest():
+    doc = copy.deepcopy(GOOD)
+    entry = doc["entries"][0]
+    entry["name"] = "signoff/t1-physical/control_top/control_top.gds"
+    del entry["media_type"]
+    assert any("media_type" in p for p in chk.schema_problems(doc))
+    entry["media_type"] = "application/x-gdsii"
+    assert chk.schema_problems(doc) == []
+    doc["entries"].extend(GOOD["entries"])
+    assert any("own manifest" in p for p in chk.schema_problems(doc))
+    assert chk.schema_problems(GOOD) == []

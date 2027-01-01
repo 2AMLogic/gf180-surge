@@ -177,3 +177,25 @@ def test_main_exit_codes(scratch, env, monkeypatch, capsys):
     rc = se.main(["--bench", "b", "--run-id", "r", str(scratch)])
     assert rc == se.EXIT_REFUSED
     assert "nothing written" in capsys.readouterr().err
+
+
+def test_layout_revisions_cannot_use_generic_merge(root, scratch, env):
+    name = "signoff/t1-physical/control_top/control_top.gds"
+    source = scratch / name
+    source.parent.mkdir(parents=True)
+    source.write_bytes(b"fixture")
+    with pytest.raises(se.Refused, match="physical flow"):
+        _run(root, scratch, env)
+    assert _nothing_written(root)
+
+    source.unlink()
+    manifest, summary = _run(root, scratch, env)
+    doc = json.loads(manifest.read_text())
+    entry = doc["entries"][0]
+    entry.update(name=name, media_type="application/x-gdsii")
+    doc["entries"] = [entry]
+    manifest.write_text(json.dumps(doc))
+    original = manifest.read_bytes(), summary.read_bytes()
+    with pytest.raises(se.Refused, match="append-only"):
+        _run(root, scratch, env)
+    assert original == (manifest.read_bytes(), summary.read_bytes())

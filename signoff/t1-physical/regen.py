@@ -27,13 +27,19 @@ import hashlib
 import json
 import os
 import pathlib
+import re
+import shlex
 import shutil
 import subprocess
 import sys
-from contextlib import nullcontext
+import uuid
+from contextlib import contextmanager
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BASE = ROOT / "signoff" / "t1-physical"
+sys.path.insert(0, str(BASE))
+import layout_stream  # noqa: E402
+
 CELL_LIBRARY = "gf180mcu_fd_sc_mcu9t5v0"
 SITE = "GF018hv5v_green_sc9"
 PDK = "gf180mcuD"
@@ -101,6 +107,10 @@ POWER = {
 }
 
 
+def klt_argv(*args, version=None):
+    return ["uvx", "--from", version or PIN, "klt", *map(str, args)]
+
+
 def klt(*args, version=None, cwd=ROOT):
     """The one pinned-klt launch (#907), shared by the group regeneration,
     the bounded trials (trial.py) and the connectivity probe
@@ -110,7 +120,7 @@ def klt(*args, version=None, cwd=ROOT):
     repository root, where the checks name their inputs relative to it; the
     extraction passes its group or trial directory so its relative stream
     and SPICE names resolve there."""
-    cmd = ["uvx", "--from", version or PIN, "klt", *map(str, args)]
+    cmd = klt_argv(*args, version=version)
     p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
                        env={**os.environ, "PDK": PDK})
     return p
@@ -138,26 +148,150 @@ def run_erc(gds, spec, top):
     return p.returncode, p.stdout
 
 
-class unpacked_stream:
-    """Context manager: `<top>.gds` for the duration of a refresh, restoring
-    whatever was there before (bytes, or absence) on exit, success or not."""
+def layout(d, top):
+    return layout_stream.Layout(ROOT, d / f"{top}.gds")
 
-    def __init__(self, top):
-        self.d = BASE / top
-        self.path = self.d / f"{top}.gds"
-        self.packed = self.d / f"{top}.gds.gz"
 
-    def __enter__(self):
-        self.prior = self.path.read_bytes() if self.path.exists() else None
-        self.path.write_bytes(gzip.decompress(self.packed.read_bytes()))
-        return self.path
-
-    def __exit__(self, *exc):
-        if self.prior is None:
-            self.path.unlink(missing_ok=True)
+def producer(route, top, request, *, batch):
+    """Only the route report knows which PDK and engine actually ran."""
+    try:
+        report = json.loads(route["report"])
+        provenance = report["provenance"]
+        pdk = provenance["pdk"]
+        version = provenance["klt_version"]
+        engine = report["engine_version"]
+        command = route["argv"]
+        if batch:
+            # The report is assembled by the attaching client. Its pin can
+            # differ from both the submitter and the remote OpenROAD runner.
+            remote = report["environment"]["remote"]
+            client = remote["client_klt_version"]
+            stage = request.parent
+            launch_ok = (
+                re.fullmatch(r"klayout-tools==\S+", command[2])
+                and command == klt_argv(*batch_args(stage, "--submit-only"), version=command[2])
+                and route["collection_argv"] == klt_argv(
+                    *batch_args(stage, "--attach", (stage / MANIFEST).relative_to(ROOT)),
+                    version=f"klayout-tools=={client}")
+                and remote.get("runner_klt_version") in (None, version))
         else:
-            self.path.write_bytes(self.prior)
-        return False
+            launch_ok = command == klt_argv(
+                "place-and-route", request.relative_to(ROOT), "--pdk", PDK,
+                "--format", "json", version=f"klayout-tools=={version}")
+        ok = (report["hdl_toplevel"] == top and report["engine"] == "openroad"
+              and report["stage_reached"] == "route" and report["status"] in ("ok", "ok_partial")
+              and pdk["name"] == PDK
+              and all(isinstance(v, str) and v.strip() for v in (version, engine, pdk["version"]))
+              and re.fullmatch(r"[0-9a-f]{40}", route["revision"])
+              and launch_ok)
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+        ok = False
+    if not ok:
+        sys.exit(f"{top}: route producer unknown or unrelated P&R report; nothing published")
+    return version, engine, pdk
+
+
+def route_id(record):
+    """Bind each publication to its own launch, report, request and outputs."""
+    payload = json.dumps(record, sort_keys=True).encode()
+    return hashlib.sha256(payload).hexdigest()
+
+
+def save_route(scratch, out, top, request, p, revision, seconds=None):
+    """Persist the measured route before attempting storage."""
+    outputs = {}
+    for name in (f"{top}.gds", f"{top}.v"):
+        artifact = out / name
+        if not artifact.is_file() or not artifact.stat().st_size:
+            sys.exit(f"{top}: missing or empty {name}; staging retained")
+        outputs[name] = layout_stream.digest(artifact)
+    record = {
+        "launch": uuid.uuid4().hex, "revision": revision,
+        "argv": list(map(str, p.args)), "exit": p.returncode, "seconds": seconds,
+        "request_sha256": layout_stream.digest(request), "outputs": outputs,
+        "report": p.stdout}
+    if request.parent == scratch / "batch":
+        submission = scratch / "submission.json"
+        if submission.is_file():
+            launch = json.loads(submission.read_text())
+            record.update(revision=launch["revision"], argv=launch["argv"],
+                          collection_argv=record["argv"])
+    pending = scratch / "route.tmp"
+    record["id"] = route_id(record)
+    write_json(pending, record)
+    pending.replace(scratch / "route.json")
+    return record
+
+
+def load_route(scratch, out, request, top):
+    """Validate the saved route even when the raw outputs were moved for --pack."""
+    saved = scratch / "route.json"
+    if not saved.is_file():
+        sys.exit(f"--resume-pnr: no saved route at {saved}; producer unknown")
+    try:
+        record = json.loads(saved.read_text())
+        p = subprocess.CompletedProcess(record["argv"], record["exit"],
+                                        record["report"], "")
+        identity = record.pop("id")
+        ok = (p.args and p.returncode == 0 and identity == route_id(record)
+              and record["request_sha256"] == layout_stream.digest(request)
+              and record["outputs"] == {name: layout_stream.digest(out / name)
+                                        for name in (f"{top}.gds", f"{top}.v")})
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        ok = False
+    if not ok:
+        sys.exit(f"--resume-pnr: producer unknown or {saved} does not match the request and outputs on disk")
+    record["id"] = identity
+    return p, record
+
+
+def refuse_unpublished(scratch):
+    """Never route over a finished route that was not published."""
+    if (scratch / "route.json").exists():
+        sys.exit(f"{scratch}: holds a finished, unpublished route. Publish it with "
+                 "--resume-pnr, or delete that directory to discard it")
+
+
+def pack_layout(d, source, route=None):
+    """Oversized streams require a launch record, even for standalone packing.
+    A nearby report alone cannot prove which bytes or revision were routed."""
+    stream = layout(d, source.stem)
+    if source.stat().st_size <= layout_stream.LIMIT:
+        return stream.pack(source, klt, None, None)
+    if not os.environ.get("KLT_ARTIFACT_BROKER", "").strip():
+        sys.exit(f"{stream.name}: KLT_ARTIFACT_BROKER required, no gzip fallback")
+    trial = d.parent.parent == BASE / "trials"
+    batch = not trial and source.stem in BATCH_GROUPS
+    request = d / (".klt/batch/request.json" if batch else "request.json")
+    if route is None:
+        _, route = load_route(d / ".klt", source.parent, request, source.stem)
+        report = d / "pnr.report.json"
+        packed = d / "pnr.report.json.gz"
+        text = (report.read_bytes() if report.is_file() else
+                gzip.decompress(packed.read_bytes()) if packed.is_file() else None)
+        if text != route["report"].encode():
+            sys.exit(f"{stream.name}: P&R report differs from saved route")
+    version, engine, pdk = producer(route, source.stem, request, batch=batch)
+
+    def summary(entry):
+        checks = ("DRC, LVS, connectivity and geometry probe commands and exits in `run.json`"
+                  if trial else f"DRC, LVS and ERC ({ERC_KLT}) exits in `exit_status.json`")
+        collection = (f"Collection command `{shlex.join(route['collection_argv'])}`.\n\n"
+                      if batch else "")
+        return (f"# Routed layout for `{entry['name']}`\n\n"
+                f"Design revision `{route['revision']}` with {pdk['name']} `{pdk['version']}`.\n\n"
+                f"Route command `{shlex.join(route['argv'])}`. Reported klt `{version}`, "
+                f"OpenROAD `{engine}`.\n\n{collection}"
+                f"Request SHA-256 `{route['request_sha256']}`, "
+                f"as-built netlist SHA-256 `{route['outputs'][source.stem + '.v']}`.\n\n"
+                f"Raw GDS has {entry['size']} bytes of type `{entry['media_type']}` "
+                f"and SHA-256 `{entry['sha256']}`.\n\n"
+                f"Check pin `{PIN}`. See {checks} beside the layout. "
+                "A null exit means NOT_RUN.\n\n"
+                f"Use `python3 signoff/t1-physical/regen.py --verify-stream {entry['name']}` "
+                "to verify custody and fetch the selected revision.\n")
+
+    return stream.pack(source, klt, route, summary)
 
 
 def write_json(path, obj):
@@ -176,14 +310,30 @@ def neutral_paths(text):
     return text.replace(str(ROOT), "<repo>").replace(str(pathlib.Path.home()), "<home>")
 
 
-PACKED = ("*.gds", "drc.report.json", "erc.report.json", "lvs.report.json",
+PACKED = ("drc.report.json", "erc.report.json", "lvs.report.json",
           "pnr.report.json")
 
 
+@contextmanager
+def pending_layout(source):
+    """Consume raw inputs only after successful staging and use."""
+    stored = source.stat().st_size > layout_stream.LIMIT
+    with pack_layout(source.parent, source):
+        yield
+    source.unlink()
+    if stored:
+        (source.parent / ".klt/route.json").unlink()
+
+
 def pack(d):
-    """gzip the large artifacts deterministically (mtime 0) to keep the repo
-    small. Hashes inside the reports bind the *uncompressed* stream; `gunzip`
-    before any `klt ... --check`."""
+    """Pack pending raw outputs, leaving already packed evidence alone."""
+    for source in d.glob("*.gds"):
+        with pending_layout(source):
+            pass
+    pack_reports(d)
+
+
+def pack_reports(d):
     for pat in PACKED:
         for f in d.glob(pat):
             f.with_name(f.name + ".gz").write_bytes(
@@ -261,7 +411,13 @@ def submit_batch(d, top, pnr_req):
                  "existing job before submitting again")
     stage = stage_batch(d, top, pnr_req)
     write_json(d / "request.json", pnr_req)
-    p = batch_command(stage, "--submit-only")
+    # klt can leave an attachable manifest even if the submitter never
+    # returns. Save the launch identity first, separately from the receipt.
+    args = batch_args(stage, "--submit-only")
+    write_json(d / ".klt/submission.json", {
+        "revision": layout_stream.design_revision(ROOT),
+        "argv": klt_argv(*args, version=PNR_BATCH_KLT)})
+    p = klt(*args, version=PNR_BATCH_KLT)
     if p.returncode:
         batch_error(p, f"{top}: submit failed; staging retained")
     try:
@@ -279,10 +435,9 @@ def submit_batch(d, top, pnr_req):
     print(top, submitted["job_id"], "submitted; collect with --attach", flush=True)
 
 
-def batch_command(stage, *args):
-    return klt("place-and-route", (stage / "request.json").relative_to(ROOT),
-               "--pdk", PDK, "--backend", "batch", "--format", "json",
-               *args, version=PNR_BATCH_KLT)
+def batch_args(stage, *args):
+    return ["place-and-route", (stage / "request.json").relative_to(ROOT),
+            "--pdk", PDK, "--backend", "batch", "--format", "json", *args]
 
 
 def collect_batch(d, top):
@@ -294,11 +449,11 @@ def collect_batch(d, top):
     receipt = d / "batch-submit.json"
     if receipt.exists() and json.loads(receipt.read_text())["job_id"] != job_id:
         sys.exit(f"{top}: submit receipt and staged manifest name different jobs")
-    p = batch_command(stage, "--attach", manifest.relative_to(ROOT))
+    p = klt(*batch_args(stage, "--attach", manifest.relative_to(ROOT)), version=PNR_BATCH_KLT)
     if p.returncode:
         # klt also exits nonzero for a poll timeout or a failed download. Its
         # exit alone cannot tell us what happened to the runner.
-        query = batch_command(stage, "--job-status", job_id)
+        query = klt(*batch_args(stage, "--job-status", job_id), version=PNR_BATCH_KLT)
         try:
             state = json.loads(query.stdout)
             terminal_failure = (
@@ -326,15 +481,23 @@ def collect_batch(d, top):
     return p
 
 
-def run_group(top, submit_only=False, attach=False):
+def run_group(top, submit_only=False, attach=False, resume=False):
     """Place-and-route one group, then DRC/LVS/ERC. A blocking batch run
-    persists the same receipt as a split submit/attach."""
+    persists the same receipt as a split submit/attach. `resume` publishes
+    the finished route a failed upload left in scratch, without routing."""
     d = BASE / top
     d.mkdir(parents=True, exist_ok=True)
     pnr_req = build_request(top)
     scratch = d / ".klt"
+    stage = scratch / "batch" if top in BATCH_GROUPS else d
+    out = stage / ".klt" / "place-and-route"
     status = {}
-    if top in BATCH_GROUPS:
+    revision = None
+    if not resume:
+        refuse_unpublished(scratch)
+    if resume:
+        p, route = load_route(scratch, out, stage / "request.json", top)
+    elif top in BATCH_GROUPS:
         if not attach:
             submit_batch(d, top, pnr_req)
         if submit_only:
@@ -343,6 +506,7 @@ def run_group(top, submit_only=False, attach=False):
     else:
         write_json(d / "request.json", pnr_req)
         shutil.rmtree(scratch, ignore_errors=True)
+        revision = layout_stream.design_revision(ROOT)
         p = klt("place-and-route", (d / "request.json").relative_to(ROOT),
                 "--pdk", PDK, "--format", "json")
     status["place-and-route"] = p.returncode
@@ -356,22 +520,19 @@ def run_group(top, submit_only=False, attach=False):
         shutil.rmtree(scratch, ignore_errors=True)
         print(top, "place-and-route FAILED", status, flush=True)
         return
-    out = (scratch / "batch" / ".klt" if top in BATCH_GROUPS else scratch) \
-        / "place-and-route"
-    for name in (f"{top}.gds", f"{top}.v"):
-        artifact = out / name
-        if not artifact.is_file() or not artifact.stat().st_size:
-            sys.exit(f"{top}: missing or empty {name}; staging retained")
-    shutil.copy(out / f"{top}.gds", d / f"{top}.gds")
-    shutil.copy(out / f"{top}.v", d / f"{top}.v")
-    (d / "pnr.report.json").write_text(p.stdout)
-    record(d, status)
-    # A submitter can be interrupted after klt writes the manifest but
-    # before the receipt is saved. Keep that original job record on attach.
-    if top not in BATCH_GROUPS or (d / "batch-submit.json").is_file():
-        shutil.rmtree(scratch, ignore_errors=True)
-    check_group(top, status)
-    pack(d)
+    if not resume:
+        route = save_route(scratch, out, top, stage / "request.json", p, revision)
+    with pack_layout(d, out / f"{top}.gds", route):
+        shutil.copy(out / f"{top}.v", d / f"{top}.v")
+        (d / "pnr.report.json").write_text(p.stdout)
+        record(d, status)
+        # Keep the original job record on attach if submission was interrupted.
+        if top not in BATCH_GROUPS or (d / "batch-submit.json").is_file():
+            shutil.rmtree(scratch, ignore_errors=True)
+        else:
+            (scratch / "route.json").unlink()
+        check_group(top, status)
+    pack_reports(d)
 
 
 CHECKS = ("drc", "lvs", "erc")
@@ -385,41 +546,82 @@ def record(d, status):
                {**status, **{k: status.get(k) for k in CHECKS}})
 
 
+def require_input(check, report, sha):
+    if check == "lvs":
+        actual = "sha256:" + report["environment"]["layout_sha256"]
+    else:
+        actual = report["provenance"]["input"]["content_hash"]
+    if actual != "sha256:" + sha:
+        sys.exit(f"{check.upper()} report belongs to a different stream")
+
+
+def check_drc(d, top):
+    report = d / "drc.report.json"
+    if report.exists():
+        rep = json.loads(report.read_bytes())
+    else:
+        with gzip.open(d / "drc.report.json.gz", "rt") as packed:
+            rep = json.load(packed)
+    require_input("drc", rep, layout_stream.digest(d / f"{top}.gds"))
+
+
+def write_report(stream, check, text, status=None):
+    """Reject a stale tool result before replacing a stored layout's record.
+    A tool that failed without a usable report still ran: keep its exit."""
+    if stream.stored:
+        try:
+            require_input(check, json.loads(text), stream.expected())
+        except (ValueError, KeyError, TypeError):
+            if status is not None:
+                record(stream.raw.parent, status)
+            sys.exit(f"{stream.name}: {check.upper()} gave no usable report; "
+                     "any prior report was left in place")
+    (stream.raw.parent / f"{check}.report.json").write_text(text)
+
+
 def check_group(top, status, reuse_drc=False):
     """DRC, LVS and ERC on the routed stream already in the group directory."""
     d = BASE / top
-    gds = (d / f"{top}.gds").relative_to(ROOT)
+    stream = layout(d, top)
+    gds = stream.raw.relative_to(ROOT)
     if reuse_drc:
-        report = d / "drc.report.json"
-        if report.exists():
-            rep = json.loads(report.read_bytes())
-        else:
-            with gzip.open(d / "drc.report.json.gz", "rt") as packed:
-                rep = json.load(packed)
-        with (ROOT / gds).open("rb") as stream:
-            digest = hashlib.file_digest(stream, "sha256").hexdigest()
-        if rep["provenance"]["input"]["content_hash"] != "sha256:" + digest:
-            sys.exit(f"{top}: DRC report belongs to a different stream")
+        check_drc(d, top)
         if type(status.get("drc")) is not int:
             sys.exit(f"{top}: DRC has no recorded process exit to reuse")
     else:
         p = klt("drc", gds, "--deck", "gf180mcu", "--pdk", PDK, "--format", "json")
-        status["drc"] = p.returncode
-        (d / "drc.report.json").write_text(p.stdout)
+        status.update(drc=p.returncode, lvs=None, erc=None)
+        write_report(stream, "drc", p.stdout, status)
+    status.update(lvs=None, erc=None)
     record(d, status)
 
     write_json(d / "lvs.request.json",
                lvs_request(top, f"{top}.gds", f"{top}.v"))
     p = klt("lvs", (d / "lvs.request.json").relative_to(ROOT), "--format", "json")
     status["lvs"] = p.returncode
-    (d / "lvs.report.json").write_text(p.stdout)
+    write_report(stream, "lvs", p.stdout, status)
     record(d, status)
 
     spec = (BASE / "erc-supply-spec.json").relative_to(ROOT)
     status["erc"], out = run_erc(gds, spec, top)
-    (d / "erc.report.json").write_text(out)
+    write_report(stream, "erc", out)
     record(d, status)
     print(top, status, flush=True)
+
+
+def pending_input(stream):
+    """A retry may already have selected this route before a check failed.
+    Never consume an unrelated raw file restored by a previous replay."""
+    if not stream.raw.is_file():
+        return False
+    if not stream.stored:
+        return True
+    saved = stream.raw.parent / ".klt/route.json"
+    if not saved.is_file():
+        return False
+    manifest, entry = stream.selected()
+    return (manifest == stream.manifest_path(json.loads(saved.read_text())["id"])
+            and entry["sha256"] == layout_stream.digest(stream.raw))
 
 
 def resume_checks(top, reuse_drc):
@@ -427,17 +629,24 @@ def resume_checks(top, reuse_drc):
     status = json.loads((d / "exit_status.json").read_text())
     if status["place-and-route"] != 0:
         sys.exit(f"{top}: checks require a recorded successful route")
-    stream = d / f"{top}.gds"
-    stream_context = nullcontext() if stream.exists() else unpacked_stream(top)
-    with stream_context:
+    stream = layout(d, top)
+    if pending_input(stream):
+        # An interrupted route may still have its raw output. Check reusable
+        # evidence before publishing anything, and store before writing exits.
+        if reuse_drc:
+            check_drc(d, top)
+        staging = pending_layout(stream.raw)
+    else:
+        staging = stream.staged(klt)
+    with staging:
         check_group(top, status, reuse_drc)
-    pack(d)
+    pack_reports(d)
 
 
 def erc_only(top):
     """ERC refresh under `ERC_KLT` on the *committed* stream (#803).
 
-    Unpacks `<top>.gds.gz` (the reports bind the uncompressed stream) to
+    Stages the selected layout (the reports bind the uncompressed stream) to
     `<top>.gds`, runs `run_erc` against `erc-supply-spec.json`, and only after
     a usable report rewrites `erc.report.json.gz` and the `erc` field of
     `exit_status.json`. Every other committed artifact stays byte-identical,
@@ -445,11 +654,14 @@ def erc_only(top):
     """
     d = BASE / top
     spec = (BASE / "erc-supply-spec.json").relative_to(ROOT)
-    with unpacked_stream(top) as gds:
+    stream = layout(d, top)
+    with stream.staged(klt) as (gds, _):
+        if (d / "drc.report.json").exists() or (d / "drc.report.json.gz").exists():
+            check_drc(d, top)
         rc, out = run_erc(gds.relative_to(ROOT), spec, top)
     status = json.loads((d / "exit_status.json").read_text())
     status["erc"] = rc
-    (d / "erc.report.json").write_text(out)
+    write_report(stream, "erc", out)
     write_json(d / "exit_status.json", status)
     pack_erc(d)
     print(top, "erc", rc, flush=True)
@@ -471,7 +683,7 @@ def erc_control():
     top = "wavetable_core"
     nc = BASE / "negative-control"
     spec = (nc / "erc-supply-spec-lowercase.json").relative_to(ROOT)
-    with unpacked_stream(top) as gds:
+    with layout(BASE / top, top).staged(klt) as (gds, _):
         rc, out = run_erc(gds.relative_to(ROOT), spec, top)
     (nc / "erc.report.json").write_text(out)
     pack_erc(nc)
@@ -484,9 +696,24 @@ def erc_control():
 if __name__ == "__main__":
     # --checks-only resumes from packed or unpacked evidence. --reuse-drc
     # carries the measured exit after binding the saved DRC to this stream.
-    # --pack only compresses files. --erc-only and --erc-control refresh
+    # --resume-pnr publishes a finished route whose upload failed.
+    # --pack stores new streams and compresses reports. --erc-only and --erc-control refresh
     # ERC under its separate pin on the committed streams.
     args = sys.argv[1:]
+    if args and args[0] in ("--compare-stream", "--verify-stream"):
+        compare = args[0] == "--compare-stream"
+        if len(args) != (3 if compare else 2):
+            sys.exit("use --compare-stream PATH.gds REGENERATED or --verify-stream PATH.gds")
+        raw = (ROOT / args[1]).resolve()
+        if raw.suffix != ".gds" or not raw.is_relative_to(BASE):
+            sys.exit("expected a raw .gds path under signoff/t1-physical")
+        stream = layout_stream.Layout(ROOT, raw)
+        if compare:
+            stream.compare(pathlib.Path(args[2]))
+        else:
+            with stream.staged(klt) as (_, sha):
+                print("stored" if stream.stored else "tracked", stream.name, sha)
+        sys.exit(0)
     if "--erc-control" in args:
         erc_control()
         sys.exit(0)
@@ -494,10 +721,13 @@ if __name__ == "__main__":
     erc_only_mode = "--erc-only" in args
     submit_only = "--submit-only" in args
     attach = "--attach" in args
+    resume = "--resume-pnr" in args
     pack_only_mode = "--pack" in args
     only = {a for a in args if not a.startswith("--")}
     if submit_only and attach:
         sys.exit("choose either --submit-only or --attach")
+    if resume and (submit_only or attach or not only):
+        sys.exit("--resume-pnr takes a group and neither --submit-only nor --attach")
     if (submit_only or attach) and (not only or not only <= set(BATCH_GROUPS)):
         sys.exit("--submit-only/--attach apply to a batch group only: "
                  f"{', '.join(BATCH_GROUPS)}")
@@ -511,4 +741,4 @@ if __name__ == "__main__":
         elif checks_only:
             resume_checks(top, reuse_drc="--reuse-drc" in args)
         else:
-            run_group(top, submit_only=submit_only, attach=attach)
+            run_group(top, submit_only=submit_only, attach=attach, resume=resume)

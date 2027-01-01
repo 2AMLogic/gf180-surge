@@ -94,8 +94,8 @@ def main():
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir()
     wc = BASE / "wavetable_core"
-    (work / "wavetable_core.gds").write_bytes(
-        gzip.decompress((wc / "wavetable_core.gds.gz").read_bytes()))
+    with flow.layout(wc, "wavetable_core").staged(flow.klt) as (stream, _):
+        shutil.copyfile(stream, work / "wavetable_core.gds")
     (work / "wavetable_core.v").write_text(mutated_netlist())
     (NC / "lvs.request.json").write_text(json.dumps(
         flow.lvs_request("wavetable_core", ".work/wavetable_core.gds",

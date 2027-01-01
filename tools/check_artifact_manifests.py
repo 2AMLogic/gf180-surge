@@ -9,7 +9,8 @@ URIs); both Apache-2.0. Written natively for this repository.
 Rules enforced:
   1. Schema: `schema_version` 1, a non-empty `entries` list; each entry has a
      64-hex `sha256`, an integer `size`, `kind` "evidence", a `producer`
-     object with a `tool`, a safe relative `name`, and a `uri`.
+     object with a `tool`, a safe relative `name`, and a `uri`. Each physical
+     layout revision has a dedicated manifest and GDS media type.
   2. Every `uri` starts with `artifact:` (no URL, no bucket path).
   3. No file under `manifests/artifacts/` names a storage bucket, cloud
      account, or presigned-URL marker.
@@ -41,6 +42,7 @@ SCRATCH_DIR = ".evidence-scratch"
 MANIFEST_SUFFIX = ".manifest.json"
 SUMMARY_SUFFIX = ".summary.md"
 SCHEMA_VERSION = 1
+GDS_MEDIA_TYPE = "application/x-gdsii"
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
 URI_RE = re.compile(r"artifact:[A-Za-z0-9][A-Za-z0-9_./:=@+-]*")
 # Substrings no committed file under manifests/artifacts/ may contain.
@@ -49,6 +51,11 @@ FORBIDDEN = ("s3://", "arn:aws:", "amazonaws.com", "X-Amz-")
 
 def _is_int(value):
     return isinstance(value, int) and not isinstance(value, bool)
+
+
+def is_layout(name):
+    return (isinstance(name, str) and name.startswith("signoff/t1-physical/")
+            and name.endswith(".gds"))
 
 
 def schema_problems(doc):
@@ -92,6 +99,11 @@ def schema_problems(doc):
             problems.append(f"{where}.uri must start with 'artifact:'")
         elif not URI_RE.fullmatch(uri):
             problems.append(f"{where}.uri is not a plain artifact key")
+        if is_layout(name):
+            if e.get("media_type") != GDS_MEDIA_TYPE:
+                problems.append(f"{where}.media_type must be {GDS_MEDIA_TYPE}")
+            if len(entries) != 1:
+                problems.append(f"{where}: a layout revision needs its own manifest")
         if "media_type" in e and not isinstance(e["media_type"], str):
             problems.append(f"{where}.media_type is not a string")
     return problems
