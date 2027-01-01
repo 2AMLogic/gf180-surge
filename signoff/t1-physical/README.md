@@ -40,25 +40,35 @@ Group and trial writers measure the **uncompressed GDS**. Up to and including
 limit they upload the raw file with the pinned `klt artifact put`. The entry
 names the full repository-relative `.gds` path, including any trial slug,
 and records the raw size, SHA-256 and `application/x-gdsii` media type.
-This also applies to `regen.py <group> --pack` on pending raw outputs, which
-needs a P&R report beside them that names its klt and OpenROAD versions.
-An upload or verification failure stops the writer and publishes nothing.
+The writer keeps the uploaded manifest in `.klt/` until broker verification
+and a download both succeed. A missing or corrupt download leaves the
+previous selection, reports and pending raw input in place. Retrying the
+same route reuses the pending manifest.
 
-Before the upload, the writer saves the route's actual command, exit, report
-and output hashes in `.klt/route.json` beside the driver outputs. Publish that
-route later, without routing again, with
+The writer records the Git revision at launch (at submission for batch
+jobs). Before uploading, it saves that revision, the actual command, exit,
+P&R report and request and output hashes in `.klt/route.json`. The manifest
+uses the saved revision even if HEAD has moved. The P&R report supplies
+the PDK, klt and OpenROAD versions. Publish the saved route without routing
+again with
 
 ```sh
 python3 signoff/t1-physical/regen.py control_top --resume-pnr
 ```
 
-For a trial, repeat the original `trial.py` command with `--resume-pnr`. The
-summary and the trial's adoption record come from the saved file. Recovery
-refuses a missing record, a report that names no klt or OpenROAD version, and
-a changed request, GDS or netlist. Until the route is published, a new run of
-the same group or trial refuses to start. To discard the route, delete its
-`.klt/` directory. Never commit scratch, split the GDS, use LFS or compress it
-to fit the limit.
+For a trial, repeat the original `trial.py` command with `--resume-pnr`.
+The trial writes measured exits to `run.json` as each stage finishes.
+Unrun checks have null exits. If fetching the stream for extraction fails,
+the saved route remains available. Recovery checks the saved DRC and LVS
+report hashes and their stream bindings before reusing those results.
+
+For oversized raw outputs already beside the group reports, `--pack` and
+`--checks-only` require the same saved route, matching request, as-built
+netlist and P&R report. A report alone cannot identify which command or
+revision produced the bytes. Retry the same command after a failed fetch.
+A new route refuses to start while a saved route is pending. To discard
+the route, delete its `.klt/` directory. Never commit scratch, split the
+GDS, use LFS or compress it to fit the limit.
 
 Each stored revision gets its own `layout-*.manifest.json` and
 `*.summary.md` in [manifests/artifacts](../../manifests/artifacts/). Commit

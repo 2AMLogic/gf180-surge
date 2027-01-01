@@ -10,9 +10,9 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
-import uuid
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -20,6 +20,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import check_artifact_manifests as manifests  # noqa: E402
 
 LIMIT = 5_000_000
+
+
+def design_revision(root):
+    """Capture HEAD where the route starts, never at upload time."""
+    if not (root / ".git").exists():
+        return None
+    return subprocess.check_output(
+        ["git", "rev-parse", "--verify", "HEAD"], cwd=root, text=True).strip()
 
 
 def digest(path):
@@ -97,14 +105,14 @@ class Layout:
         print("regeneration PASS", self.name, actual)
 
     @contextmanager
-    def staged(self, klt, target=None):
+    def staged(self, klt, target=None, *, pending=None):
         """Check bytes before replacing the tool input. Restore it on every exit."""
         target = target or self.raw
         with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
             ready = Path(tmp) / "input.gds"
             prior = Path(tmp) / "prior"
-            if self.stored:
-                manifest, entry = self.selected()
+            if pending or self.stored:
+                manifest, entry = pending or self.selected()
                 verify(klt, manifest, entry)
                 p = klt("artifact", "get", f"{manifest}#{self.name}", "-o", ready)
                 if (p.returncode or not ready.is_file()
@@ -128,35 +136,52 @@ class Layout:
                 else:
                     target.unlink(missing_ok=True)
 
-    def pack(self, source, klt, summary):
-        """Choose storage on *raw* size. Publish the selector last."""
+    @contextmanager
+    def pack(self, source, klt, route, summary):
+        """Stage the candidate before selecting it. A retry reuses its upload."""
         size = source.stat().st_size
         if size <= LIMIT:
             self.archive.write_bytes(gzip.compress(source.read_bytes(), 9, mtime=0))
             self.ref.unlink(missing_ok=True)
+            with self.staged(klt):
+                yield
             return
-        if not os.environ.get("KLT_ARTIFACT_BROKER", "").strip():
-            raise SystemExit(f"{self.name}: KLT_ARTIFACT_BROKER required, no gzip fallback")
-        sha = digest(source)
-        stem = f"layout-{self.raw.stem}-{uuid.uuid4().hex}"
-        with tempfile.TemporaryDirectory(dir=self.raw.parent) as tmp:
-            work = Path(tmp) / (stem + manifests.MANIFEST_SUFFIX)
-            p = klt("artifact", "put", "--manifest", work, "--name", self.name,
-                    "--media-type", manifests.GDS_MEDIA_TYPE, source)
-            if p.returncode or not work.is_file():
-                raise SystemExit(f"{self.name}: upload failed, no gzip fallback")
-            entry = entry_for(work, self.name, sha)
-            if entry["size"] != size:
-                raise SystemExit(f"{self.name}: wrong uploaded size")
-            verify(klt, work, entry)
-            text = summary(entry)
-            if manifests.forbidden_problems(work.read_text() + text, work.name):
-                raise SystemExit(f"{self.name}: unsafe manifest or summary")
+
+        sha = route["outputs"][self.raw.name]
+        stem = f"layout-{self.raw.stem}-{route['id']}"
+        manifest = self.directory / (stem + manifests.MANIFEST_SUFFIX)
+        described = self.directory / (stem + manifests.SUMMARY_SUFFIX)
+        scratch = self.raw.parent / ".klt"
+        pending = scratch / manifest.name
+        if not manifest.exists() and not pending.exists():
+            with tempfile.TemporaryDirectory(dir=scratch) as tmp:
+                work = Path(tmp) / manifest.name
+                p = klt("artifact", "put", "--manifest", work, "--name", self.name,
+                        "--commit", route["revision"], "--media-type",
+                        manifests.GDS_MEDIA_TYPE, source)
+                if p.returncode or not work.is_file():
+                    raise SystemExit(f"{self.name}: upload failed, no gzip fallback")
+                work.replace(pending)
+
+        candidate = manifest if manifest.exists() else pending
+        entry = entry_for(candidate, self.name, sha)
+        if entry["size"] != size or entry["producer"].get("commit") != route["revision"]:
+            raise SystemExit(f"{self.name}: wrong uploaded size or design revision")
+        text = summary(entry)
+        if manifests.forbidden_problems(candidate.read_text() + text, candidate.name):
+            raise SystemExit(f"{self.name}: unsafe manifest or summary")
+        with self.staged(klt, pending=(candidate, entry)):
             self.directory.mkdir(parents=True, exist_ok=True)
-            with (self.directory / work.name).open("xb") as out:
-                out.write(work.read_bytes())
-            with (self.directory / (stem + manifests.SUMMARY_SUFFIX)).open("x") as out:
-                out.write(text)
-            ref = Path(tmp) / "ref"
-            ref.write_text(json.dumps({"manifest": work.name, "sha256": sha}, indent=2) + "\n")
+            if not manifest.exists():
+                with manifest.open("xb") as out:
+                    out.write(pending.read_bytes())
+            if not described.exists():
+                with described.open("x") as out:
+                    out.write(text)
+            elif described.read_text() != text:
+                raise SystemExit(f"{self.name}: conflicting route summary")
+            ref = scratch / "ref.tmp"
+            ref.write_text(json.dumps({"manifest": manifest.name, "sha256": sha}, indent=2) + "\n")
             ref.replace(self.ref)
+            pending.unlink(missing_ok=True)
+            yield

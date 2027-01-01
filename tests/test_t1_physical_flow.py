@@ -2776,6 +2776,7 @@ class T1PhysicalKltLaunch(unittest.TestCase):
         self.assertEqual(files_under(d), [
             ".klt/batch/.klt/place-and-route/par-submit.json",
             ".klt/batch/request.json", ".klt/batch/reverb1_core_synth.v",
+            ".klt/submission.json",
             "batch-submit.json", "request.json"])
         self.assertEqual((d / "batch-submit.json").read_bytes(),
                          read(BATCH_GROUP, "batch-submit.json"))
@@ -2799,7 +2800,7 @@ class T1PhysicalKltLaunch(unittest.TestCase):
         # reach it from the saved record, with no submit, attach or route.
         script = self.base / "regen.py"
         self.batch_stream = b"A" * 5_000_001
-        with patch.dict(os.environ):
+        with patch.dict(os.environ), patch.object(layout_stream, "design_revision", return_value="b" * 40):
             os.environ.pop("KLT_ARTIFACT_BROKER", None)
             self.invoke(script, BATCH_GROUP, "--submit-only")
             for flag, launches in (("--attach", BATCH_LAUNCHES[1:2]), ("--resume-pnr", [])):
@@ -2938,18 +2939,21 @@ class T1PhysicalKltLaunch(unittest.TestCase):
         self.assertEqual(launch_problems(self.klt_launches(), TRIAL_LAUNCHES,
                                          self.root, self.environ),
                          [f"launch 3: cwd {self.root}, want {self.tdir}"])
-        self.assertFalse((self.tdir / "run.json").exists())
+        interrupted = load(self.tdir, "run.json")
+        self.assertIsNone(interrupted["steps"]["open-pin-probe"]["exit"])
+        self.assertIsNone(interrupted["steps"]["pin-geometry-probe"]["exit"])
+        self.assertNotIn("qualifies", interrupted)
         self.assertFalse((self.tdir / f"{TRIAL_GROUP}.gds").exists())
         script.write_text(src)
         self.invoke(script, TRIAL_GROUP)
         self.assert_launches(PROBE_LAUNCHES)
         self.assert_probe_record(d / "open_pin_probe.json", KLT_GROUP_DIR, 46)
         self.invoke(self.base / "trial.py", TRIAL_GROUP, KLT_SLUG,
-                    "--set", "seed=2")
-        self.assert_launches(TRIAL_LAUNCHES, python_launches=1)
+                    "--set", "seed=2", "--resume-pnr")
+        self.assert_launches(TRIAL_LAUNCHES[1:], python_launches=1)
         self.assert_probe_record(self.tdir / "open_pin_probe.json",
                                  KLT_TRIAL_DIR, None)
-        self.assertTrue((self.tdir / "run.json").is_file())
+        self.assertEqual(load(self.tdir, "run.json")["steps"]["open-pin-probe"]["exit"], 0)
 
 
 class T1StoredLayouts(unittest.TestCase):
@@ -2985,8 +2989,13 @@ class T1StoredLayouts(unittest.TestCase):
         self.objects = {}
         self.calls = []
         self.routes = []
-        self.pnr_report = {"engine_version": "test-openroad",
-                           "provenance": {"klt_version": flow_pin()}}
+        self.revision = self.enterContext(patch.object(
+            layout_stream, "design_revision", return_value="b" * 40))
+        self.pnr_report = {
+            "engine_version": "test-openroad", "engine": "openroad",
+            "hdl_toplevel": TRIAL_GROUP, "status": "ok", "stage_reached": "route",
+            "provenance": {"klt_version": flow_pin(), "pdk": {
+                "name": FLOW_PDK, "version": "open_pdks original"}}}
         self.fault = None
         self.group = regen.layout(self.d, TRIAL_GROUP)
         self.trial_stream = regen.layout(self.tdir, TRIAL_GROUP)
@@ -3003,7 +3012,7 @@ class T1StoredLayouts(unittest.TestCase):
             entry = {"name": args[args.index("--name") + 1],
                      "media_type": args[args.index("--media-type") + 1],
                      "sha256": h, "kind": "evidence", "size": len(raw),
-                     "producer": {"tool": "klt", "commit": "b" * 40},
+                     "producer": {"tool": "klt", "commit": args[args.index("--commit") + 1]},
                      "uri": f"artifact:evidence/o__r/{h[:2]}/{h}"}
             path = args[args.index("--manifest") + 1]
             self.assertFalse(path.exists())
@@ -3027,6 +3036,8 @@ class T1StoredLayouts(unittest.TestCase):
         self.assertEqual(verb, "get")
         self.assertEqual(selector, entry["name"])
         self.assertEqual(args[1], "-o")
+        if self.fault == "probe-missing" and self.calls.count("get") == 2:
+            return 0, {}
         if self.fault != "missing":
             data = self.objects[entry["sha256"]]
             args[2].write_bytes(data if self.fault != "corrupt" else data[:-1] + b"!")
@@ -3208,10 +3219,12 @@ class T1StoredLayouts(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "download"):
                 self.route(stream)
             before = self.manifests(stream)
+            self.assertFalse(stream.stored)
             self.fault = None
             self.route(stream, "--resume-pnr")
             self.assertEqual((self.calls.count("put"), len(self.routes)), (1, 1))
-            self.assertEqual(self.manifests(stream), before)
+            self.assertEqual(len(self.manifests(stream)), len(before) + 1)
+            before = self.manifests(stream)
             self.assertFalse((stream.raw.parent / ".klt").exists())
             # The same bytes from another producer still get their own summary.
             with patch.dict(self.pnr_report, engine_version="other-openroad"):
@@ -3223,6 +3236,97 @@ class T1StoredLayouts(unittest.TestCase):
             self.assertEqual(len(self.manifests(stream)), len(before) + 1)
             summary = stream.selected()[0].name.replace(".manifest.json", ".summary.md")
             self.assertIn("other-openroad", (stream.directory / summary).read_text())
+
+    def test_replacement_waits_for_validated_download(self):
+        for stream in (self.group, self.trial_stream):
+            self.route(stream)
+            d = stream.raw.parent
+            previous = {p: p.read_bytes() for p in d.iterdir() if p.is_file()}
+            self.data = self.data[:-1] + bytes([self.data[-1] + 1])
+            self.calls.clear()
+            self.fault = "corrupt"
+            with self.assertRaisesRegex(SystemExit, "download"):
+                self.route(stream)
+            self.assertEqual({p: p.read_bytes() for p in previous}, previous)
+            self.assertNotEqual(stream.expected(), sha(self.data))
+            self.fault = None
+            self.route(stream, "--resume-pnr")
+            self.assertEqual(stream.expected(), sha(self.data))
+            self.assertEqual(self.calls.count("put"), 1)
+
+    def test_pending_raw_survives_missing_download_and_retries(self):
+        self.fault = "refused"
+        with self.assertRaisesRegex(SystemExit, "upload failed"):
+            self.route(self.group)
+        for name in (self.group.raw.name, f"{TRIAL_GROUP}.v"):
+            shutil.copy(self.d / ".klt/place-and-route" / name, self.d)
+        report = self.d / "pnr.report.json"
+        report.write_bytes(read("control_top", "pnr.report.json"))
+        with self.assertRaisesRegex(SystemExit, "differs from saved route"):
+            self.flow.pack(self.d)
+        report.write_text(json.dumps(self.pnr_report))
+        self.flow.record(self.d, {"place-and-route": 0})
+        self.calls.clear()
+        self.fault = "missing"
+        with self.assertRaisesRegex(SystemExit, "download"):
+            self.flow.resume_checks(TRIAL_GROUP, reuse_drc=False)
+        self.assertEqual(self.group.raw.read_bytes(), self.data)
+        self.assertFalse(self.group.stored)
+        self.fault = None
+        self.flow.resume_checks(TRIAL_GROUP, reuse_drc=False)
+        self.assertEqual(self.calls.count("put"), 1)
+        self.assertEqual(self.group.expected(), sha(self.data))
+        self.assertFalse(self.group.raw.exists())
+        self.assertFalse((self.d / ".klt/route.json").exists())
+
+    def test_failed_connectivity_fetch_checkpoints_trial_and_resumes(self):
+        self.fault = "probe-missing"
+        with self.assertRaisesRegex(SystemExit, "download"):
+            self.route(self.trial_stream)
+        run = load(self.tdir, "run.json")
+        self.assertEqual({k: v["exit"] for k, v in run["steps"].items()},
+                         {"place-and-route": 0, "drc": 0, "lvs": 3,
+                          "open-pin-probe": None, "pin-geometry-probe": None})
+        self.assertNotIn("qualifies", run)
+        self.assertTrue((self.tdir / ".klt/route.json").is_file())
+        self.fault = None
+        self.route(self.trial_stream, "--resume-pnr")
+        done = load(self.tdir, "run.json")
+        self.assertEqual(done["commands"][:3], run["commands"])
+        self.assertEqual([c["exit"] for c in done["commands"]], [0, 0, 3, 0, 0])
+        self.assertEqual(len(self.routes), 1)
+        for verb in ("put", "drc", "lvs", "extract", "geometry"):
+            self.assertEqual(self.calls.count(verb), 1, verb)
+        self.assertFalse((self.tdir / ".klt").exists())
+
+    def test_pack_refuses_unrelated_report_and_unknown_launch(self):
+        self.group.raw.write_bytes(self.data)
+        shutil.copy(BASE / "control_top/pnr.report.json.gz", self.d)
+        with self.assertRaisesRegex(SystemExit, "producer unknown"):
+            self.flow.pack(self.d)
+        self.assertEqual(self.group.raw.read_bytes(), self.data)
+        self.assertFalse(self.group.stored)
+        self.group.raw.unlink()
+        self.pnr_report["hdl_toplevel"] = "control_top"
+        with self.assertRaisesRegex(SystemExit, "unrelated"):
+            self.route(self.group)
+        self.assertEqual(self.calls, [])
+
+    def test_resume_publishes_original_design_and_reported_pdk(self):
+        self.fault = "refused"
+        with self.assertRaisesRegex(SystemExit, "upload failed"):
+            self.route(self.group)
+        self.revision.return_value = "c" * 40
+        (self.root / "signoff/t1-item1/pdk-pin.json").write_text(json.dumps(
+            {"pdk": {"name": FLOW_PDK, "revision": "open_pdks changed"}}))
+        self.fault = None
+        self.route(self.group, "--resume-pnr")
+        path, entry = self.group.selected()
+        self.assertEqual(entry["producer"]["commit"], "b" * 40)
+        text = path.with_name(path.name.replace(".manifest.json", ".summary.md")).read_text()
+        self.assertIn("open_pdks original", text)
+        self.assertIn("b" * 40, text)
+        self.assertNotIn("open_pdks changed", text)
 
     def test_failed_check_without_a_report_keeps_its_measured_exit(self):
         self.route(self.group)

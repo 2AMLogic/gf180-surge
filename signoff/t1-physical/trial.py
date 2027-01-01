@@ -22,6 +22,8 @@ code and wall time lands in run.json together with the baseline-relative
 request diff and the outcome summary. Sequential, single run at a time;
 place-and-route alone is ~40 minutes for ext_mem_instr.
 """
+import gzip
+import hashlib
 import json
 import os
 import pathlib
@@ -55,7 +57,9 @@ def launch_geometry_probe(group, tdir):
 
 
 def write_json(path, obj):
-    path.write_text(json.dumps(obj, indent=2) + "\n")
+    pending = path.with_suffix(".tmp")
+    pending.write_text(json.dumps(obj, indent=2) + "\n")
+    pending.replace(path)
 
 
 def set_path(obj, dotted, value):
@@ -257,10 +261,10 @@ def main():
     if resume_pnr:
         # The command, exit, time and report are the saved ones, measured by
         # the run that routed. Nothing here is rebuilt from current defaults.
-        p, saved = regen.load_route(out.parent, out, tdir / "request.json")
+        p, saved = regen.load_route(scratch, out, tdir / "request.json", group)
         run["steps"]["place-and-route"] = {
             "exit": p.returncode, "status": "adopted_saved_route",
-            "adoption": {k: saved[k] for k in ("argv", "request_sha256", "outputs")},
+            "adoption": {k: saved[k] for k in ("argv", "revision", "request_sha256", "outputs")},
         }
         run["commands"].append({
             "step": "place-and-route", "exit": p.returncode,
@@ -269,6 +273,7 @@ def main():
         })
         print("[trial] resuming after saved place-and-route", flush=True)
     else:
+        revision = regen.layout_stream.design_revision(ROOT)
         p = step("place-and-route",
                  lambda: regen.klt("place-and-route", req_rel, "--pdk", PDK,
                                    "--format", "json"))
@@ -284,34 +289,55 @@ def main():
             print("[trial] place-and-route FAILED; downstream steps NOT_RUN",
                   flush=True)
             return
-        regen.save_route(scratch, out, group, tdir / "request.json", p,
-                         seconds=run["commands"][-1]["seconds"])
-    regen.pack_layout(tdir, out / f"{group}.gds", route=p, resumed=resume_pnr)
-    with stream.staged(regen.klt):
+        saved = regen.save_route(scratch, out, group, tdir / "request.json", p, revision,
+                                 seconds=run["commands"][-1]["seconds"])
+
+    run_path = tdir / "run.json"
+    run["route_id"] = saved["id"]
+    for name in ("drc", "lvs", "open-pin-probe", "pin-geometry-probe"):
+        run["steps"][name] = {"exit": None, "status": "NOT_RUN"}
+    if resume_pnr and run_path.exists():
+        previous = json.loads(run_path.read_text())
+        if previous.get("route_id") == saved["id"]:
+            run = previous
+
+    def check(name, *args):
+        # Reuse only a completed measurement from this launch, bound to
+        # the staged stream. A rejected report never marks a step complete.
+        result = run["steps"][name]
+        if "report_sha256" in result:
+            raw = tdir / f"{name}.report.json"
+            text = (raw.read_bytes() if raw.exists() else
+                    gzip.decompress(raw.with_suffix(".json.gz").read_bytes()))
+            if hashlib.sha256(text).hexdigest() != result["report_sha256"]:
+                raise SystemExit(f"{name}: saved trial report changed")
+            regen.require_input(name, json.loads(text), stream.expected())
+            return
+        measured = step(name, lambda: regen.klt(name, *args, "--format", "json"))
+        run["steps"][name] = {"exit": measured.returncode}
+        write_json(run_path, run)
+        regen.write_report(stream, name, measured.stdout)
+        report = json.loads(measured.stdout)
+        result = {"exit": measured.returncode, "status": report.get("status")}
+        if name == "drc":
+            result["violations"] = report.get("violation_count")
+        else:
+            result.update(errors=report.get("error_count"), power_connectivity=(
+                report.get("power_connectivity") or {}).get("status"))
+        if stream.stored:
+            result["report_sha256"] = hashlib.sha256(measured.stdout.encode()).hexdigest()
+        run["steps"][name] = result
+        write_json(run_path, run)
+
+    with regen.pack_layout(tdir, out / f"{group}.gds", saved):
+        write_json(run_path, run)
         (tdir / "pnr.report.json").write_text(p.stdout)
         shutil.copy(out / f"{group}.v", tdir / f"{group}.v")
         archive_driver_outputs(out, tdir)
-        shutil.rmtree(scratch, ignore_errors=True)
-
-        gds = (tdir / f"{group}.gds").relative_to(ROOT)
-        p = step("drc", lambda: regen.klt("drc", gds, "--deck", "gf180mcu", "--pdk",
-                                          PDK, "--format", "json"))
-        regen.write_report(stream, "drc", p.stdout)
-        drc = json.loads(p.stdout)
-        run["steps"]["drc"] = {"exit": p.returncode,
-                               "status": drc.get("status"),
-                               "violations": drc.get("violation_count")}
-
+        check("drc", stream.raw.relative_to(ROOT), "--deck", "gf180mcu", "--pdk", PDK)
         write_json(tdir / "lvs.request.json",
                    regen.lvs_request(group, f"{group}.gds", f"{group}.v"))
-        p = step("lvs", lambda: regen.klt(
-            "lvs", (tdir / "lvs.request.json").relative_to(ROOT), "--format",
-            "json"))
-        regen.write_report(stream, "lvs", p.stdout)
-        lvs = json.loads(p.stdout)
-        run["steps"]["lvs"] = {"exit": p.returncode, "status": lvs.get("status"),
-                               "errors": lvs.get("error_count"),
-                               "power_connectivity": (lvs.get("power_connectivity") or {}).get("status")}
+        check("lvs", (tdir / "lvs.request.json").relative_to(ROOT))
 
     regen.pack_reports(tdir)
     t0 = time.monotonic()
@@ -329,6 +355,7 @@ def main():
         "input_pins_examined": conn["pins_examined"].get("input", 0),
     }
 
+    write_json(run_path, run)
     t0 = time.monotonic()
     gp = launch_geometry_probe(group, tdir)
     run["commands"].append({"step": "pin-geometry-probe", "exit":
@@ -336,6 +363,10 @@ def main():
                             "seconds": round(time.monotonic() - t0, 1)})
     print(f"[trial] pin-geometry-probe: exit {gp.returncode}", flush=True)
     if gp.returncode != 0:
+        if stream.stored:
+            run["steps"]["pin-geometry-probe"] = {"exit": gp.returncode}
+        else:
+            run["steps"].pop("pin-geometry-probe")
         if "FileNotFoundError" in gp.stderr:
             run["commands"][-1]["error"] = "FileNotFoundError"
         print(gp.stdout[-2000:], gp.stderr[-2000:], flush=True)
@@ -352,6 +383,7 @@ def main():
     ok = qualifies(run["steps"])
     run["qualifies"] = ok
     write_json(tdir / "run.json", run)
+    shutil.rmtree(scratch, ignore_errors=True)
     print(f"[trial] {group}/{slug}: "
           f"inputs={run['steps']['open-pin-probe']['open_input_pins']} "
           f"lvs={run['steps']['lvs']['status']} "
