@@ -16,7 +16,6 @@ Pinned `klayout-tools` (signoff/requirements.txt) through `uvx`; sequential.
 Per-input negative controls only: they show the checks can fail, not that the
 flow output is correct.
 """
-import gzip
 import json
 import os
 import pathlib
@@ -62,12 +61,6 @@ def uvx(*args, py=False):
                           env={**os.environ, "PDK": PDK})
 
 
-def pack(path):
-    path.with_name(path.name + ".gz").write_bytes(
-        gzip.compress(path.read_bytes(), 9, mtime=0))
-    path.unlink()
-
-
 def mutated_netlist():
     lines = (ROOT / MUTATION["base_netlist"]).read_text().split("\n")
     assert lines[MUTATION["line"] - 1] == MUTATION["from"], "base netlist drifted"
@@ -107,7 +100,7 @@ def main():
     shutil.rmtree(work, ignore_errors=True)
 
     (NC / "exit_status.json").write_text(json.dumps(status, indent=2) + "\n")
-    pack(NC / "lvs.report.json")
+    flow.pack_report(NC / "lvs.report.json")
     print(status, flush=True)
 
 

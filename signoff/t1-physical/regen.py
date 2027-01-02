@@ -333,12 +333,16 @@ def pack(d):
     pack_reports(d)
 
 
+def pack_report(path):
+    """Remove this raw report only after its archive has been written."""
+    layout_stream.write_gzip(path, path.with_name(path.name + ".gz"))
+    path.unlink()
+
+
 def pack_reports(d):
     for pat in PACKED:
-        for f in d.glob(pat):
-            f.with_name(f.name + ".gz").write_bytes(
-                gzip.compress(f.read_bytes(), 9, mtime=0))
-            f.unlink()
+        for path in d.glob(pat):
+            pack_report(path)
 
 
 def build_request(top):
@@ -663,14 +667,8 @@ def erc_only(top):
     status["erc"] = rc
     write_report(stream, "erc", out)
     write_json(d / "exit_status.json", status)
-    pack_erc(d)
+    pack_report(d / "erc.report.json")
     print(top, "erc", rc, flush=True)
-
-
-def pack_erc(d):
-    (d / "erc.report.json.gz").write_bytes(
-        gzip.compress((d / "erc.report.json").read_bytes(), 9, mtime=0))
-    (d / "erc.report.json").unlink()
 
 
 def erc_control():
@@ -686,7 +684,7 @@ def erc_control():
     with layout(BASE / top, top).staged(klt) as (gds, _):
         rc, out = run_erc(gds.relative_to(ROOT), spec, top)
     (nc / "erc.report.json").write_text(out)
-    pack_erc(nc)
+    pack_report(nc / "erc.report.json")
     status = json.loads((nc / "exit_status.json").read_text())
     status["erc"] = rc
     write_json(nc / "exit_status.json", status)

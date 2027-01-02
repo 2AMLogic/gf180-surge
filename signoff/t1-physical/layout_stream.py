@@ -22,6 +22,11 @@ import check_artifact_manifests as manifests  # noqa: E402
 LIMIT = 5_000_000
 
 
+def write_gzip(source, archive):
+    """Write a deterministic report or layout archive. The caller owns the source."""
+    archive.write_bytes(gzip.compress(source.read_bytes(), compresslevel=9, mtime=0))
+
+
 def design_revision(root):
     """Capture HEAD where the route starts, never at upload time."""
     if not (root / ".git").exists():
@@ -144,7 +149,7 @@ class Layout:
         """Stage the candidate before selecting it. A retry reuses its upload."""
         size = source.stat().st_size
         if size <= LIMIT:
-            self.archive.write_bytes(gzip.compress(source.read_bytes(), 9, mtime=0))
+            write_gzip(source, self.archive)
             self.ref.unlink(missing_ok=True)
             with self.staged(klt):
                 yield
