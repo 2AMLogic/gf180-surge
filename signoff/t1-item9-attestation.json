@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 479/479 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 485/485 attestation checks passed (klt signoff --attest)",
   "source": "signoff/t1-item9-inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 479,
-    "passed_count": 479,
+    "check_count": 485,
+    "passed_count": 485,
     "checks": [
       {
         "check": "present",
@@ -269,14 +269,14 @@
         "role": "testbench",
         "path": "rtl/oscillators/sine/sine_broken_mutant.sv",
         "passed": true,
-        "content_hash": "sha256:b3d7f2257273faff68ddc753d8fea43a3446a792732ad2f3d931ec8583f54d12"
+        "content_hash": "sha256:ab0fadd81598f437240b53df0b9b665318ea2b57fda32268960fc627270d1c44"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "rtl/oscillators/sine/tb_sine.sv",
         "passed": true,
-        "content_hash": "sha256:6f917d536e8443689bcb7fca74be80ef14d9bc08db5accca7e33c74be912b985"
+        "content_hash": "sha256:6b3d7676fd23b65e0924f89640776f1ce25f0e551bd66b1b0a9e8072ef330117"
       },
       {
         "check": "present",
@@ -402,35 +402,35 @@
         "role": "testbench",
         "path": "rtl/voice/tb_voice.sv",
         "passed": true,
-        "content_hash": "sha256:4895bb87e294d1c3aeaef62b21104b1ebfa2fb20e2ae6c6c2f95f37a24b9d6d6"
+        "content_hash": "sha256:e69b61e44146f87d2f74fb8dd80c8df9d5da243401c5a540e4cf4d1c0bb73400"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "rtl/voice/voice_broken_mutant.sv",
         "passed": true,
-        "content_hash": "sha256:bb82679e396e990cada07319b7f196d5750661d631541c45f610ad56b8879251"
+        "content_hash": "sha256:673cd4c4016e42e0638fe4d61c809e248a8d621648dda5d3e0fcfbbd2c79b4f0"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "rtl/voice/voice_halfband_order_mutant.sv",
         "passed": true,
-        "content_hash": "sha256:18c907f3a42c74165c31e4457cf526270ac385389a435c7f49ed19da319d3dad"
+        "content_hash": "sha256:96c7278c98c835c53ea9d84c7eef165f4459f449ad8512cb98a4cb0207a6d3be"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "rtl/voice/voice_uni_mutant.sv",
         "passed": true,
-        "content_hash": "sha256:6cca0988b173cc8d858368c3d992dffdb0263d90bed464928da93e8b9d4fbbf6"
+        "content_hash": "sha256:a06fbd025e3cf381ac6df8cfdf42b489eab1394a4517882ffe507a5110aa0cad"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "rtl/voice/voice_wrongparam_mutant.sv",
         "passed": true,
-        "content_hash": "sha256:c32b22357f4259fc2522e37a3cc37b21f947af9499042affbf2b10b7ab1ba2ae"
+        "content_hash": "sha256:9c5383a3111c8940ae49bb75d4275061b4529394753753c7c334112d849fab4b"
       },
       {
         "check": "present",
@@ -605,7 +605,7 @@
         "role": "testbench",
         "path": "tests/test_halfband_d2_voice.py",
         "passed": true,
-        "content_hash": "sha256:5c3b8ff6d1d0af61332bd8937f1e0fa676fb2206bd98b0d15f80bd06f3912e85"
+        "content_hash": "sha256:568e3b826c6dabd027715cb8d3039ccee5faf29363fc346a4119477149147f6c"
       },
       {
         "check": "present",
@@ -626,7 +626,7 @@
         "role": "testbench",
         "path": "tests/test_leaf_refusal_publication.py",
         "passed": true,
-        "content_hash": "sha256:4a32102abe13fcc002815fb6913d5bfcc65c33577d5abb72e88b521cbbc00aea"
+        "content_hash": "sha256:b521649ecfc83456c3e6e6c695d76e954b4aead346b65c810e560b109835abf7"
       },
       {
         "check": "present",
@@ -689,7 +689,7 @@
         "role": "testbench",
         "path": "tests/test_oracle_requalification.py",
         "passed": true,
-        "content_hash": "sha256:c5155ac61846e7969dda2e621cd914ed712dbf2d1b2a10e8a7249de637c64b6d"
+        "content_hash": "sha256:ffffc5edb13d0513867d9e9f6a3690c0bd4c87a5871abb289a59a5b9fe89d164"
       },
       {
         "check": "present",
@@ -773,7 +773,7 @@
         "role": "testbench",
         "path": "tests/test_rtl_leaf_comparison.py",
         "passed": true,
-        "content_hash": "sha256:aa34708bb0641d30ce9282e24b877f9b42b294245ccbc789300fccdc3311a512"
+        "content_hash": "sha256:c9903c63afeb772e602ebd35cd9a0a1f30cc49852bcafb5636febc4f46905447"
       },
       {
         "check": "present",
@@ -955,14 +955,14 @@
         "role": "testbench",
         "path": "tests/test_sxt022_rtl_harness_reporting.py",
         "passed": true,
-        "content_hash": "sha256:368b4344f3518877df01f9fa43612f0a19ce195ad83b4664ec96f99688854334"
+        "content_hash": "sha256:dbf9a76bddca66a2ff8775f720f847b8c77b217550aba0eb32a192c283b77990"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "tests/test_sxt022_voice.py",
         "passed": true,
-        "content_hash": "sha256:67b4a71380b7d7ba0254ba6dc81b788add7789e58a850269e40747a6b80e9eeb"
+        "content_hash": "sha256:21a26ed2d699956f765a00a5e2b3653b5c179d63cbfc742db699f58605f4ba90"
       },
       {
         "check": "present",
@@ -1039,7 +1039,7 @@
         "role": "testbench",
         "path": "tests/test_sxt026a_wrongparam_control.py",
         "passed": true,
-        "content_hash": "sha256:8cc7db7d9c795c7ef4df15efcaa02401c6014bcb49e8b14fc9dcc8e42eb7e14b"
+        "content_hash": "sha256:0ae375f1b69de7b9835a5307c078ee02f6175d4ea56da5d90c41986e4de7a20f"
       },
       {
         "check": "present",
@@ -1249,7 +1249,7 @@
         "role": "testbench",
         "path": "tests/test_sxt040_sine.py",
         "passed": true,
-        "content_hash": "sha256:432c003b09333fda76bb2b9ffdc54632e009e4a056238e20065e0ff73389b769"
+        "content_hash": "sha256:ca76b1ebc3ce3e1c9c4e98dbcfd28187f29cc28782d52b93d44bad3ddd887f3d"
       },
       {
         "check": "present",
@@ -1303,9 +1303,16 @@
       {
         "check": "present",
         "role": "testbench",
+        "path": "tests/test_sxt946_sine_path.py",
+        "passed": true,
+        "content_hash": "sha256:019a013700a60179b4f34cad549fd9d638c26056b5e43eaae9959c00d801d5f0"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
         "path": "tests/test_sxt_voice_osc_rtl_harness_reporting.py",
         "passed": true,
-        "content_hash": "sha256:51e91f07ad4643386df4126eb542aa7b9b20ab3cd1af3451a3247b565e3683b0"
+        "content_hash": "sha256:82c4c1438b16fd5097aaf0aab74bcc7728489d7357b8572f5d876f75143cf257"
       },
       {
         "check": "present",
@@ -1348,6 +1355,13 @@
         "path": "tests/test_tools_portable_paths.py",
         "passed": true,
         "content_hash": "sha256:73cba829134eaee63aab437bbfb0105612ac86a34de7cbfe387f9e31d1f4f876"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "tests/test_verilator_comparison.py",
+        "passed": true,
+        "content_hash": "sha256:50629a651a4914c18b70b154059907ef8320fe1f9e607ef1eb257685cfb2072a"
       },
       {
         "check": "present",
@@ -1509,6 +1523,13 @@
         "path": "tools/compare_rtl_model_rf_send34.py",
         "passed": true,
         "content_hash": "sha256:3732b5a0b61cde2d98089f979b2062babb92babfcc3bff4c93f4b0f594cf55c7"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "tools/compare_rtl_model_verilator.py",
+        "passed": true,
+        "content_hash": "sha256:c19aa3fcbbb7775b804ad0d118a201d78accdb7d258375d0dbc894ba0a5b8893"
       },
       {
         "check": "present",
@@ -2986,6 +3007,13 @@
       {
         "check": "dependency_binding",
         "role": "testbench",
+        "testbench": "tests/test_sxt946_sine_path.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
         "testbench": "tests/test_sxt_voice_osc_rtl_harness_reporting.py",
         "declared": 0,
         "passed": true
@@ -3029,6 +3057,13 @@
         "check": "dependency_binding",
         "role": "testbench",
         "testbench": "tests/test_tools_portable_paths.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "tests/test_verilator_comparison.py",
         "declared": 0,
         "passed": true
       },
@@ -3190,6 +3225,13 @@
         "check": "dependency_binding",
         "role": "testbench",
         "testbench": "tools/compare_rtl_model_rf_send34.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "tools/compare_rtl_model_verilator.py",
         "declared": 0,
         "passed": true
       },
@@ -3396,7 +3438,7 @@
         "path": "signoff/t1-item9-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:10e588bf1feb0786b5f05d29bdd8026552a11e9768befa4f8f6a485db3022d18"
+      "content_hash": "sha256:af9d33907e7759cec18aed9f2a4de4cc300ae5ca8f084b0f761f3993acd420a1"
     }
   }
 }

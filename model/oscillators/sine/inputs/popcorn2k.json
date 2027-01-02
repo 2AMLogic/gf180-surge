@@ -12,6 +12,11 @@
   },
   "carrier": "popcorn2k",
   "character": 1,
+  "deactivated": {
+    "osc_highcut": true,
+    "osc_lowcut": true,
+    "scene_lowcut": false
+  },
   "declared_overrides": [
     [
       "mute_o1",
@@ -108,6 +113,8 @@
   "preset_census_blob_sha1": "27a0f93e15be0f62a16b3192883272fa3a81a3b8",
   "preset_path": "resources/data/patches_3rdparty/Nick Moritz/Keys/Popcorn 2K.fxp",
   "retrigger": true,
+  "scene_lowcut_note": -72.0,
+  "scene_lowcut_slope": 0,
   "scene_octave": 1,
   "scene_routes_checked": [
     [

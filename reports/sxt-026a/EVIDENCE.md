@@ -1,5 +1,9 @@
 # SXT-026a — voice-leaf scope extension: parameterized voice class (issue #48)
 
+> **#946 (2027-01-02) corrected the Sine path and re-issued the Hell's Bells
+> evidence.** Every Hell's Bells number in §3–§6 is superseded by the last
+> section. The budget verdicts are still FAIL.
+
 **Outcome:** the landed SXT-022 voice leaf is extended, by parameterization
 only (no new arithmetic), to a declared class that contains the ORIGINAL
 voice graph of `Rozzer/Bells/Hell's Bells.fxp` — the unique compiled corpus
@@ -347,3 +351,35 @@ and max\|Δ\|/tail already fail it regardless of the spectral leg's
 movement). F-48a and the integrated-path finding are unaffected. No
 `verification` status in `reports/coverage-v1/leaf-verification.json`
 moves.
+
+## Superseded by #946 (2027-01-02)
+
+#946 found the cause of F-48a and corrected it in the model and RTL. Method,
+ablation and limits: `reports/SXT-946/EVIDENCE.md`. These artifacts were
+re-issued: `exactness-canonical-bells.json`, `model-smoke-bells-dry.wav`,
+`mutant-broken-smoke.json`, `mutant-wrongparam-smoke.json`,
+`model__sxt025-accept-v1-wet.f32.wav`, `compare__sxt025-accept-v1.json`.
+`trace__sxt025-accept-v1.json` came out byte-identical. The v1 Attacky and
+refusal artifacts are unaffected.
+
+| Hell's Bells `sxt025-accept-v1` | before | now | verdict |
+|---|---|---|---|
+| dry max / rms / spectral | 16,740 / −27.85 / 0.785 | 1,791 / −41.48 / 0.9972 | FAIL → FAIL (rms only) |
+| wet mono max / rms / spectral | 1,748,980 / −16.29 / 0.913 | 255,129 / −30.62 / 0.9982 | FAIL → FAIL (max, rms) |
+| wet tail relative rms | +1.07 dB | −6.07 dB | FAIL → FAIL |
+| wet decay-curve max deviation | 5.69 dB | 1.68 dB | FAIL → FAIL |
+| wet stereo-correlation delta | 0.055 (FAIL) | 0.0067 (PASS) | |
+| wet 16–22 kHz tail band deviation | 27.75 dB | 27.68 dB | FAIL → FAIL |
+
+* RTL vs model is exact: smoke 193 checkpoints, canonical 23,255 checkpoints,
+  813,925 fields and 840,000 mono samples, 0 mismatches. The canonical run used
+  Verilator (`tools/compare_rtl_model_verilator.py`).
+* Both RTL mutants still FAIL on the smoke fixture, 41 reported mismatches each.
+* §1's "lowcut/highcut biquads modeled" now means: run only when the patch has
+  the cut active. Hell's Bells has all six deactivated. "lowcut off" for the
+  scene meant "parameter at −72"; the engine runs that filter and the Sine class
+  now models it.
+* **F-48a** remains open on the dry rms error, 4.5 dB over budget.
+  **F-48b** remains open on the wet render and tail. The voice also affects
+  the tail. The [separate SXT-025 comparison](../sxt-025/artifacts/compare__sxt025-accept-v1.json)
+  uses the engine dry bus and fails only the band-energy budget.

@@ -1,5 +1,9 @@
 # SXT-042 evidence record — voice leaf: modulation behavior keytrack
 
+> **#946 (2027-01-02) corrected the Sine voice this leaf renders through and
+> re-issued its Hell's Bells evidence.** §5's numbers and labels, and finding
+> F-042-3, are superseded by §13. The baseline still FAILs, on rms only.
+
 Branch: `feature/issue-76` · Issue: #76 (SXT-042) · Date: 2026-09-25
 
 Engine (external, GPL-3.0-or-later):
@@ -416,3 +420,31 @@ any PASS/FAIL outcome here — every row's spectral value simply moves
 further below 0.98, deepening an already-failing budget miss. No
 `verification` status in `reports/coverage-v1/leaf-verification.json`
 moves.
+
+## 13. Superseded by #946 (2027-01-02)
+
+The keytrack arithmetic did not change. The Sine voice under it did
+(`reports/SXT-946/EVIDENCE.md`), so the model render, every `audio-nc-*.json`,
+both control summaries and the sidecar's `v2_sidecar_sha256` were re-issued
+against the same committed reference.
+
+| row | max LSB | rms dBFS | spectral | wRMS kt≠0 | label before → now |
+|---|---|---|---|---|---|
+| baseline | 1,791 | −41.48 | 0.9972 | 458.1 | FAIL → FAIL (rms only) |
+| C1 cutoff-zeroed | 8,831 | −35.79 | 0.9503 | 894.6 | NON-DISCRIMINATING → **DISCRIMINATING** |
+| C2 shared word | 7,523 | −37.00 | 0.9850 | 776.8 | DISCRIMINATING |
+| C3 source-swap velocity | 6,623 | −37.98 | 0.9624 | 668.8 | NON-DISCRIMINATING → **DISCRIMINATING** |
+| C3 source-swap modwheel | = C1 | | | | degenerate-to-zeroed |
+| C4 root dropped | 20,545 | −26.42 | 0.7576 | 2,457.6 | DISCRIMINATING |
+| P6 velocity probe | 13,499 | −30.58 | 0.8410 | 1,408.4 | now degrades every metric |
+
+**F-042-3 is resolved for this carrier.** The reference check could not see the
+cutoff route because the F-48a residual was larger than the route's effect and
+partly cancelled it, which was reading (b) in §5. With that residual corrected,
+removing the keytrack route, swapping its source, or removing the velocity route
+each makes the render worse on every metric. The engine A/B that §5 proposed is
+still NOT_RUN.
+
+The reso and feg-mod rows stay DEGENERATE: this preset has no such route.
+RTL vs model is exact, 0 mismatches, on the canonical, smoke and synthetic runs,
+and both RTL mutants still FAIL.

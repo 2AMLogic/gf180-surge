@@ -1,13 +1,19 @@
 {
   "tb": "rtl/oscillators/sine/tb_sine.sv",
   "verdict": "PASS",
+  "comparison": "PASS",
   "checked": {
-    "checkpoints": 6499,
-    "fields": 617405,
-    "voices": 6499,
-    "oscout": 415936,
+    "checkpoints": 6507,
+    "fields": 618165,
+    "voices": 6507,
+    "oscout": 416448,
     "mono": 196800
   },
   "mismatches": 0,
-  "first_failures": []
+  "first_failures": [],
+  "sim_fails": [],
+  "sim_stdout_tail": "",
+  "simulator": "verilator 5.050",
+  "tb_trace_sha256": "a35efbdca78ccde0ac478430eaac711103f7dc3dc7afb31680c6bf7d9059fb10",
+  "blocks": 6150
 }

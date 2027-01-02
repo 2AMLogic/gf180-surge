@@ -34,6 +34,7 @@ sys.path.insert(0, REPO)
 sys.path.insert(0, os.path.join(REPO, "model", "oscillators", "sine"))
 
 import oracle_common as oc  # noqa: E402
+import patch_deactivation as pd  # noqa: E402
 import fixture_config as fc  # noqa: E402
 from refusal import Refuse  # noqa: E402
 sys.path.insert(0, os.path.join(REPO, "tools"))
@@ -230,6 +231,13 @@ def main():
     if active != [want]:
         raise Refuse(f"active mixer paths {active} != [{want}]")
 
+    # #946: whether each cut runs is a flag, not a value
+    o = "osc%d_" % (slot + 1)
+    try:
+        flags, lc_slope = pd.read_flags(s, preset_abs, (slot + 1,))
+    except ValueError as e:
+        raise Refuse(str(e))
+
     out = {
         "schema_version": 1,
         "issue": "SXT-040",
@@ -257,6 +265,11 @@ def main():
         "fmmode": d["fmmode"],
         "lowcut": d["lowcut"],
         "highcut": d["highcut"],
+        "deactivated": {"osc_lowcut": flags[o + "lowcut"],
+                        "osc_highcut": flags[o + "highcut"],
+                        "scene_lowcut": flags["scene_lowcut"]},
+        "scene_lowcut_note": d["lowcut_scene"],
+        "scene_lowcut_slope": lc_slope,
         "unison_detune": d["unison_detune"],
         "unison": d["unison"],
         "extend_detune": d["extend_detune"],

@@ -33,8 +33,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _rtl_compile_common import (CheckpointKeys,  # noqa: E402
-                                 run_leaf_comparison)
+from _voice_checkpoints import check_inputs, grade, trace_rows, validate_traces  # noqa: E402
+from _rtl_compile_common import CheckpointKeys, run_leaf_comparison  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TB = os.path.join(REPO, "rtl", "voice", "tb_voice.sv")
@@ -71,33 +71,28 @@ def parse_tb(path):
     o = {}      # (block, slot) -> [64]
     m = {}      # block -> [32]
     keys = CheckpointKeys()
-    with open(path) as f:
-        for line in f:
-            parts = line.split()
-            if not parts:
-                continue
-            if parts[0] == "T":
-                vals = [int(x) for x in parts[1:]]
-                d = dict(zip(T_FIELDS, vals))
-                keys.put(t, "T", (d["b"], d["slot"]), d)
-            elif parts[0] == "U":
-                key = (int(parts[1]), int(parts[2]))
-                uni = int(parts[3])
-                uv = dict(zip(U_FIELDS, [int(x) for x in parts[4:]]))
-                keys.claim("U", key + (uni,))
-                rec = t.setdefault(key, {})
-                rec.setdefault("uni", {})[uni] = uv
-            elif parts[0] == "O":
-                keys.put(o, "O", (int(parts[1]), int(parts[2])),
-                         [int(x) for x in parts[3:]])
-            elif parts[0] == "M":
-                b = int(parts[1])
-                m.setdefault(b, []).append(int(parts[2]))
+    widths = {"T": len(T_FIELDS), "U": 3 + len(U_FIELDS), "O": 2 + 64, "M": 2}
+    for tag, vals in trace_rows(path, widths):
+        if tag == "M":
+            m.setdefault(vals[0], []).append(vals[1])
+            continue
+        key = (vals[0], vals[1])
+        if tag == "T":
+            keys.claim(tag, key)
+            t.setdefault(key, {}).update(zip(T_FIELDS, vals))
+        elif tag == "U":
+            uni = vals[2]
+            keys.claim(tag, key + (uni,))
+            rec = t.setdefault(key, {})
+            rec.setdefault("uni", {})[uni] = dict(zip(U_FIELDS, vals[3:]))
+        elif tag == "O":
+            keys.put(o, tag, key, vals[2:])
     keys.raise_if_duplicates(path)
     return t, o, m
 
 
 def compare(model_trace, tb_trace):
+    validate_traces(model_trace, tb_trace)
     fails = []
     checked = {"checkpoints": 0, "fields": 0, "oscout": 0, "mono": 0}
     mt, mo, mm = tb_trace
@@ -105,10 +100,7 @@ def compare(model_trace, tb_trace):
     for blk in model_trace["blocks"]:
         b = blk["b"]
         mono_model = blk["mono_block"]
-        mono_rtl = mm.get(b)
-        if mono_rtl is None or len(mono_rtl) != len(mono_model):
-            fails.append(f"block {b}: missing/short M line")
-            continue
+        mono_rtl = mm[b]
         for k, (a, bv) in enumerate(zip(mono_model, mono_rtl)):
             checked["mono"] += 1
             if a != bv:
@@ -119,10 +111,7 @@ def compare(model_trace, tb_trace):
             if "after" not in rec:
                 continue
             key = (b, rec["slot"])
-            d = mt.get(key)
-            if d is None:
-                fails.append(f"block {b} slot {rec['slot']}: missing T line")
-                continue
+            d = mt[key]
             a = rec["after"]
             mapping = {
                 "aeg_state": a["aeg"]["state"], "aeg_phase": a["aeg"]["phase"],
@@ -143,7 +132,7 @@ def compare(model_trace, tb_trace):
             checked["checkpoints"] += 1
             for fld, want in mapping.items():
                 checked["fields"] += 1
-                got = d.get(fld)
+                got = d[fld]
                 if got != want:
                     fails.append(f"block {b} slot {rec['slot']} {fld}: "
                                  f"model={want} rtl={got}")
@@ -153,25 +142,16 @@ def compare(model_trace, tb_trace):
             if uni_model is not None:
                 uni_rtl = d.get("uni", {})
                 for uv_idx, want_u in enumerate(uni_model):
-                    got_u = uni_rtl.get(uv_idx)
-                    if got_u is None:
-                        fails.append(f"block {b} slot {rec['slot']} uni{uv_idx}: "
-                                     "missing U line")
-                        continue
+                    got_u = uni_rtl[uv_idx]
                     for fld, want in want_u.items():
                         checked["fields"] += 1
-                        got = got_u.get("u_" + fld)
-                        if got is None:
-                            got = got_u.get(fld)
+                        got = got_u["u_" + fld]
                         if got != want:
                             fails.append(
                                 f"block {b} slot {rec['slot']} uni{uv_idx} "
                                 f"{fld}: model={want} rtl={got}")
             omodel = rec["oscout_block"]
-            ortl = mo.get(key)
-            if ortl is None or len(ortl) != len(omodel):
-                fails.append(f"block {b} slot {rec['slot']}: missing O line")
-                continue
+            ortl = mo[key]
             for k, (av, bv) in enumerate(zip(omodel, ortl)):
                 checked["oscout"] += 1
                 if av != bv:
@@ -190,12 +170,16 @@ def main():
     ap.add_argument("--out", help="write summary JSON here")
     args = ap.parse_args()
 
+    def checked_compare(model, trace):
+        check_inputs(args.run_dir, "voice", model)
+        return grade(compare, args.run_dir, model, trace)
+
     return run_leaf_comparison(
         tb=args.tb,
         # this leaf reports the bare basename, not a repo-relative path
         tb_label=os.path.basename(args.tb),
         run_dir=args.run_dir, out=args.out,
-        parse_tb=parse_tb, compare=compare,
+        parse_tb=parse_tb, compare=checked_compare,
         compile_kwargs=dict(
             absolute=True,
             out_name="tb_mut.vvp" if args.tb == MUTANT else "tb.vvp",

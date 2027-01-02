@@ -238,8 +238,10 @@ def main():
     ap.add_argument("--source-swap-lfo", action="store_true")
     ap.add_argument("--out-of-class-route", action="store_true")
     ap.add_argument("--ckpt-every", type=int, default=CHECKPOINT_EVERY,
-                    help="checkpoint cadence (diagnostic aid)")
+                    help="positive checkpoint interval in blocks (diagnostic aid)")
     args = ap.parse_args()
+    if args.ckpt_every < 1:
+        ap.error("--ckpt-every must be positive")
 
     seq_path = args.sequence
     if os.path.sep not in seq_path:
@@ -481,7 +483,7 @@ def main():
             "preset": PRESET_REL,
             "engine_pin":
                 "surge-synthesizer/surge@58914e59c608ed4384ba6002e44c3465c58b2e71",
-            "checkpoint_every": CHECKPOINT_EVERY,
+            "checkpoint_every": ckpt_every,
             "q_formats": {"samples": "Q10.21", "env_phase": "Q2.29",
                           "pitchmult_inv": "Q13.18", "modwheel": "Q10.21"},
             "slots": N_SLOTS,

@@ -180,17 +180,15 @@ rather than normalized away:
 |---|---|
 | `tb_voice.sv` | `bl = qround1(chainb[2*k] + chaina[2*k+1]);` |
 | `tb_classic.sv` | `bl = clamp8(qround1(chainb[2*k] + chaina[2*k+1]));` |
-| `tb_sine.sv` | `bl = clamp8((chainb[2*k] + chaina[2*k+1] + 32'sd1) >>> 1);` |
+| `tb_sine.sv` | `bl = (chainb[2*k] + chaina[2*k+1] + 32'sd1) >>> 1;` |
 | `tb_wavetable.sv` | `bl = qround_s(chain_b[2*hk] + chain_a[2*hk+1], 1);` |
 
-The shared model class contains no ±8 clip at that point (the voice and
-wavetable leaves apply the equivalent clip upstream of the decimator instead),
-so on the loudest sweep cases the two oscillator copies clip where the model
-does not: 3,675 of 577,760 samples on each, **all** of them satisfying "model
-word outside ±8 and RTL word exactly at the clip", i.e. explained by that leaf's
-own clip stage and not by decimator arithmetic. **0 unexplained mismatches, and
-0 mismatches of any kind inside the settled region on all four copies** — the
-settled amplitude is byte-identical between model and every RTL copy.
+Only Classic clips at reconstruction. For 3,675 of its 577,760 samples the
+model word is outside ±8 and the RTL word is exactly at the clip. Since
+#946 the Sine bench clips the summed voices before decimation and feeds the
+full reconstructed samples to the scene low cut. The Sine probe now requires
+exact equality even during overshoot. All four copies have **0 unexplained
+mismatches and 0 mismatches of any kind inside the settled region**.
 
 ### Is the ring-out inside each leaf's own committed compared window?
 
@@ -203,16 +201,16 @@ inferring it from the sweep and not by reading the comparator's source:
 |---|---|---|---|---|---|
 | voice (SXT-022 / 026a / 034) | `seq-notes-repeated-v1` | 3,703 (118,496 samples) | **yes** — 196,800 mono samples compared = every sample of all 6,150 blocks | ±1 Q10.21 LSB, held for all 3,703 | `compare_rtl_model.py` **PASS** (0) |
 | osc:Classic (SXT-033) | `horn / seq-notes-repeated-v1` | 3,519 (112,608 samples) | **yes** — 196,800 mono samples compared = every sample of all 6,150 blocks | ±2 Q10.21 LSB, held for all 3,519 | `compare_classic_rtl_model.py` **PASS** (0) |
-| osc:Sine (SXT-040) | `tentacles / seq-notes-repeated-v1` | 3,702 (118,464 samples) | **yes** — 196,800 mono samples compared = every sample of all 6,150 blocks | **exactly 0** | `compare_sine_rtl_model.py` **PASS** (0) |
+| osc:Sine (SXT-040) | `tentacles / seq-notes-repeated-v1` | 3,702 (118,464 samples) | **yes** — 196,800 mono samples compared = every sample of all 6,150 blocks | **17,961 Q10.21 LSB** | `compare_rtl_model_verilator.py --leaf sine` **PASS** (0) |
 | osc:Wavetable (SXT-026, per-scene since #180) | `mf-wtfix / seq-notes-repeated-v1` | — | **NOT_RUN — not answered here** | — | `compare_wt_rtl_model.py`: the model render needs the **external** pinned wavetable asset root, absent on this host |
 
 Two of those rows need stating plainly:
 
-* **SXT-040 / `tentacles` shows exactly 0 after voice death.** That is this
-  fixture's master gain quantizing the cycle away at the output, **not** an
-  exemption for `tb_sine.sv`'s decimator — the same file's spliced cascade
-  reproduces the 36-LSB cycle exactly in §3. Absence at one fixture's output is
-  a fixture property.
+* **SXT-040 / `tentacles` now has a scene-filter tail.** After #946, 853
+  of the 3,702 blocks after the last voice dies have nonzero mono samples.
+  The final block is silent. The peak includes the downstream scene low cut.
+  The spliced cascade measures the decimator alone and still reproduces the
+  36-LSB cycle exactly in §3.
 * **SXT-026 (wavetable) is `NOT_RUN` — neither a pass nor an exemption.** #180
   changed the answer for this leaf mid-measurement. *Before* it, the leaf's RTL
   carried no decimator or 48 kHz stage and `compare_wt_rtl_model.py` did not
@@ -229,7 +227,7 @@ Two of those rows need stating plainly:
   establish for that file is §3: its spliced cascade reproduces the settled
   amplitude exactly on all 315 declared cases.
 
-The post-death mono peaks (1 and 2 Q10.21 LSB) are **smaller** than the 36-LSB
+The voice and Classic post-death mono peaks (1 and 2 Q10.21 LSB) are **smaller** than the 36-LSB
 bound because they are measured after the master-amplitude stage, downstream of
 the decimator; 36 LSB is the bound at the decimator's own output, which is where
 the declared property lives.
@@ -284,7 +282,7 @@ Not only in this directory, and not only in `reports/sxt-026/`:
 |---|---|
 | `model/voice/README.md` | §"DECLARED word-length consequence" under the frozen arithmetic rules (the rule-2 round-half-up rule that causes it), plus a pointer at block-schedule step 7. Covers SXT-022 / 026a / 032 / 034 / 035 / 042, which share this README. |
 | `model/oscillators/classic/README.md` | word-length section: the declaration + this leaf's in-situ ±2 LSB result |
-| `model/oscillators/sine/README.md` | word-length section: the declaration + why this leaf's in-situ 0 is a fixture property |
+| `model/oscillators/sine/README.md` | word-length section and the downstream scene-filter tail |
 | `model/oscillators/wavetable/README.md` | limit-cycle note attached to declared deviation 7 (per-slice placement) |
 | `reports/sxt-022/EVIDENCE.md` | deviation 6 (declared, with the in-situ numbers and the statement that no acceptance metric moves) |
 | `reports/sxt-026a/EVIDENCE.md` | §9 disclosure |
@@ -383,8 +381,8 @@ python3 tools/measure_halfband_limit_cycle.py \
 python3 tools/measure_halfband_limit_cycle.py --rtl --out /tmp/hblc.json
 
 # + the in-situ leaf legs and each leaf's own committed comparator
-# (this is the committed artifact; ~31 min, most of it the sine leaf's tb)
-python3 tools/measure_halfband_limit_cycle.py --rtl --leaves --leaf-rtl \
+# #946 used Verilator 5.050 for the long Sine leaf and Icarus for the other benches
+python3 tools/measure_halfband_limit_cycle.py --rtl --leaves --leaf-rtl --sine-verilator \
     --out reports/halfband-limit-cycle/artifacts/zero-input-limit-cycle-sweep.json
 
 # the two generated transcripts (no sweep, no iverilog, seconds)

@@ -3,6 +3,7 @@
   "sequence": "sxt025-accept-v1",
   "control_mode": "normal",
   "verdict": "FAIL",
+  "comparison": "FAIL",
   "checked": {
     "voice_checkpoints": 3400,
     "fields": 27200
@@ -21,5 +22,7 @@
     "block 1689 slot 3 kt_word: model=4194304 rtl=0",
     "block 1689 slot 3 kt_cut_sum: model=18402500 rtl=0",
     "block 1689 slot 3 kt_reso_sum: model=524288 rtl=0"
-  ]
+  ],
+  "sim_fails": [],
+  "sim_stdout_tail": ""
 }

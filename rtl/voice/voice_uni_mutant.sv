@@ -48,10 +48,11 @@
 //              targets, character filter, vca/out/master gains, instant-attack
 //              flags, lag rate, the 12 halfband coefficients, the
 //              SXT-026a appendix (words 40..77: osc_kind, fu_poles, fm_depth,
-//              fm_mode, mix1, pitch offsets, per-osc hp/lp biquad coeffs),
+//              fm_mode, mix1, pitch offsets, per-osc hp/lp biquad coeffs Q3.28),
 //              then the SXT-034 unison appendix (words 78+): uni count,
 //              out_attenuation, per-voice t/t_inv (detune table outputs) and
-//              init oscstate (non-retrigger draw path)
+//              init oscstate (non-retrigger draw path), then for the sine
+//              kind only the #946 appendix (words 1153..1160)
 //   ctrl.hex   per-block control words (coefficient plane: C/dC, gain/out
 //              targets, pitchmult/a_cov/hpf target, slot flags; appendix
 //              per slot: fvel, kt_word, sine omega1..3)
@@ -82,6 +83,7 @@ module tb_voice;
   localparam int MAX_CTRL_WORDS = MAX_BLOCKS * BLOCK_STRIDE;
 
   localparam logic signed [31:0] ONE      = 32'sd2097152;    // 1.0 Q10.21
+  localparam logic signed [31:0] ONE28    = 32'sd268435456;  // 1.0 Q3.28
   localparam logic signed [31:0] PH_ONE   = 32'sd536870912;  // 1.0 Q2.29
   localparam logic signed [31:0] PI_Q28   = 32'sd843314856;
   localparam logic signed [31:0] TWO_PI_Q28 = 32'sd1686629713;
@@ -97,6 +99,20 @@ module tb_voice;
     if      (r > 64'sd2147483647)  qmul = 32'sd2147483647;
     else if (r < -64'sd2147483648) qmul = -32'sd2147483648;
     else                           qmul = r[31:0];
+  endfunction
+
+  // #946 sine path: Q3.28 x Q3.28 -> Q3.28, round-half-up, saturated
+  function automatic signed [31:0] qmul28(input signed [31:0] a, input signed [31:0] b);
+    logic signed [63:0] p;
+    qmul_count++;
+    p = a * b;
+    qmul28 = sat32((p + (64'sd1 << 27)) >>> 28);
+  endfunction
+
+  function automatic signed [47:0] sat48(input signed [95:0] v);
+    if      (v > 96'sd140737488355327)  sat48 = 48'sd140737488355327;
+    else if (v < -96'sd140737488355328) sat48 = {1'b1, 47'd0};
+    else                                sat48 = v[47:0];
   endfunction
 
   function automatic signed [31:0] sat32(input signed [63:0] v);
@@ -127,22 +143,14 @@ module tb_voice;
     else clamp1 = v;
   endfunction
 
-  // floor of a real (model qint semantics: floor(v) with half added first)
-  function automatic integer floor_r(input real t);
-    integer q;
-    q = $rtoi(t);
-    if ((t < 0.0) && (q != t)) q = q - 1;
-    floor_r = q;
-  endfunction
-
-  // qint(v): Q10.21 round-half-up of a real (quantization-time only)
-  function automatic signed [31:0] qint_r(input real v);
-    integer q;
+  // qint_f(v, 28): Q3.28 round-half-up of a real (quantization-time only)
+  function automatic signed [31:0] qint28_r(input real v);
+    real t;
     begin
-      q = floor_r(v * 2097152.0 + 0.5);
-      if      (q > 32'sd2147483647)  qint_r = 32'sd2147483647;
-      else if (q < -32'sd2147483648) qint_r = -32'sd2147483648;
-      else                           qint_r = q;
+      t = $floor(v * 268435456.0 + 0.5);
+      if      (t >  2147483647.0) qint28_r = 32'sd2147483647;
+      else if (t < -2147483648.0) qint28_r = -32'sd2147483648;
+      else                        qint28_r = $rtoi(t);
     end
   endfunction
 
@@ -163,10 +171,15 @@ module tb_voice;
   // 78 uni_voices  79 uni_out_attenuation
   // 80+3u t_u[u]  81+3u t_inv_u[u]  82+3u init_oscstate_u[u]   (u = 0..15)
   // 128 draw_set_count  129+16*set + u  draw table entry (init oscstate)
+  // #946 appendix, sine kind only (Q3.28 oscillator words, scene low cut):
+  // 1153 cut_active mask (osc i: bit 2i low cut, bit 2i+1 high cut)
+  // 1154 char_a1  1155 char_b0 (Q3.28)  1156 scene low cut active
+  // 1157..1159 scene low cut b0 a1 a2 (Q1.30)  1160 mark 0x946
   // ctrl slot record word 31 = draw_set_index for created voices
   localparam int DRAWS_BASE = 129;
   localparam int MAX_DRAWS_SETS = 64;
-  logic [31:0] cfg [0:DRAWS_BASE + 16*MAX_DRAWS_SETS - 1];
+  localparam int SAPP = DRAWS_BASE + 16*MAX_DRAWS_SETS;
+  logic [31:0] cfg [0:SAPP + 7];
   // ctrl block header: [b, ncreate, modwheel, master_amp]
   // ctrl slot record (40 words):
   //  0 flags(b0 active,b1 ckpt,b2 created,b3 released,
@@ -207,9 +220,15 @@ module tb_voice;
       sq_di [NSLOTS][3], sq_phase [NSLOTS][3];
   logic signed [31:0] hp_r0 [NSLOTS][3], hp_r1 [NSLOTS][3],
       lp_r0 [NSLOTS][3], lp_r1 [NSLOTS][3];
+  // #946: character filter state per slot AND per oscillator, kept across
+  // blocks
+  logic signed [31:0] char_y [NSLOTS][3];
   logic        active [NSLOTS];
   logic [31:0] slot_ckpt [NSLOTS], slot_key [NSLOTS], slot_gate [NSLOTS];
 
+  // #946 scene low cut (one biquad per scene): state Q7.40
+  logic        lc_on;
+  logic signed [47:0] lc_s0, lc_s1;
   // scene + decimator state
   logic signed [31:0] scene_l [BLOCK_OS];
   logic signed [31:0] sblk [BLOCK_OS];        // sine working block
@@ -253,6 +272,11 @@ module tb_voice;
     for (i = 0; i < 6; i++) begin
       hbx1_b[i]=0; hbx2_b[i]=0; hby1_b[i]=0; hby2_b[i]=0;
       hbx1_a[i]=0; hbx2_a[i]=0; hby1_a[i]=0; hby2_a[i]=0;
+    end
+    lc_s0 = 0; lc_s1 = 0; lc_on = 0;
+    if (cfg[40] != 0) begin
+      if (cfg[SAPP+7] !== 32'h946) $fatal(1, "sine stimulus lacks the #946 appendix");
+      lc_on = (cfg[SAPP+3] != 0);
     end
     run();
     $fclose(fd);
@@ -397,8 +421,9 @@ module tb_voice;
     f_r0[s]=0; f_r1[s]=0; f_clip[s]=ONE;
     f4_r0[s]=0; f4_r1[s]=0;
     for (o = 0; o < 3; o++) begin
-      sq_r[s][o]=0; sq_i[s][o]=-ONE; sq_dr[s][o]=0; sq_di[s][o]=0; sq_phase[s][o]=0;
+      sq_r[s][o]=0; sq_i[s][o]=-ONE28; sq_dr[s][o]=0; sq_di[s][o]=0; sq_phase[s][o]=0;
       hp_r0[s][o]=0; hp_r1[s][o]=0; lp_r0[s][o]=0; lp_r1[s][o]=0;
+      char_y[s][o]=0;
     end
     aeg_phase[s]=0; aeg_out_r[s]=0; aeg_idle[s]=0; aeg_scale[s]=ONE;
     feg_phase[s]=0; feg_out_r[s]=0; feg_idle[s]=0; feg_scale[s]=ONE;
@@ -427,6 +452,7 @@ module tb_voice;
     fdiv_floor = q;
   endfunction
 
+  // fastsin(x), Q3.28 in and out: floor((num + den/2) / den)
   function automatic signed [31:0] fastsin_wide(input signed [31:0] x);
     logic signed [63:0] x2l;
     logic signed [319:0] gg, hh, nn;
@@ -440,25 +466,8 @@ module tb_voice;
     hh = hh + (328'sd3177720 << 56);
     hh = x2l * hh + (328'sd277920720 << 112);
     hh = x2l * hh + (328'sd11511339840 << 168);
-    sn2 = (nn >>> 7) + (hh >>> 1);                // round-half-up num/den
+    sn2 = nn + (hh >>> 1);                        // round-half-up num/den
     fastsin_wide = sat_wide(fdiv_floor(sn2, hh));
-  endfunction
-
-  function automatic signed [31:0] fastcos_wide(input signed [31:0] x);
-    logic signed [63:0] x2l;
-    logic signed [319:0] gg, hh, nn;
-    x2l = x * x;
-    gg = 328'sd14615 * x2l;
-    gg = gg - (328'sd1075032 << 56);
-    gg = x2l * gg + (328'sd18471600 << 112);
-    gg = x2l * gg - (328'sd39251520 << 168);
-    nn = -gg;
-    hh = 328'sd127 * x2l;
-    hh = hh + (328'sd16632 << 56);
-    hh = x2l * hh + (328'sd1154160 << 112);
-    hh = x2l * hh + (328'sd39251520 << 168);
-    sn2 = (nn << 21) + (hh >>> 1);
-    fastcos_wide = sat_wide(fdiv_floor(sn2, hh));
   endfunction
 
   function automatic signed [31:0] sat_wide(input signed [319:0] v);
@@ -481,13 +490,13 @@ module tb_voice;
     real w, rd, idd, n;
     begin
       w = $itor(omega) / 268435456.0;            // 2^28
-      sq_dr[s][o] = qint_r($cos(w));
-      sq_di[s][o] = qint_r($sin(w));
-      rd = $itor(sq_r[s][o]) / 2097152.0;
-      idd = $itor(sq_i[s][o]) / 2097152.0;
+      sq_dr[s][o] = qint28_r($cos(w));
+      sq_di[s][o] = qint28_r($sin(w));
+      rd = $itor(sq_r[s][o]) / 268435456.0;
+      idd = $itor(sq_i[s][o]) / 268435456.0;
       n = 1.0 / $sqrt(rd*rd + idd*idd);
-      sq_r[s][o] = qint_r(rd * n);
-      sq_i[s][o] = qint_r(idd * n);
+      sq_r[s][o] = qint28_r(rd * n);
+      sq_i[s][o] = qint28_r(idd * n);
     end
   endtask
 
@@ -506,9 +515,9 @@ module tb_voice;
       r1 = which_hp ? hp_r1[s][o] : lp_r1[s][o];
       for (k = 0; k < BLOCK_OS; k++) begin
         xx = sblk[k];
-        op = sat32(qmul(b0, xx) + r0);
-        r0 = sat32(qmul(b1, xx) - qmul(a1, op) + r1);
-        r1 = sat32(qmul(b2, xx) - qmul(a2, op));
+        op = sat32(64'(qmul28(b0, xx)) + 64'(r0));
+        r0 = sat32(64'(qmul28(b1, xx)) - 64'(qmul28(a1, op)) + 64'(r1));
+        r1 = sat32(64'(qmul28(b2, xx)) - 64'(qmul28(a2, op)));
         sblk[k] = op;
       end
       if (which_hp) begin hp_r0[s][o] = r0; hp_r1[s][o] = r1; end
@@ -516,17 +525,14 @@ module tb_voice;
     end
   endtask
 
-  // CharacterFilter over sblk (shared component with the Classic path)
+  // CharacterFilter over sblk. Its state belongs to one oscillator of one
+  // voice, starts at zero and persists across blocks.
   task automatic sine_char_filter(input integer o);
-    logic signed [31:0] o1v, o2v, lastv;
     begin
-      o1v = 0; o2v = 0;
       for (k = 0; k < BLOCK_OS; k++) begin
-        lastv = o1v;
-        o1v = sat32(qmul(o2v, 32'(cfg[15])) + qmul(sblk[k], 32'(cfg[16]))
-                    + qmul(lastv, 32'(cfg[17])));
-        o2v = o1v;
-        sblk[k] = o1v;
+        char_y[s][o] = sat32(64'(qmul28(char_y[s][o], 32'(cfg[SAPP+1])))
+                             + 64'(qmul28(sblk[k], 32'(cfg[SAPP+2]))));
+        sblk[k] = char_y[s][o];
       end
     end
   endtask
@@ -542,22 +548,23 @@ module tb_voice;
         sine_set_rate(o, omega);
         for (k = 0; k < BLOCK_OS; k++) begin
           // SurgeQuadrOsc process(): r' = dr*r - di*i; i' = dr*i + di*r
-          g = sat32(qmul(sq_dr[s][o], sq_r[s][o]) - qmul(sq_di[s][o], sq_i[s][o]));
-          sq_i[s][o] = sat32(qmul(sq_dr[s][o], sq_i[s][o]) + qmul(sq_di[s][o], sq_r[s][o]));
+          g = sat32(64'(qmul28(sq_dr[s][o], sq_r[s][o])) - 64'(qmul28(sq_di[s][o], sq_i[s][o])));
+          sq_i[s][o] = sat32(64'(qmul28(sq_dr[s][o], sq_i[s][o])) + 64'(qmul28(sq_di[s][o], sq_r[s][o])));
           sq_r[s][o] = g;
           sblk[k] = sq_r[s][o];                    // mode 0: value = sin component
         end
       end else begin
         for (k = 0; k < BLOCK_OS; k++) begin
-          fmv = qmul(fmdepth, sblk[k]);         // sblk holds the FM source
-          ph64 = $signed(sq_phase[s][o]) + $signed(omega)
-               + ($signed(fmv) <<< (FQ28 - FQ));
+          fmv = qmul(fmdepth, sblk[k]);         // Q10.21 x Q3.28 -> Q3.28
+          ph64 = 64'(sq_phase[s][o]) + 64'(omega) + 64'(fmv);
+          // mode 0: value = fastsin, taken BEFORE the phase advances (#946)
+          sblk[k] = fastsin_wide(sq_phase[s][o]);
           sq_phase[s][o] = clamp_pi64(ph64);
-          sblk[k] = fastsin_wide(sq_phase[s][o]);  // mode 0: value = fastsin
         end
       end
-      biquad_process(o, 1'b1);                  // applyFilter: lowcut,
-      biquad_process(o, 1'b0);                  // then highcut
+      // applyFilter: lowcut then highcut, each only if the patch has it on
+      if (cfg[SAPP][2*o])   biquad_process(o, 1'b1);
+      if (cfg[SAPP][2*o+1]) biquad_process(o, 1'b0);
       sine_char_filter(o);                      // CharacterFilter
     end
   endtask
@@ -577,7 +584,8 @@ module tb_voice;
         sine_core_block(0, cw[34], 1'b0, 0);
       end
       for (k = 0; k < BLOCK_OS; k++) begin
-        osout[s][k] = sblk[k];                  // osclevels(1.0) -> identity
+        // Q3.28 -> Q10.21 round-half-up; osclevels(1.0) -> identity
+        osout[s][k] = sat32((64'(sblk[k]) + 64'sd64) >>> (FQ28 - FQ));
       end
     end
   endtask
@@ -738,6 +746,22 @@ module tb_voice;
     prev_outl[s] = cw[26];
   endtask
 
+  // ------------------------------------------------ scene low cut (#946)
+  // TDF2 high-pass at 48 kHz, b1 = -2*b0, b2 = b0; each accumulation is exact
+  // and rounded once. In and out Q10.21, state Q7.40, coefficients Q1.30.
+  function automatic signed [31:0] scene_lowcut(input signed [31:0] x);
+    logic signed [95:0] bx, a1w, a2w;
+    logic signed [47:0] op;
+    bx  = 96'(signed'(cfg[SAPP+4])) * 96'(x);
+    bx  = bx <<< 19;
+    op  = sat48((bx + (96'(lc_s0) <<< 30) + (96'sd1 <<< 29)) >>> 30);
+    a1w = 96'(signed'(cfg[SAPP+5])) * 96'(op);
+    a2w = 96'(signed'(cfg[SAPP+6])) * 96'(op);
+    lc_s0 = sat48((-(bx <<< 1) - a1w + (96'(lc_s1) <<< 30) + (96'sd1 <<< 29)) >>> 30);
+    lc_s1 = sat48((bx - a2w + (96'sd1 <<< 29)) >>> 30);
+    scene_lowcut = sat32(64'((96'(op) + (96'sd1 <<< 18)) >>> 19));
+  endfunction
+
   // ------------------------------------------- halfband D2 + master output
   task automatic decimate_and_output(input logic [31:0] master_amp);
     logic signed [31:0] xb, xa, yb, ya;
@@ -770,6 +794,7 @@ module tb_voice;
       // broadcasts lane 1 = B at sample 2k and adds lane 0 = A at 2k+1).
       // Must stay in lockstep with model/voice/voice_model.py::HalfbandD2.
       bl = qround1(chainb[2*k] + chaina[2*k+1]);
+      if (lc_on) bl = clamp8(scene_lowcut(bl));
       mm = clamp8(qmul(bl, 32'(master_amp)));   // L == R on the mono bus
       mm = clamp1(mm);
       $fwrite(fd, "M %0d %0d\n", b, mm);

@@ -133,6 +133,10 @@
   "compare_rtl_model_rf_send34.py": {
    "status": "NOT_RUN:deferred",
    "reason": "not yet triaged or wired; #416 item 3 defers the remaining comparators to later issues. Not a pass."
+  },
+  "compare_rtl_model_verilator.py": {
+   "status": "NOT_RUN:deferred",
+   "reason": "needs verilator, which the CI image does not install, and a run directory as input. Covers long tb_voice/tb_sine runs (#946); the same comparison runs in CI on short sequences under iverilog. Not a pass."
   }
  }
 }

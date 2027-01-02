@@ -31,14 +31,13 @@ Usage:
 """
 
 import argparse
-import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _rtl_compile_common import (CheckpointKeys,  # noqa: E402
-                                 LeafInputError, _publish_refusal,
-                                 compile_and_run)
+from _voice_checkpoints import check_inputs, grade, trace_rows, validate_traces  # noqa: E402
+from _rtl_compile_common import (CheckpointKeys, SimResult,  # noqa: E402
+                                 run_leaf_comparison)
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TB = os.path.join(REPO, "rtl", "oscillators", "sine", "tb_sine.sv")
@@ -53,6 +52,19 @@ STIMULUS_RELPATHS = ("rtl/init.hex", "rtl/ctrl.hex")
 MAXUNI = 16
 LEGACY_U_FIELDS = ["quad_r", "quad_i", "quad_dr", "quad_di", "pramp"]
 MODERN_U_FIELDS = ["phase", "lv0", "lv1", "om_prior"]
+T_HEADER = ["b", "slot", "key", "legacy", "n_unison", "aeg_state", "aeg_phase", "aeg_out"]
+T_FIELDS = {
+    0: T_HEADER + [f"u{u}_{f}" for u in range(MAXUNI) for f in MODERN_U_FIELDS] + ["prior_valid"],
+    1: T_HEADER + [f"u{u}_{f}" for u in range(MAXUNI) for f in LEGACY_U_FIELDS],
+}
+S_FIELDS = ["fb_v", "fm_v", "firstblock", "hp_r0", "hp_r1", "lp_r0", "lp_r1",
+            "char_py", "char_px"]
+
+
+def _t_width(values):
+    if len(values) < 4 or values[3] not in T_FIELDS:
+        raise ValueError("missing or invalid Sine T layout flag")
+    return len(T_FIELDS[values[3]])
 
 
 def parse_tb(path):
@@ -66,55 +78,29 @@ def parse_tb(path):
     o = {}      # (block, slot) -> [64]
     m = {}      # block -> [32]
     keys = CheckpointKeys()
-    with open(path) as f:
-        for line in f:
-            parts = line.split()
-            if not parts:
-                continue
-            tag = parts[0]
+    widths = {"T": _t_width, "S": 2 + len(S_FIELDS), "G": 3, "O": 2 + 64, "M": 2}
+    for tag, vals in trace_rows(path, widths):
+        if tag == "M":
+            m.setdefault(vals[0], []).append(vals[1])
+            continue
+        key = (vals[0], vals[1])
+        if tag == "O":
+            keys.put(o, tag, key, vals[2:])
+        else:
+            keys.claim(tag, key)
+            d = t.setdefault(key, {})
             if tag == "T":
-                vals = [int(x) for x in parts[1:]]
-                b, s, key, legacy, nuni, aeg_state, aeg_phase, aeg_out = vals[:8]
-                rest = vals[8:]
-                d = {"b": b, "slot": s, "key": key, "legacy": legacy,
-                     "n_unison": nuni, "aeg_state": aeg_state,
-                     "aeg_phase": aeg_phase, "aeg_out": aeg_out}
-                nf = 5 if legacy else 4
-                fields = LEGACY_U_FIELDS if legacy else MODERN_U_FIELDS
-                for u in range(MAXUNI):
-                    for fi, fld in enumerate(fields):
-                        d[f"u{u}_{fld}"] = rest[u * nf + fi]
-                if not legacy:
-                    d["prior_valid"] = rest[MAXUNI * 4]
-                keys.put(t, "T", (b, s), d)
+                d.update(zip(T_FIELDS[vals[3]], vals))
             elif tag == "S":
-                vals = [int(x) for x in parts[1:]]
-                b, s = vals[0], vals[1]
-                keys.claim("S", (b, s))
-                d = t.get((b, s))
-                if d is None:
-                    d = t.setdefault((b, s), {})
-                d.update({"fb_v": vals[2], "fm_v": vals[3],
-                          "firstblock": vals[4], "hp_r0": vals[5],
-                          "hp_r1": vals[6], "lp_r0": vals[7],
-                          "lp_r1": vals[8], "char_py": vals[9],
-                          "char_px": vals[10]})
+                d.update(zip(S_FIELDS, vals[2:]))
             elif tag == "G":
-                b, s, gain = int(parts[1]), int(parts[2]), int(parts[3])
-                keys.claim("G", (b, s))
-                d = t.setdefault((b, s), {})
-                d["gain_end"] = gain
-            elif tag == "O":
-                keys.put(o, "O", (int(parts[1]), int(parts[2])),
-                         [int(x) for x in parts[3:]])
-            elif tag == "M":
-                b = int(parts[1])
-                m.setdefault(b, []).append(int(parts[2]))
+                d["gain_end"] = vals[2]
     keys.raise_if_duplicates(path)
     return t, o, m
 
 
 def compare(model_trace, tb_trace):
+    validate_traces(model_trace, tb_trace, sine=True)
     fails = []
     checked = {"checkpoints": 0, "fields": 0, "voices": 0, "oscout": 0,
                "mono": 0}
@@ -123,10 +109,7 @@ def compare(model_trace, tb_trace):
     for blk in model_trace["blocks"]:
         b = blk["b"]
         mono_model = blk["mono_block"]
-        mono_rtl = mm.get(b)
-        if mono_rtl is None or len(mono_rtl) != len(mono_model):
-            fails.append(f"block {b}: missing/short M line")
-            continue
+        mono_rtl = mm[b]
         for k, (a, bv) in enumerate(zip(mono_model, mono_rtl)):
             checked["mono"] += 1
             if a != bv:
@@ -137,10 +120,7 @@ def compare(model_trace, tb_trace):
             if "after" not in rec:
                 continue
             key = (b, rec["slot"])
-            d = mt.get(key)
-            if d is None:
-                fails.append(f"block {b} slot {rec['slot']}: missing T line")
-                continue
+            d = mt[key]
             a = rec["after"]
             n = model_trace["n_unison"]
             legacy = model_trace["legacy"]
@@ -168,15 +148,12 @@ def compare(model_trace, tb_trace):
             checked["voices"] += n
             for fld, want in mapping.items():
                 checked["fields"] += 1
-                got = d.get(fld)
+                got = d[fld]
                 if got != want:
                     fails.append(f"block {b} slot {rec['slot']} {fld}: "
                                  f"model={want} rtl={got}")
             omodel = rec["oscout_block"]
-            ortl = mo.get(key)
-            if ortl is None or len(ortl) != len(omodel):
-                fails.append(f"block {b} slot {rec['slot']}: missing O line")
-                continue
+            ortl = mo[key]
             for k, (av, bv) in enumerate(zip(omodel, ortl)):
                 checked["oscout"] += 1
                 if av != bv:
@@ -197,66 +174,24 @@ def main():
                     help="reuse an existing tb_trace.txt (skip iverilog/vvp)")
     args = ap.parse_args()
 
-    with open(os.path.join(args.run_dir, "model_trace.json")) as f:
-        model_trace = json.load(f)
+    def checked_compare(model, trace):
+        check_inputs(args.run_dir, "sine", model)
+        return grade(compare, args.run_dir, model, trace)
 
-    checked = {"checkpoints": 0, "fields": 0, "voices": 0, "oscout": 0,
-              "mono": 0}
-    sim_fails = []
-    sim_stdout_tail = ""
-    comparison = "NOT_RUN"
-    fails = []
+    def reuse(_tb, _run_dir, **_kwargs):
+        return SimResult(args.trace, None, "", [], "")
 
-    if args.trace:
-        # Reusing an existing trace never invokes the simulator, so there is
-        # nothing for `report_sim_fails` to observe -- comparison proceeds
-        # directly (issue #208).
-        try:
-            rtl_trace = parse_tb(args.trace)
-        except LeafInputError as exc:
-            # Refuse before grading: ambiguous records are not evidence
-            # (issues #455/#639), and the refusal replaces any prior verdict
-            # at --out instead of leaving a stale PASS standing (issue
-            # #647).  No simulator object exists on this path.
-            return _publish_refusal(exc, os.path.relpath(args.tb, REPO),
-                                    checked, args.out, None, None)
-        checked, fails = compare(model_trace, rtl_trace)
-        comparison = "FAIL" if fails else "PASS"
-    else:
-        sim = compile_and_run(args.tb, args.run_dir, out_name="tb.vvp",
-                              direct_exec=True, suppress_stdout=False,
-                              stimulus_files=STIMULUS_RELPATHS,
-                              report_sim_fails=True)
-        sim_fails = sim.sim_fails
-        sim_stdout_tail = sim.stdout_tail
-        fails = list(sim_fails)
-        if not sim_fails:
-            try:
-                rtl_trace = parse_tb(sim.trace)
-            except LeafInputError as exc:
-                return _publish_refusal(exc, os.path.relpath(args.tb, REPO),
-                                        checked, args.out, None, None,
-                                        sim=sim)
-            checked, cmp_fails = compare(model_trace, rtl_trace)
-            fails += cmp_fails
-            comparison = "FAIL" if cmp_fails else "PASS"
-
-    summary = {
-        "tb": os.path.relpath(args.tb, REPO),
-        "verdict": "PASS" if not fails else "FAIL",
-        "comparison": comparison,
-        "checked": checked,
-        "mismatches": len(fails),
-        "first_failures": fails[:10],
-        "sim_fails": sim_fails,
-        "sim_stdout_tail": sim_stdout_tail,
-    }
-    print(json.dumps(summary, indent=2))
-    if args.out:
-        with open(args.out, "w") as f:
-            json.dump(summary, f, indent=2)
-            f.write("\n")
-    return 0 if not fails else 1
+    return run_leaf_comparison(
+        tb=args.tb, tb_label=os.path.relpath(args.tb, REPO),
+        run_dir=args.run_dir, out=args.out,
+        parse_tb=parse_tb, compare=checked_compare,
+        # Offline trace reuse skips only the simulator, never a coverage check.
+        simulate=reuse if args.trace else None,
+        compile_kwargs=dict(out_name="tb.vvp", direct_exec=True,
+                            suppress_stdout=False,
+                            stimulus_files=STIMULUS_RELPATHS),
+        default_checked={"checkpoints": 0, "fields": 0, "voices": 0,
+                         "oscout": 0, "mono": 0})
 
 
 if __name__ == "__main__":

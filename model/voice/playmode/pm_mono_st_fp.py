@@ -500,6 +500,10 @@ class MonoVoice:
             raise Refuse(
                 "inputs sidecar carries no osc_cut_activation_probe; the "
                 "model will not guess whether the engine runs applyFilter")
+        # SXT-043 froze a character filter seeded from the first sample. The
+        # engine starts it at zero (#946); SXT-040 is corrected, this leaf's
+        # model, RTL and evidence still carry the old start (#948).
+        osc.charfilt.starting = True
         if probe.get("lowcut_deactivated"):
             osc.hp = vm.TDFBiquad(self.IDENTITY_BIQUAD)
         if probe.get("highcut_deactivated"):

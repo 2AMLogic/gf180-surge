@@ -1,5 +1,10 @@
 # Halfband D2 branch-assignment correction — SXT-022 decimator (issue #123)
 
+> **Superseded in part by #946 (2027-01-02).** The Hell's Bells (SXT-026a,
+> SXT-042) and SXT-040 rows below were re-issued after the Sine path was
+> corrected; see `reports/SXT-946/EVIDENCE.md`. They stand here as the record of
+> what the branch-order fix changed.
+
 Issue: [#123](https://github.com/2AMLogic/gf180-surge/issues/123) (raised as
 finding **F-028e-3** by #57 / SXT-028e, reported there, not fixed there).
 Date: 2026-09-26.

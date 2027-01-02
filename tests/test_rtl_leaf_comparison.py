@@ -8,7 +8,7 @@ helper.  The stated risk of that extraction is that a bug in the shared
 skeleton moves every adopted leaf's PASS/FAIL reporting at once instead of
 one -- six of them since issue #631 moved the velocity leaf across, seven
 since issue #645 adopted the play-mode leaf through the per-leaf
-`model_block_shape` opt-in -- so this file pins the skeleton's own contract:
+`model_block_shape` opt-in, eight since PR #949 adopted the Sine leaf -- so this file pins the skeleton's own contract:
 
   * the published summary key set, key order, exit code and `--out` bytes;
   * the `comparison: NOT_RUN` branch -- a simulator-level failure must not
@@ -76,20 +76,28 @@ SLOTS_MODEL_TRACE = {"carrier": "test", "pool": 8,
 # `compare_pm_rtl_model`, which #631 could not take (its model trace carries
 # `blocks[].slots`, not the shared `voices` minimum) and issue #645 adopted
 # through the explicit per-leaf `model_block_shape` opt-in.
+#
+# PR #949 moved `compare_sine_rtl_model` across. #303 kept it out for its
+# `--trace` branch. That branch is now a `simulate` backend that returns the
+# given trace, so both of its entry points take the run-directory lock and
+# the same coverage checks. Its summary already had the shared keys in the
+# shared order (pinned in `test_leaf_refusal_publication.py`), its label,
+# `checked` dict and exit codes are passed in unchanged, and re-running the
+# three SXT-040 carriers reproduced the committed reports byte for byte.
 DEDUPED_LEAVES = ("compare_rtl_model", "compare_classic_rtl_model",
                   "compare_kt_rtl_model", "compare_lfo_rtl_model",
                   "compare_mw_rtl_model", "compare_vel_rtl_model",
-                  "compare_pm_rtl_model")
+                  "compare_pm_rtl_model", "compare_sine_rtl_model")
 # Each leaf's declared model-trace block shape: every leaf but the play-mode
 # leaf walks `blocks[].voices`; the play-mode leaf opted into `slots`.
 LEAF_BLOCK_SHAPE = {name: ("slots" if name == "compare_pm_rtl_model"
                            else "voices") for name in DEDUPED_LEAVES}
-# Still deliberately apart, each for a reason recorded in #303 (a `--trace`
-# reuse branch; a 187-line `main()` with its own flag set).  #631 is what
+# Still deliberately apart, for the reason recorded in #303 (a 187-line
+# `main()` with its own flag set).  #631 is what
 # moving one entry out of this list costs -- it supplied that analysis for
 # the velocity leaf; #645 is what moving `compare_pm_rtl_model` out cost --
 # the `model_block_shape` opt-in with its own per-shape refusal controls.
-EXCLUDED_LEAVES = ("compare_sine_rtl_model", "compare_wt_rtl_model")
+EXCLUDED_LEAVES = ("compare_wt_rtl_model",)
 
 
 def _write_trace(tmp_path):
@@ -597,10 +605,10 @@ def test_deduped_leaf_uses_the_shared_skeleton(name):
 
 @pytest.mark.parametrize("name", EXCLUDED_LEAVES)
 def test_excluded_leaf_was_left_alone(name):
-    """#303's scope decision, kept visible: these two were verified
+    """#303's scope decision, kept visible: this leaf was verified
     divergent and must not be quietly folded into the shared skeleton
     without their own analysis.  #631 (velocity) and #645 (play-mode) are
-    what moving an entry out of this list cost -- each supplied its own
+    examples of what moving an entry out of this list cost -- each supplied its own
     analysis and controls before adopting."""
     mod = __import__(name)
     assert getattr(mod, "run_leaf_comparison", None) is None

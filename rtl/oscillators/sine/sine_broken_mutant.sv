@@ -72,6 +72,12 @@ module tb_sine;
     else                           sat32 = v[31:0];
   endfunction
 
+  function automatic signed [47:0] sat48(input signed [95:0] v);
+    if      (v > 96'sd140737488355327)  sat48 = 48'sd140737488355327;
+    else if (v < -96'sd140737488355328) sat48 = {1'b1, 47'd0};
+    else                                sat48 = v[47:0];
+  endfunction
+
   function automatic signed [31:0] shl1(input signed [31:0] v); // engine *2
     shl1 = sat32(64'(v) <<< 1);
   endfunction
@@ -120,8 +126,11 @@ module tb_sine;
   //   25 char_a1  26 char_b0  27 char_b1
   //   28..37 hp b0 b1 b2 a1 a2   38..47 lp b0 b1 b2 a1 a2
   //   48..55 aeg a/d/r rate words, sustain(Q2.29), r_s, inst_att, d_s, d
-  //   56..61 halfband B0..B5  62..67 halfband A0..A5  68 total_blocks
-  logic [31:0] cfg [0:69];
+  //   56 aeg attack shape  57..62 halfband B0..B5  63..68 halfband A0..A5
+  //   69 total_blocks
+  //   70 cut mask (bit 0 low cut, bit 1 high cut)  71 scene low cut active
+  //   72..74 scene low cut b0 a1 a2 (Q1.30)  75 mark 0x946 (#946)
+  logic [31:0] cfg [0:75];
   logic [31:0] ctrl_mem [0:4200000];
 
   // --------------------------------------------------------- per-slot state
@@ -142,7 +151,6 @@ module tb_sine;
   logic signed [31:0] hp_r0 [NSLOTS], hp_r1 [NSLOTS];
   logic signed [31:0] lp_r0 [NSLOTS], lp_r1 [NSLOTS];
   logic signed [31:0] char_py [NSLOTS], char_px [NSLOTS];
-  logic char_started [NSLOTS];
   logic signed [31:0] osout [NSLOTS][BLOCK_OS];
   // slice (envelope + gain) state
   logic signed [31:0] aeg_phase [NSLOTS], aeg_out_r [NSLOTS], aeg_scale [NSLOTS];
@@ -155,6 +163,8 @@ module tb_sine;
   logic signed [31:0] hbx1_b [6], hbx2_b [6], hby1_b [6], hby2_b [6];
   logic signed [31:0] hbx1_a [6], hbx2_a [6], hby1_a [6], hby2_a [6];
   logic signed [31:0] sblk [BLOCK_OS];
+  // #946 scene low cut (one biquad per scene): state Q7.40
+  logic signed [47:0] lc_s0, lc_s1;
 
   // control words for the slot being processed
   // 0 key  1 flags(b0 gate,b1 ckpt,b2 created,b3 released)
@@ -170,6 +180,8 @@ module tb_sine;
   initial begin
     $readmemh("rtl/init.hex", cfg);
     $readmemh("rtl/ctrl.hex", ctrl_mem);
+    if (cfg[75] !== 32'h946) $fatal(1, "sine stimulus lacks the #946 words");
+    lc_s0 = 0; lc_s1 = 0;
     fd = $fopen("tb_trace.txt", "w");
     for (i = 0; i < 6; i++) begin
       hbx1_b[i]=0; hbx2_b[i]=0; hby1_b[i]=0; hby2_b[i]=0;
@@ -177,7 +189,7 @@ module tb_sine;
     end
     run();
     $fclose(fd);
-    $display("DONE qmuls=%0d blocks=%0d", qmul_count, int'(cfg[68]));
+    $display("DONE qmuls=%0d blocks=%0d", qmul_count, int'(cfg[69]));
     $finish;
   end
 
@@ -320,7 +332,7 @@ module tb_sine;
       fb_v[s] = 32'(cfg[5]); fm_v[s] = 0;      // lag first-run snap
       firstblock[s] = 1;
       hp_r0[s]=0; hp_r1[s]=0; lp_r0[s]=0; lp_r1[s]=0;
-      char_py[s]=0; char_px[s]=0; char_started[s]=0;
+      char_py[s]=0; char_px[s]=0;
       aeg_phase[s]=0; aeg_out_r[s]=0; aeg_idle[s]=0; aeg_scale[s]=ONE;
       aeg_state[s]=S_ATTACK;
       if (cfg[53] != 0) begin aeg_state[s]=S_DECAY; aeg_out_r[s]=ONE; aeg_phase[s]=PH_ONE; end
@@ -593,13 +605,10 @@ module tb_sine;
     end
   endtask
 
-  // CharacterFilter over sblk (with the `starting` warm start)
+  // CharacterFilter over sblk; its state starts at zero (#946)
   task automatic char_filter;
     begin
       if (cfg[8] != 0) begin                     // doFilter false: skip
-        if (!char_started[s]) begin
-          char_py[s] = sblk[0]; char_px[s] = sblk[0]; char_started[s] = 1;
-        end
         for (k = 0; k < BLOCK_OS; k++) begin
           g = sat32(qmul(32'(cfg[25]), char_py[s])
                     + qmul(32'(cfg[26]), sblk[k])
@@ -687,8 +696,9 @@ module tb_sine;
         firstblock[s] = 0;
       end
       for (k = 0; k < BLOCK_OS; k++) sblk[k] = osout[s][k];
-      biquad_process(1'b1);                      // applyFilter: lowcut,
-      biquad_process(1'b0);                      // then highcut
+      // applyFilter: lowcut then highcut, each only if the patch has it on
+      if (cfg[70][0]) biquad_process(1'b1);
+      if (cfg[70][1]) biquad_process(1'b0);
       char_filter();                             // CharacterFilter
       for (k = 0; k < BLOCK_OS; k++) osout[s][k] = sblk[k];
     end
@@ -708,12 +718,31 @@ module tb_sine;
     end
   endtask
 
+  // ------------------------------------------------ scene low cut (#946)
+  // TDF2 high-pass at 48 kHz, b1 = -2*b0, b2 = b0; each accumulation is exact
+  // and rounded once. In and out Q10.21, state Q7.40, coefficients Q1.30.
+  function automatic signed [31:0] scene_lowcut(input signed [31:0] x);
+    logic signed [95:0] bx, a1w, a2w;
+    logic signed [47:0] op;
+    bx  = 96'(signed'(cfg[72])) * 96'(x);
+    bx  = bx <<< 19;
+    op  = sat48((bx + (96'(lc_s0) <<< 30) + (96'sd1 <<< 29)) >>> 30);
+    a1w = 96'(signed'(cfg[73])) * 96'(op);
+    a2w = 96'(signed'(cfg[74])) * 96'(op);
+    lc_s0 = sat48((-(bx <<< 1) - a1w + (96'(lc_s1) <<< 30) + (96'sd1 <<< 29)) >>> 30);
+    lc_s1 = sat48((bx - a2w + (96'sd1 <<< 29)) >>> 30);
+    scene_lowcut = sat32(64'((96'(op) + (96'sd1 <<< 18)) >>> 19));
+  endfunction
+
   // ------------------------------------------- halfband D2 + master output
   task automatic decimate_and_output(input logic [31:0] master_amp);
     logic signed [31:0] xb, xa, yb, ya;
     logic signed [31:0] chainb [BLOCK_OS];
     logic signed [31:0] chaina [BLOCK_OS];
     logic signed [31:0] bl, mm;
+    // Match scene_post: clip the sum before decimation. Halfband overshoot
+    // must reach the stateful low cut before the next clip.
+    for (k = 0; k < BLOCK_OS; k++) scene_l[k] = clamp8(scene_l[k]);
     for (k = 0; k < BLOCK_OS; k++) begin
       xb = scene_l[k]; xa = scene_l[k];   // mono bus: the R lane is identical
       for (i = 0; i < 6; i++) begin
@@ -735,7 +764,8 @@ module tb_sine;
       // broadcasts lane 1 = B at sample 2k and adds lane 0 = A at 2k+1).
       // Must stay in lockstep with model/voice/voice_model.py::HalfbandD2,
       // which this testbench's model runner imports directly.
-      bl = clamp8((chainb[2*k] + chaina[2*k+1] + 32'sd1) >>> 1);
+      bl = (chainb[2*k] + chaina[2*k+1] + 32'sd1) >>> 1;
+      if (cfg[71] != 0) bl = clamp8(scene_lowcut(bl));
       mm = clamp8(qmul(bl, 32'(master_amp)));   // L == R on the mono bus
       mm = clamp1(mm);
       $fwrite(fd, "M %0d %0d\n", b, mm);

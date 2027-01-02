@@ -84,11 +84,11 @@
    "evidence": [
     {
      "path": "reports/sxt-026a/EVIDENCE.md",
-     "sha256": "0c328b659aafa3dae749aa09d2eff7f4b023d045f8c2a0a9db4be5eea95b849b"
+     "sha256": "68de8b8bf72b5352f9180d2285ab7dd253b08b06c655863cdd1efc7661848839"
     },
     {
      "path": "reports/sxt-026a/artifacts/compare__sxt025-accept-v1.json",
-     "sha256": "518ed366740f7c5adab7b9a31e4528e4ef41b7c41b97cdbced1df7e81af6f6ca"
+     "sha256": "ba7c5802a33fd3d9009e3883bc64796e04b552d24fb65c799c9a1c9254f611e0"
     },
     {
      "path": "reports/sxt-026a/artifacts/trace__sxt025-accept-v1.json",

@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.join(REPO, "oracle"))
 sys.path.insert(0, REPO)
 
 import oracle_common as oc  # noqa: E402
+import patch_deactivation as pd  # noqa: E402
 from refusal import Refuse  # noqa: E402
 sys.path.insert(0, os.path.join(REPO, "tools"))
 from _census_blob_common import (census_blob, git_blob_sha1,  # noqa: E402
@@ -203,6 +204,14 @@ def main():
     nii["portamento"] = pv("portamento")
     nii["keytrack_root"] = pv("keytrack_root")
     nii["send_levels"] = [s.getParamVal(x) for x in sc["send_level"]]
+
+    if o1_sine:
+        # #946: whether each cut runs is a flag, not a value
+        try:
+            nii["deactivated"], nii["scene_lowcut_slope"] = pd.read_flags(
+                s, preset_abs, (1, 2, 3))
+        except ValueError as e:
+            raise Refuse(str(e))
 
     # --- fail-closed surprises + graph cross-checks --------------------------
     if abs(nii["scene_drift"]) > 0:

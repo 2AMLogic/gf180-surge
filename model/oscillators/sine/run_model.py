@@ -66,7 +66,9 @@ REC_NEW = REC + 16
 #   53 inst_att_aeg  54 d_s  55 aeg_d_word  56 a_s
 #   57..62 halfband B0..B5  63..68 halfband A0..A5
 #   69 total_blocks
-INIT_LEN = 70
+#   70 cut mask (bit 0 low cut, bit 1 high cut; 0 = deactivated, #946)
+#   71 scene low cut active  72..74 its b0 a1 a2 (Q1.30)  75 mark 0x946
+INIT_LEN = 76
 
 
 def _pad16(xs):
@@ -107,6 +109,8 @@ def main():
 
     master = vm.db_to_linear(vm.qint(inp.master_db))
     halfband = vm.HalfbandD2()
+    lowcut = None if inp.scene_lowcut is None else \
+        vm.SceneLowCut(inp.scene_lowcut)
     probe = sm.Slice(inp, 60, 100)   # constants for init.hex only
 
     voices = []
@@ -144,7 +148,8 @@ def main():
             osout, keep = v.process_block(b, scene)
             full = (b % CHECKPOINT_EVERY == 0) or (not v.gate) or b < 2
             rec = {"slot": v.slot, "key": v.key, "gate": v.gate}
-            if full and keep:
+            # The RTL processes this block even if the voice retires after it.
+            if full:
                 o = v.osc
                 after = {
                     "aeg": {"state": v.aeg.state, "phase": v.aeg.phase,
@@ -152,8 +157,10 @@ def main():
                     "gain_end": v.prev_gain,
                     "fb_v": o.fb.v, "fm_v": o.fm.v,
                     "firstblock": 1 if o.firstblock else 0,
-                    "hp_r0": o.hp.reg0, "hp_r1": o.hp.reg1,
-                    "lp_r0": o.lp.reg0, "lp_r1": o.lp.reg1,
+                    "hp_r0": o.hp.reg0 if o.hp else 0,
+                    "hp_r1": o.hp.reg1 if o.hp else 0,
+                    "lp_r0": o.lp.reg0 if o.lp else 0,
+                    "lp_r1": o.lp.reg1 if o.lp else 0,
                     "char_py": o.charfilt.py, "char_px": o.charfilt.px,
                 }
                 if o.legacy:
@@ -187,8 +194,7 @@ def main():
                 alive.append(v)
         voices = alive
 
-        scene = [vm.limit_i(x, vm.qint(-8.0), vm.qint(8.0)) for x in scene]
-        bl = halfband.process(scene)
+        bl = vm.scene_post(halfband, lowcut, scene)
         mono_block = []
         for k in range(BLOCK_SIZE):
             l = vm.qmul(bl[k], master)
@@ -254,10 +260,10 @@ def main():
         for i, w in enumerate(_pad16(o.omega_u)):
             iw[9 + i] = w
         iw[25], iw[26], iw[27] = o.charfilt.a1, o.charfilt.b0, o.charfilt.b1
-        for i, w in enumerate((o.hp.b0, o.hp.b1, o.hp.b2, o.hp.a1, o.hp.a2)):
-            iw[28 + i] = w
-        for i, w in enumerate((o.lp.b0, o.lp.b1, o.lp.b2, o.lp.a1, o.lp.a2)):
-            iw[38 + i] = w
+        for base, f in ((28, o.hp), (38, o.lp)):
+            if f is not None:
+                for i, w in enumerate((f.b0, f.b1, f.b2, f.a1, f.a2)):
+                    iw[base + i] = w
         iw[48] = vm.envelope_rate_linear_nowrap(vm.qint(a["a"]))
         iw[49] = vm.envelope_rate_linear_nowrap(vm.qint(a["d"]))
         iw[50] = vm.envelope_rate_linear_nowrap(vm.qint(a["r"]))
@@ -272,6 +278,11 @@ def main():
         for i, w in enumerate(vm.HALFBAND_A_Q):
             iw[63 + i] = w
         iw[69] = total_blocks
+        iw[70] = (1 if o.hp else 0) | (2 if o.lp else 0)
+        if lowcut is not None:
+            iw[71], iw[72], iw[73], iw[74] = (1, lowcut.b0, lowcut.a1,
+                                              lowcut.a2)
+        iw[75] = 0x946
         init_words = [iw.get(i, 0) for i in range(INIT_LEN)]
         assert len(init_words) == INIT_LEN, (len(init_words), INIT_LEN)
         write_hex(os.path.join(rtl_dir, "init.hex"), init_words)

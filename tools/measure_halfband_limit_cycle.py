@@ -964,11 +964,9 @@ def provenance_body(copies=None):
         L.append("  %-*s  %s" % (width, c["file"],
                                  c["reconstruction_verbatim"].strip()))
     L.append("")
-    L.append("The two cfg32 oscillator copies wrap the reconstruction in their")
-    L.append("own +-8 clip, which the SHARED model class does not contain (the")
-    L.append("voice and wavetable leaves clip upstream of the decimator")
-    L.append("instead). The comparison therefore classifies each mismatch and")
-    L.append("requires ZERO unexplained ones.")
+    L.append("Only the Classic oscillator clips the reconstructed sample to +-8.")
+    L.append("The voice, Sine and wavetable leaves clip upstream of the decimator.")
+    L.append("The comparison requires ZERO unexplained mismatches.")
     L.append("")
     L.append("NOT ESTABLISHED HERE: anything beyond claim (1) (RTL == frozen")
     L.append("model, exact). No fidelity, preset-support, musical-quality,")
@@ -1400,14 +1398,11 @@ def rtl_leg(cases, sweep_rows, workdir, tail_blocks=8):
                                        % (len(rtl), len(model_stream))})
             continue
         mism = [i for i, (a, b) in enumerate(zip(model_stream, rtl)) if a != b]
-        # tb_classic.sv / tb_sine.sv wrap the reconstruction in their own
-        # +/-8 clip, which the SHARED model class does not contain (the voice
-        # leaf applies the equivalent clip to scene_l upstream of the
-        # decimator instead). A mismatch is "explained by that leaf clip" only
-        # when the model's unclamped word is outside +/-8 and the RTL word is
-        # exactly the clip -- anything else is an arithmetic disagreement.
+        # Only Classic clips the reconstruction. The other copies must
+        # match even during overshoot, before any downstream scene filter.
         clip_explained = {i for i in mism
-                          if abs(model_stream[i]) > CLIP8
+                          if copy["file"] == "rtl/oscillators/classic/tb_classic.sv"
+                          and abs(model_stream[i]) > CLIP8
                           and rtl[i] == (CLIP8 if model_stream[i] > 0
                                          else -CLIP8)}
         unexplained = [i for i in mism if i not in clip_explained]
@@ -1498,7 +1493,8 @@ LEAF_LEGS = [
                 "--inputs", "model/oscillators/sine/inputs/tentacles.json",
                 "--sequence", "seq-notes-repeated-v1", "--rtl"],
      "rtl": "rtl/oscillators/sine/tb_sine.sv",
-     "comparator": ["tools/compare_sine_rtl_model.py"]},
+     "comparator": ["tools/compare_sine_rtl_model.py"],
+     "verilator": ["tools/compare_rtl_model_verilator.py", "--leaf", "sine"]},
     # #180 / decision-records/0018 moved this leaf's decimator to a per-scene
     # stage and extended its RTL to the 48 kHz output, so it belongs here now.
     # Its model runner needs the EXTERNAL pinned wavetable asset root, so on a
@@ -1516,9 +1512,12 @@ LEAF_LEGS = [
 ]
 
 
-def leaf_legs(workroot, run_rtl=False):
+def leaf_legs(workroot, run_rtl=False, sine_verilator=False):
     rows = []
     for spec in LEAF_LEGS:
+        comparator = spec["comparator"]
+        if sine_verilator and "verilator" in spec:
+            comparator = spec["verilator"]
         out = os.path.join(workroot, re.sub(r"\W+", "-", spec["leaf"])[:40])
         cmd = [sys.executable] + spec["runner"] + ["--out-dir", out]
         r = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True)
@@ -1529,7 +1528,7 @@ def leaf_legs(workroot, run_rtl=False):
                          "rtl": spec["rtl"],
                          "needs": spec.get("needs"),
                          "returncode": r.returncode,
-                         "stderr": (r.stderr or r.stdout)[-400:],
+                         "stderr": (r.stderr or r.stdout).replace(REPO, "<repo>")[-400:],
                          "ring_out_inside_committed_comparator_window": None})
             continue
         with open(os.path.join(out, "model_trace.json"), encoding="utf-8") as f:
@@ -1558,7 +1557,7 @@ def leaf_legs(workroot, run_rtl=False):
             "live_limit_cycle_at_this_leafs_output": nz == len(post) and nz > 0,
             # answered by the committed comparator below, never assumed
             "ring_out_inside_committed_comparator_window": None,
-            "committed_comparator": " ".join(spec["comparator"]),
+            "committed_comparator": " ".join(comparator),
             "committed_comparator_summary": {"verdict": "NOT_RUN",
                                              "why": "--leaf-rtl not requested"},
         }
@@ -1567,7 +1566,7 @@ def leaf_legs(workroot, run_rtl=False):
             # suppress_stdout=False, so the simulation's own $display output
             # lands on stdout and a stdout parse would silently read NOT_RUN.
             sfile = os.path.join(out, "committed-comparator-summary.json")
-            cmp_cmd = [sys.executable] + spec["comparator"] + \
+            cmp_cmd = [sys.executable] + comparator + \
                 ["--run-dir", out, "--out", sfile]
             c = subprocess.run(cmp_cmd, cwd=REPO, capture_output=True,
                                text=True)
@@ -1583,11 +1582,12 @@ def leaf_legs(workroot, run_rtl=False):
             # for every block of the render, including the post-death blocks.
             mono = (summary.get("checked") or {}).get(
                 spec.get("mono_key", "mono"))
-            if summary.get("verdict") in ("PASS", "FAIL") and mono is not None:
+            comparison = summary.get("comparison", summary.get("verdict"))
+            if comparison in ("PASS", "FAIL") and mono is not None:
                 row["committed_comparator_mono_samples_compared"] = mono
                 row["render_mono_samples"] = len(blocks) * BLOCK
                 row["ring_out_inside_committed_comparator_window"] = \
-                    bool(mono >= len(blocks) * BLOCK and post)
+                    bool(mono == len(blocks) * BLOCK and post)
             else:
                 row["ring_out_inside_committed_comparator_window"] = None
         rows.append(row)
@@ -1610,6 +1610,8 @@ def main():
                     help="include the in-situ affected-leaf legs")
     ap.add_argument("--leaf-rtl", action="store_true",
                     help="also run each leaf's committed comparator (slow)")
+    ap.add_argument("--sine-verilator", action="store_true",
+                    help="use Verilator for the long SXT-040 leaf comparison")
     ap.add_argument("--workdir", default="/tmp/halfband-limit-cycle")
     ap.add_argument("--provenance", nargs="?", const="-", metavar="PATH",
                     help="(re)generate the verbatim-RTL splice provenance "
@@ -1713,7 +1715,8 @@ def main():
                                  os.path.join(args.workdir, "rtl"))
     if args.leaves:
         art["leaf_legs"] = leaf_legs(os.path.join(args.workdir, "leaves"),
-                                     run_rtl=args.leaf_rtl)
+                                     run_rtl=args.leaf_rtl,
+                                     sine_verilator=args.sine_verilator)
 
     s = art["sweep"]["summary"]
     print(json.dumps({

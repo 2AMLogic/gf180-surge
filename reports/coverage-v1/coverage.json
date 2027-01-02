@@ -297,19 +297,19 @@
   },
   "reports/SXT-040/EVIDENCE.md": {
    "role": "evidence record for leaf osc:Sine",
-   "sha256": "a4066cf76fda537b66a5a66eeefef732cb9b3294f8cd9d17dc85ee3a5e936b36"
+   "sha256": "8c3d200c5a182c4424b70a2a0b049e02af03427d03b9da5ab9706f15fa19fc85"
   },
   "reports/SXT-042/EVIDENCE.md": {
    "role": "evidence record for leaf mod:keytrack",
-   "sha256": "267a97439a83e8e4c50fec5d89ce7d2ceff0657d2d4f49ca48ec77f5741ebc8f"
+   "sha256": "973b2de2721f0e1580e564a0811e5290e42ec887616a55f4d5ebbe7ec4371b39"
   },
   "reports/coverage-v1/integration-ledger.json": {
    "role": "preset-scoped complete-wet integration ledger (#384)",
-   "sha256": "a945e96c522747fe942c216761424e18f1175a5f3cfd7a0a9047c828f6e49b3a"
+   "sha256": "a5e29e948cb25e4f30c2093db43d2d97a4ad3a2b042d7dc85096326e269bd986"
   },
   "reports/coverage-v1/leaf-verification.json": {
    "role": "leaf/gate verification table",
-   "sha256": "dfd0d81b956a05cdf1aa0f5cc50a9ec3e0841bcfeb54e05247d183e9c898ed82"
+   "sha256": "01eddff8f5fbff20f3ac05fd58ba99d32edc01ad1fb622d0bab2f4773a46e5a0"
   },
   "reports/sxt-013/candidates/slate-256-balanced.json": {
    "role": "structural input (pinned)",
@@ -369,11 +369,11 @@
   },
   "reports/sxt-026a/EVIDENCE.md": {
    "role": "evidence record for leaf voice:sine-fm-lp24-v2",
-   "sha256": "0c328b659aafa3dae749aa09d2eff7f4b023d045f8c2a0a9db4be5eea95b849b"
+   "sha256": "68de8b8bf72b5352f9180d2285ab7dd253b08b06c655863cdd1efc7661848839"
   },
   "reports/sxt-026a/artifacts/compare__sxt025-accept-v1.json": {
    "role": "pinned by integration record sxt-026a-hells-bells-original-voice",
-   "sha256": "518ed366740f7c5adab7b9a31e4528e4ef41b7c41b97cdbced1df7e81af6f6ca"
+   "sha256": "ba7c5802a33fd3d9009e3883bc64796e04b552d24fb65c799c9a1c9254f611e0"
   },
   "reports/sxt-026a/artifacts/trace__sxt025-accept-v1.json": {
    "role": "pinned by integration record sxt-026a-hells-bells-original-voice",

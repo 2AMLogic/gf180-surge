@@ -1,5 +1,11 @@
 # Why the Hell's Bells voice fails its dry reference (2027-01-02)
 
+> **Historical baseline.** “Landed” here means the voice at `7fc7ec5c`,
+> before #946. The diagnostic still reproduces `none@21` with that chain's
+> fixed-point phase and Q10.21 signal. The other candidates use double
+> precision phase. See [the Sine correction](../SXT-946/EVIDENCE.md) for
+> the current fixed-point sweep, RTL checks and remaining dry and wet failures.
+
 Part of #18 (finding F-48a, raised in #48). Hell's Bells is the one preset the
 SXT-025 gate found. Two things stand between it and a complete wet preset:
 
@@ -133,8 +139,8 @@ changed here**, and the corrected chain is reported as FAIL.
    voice.
 5. Run the integrated wet gate, including the wrong-order control.
 
-Limits: phase is double precision in every candidate, so the bits rows are not
-an RTL word-length proof. One preset and one sequence. No listening test.
+Only the baseline uses fixed-point phase. The other rows measure signal
+precision on one preset and one sequence. No listening test was run.
 
 ## 5. Reproduce
 
@@ -163,7 +169,10 @@ for candidate in none@21 cuts+order+char+hp@28; do
     --ref reports/sxt-025/fixtures/hells_bells__sxt025-accept-v1-wet.f32.wav \
     --preset bells --json "$candidate/wet.json"
   # Expected exit 1 for the integration FAIL on each candidate.
-  python model/integration/compare_integration.py --sequence sxt025-accept-v1 --artifacts "$candidate"
+  label="landed voice"
+  if [ "$candidate" = "cuts+order+char+hp@28" ]; then label="all four corrections, 28 bits"; fi
+  python model/integration/compare_integration.py --sequence sxt025-accept-v1 \
+    --artifacts "$candidate" --issue-label "Hell's Bells voice diagnosis (#18): $label"
 done
 python model/voice/diagnose_bells_voice.py --fixture-control
 # external engine, cpython 3.11:

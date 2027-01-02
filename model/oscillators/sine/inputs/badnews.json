@@ -12,6 +12,11 @@
   },
   "carrier": "badnews",
   "character": 0,
+  "deactivated": {
+    "osc_highcut": true,
+    "osc_lowcut": true,
+    "scene_lowcut": false
+  },
   "declared_overrides": [
     [
       "mute_o1",
@@ -108,6 +113,8 @@
   "preset_census_blob_sha1": "8c61a18938fa816d0711e88eeb7a32dce41cf1cb",
   "preset_path": "resources/data/patches_3rdparty/Bluelight/Pads/Bad News.fxp",
   "retrigger": true,
+  "scene_lowcut_note": -72.0,
+  "scene_lowcut_slope": 0,
   "scene_octave": -1,
   "scene_routes_checked": [
     [

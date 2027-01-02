@@ -303,6 +303,75 @@ def test_preset_blob_is_checked(tmp_path):
         dbv.preset_path(fake)
 
 
+# ---- probe_sine_cuts ------------------------------------------------------
+
+@pytest.fixture
+def cut_probe(monkeypatch):
+    """The module over an engine double, and a factory for its faults."""
+    path = os.path.join(REPO, "model", "voice", "probe_sine_cuts.py")
+    spec = importlib.util.spec_from_file_location("probe_sine_cuts", path)
+    module = importlib.util.module_from_spec(spec)
+    with monkeypatch.context() as ctx:
+        ctx.setattr(oc, "reexec_under_pinned_python", lambda _: None)
+        spec.loader.exec_module(module)
+    want = module.expected_state()["stored"]
+
+    def fault(flags=want[0], lowcut=-60.0, **attrs):
+        class E(Engine):
+            def __init__(self):
+                super().__init__()
+                self.v.update({f"osc{o}p3": lowcut for o in range(3)})
+
+            def releaseNote(self, *_a):
+                pass
+        for k, v in attrs.items():
+            setattr(E, k, v)
+        monkeypatch.setattr(module.pd, "read_flags", lambda *_a: (flags, 0))
+        return types.SimpleNamespace(createSurge=lambda _sr: E(), getVersion=lambda: "double")
+    return module, want, fault
+
+
+def test_cut_probe_accepts_the_intended_dry_state(cut_probe):
+    module, want, fault = cut_probe
+    out, flags, slope, cuts = module.engine_render(fault(), "x.fxp", want)
+    assert len(out) == module.FRAMES and (flags, slope, cuts) == (want[0], 0, want[1])
+    active = module.expected_state()["cuts_active"]
+    assert active[1] == [[-12.0, 24.0]] * 3
+    assert not any(active[0].values()) and all(want[0][k] for k in module.CUT_FLAGS)
+
+
+@pytest.mark.parametrize("fault,why", [
+    ({"fx_stuck": True}, "read back Off"),
+    ({"load_ok": False}, "loadPatch"),
+    ({"lowcut": -59.0}, "cut settings"),
+    ({"flags": {"osc1_lowcut": False}}, "cut settings")])
+def test_cut_probe_refuses_an_unintended_state(cut_probe, fault, why):
+    module, want, make = cut_probe
+    with pytest.raises(SystemExit, match=why):
+        module.engine_render(make(**fault), "x.fxp", want)
+
+
+@pytest.mark.parametrize("blob_ok,why", [(False, "blob"), (True, "loadPatch")])
+def test_cut_probe_checks_the_blob_and_the_first_load(monkeypatch, tmp_path, cut_probe, blob_ok, why):
+    module, _want, make = cut_probe
+    blob = rq.load_json(dbv.SIDECAR)["preset"]["census_blob_sha1"] if blob_ok else "0" * 40
+    monkeypatch.setattr(oc, "git_blob_sha1", lambda _p: blob)
+    monkeypatch.setattr(oc, "apply_engine_env", lambda: None)
+    monkeypatch.setattr(oc, "import_surgepy", lambda: make(load_ok=False))
+    out = tmp_path / "probe.json"
+    monkeypatch.setattr(sys, "argv", ["probe_sine_cuts.py", "--out", str(out)])
+    with pytest.raises(SystemExit, match=why):
+        module.main()
+    assert not out.exists()
+
+
+def test_committed_cut_probe_records_what_it_read_back():
+    rec = rq.load_json("reports/SXT-946/artifacts/cut-activation-probe.json")
+    engine = rq.load_json("reports/bells-voice-diagnosis/engine-cut-probe.json")["result"]
+    for key in ("preset_blob_sha1", "fx_types_readback", "surgepy_module_sha256"):
+        assert rec[key] == engine[key]
+
+
 def test_pcm_matches_the_repository_writer(tmp_path):
     x = np.concatenate([np.linspace(-1.2, 1.2, 4001), [0.99999, -0.99999, 1e-5, -1e-5]])
     path = str(tmp_path / "x.wav")
@@ -320,6 +389,18 @@ def test_engine_dry_bus_agrees_exactly_and_stays_strict_json():
     json.dumps(m, allow_nan=False)
 
 
+@pytest.mark.parametrize("candidate", ["none@21", "order+char+hp@0", "cuts+order+char+hp@28"])
+def test_diagnosis_reproduces_pre_946_first_note(candidate):
+    """The historical baseline and both cut settings must survive model changes."""
+    rows = rq.load_json("reports/bells-voice-diagnosis/ablation.json")["result"]
+    row = next(r for r in rows if r["candidate"] == candidate)
+    ref = dbv.read_ref()[:dbv.FIRST_NOTE]
+    blocks = (dbv.FIRST_NOTE + 31) // 32
+    pcm = dbv.to_pcm(dbv.render(candidate, blocks=blocks))[:dbv.FIRST_NOTE]
+    residual = dbv.residual_rel_db(ref - pcm, ref)
+    assert residual == pytest.approx(row["first_note_residual_rel_db"], abs=1e-10)
+
+
 def test_band_finding_does_not_claim_other_tail_checks_passed():
     t = np.arange(48000) / 48000
     ref = np.sin(2 * np.pi * 440 * t)
@@ -327,8 +408,10 @@ def test_band_finding_does_not_claim_other_tail_checks_passed():
     assert not tail["tail_rms_ok"] and not tail["decay_curve_ok"]
     assert tail["band_energy_finding"] and "PASS" not in tail["band_energy_finding"]
     assert ci.tail_status(tail) == "FAIL"
-    for name in ("landed-voice", "corrected-chain-28bit"):
-        rec = rq.load_json(f"reports/bells-voice-diagnosis/integration-{name}.json")
+    for path in ("reports/bells-voice-diagnosis/integration-landed-voice.json",
+                 "reports/bells-voice-diagnosis/integration-corrected-chain-28bit.json",
+                 "reports/sxt-026a/artifacts/compare__sxt025-accept-v1.json"):
+        rec = rq.load_json(path)
         assert rec["statuses"]["tail"] == ci.tail_status(rec["tail"]) == "FAIL"
         assert "PASS" not in rec["tail"]["band_energy_finding"]
         assert rec["tail"]["band_energy_worst_band"] == "16000-22000"

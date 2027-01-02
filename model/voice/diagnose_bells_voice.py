@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Root-cause tool for the failing Hell's Bells dry voice (#18 / #48, F-48a).
 
-Diagnostic only. It changes no model file and nothing it renders is the landed
-voice model: it swaps the Sine oscillator chain of `voice_model.VoiceV2` for a
-parameterised one in memory, renders the SXT-025 acceptance sequence, and
-scores the result against the committed engine dry render with the metric
-definitions and budgets of tools/compare_audio_reference.py (unchanged).
+Historical diagnosis before #946. The baseline (none@21) uses the original
+fixed-point chain. Other rows use a parameterised Sine chain in VoiceV2.
+Each row renders the SXT-025 acceptance sequence and scores it against the
+committed engine dry render with the unchanged metrics and budgets of
+tools/compare_audio_reference.py.
 
 Each candidate is a set of corrections plus an oscillator word length:
 
@@ -13,12 +13,12 @@ Each candidate is a set of corrections plus an oscillator word length:
          predates them, and the engine leaves them deactivated (see
          --probe-cuts, which shows their parameters are inert in the engine)
   order  FM oscillators output sin(phase) before advancing the phase
-  char   the CharacterFilter keeps its state across blocks (the landed model
+  char   the CharacterFilter keeps its state across blocks (the baseline
          restarts it from zero every 64 oversampled samples)
   hp     apply the scene low-cut, which the engine runs at -72 (6.875 Hz)
-  bits   fractional bits of the oscillator signal path (landed model: 21);
-         0 means double precision. Phase is kept in double precision in both
-         cases, so this is a study of the signal words, not of an RTL design.
+  bits   fractional bits of the oscillator signal path (baseline: 21);
+         0 means double precision. Only the baseline has fixed-point phase.
+         See sweep_sine_word_length.py for the current fixed-point model.
 
 Modes:
   (default)        run the committed ablation table
@@ -76,7 +76,7 @@ def parse_candidate(text):
 class Chain:
     """Oscillators 3 > 2 > 1 (serial FM) of one voice; floats on a 2^-bits grid."""
 
-    def __init__(self, voice, vm, fixes, bits):
+    def __init__(self, voice, vm, fixes, bits, cut_coeffs):
         inp = voice.inp
         scale = float(1 << bits) if bits else None
         self.q = (lambda x: math.floor(x * scale + 0.5) / scale) if scale else (lambda x: x)
@@ -94,10 +94,9 @@ class Chain:
         self.r, self.i, self.ph = 0.0, -1.0, [0.0, 0.0]
         self.y = [0.0, 0.0, 0.0]
         self.biq = None
-        if "cuts" not in fixes:
-            self.biq = [[[tuple(c / vm.ONE for c in cs), 0.0, 0.0] for cs in
-                         (vm.biquad_hp_coeffs(inp.sine_lowcut / 12.0),
-                          vm.biquad_lp2b_coeffs(inp.sine_highcut / 12.0))] for _ in range(3)]
+        if cut_coeffs:
+            self.biq = [[[tuple(c / vm.ONE for c in cs), 0.0, 0.0] for cs in cut_coeffs]
+                        for _ in range(3)]
 
     def post(self, n, x):
         """Cuts (if run) and the character filter for one oscillator block."""
@@ -216,22 +215,62 @@ def score(x):
     return m, mod
 
 
-def render(text):
+def render(text, *, blocks=None):
     import voice_model as vm
     fixes, bits = parse_candidate(text)
+    path = os.path.join(REPO, INPUTS)
+    inp = vm.InputsV2(path)
+    cut_coeffs = ()
+    if "cuts" not in fixes:
+        # Before #946 all three oscillators used osc1's stored values, even
+        # when deactivated. InputsV2 now returns None for those inactive cuts.
+        with open(path, encoding="utf-8") as f:
+            low, high = json.load(f)["graph_echo"]["osc1"]["p"][3:5]
+        cut_coeffs = (vm.biquad_hp_coeffs(low / 12), vm.biquad_lp2b_coeffs(high / 12))
+
+    class BaselineCore(vm.SineCore):
+        """Reproduce none@21 without changing the live Q3.28 voice or its globals."""
+
+        def __init__(self):
+            self.fq = vm.FQ
+            self.r, self.i, self.phase = 0, -vm.ONE, 0
+            self.hp, self.lp = (vm.TDFBiquad(c) for c in cut_coeffs)
+            self.char_a1, self.char_b0 = vm.sine_char_coeffs(inp.character, self.fq)
+
+        def generate(self, omega_q28, depth, master):
+            self.char_y = 0  # the historical filter restarted every block
+            if master is None:
+                return super().generate(omega_q28, depth, master)
+            out = []
+            for m in master:
+                fm = vm.qmul(depth, m) << (vm.FQ28 - vm.FQ)
+                self.phase = vm.clamp_to_pi(self.phase + omega_q28 + fm)
+                out.append(vm.fastsin_ratio(self.phase))
+            return out
+
+    class BaselineVoice(vm.VoiceV2):
+        def _sine_init(self):
+            super()._sine_init()
+            self.sine = [BaselineCore() for _ in self.sine_omega]
+
+        def osc_process_block(self, _block_index):
+            samples = None
+            for i in (2, 1, 0):
+                samples = self.sine[i].block(self.sine_omega[i], self.fm_depth, samples)
+            return samples
 
     class Voice(vm.VoiceV2):
         chain = None
 
         def osc_process_block(self, _block_index):
             if self.chain is None:
-                self.chain = Chain(self, vm, fixes, bits)
+                self.chain = Chain(self, vm, fixes, bits, cut_coeffs)
             return [int(math.floor(v * vm.ONE + 0.5)) for v in self.chain.block()]
 
-    cls = vm.VoiceV2 if text == "none@21" else Voice     # baseline = landed code
-    inp = vm.InputsV2(os.path.join(REPO, INPUTS))
-    with wave.open(os.path.join(REPO, REF)) as w:
-        blocks = w.getnframes() // 32
+    cls = BaselineVoice if text == "none@21" else Voice
+    if blocks is None:
+        with wave.open(os.path.join(REPO, REF)) as w:
+            blocks = w.getnframes() // 32
     events, ei, voices, hb, out = load_events(), 0, [], vm.HalfbandD2(), []
     amp = vm.db_to_linear(vm.qint(inp.master_db))
     for b in range(blocks):
@@ -301,6 +340,12 @@ def fixture_control():
     return {"candidate": "committed SXT-025 engine dry bus, left", "source": DRY_F32, **m}
 
 
+def require_fx_off(s):
+    """Refuse unless the settled engine really has every FX slot Off."""
+    if any(int(s.getParamVal(s.getPatch()["fx"][i]["type"])) for i in range(16)):
+        raise SystemExit("REFUSING: the FX slots did not read back Off")
+
+
 def probe_cuts():
     """Is each cut parameter inert in the engine? Each answer is given only
     after the patch load, the FX bypass and the write itself were read back."""
@@ -322,8 +367,7 @@ def probe_cuts():
             seen = {"before": float(s.getParamVal(param)), "set": change[1]}
             s.setParamVal(param, change[1])
         s.processMultiBlock(s.createMultiBlock(375))
-        if any(int(s.getParamVal(s.getPatch()["fx"][i]["type"])) for i in range(16)):
-            raise SystemExit("REFUSING: the FX slots did not read back Off")
+        require_fx_off(s)
         if change:
             seen["after"] = float(s.getParamVal(param))
             if (abs(seen["after"] - change[1]) > READBACK_TOL
@@ -384,7 +428,7 @@ def main():
         with multiprocessing.get_context("spawn").Pool(a.jobs) as pool:
             rows = pool.map(_table_row, TABLE, chunksize=1)
     rec = {"schema_version": 1, "kind": "Hell's Bells dry voice diagnosis (not a fidelity or "
-           "support claim; no candidate here is the landed model except none@21)",
+           "support claim; none@21 is the pre-#946 baseline)",
            "reference": REF, "sequence": SEQ, "result": rows}
     text = json.dumps(rec, indent=2, sort_keys=True, allow_nan=False) + "\n"
     if a.out:

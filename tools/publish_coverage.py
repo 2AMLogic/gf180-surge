@@ -142,7 +142,7 @@ STRUCTURAL_INPUTS = {
     # added by #122 (decision record 0013): measured FX-RNG exclusion set.
     RNG_EXCLUSION_DEFAULT: "c358b4764f2d789cdd663237639216cdf25849f54ef0b75a7c7eee3c44ed26aa",
     # added by #384: preset-scoped complete-wet integration ledger.
-    INTEGRATION_LEDGER_DEFAULT: "a945e96c522747fe942c216761424e18f1175a5f3cfd7a0a9047c828f6e49b3a",
+    INTEGRATION_LEDGER_DEFAULT: "a5e29e948cb25e4f30c2093db43d2d97a4ad3a2b042d7dc85096326e269bd986",
 }
 
 STATUS_VOCAB = ["PASS", "FAIL", "NOT_RUN", "BLOCKED", "NO_VERDICT", "STALE"]

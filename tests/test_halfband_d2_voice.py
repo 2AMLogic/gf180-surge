@@ -31,6 +31,7 @@ sys.path.insert(0, REPO)
 sys.path.insert(0, os.path.join(REPO, "model", "voice"))
 
 import voice_model as vm  # noqa: E402
+from tools._rtl_compile_common import has_integer_mismatch  # noqa: E402
 
 HAS_IVERILOG = all(shutil.which(x) for x in ("iverilog", "vvp"))
 
@@ -173,9 +174,9 @@ RTL_SITES = [
     ("rtl/oscillators/classic/classic_broken_mutant.sv",
      "clamp8(qround1(chainb[2*k] + chaina[2*k+1]))"),
     ("rtl/oscillators/sine/tb_sine.sv",
-     "clamp8((chainb[2*k] + chaina[2*k+1] + 32'sd1) >>> 1)"),
+     "bl = (chainb[2*k] + chaina[2*k+1] + 32'sd1) >>> 1;"),
     ("rtl/oscillators/sine/sine_broken_mutant.sv",
-     "clamp8((chainb[2*k] + chaina[2*k+1] + 32'sd1) >>> 1)"),
+     "bl = (chainb[2*k] + chaina[2*k+1] + 32'sd1) >>> 1;"),
 ]
 
 
@@ -252,5 +253,4 @@ def test_negative_control_rtl_branch_order_mutant_fails_exactness(tmp_path):
     rc, summary = _compare(run_dir, "rtl/voice/voice_halfband_order_mutant.sv",
                            str(tmp_path / "nc.json"))
     assert summary["verdict"] == "FAIL"
-    assert summary["mismatches"] > 0
-    assert rc != 0
+    assert rc == 1 and has_integer_mismatch(summary), summary

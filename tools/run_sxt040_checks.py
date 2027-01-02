@@ -30,11 +30,12 @@ import os
 import subprocess
 import sys
 
+from _rtl_compile_common import has_integer_mismatch
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(REPO, "reports", "SXT-040", "artifacts")
 SINE = os.path.join(REPO, "model", "oscillators", "sine")
 CLASSIC = os.path.join(REPO, "model", "oscillators", "classic")
-TB = os.path.join(REPO, "rtl", "oscillators", "sine", "tb_sine.sv")
 MUTANT = os.path.join(REPO, "rtl", "oscillators", "sine",
                       "sine_broken_mutant.sv")
 CARRIERS = ("badnews", "tentacles", "popcorn2k")
@@ -47,16 +48,18 @@ def sh(cmd, cwd=REPO, **kw):
     return subprocess.run(cmd, cwd=cwd, **kw)
 
 
-def run_rtl(carrier, root):
+def run_rtl(carrier, root, simulator):
     out = os.path.join(root, "rtl-" + carrier)
     os.makedirs(out, exist_ok=True)
     r = sh([sys.executable, os.path.join(SINE, "run_model.py"),
             "--inputs", os.path.join(SINE, "inputs", carrier + ".json"),
             "--sequence", SEQ, "--out-dir", out, "--rtl"])
     assert r.returncode == 0, r.stderr
-    assert sh(["iverilog", "-g2012", "-o", os.path.join(out, "tb.vvp"),
-               TB]).returncode == 0
-    assert sh([os.path.join(out, "tb.vvp")], cwd=out).returncode == 0, "vvp failed"
+    if simulator == "verilator":
+        return sh([sys.executable, "tools/compare_rtl_model_verilator.py",
+                   "--leaf", "sine", "--run-dir", out,
+                   "--out", os.path.join(ART, "exact-%s.json" % carrier)])
+    # The comparator compiles and runs the bench and owns the current trace.
     return sh([sys.executable, "tools/compare_sine_rtl_model.py",
                "--run-dir", out,
                "--out", os.path.join(ART, "exact-%s.json" % carrier)])
@@ -88,6 +91,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--scratch-root", default="/tmp/sxt040-checks")
     ap.add_argument("--steps", default="1,2,3")
+    ap.add_argument("--simulator", choices=("iverilog", "verilator"),
+                    default="iverilog",
+                    help="for step 1's exactness runs; the modern-path "
+                         "carrier takes hours under iverilog (#946)")
     args = ap.parse_args()
     root = args.scratch_root
     os.makedirs(root, exist_ok=True)
@@ -97,18 +104,20 @@ def main():
     if 1 in steps:
         print("[1] RTL-vs-model exactness per carrier + mutant control")
         for carrier in CARRIERS:
-            r = run_rtl(carrier, root)
+            r = run_rtl(carrier, root, args.simulator)
             ok &= r.returncode == 0
             print("    %s: %s" % (carrier, "PASS" if r.returncode == 0
                                   else "FAIL"))
         out = os.path.join(root, "rtl-badnews")
         r = sh([sys.executable, "tools/compare_sine_rtl_model.py",
                 "--run-dir", out, "--tb", MUTANT,
-                "--out", os.path.join(ART, "exact-mutant-badnews.json")])
-        ok &= r.returncode == 1  # the mutant MUST fail
-        print("    mutant: FAIL (required)")
-        if r.returncode == 0:
-            ok = False
+                "--out", os.path.join(ART, "exact-mutant-badnews.json")],
+               stdout=subprocess.PIPE, text=True)
+        # Icarus also returns 1 for NOT_RUN. Only a completed comparison with
+        # a numeric disagreement counts.
+        result = json.loads(r.stdout)
+        ok &= r.returncode == 1 and has_integer_mismatch(result)
+        print("    mutant: %s (FAIL required)" % result["comparison"])
 
     if 2 in steps:
         print("[2] model-vs-reference budget matrix (committed renders)")

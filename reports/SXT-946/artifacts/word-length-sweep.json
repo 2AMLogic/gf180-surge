@@ -1,0 +1,166 @@
+{
+  "frozen_candidate": "s28/p28",
+  "issue": 946,
+  "kind": "word-length sweep and cause ablation, Hell's Bells dry (proposed budgets; not a fidelity verdict or support claim)",
+  "reference": "reports/SXT-042/artifacts/reference-sxt025-accept-v1-bells-dry.wav",
+  "result": [
+    {
+      "candidate": "s21/p28",
+      "first_note_residual_rel_db": -6.00740053759381,
+      "max_abs_diff_lsb": 12166.0,
+      "rms_diff_dbfs": -30.442266343686647,
+      "spectral_corr": 0.9520742304328164,
+      "verdict": "FAIL",
+      "within_budget": {
+        "max_abs_diff_lsb": false,
+        "rms_diff_dbfs": false,
+        "spectral_corr": false
+      }
+    },
+    {
+      "candidate": "s24/p28",
+      "first_note_residual_rel_db": -38.23907530799221,
+      "max_abs_diff_lsb": 3743.0,
+      "rms_diff_dbfs": -39.54666499254948,
+      "spectral_corr": 0.9963099309869482,
+      "verdict": "FAIL",
+      "within_budget": {
+        "max_abs_diff_lsb": false,
+        "rms_diff_dbfs": false,
+        "spectral_corr": true
+      }
+    },
+    {
+      "candidate": "s26/p28",
+      "first_note_residual_rel_db": -24.882264699299018,
+      "max_abs_diff_lsb": 2694.0,
+      "rms_diff_dbfs": -42.81665711381731,
+      "spectral_corr": 0.9975850218129818,
+      "verdict": "FAIL",
+      "within_budget": {
+        "max_abs_diff_lsb": true,
+        "rms_diff_dbfs": false,
+        "spectral_corr": true
+      }
+    },
+    {
+      "candidate": "s28/p28",
+      "first_note_residual_rel_db": -22.773261247223594,
+      "max_abs_diff_lsb": 1791.0,
+      "rms_diff_dbfs": -41.47829706173822,
+      "spectral_corr": 0.9972209970506297,
+      "verdict": "FAIL",
+      "within_budget": {
+        "max_abs_diff_lsb": true,
+        "rms_diff_dbfs": false,
+        "spectral_corr": true
+      }
+    },
+    {
+      "candidate": "s30/p28",
+      "first_note_residual_rel_db": -22.82870533922367,
+      "max_abs_diff_lsb": 2002.0,
+      "rms_diff_dbfs": -41.99483019933932,
+      "spectral_corr": 0.9973244498713352,
+      "verdict": "FAIL",
+      "within_budget": {
+        "max_abs_diff_lsb": true,
+        "rms_diff_dbfs": false,
+        "spectral_corr": true
+      }
+    },
+    {
+      "candidate": "s28/p24",
+      "first_note_residual_rel_db": -15.882059375324156,
+      "max_abs_diff_lsb": 3182.0,
+      "rms_diff_dbfs": -40.26440375474166,
+      "spectral_corr": 0.9966027766228117,
+      "verdict": "FAIL",
+      "within_budget": {
+        "max_abs_diff_lsb": true,
+        "rms_diff_dbfs": false,
+        "spectral_corr": true
+      }
+    },
+    {
+      "candidate": "s28/p32",
+      "first_note_residual_rel_db": -23.032930482998225,
+      "max_abs_diff_lsb": 1764.0,
+      "rms_diff_dbfs": -41.395711557148175,
+      "spectral_corr": 0.9973157475666665,
+      "verdict": "FAIL",
+      "within_budget": {
+        "max_abs_diff_lsb": true,
+        "rms_diff_dbfs": false,
+        "spectral_corr": true
+      }
+    },
+    {
+      "candidate": "s28/p40",
+      "first_note_residual_rel_db": -23.07668803665255,
+      "max_abs_diff_lsb": 1760.0,
+      "rms_diff_dbfs": -41.39991107488563,
+      "spectral_corr": 0.9973145744005127,
+      "verdict": "FAIL",
+      "within_budget": {
+        "max_abs_diff_lsb": true,
+        "rms_diff_dbfs": false,
+        "spectral_corr": true
+      }
+    },
+    {
+      "candidate": "undo-cuts",
+      "first_note_residual_rel_db": 2.621454915394856,
+      "max_abs_diff_lsb": 15770.0,
+      "rms_diff_dbfs": -28.74123823387794,
+      "spectral_corr": 0.7268185009846535,
+      "verdict": "FAIL",
+      "within_budget": {
+        "max_abs_diff_lsb": false,
+        "rms_diff_dbfs": false,
+        "spectral_corr": false
+      }
+    },
+    {
+      "candidate": "undo-char",
+      "first_note_residual_rel_db": 2.776343279236253,
+      "max_abs_diff_lsb": 19982.0,
+      "rms_diff_dbfs": -27.494667433205272,
+      "spectral_corr": 0.7916525324845899,
+      "verdict": "FAIL",
+      "within_budget": {
+        "max_abs_diff_lsb": false,
+        "rms_diff_dbfs": false,
+        "spectral_corr": false
+      }
+    },
+    {
+      "candidate": "undo-order",
+      "first_note_residual_rel_db": -21.88134153408869,
+      "max_abs_diff_lsb": 1906.0,
+      "rms_diff_dbfs": -41.15480008373487,
+      "spectral_corr": 0.997175359452459,
+      "verdict": "FAIL",
+      "within_budget": {
+        "max_abs_diff_lsb": true,
+        "rms_diff_dbfs": false,
+        "spectral_corr": true
+      }
+    },
+    {
+      "candidate": "undo-lowcut",
+      "first_note_residual_rel_db": -16.360838504216133,
+      "max_abs_diff_lsb": 2840.0,
+      "rms_diff_dbfs": -40.57747869940856,
+      "spectral_corr": 0.9971342127896593,
+      "verdict": "FAIL",
+      "within_budget": {
+        "max_abs_diff_lsb": true,
+        "rms_diff_dbfs": false,
+        "spectral_corr": true
+      }
+    }
+  ],
+  "schema_version": 1,
+  "sequence": "model/integration/sequences/sxt025-accept-v1.json"
+}

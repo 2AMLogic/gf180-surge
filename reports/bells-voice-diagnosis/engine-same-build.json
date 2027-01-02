@@ -1,5 +1,5 @@
 {
-  "kind": "Hell's Bells dry voice diagnosis (not a fidelity or support claim; no candidate here is the landed model except none@21)",
+  "kind": "Hell's Bells dry voice diagnosis (not a fidelity or support claim; none@21 is the pre-#946 baseline)",
   "reference": "reports/SXT-042/artifacts/reference-sxt025-accept-v1-bells-dry.wav",
   "result": {
     "candidate": "committed SXT-025 engine dry bus, left",

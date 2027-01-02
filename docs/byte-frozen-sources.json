@@ -687,6 +687,19 @@
     },
     {
       "covers": [
+        "tools/compare_rtl_model_verilator.py"
+      ],
+      "freshness_test": "tests/test_byte_frozen_sources.py",
+      "leaf": "T1 item 9 testbench attestation (#946)",
+      "mechanism": "manifest_entry",
+      "pin": "signoff/t1-item9-attestation.json::attestation.checks[tools/compare_rtl_model_verilator.py]",
+      "recorded_in": [
+        "signoff/t1-item9-attestation.json"
+      ],
+      "sha256": "c19aa3fcbbb7775b804ad0d118a201d78accdb7d258375d0dbc894ba0a5b8893"
+    },
+    {
+      "covers": [
         "tools/conditioner_negative_controls.py"
       ],
       "freshness_test": "tests/test_byte_frozen_sources.py",

@@ -1,14 +1,14 @@
 {
   "frames": 273600,
   "ref_peak_lsb": 3635.0,
-  "model_peak_lsb": 3648.0,
-  "max_abs_diff_lsb": 210.0,
-  "rms_diff_lsb": 26.962871170994116,
-  "rms_diff_dbfs": -61.693410889806884,
-  "rms_diff_at_shift0_lsb": 26.962871170994116,
+  "model_peak_lsb": 3626.0,
+  "max_abs_diff_lsb": 18.0,
+  "rms_diff_lsb": 4.894991248969234,
+  "rms_diff_dbfs": -76.51369522825419,
+  "rms_diff_at_shift0_lsb": 4.894991248969234,
   "best_shift": 0,
-  "rms_diff_at_best_shift_lsb": 26.962871170994116,
-  "spectral_corr": 0.9700127903010176,
+  "rms_diff_at_best_shift_lsb": 4.894991248969234,
+  "spectral_corr": 0.9998427173645501,
   "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
   "proposed_budgets": {
     "max_abs_diff_lsb": 3500,
@@ -18,7 +18,7 @@
   "proposed_budget_results": {
     "max_abs_diff_lsb": true,
     "rms_diff_dbfs": true,
-    "spectral_corr": false
+    "spectral_corr": true
   },
-  "verdict": "FAIL against proposed budgets"
+  "verdict": "PASS (PENDING-FREEZE: budgets are proposals, not frozen policy)"
 }
