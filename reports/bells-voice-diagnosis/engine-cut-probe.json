@@ -2,13 +2,68 @@
   "kind": "Hell's Bells dry voice diagnosis (not a fidelity or support claim; no candidate here is the landed model except none@21)",
   "reference": "reports/SXT-042/artifacts/reference-sxt025-accept-v1-bells-dry.wav",
   "result": {
-    "osc1_highcut_to_0": "INERT",
-    "osc1_lowcut_to_20": "INERT",
-    "osc2_highcut_to_0": "INERT",
-    "osc2_lowcut_to_20": "INERT",
-    "osc3_highcut_to_0": "INERT",
-    "osc3_lowcut_to_20": "INERT",
-    "scene_lowcut_to_0 (control: must change the render)": "CHANGES_RENDER"
+    "engine_version_string": "1.4.HEAD.58914e59c",
+    "fx_types_readback": "all 16 Off",
+    "parameters": {
+      "osc1_highcut_to_0": {
+        "effect": "INERT",
+        "readback": {
+          "after": 0.0,
+          "before": 70.0,
+          "set": 0.0
+        }
+      },
+      "osc1_lowcut_to_20": {
+        "effect": "INERT",
+        "readback": {
+          "after": 20.0,
+          "before": -60.0,
+          "set": 20.0
+        }
+      },
+      "osc2_highcut_to_0": {
+        "effect": "INERT",
+        "readback": {
+          "after": 0.0,
+          "before": 70.0,
+          "set": 0.0
+        }
+      },
+      "osc2_lowcut_to_20": {
+        "effect": "INERT",
+        "readback": {
+          "after": 20.0,
+          "before": -60.0,
+          "set": 20.0
+        }
+      },
+      "osc3_highcut_to_0": {
+        "effect": "INERT",
+        "readback": {
+          "after": 0.0,
+          "before": 70.0,
+          "set": 0.0
+        }
+      },
+      "osc3_lowcut_to_20": {
+        "effect": "INERT",
+        "readback": {
+          "after": 20.0,
+          "before": -60.0,
+          "set": 20.0
+        }
+      },
+      "scene_lowcut_to_0 (control: must change the render)": {
+        "effect": "CHANGES_RENDER",
+        "readback": {
+          "after": 0.0,
+          "before": -72.0,
+          "set": 0.0
+        }
+      }
+    },
+    "preset_blob_sha1": "e499f78df5664012717dd2961944502846e28cf7",
+    "surgepy_module_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9"
   },
   "schema_version": 1,
   "sequence": "model/integration/sequences/sxt025-accept-v1.json"

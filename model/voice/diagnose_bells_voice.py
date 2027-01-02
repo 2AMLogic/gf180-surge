@@ -28,8 +28,11 @@ Modes:
                    -ffp-contract this measures how far a correct
                    implementation can land from the reference (GPL engine,
                    imported from outside the repository; cpython 3.11)
+  --fixture-control  score the committed SXT-025 engine dry bus (no engine
+                   needed); must agree exactly with the reference
   --probe-cuts     same external engine: does moving each cut parameter
-                   change the render?
+                   change the render? Refuses unless the load, the FX bypass
+                   and every write read back
 
 Exit 0 = completed (the verdicts are in the JSON), 2 = refusal.
 """
@@ -50,6 +53,10 @@ SEQ = "model/integration/sequences/sxt025-accept-v1.json"
 REF = "reports/SXT-042/artifacts/reference-sxt025-accept-v1-bells-dry.wav"
 INPUTS = "model/voice/bells_inputs.json"
 PRESET = "resources/data/patches_3rdparty/Rozzer/Bells/Hell's Bells.fxp"
+SIDECAR = "reports/sxt-025/fixtures/hells_bells__sxt025-accept-v1.json"
+DRY_F32 = "reports/sxt-025/fixtures/hells_bells__sxt025-accept-v1-dry.f32.wav"
+PROBE_CONTROL = "scene_lowcut_to_0 (control: must change the render)"
+READBACK_TOL = 1e-3         # semitones; the writes below move by far more
 OS_BLOCK = 64
 FIRST_NOTE = 18000          # samples before the second note-on (one voice only)
 FIXES = ("cuts", "order", "char", "hp")
@@ -165,12 +172,34 @@ def read_ref():
     return car.read_wav(os.path.join(REPO, REF))[0]
 
 
+def to_pcm(x):
+    """The repository's int16 conversion: clip, scale, truncate toward zero.
+
+    Same as oracle_common.write_wav_mono16 (every committed reference) and the
+    last step of model/voice/run_model.py. Rounding would add up to 1 LSB.
+    """
+    import numpy as np
+    return np.trunc(np.clip(np.asarray(x, dtype=float), -1.0, 1.0) * 32767.0)
+
+
+def residual_rel_db(err, ref):
+    """Error power relative to the reference, floored so that exact agreement
+    stays a finite, strict-JSON number (same floor as rms_diff_dbfs)."""
+    import numpy as np
+    import compare_audio_reference as car
+    e, r = float((err ** 2).mean()), float((ref ** 2).mean())
+    if r == 0.0:
+        raise SystemExit("REFUSING: the reference is silent over the graded region")
+    floor = car.RMS_DIFF_DBFS_FLOOR
+    return max(floor, float(10 * np.log10(e / r))) if e else floor
+
+
 def score(x):
     """Metrics of tools/compare_audio_reference.py at shift 0, its budgets."""
     import numpy as np
     import compare_audio_reference as car
     ref = read_ref()
-    mod = np.clip(np.round(np.asarray(x) * 32767.0), -32768, 32767)
+    mod = to_pcm(x)
     if len(mod) != len(ref):
         raise SystemExit("REFUSING: frame count differs from the reference")
     d = ref - mod
@@ -178,8 +207,7 @@ def score(x):
          "rms_diff_dbfs": car.rms_dbfs(float(np.sqrt((d * d).mean())), 32767.0),
          "spectral_corr": car.spectral_corr(ref, mod, full_scale=car.FULL_SCALE_INT16),
          "waveform_corr": float((ref * mod).sum() / np.sqrt((ref ** 2).sum() * (mod ** 2).sum()))}
-    a, e = ref[:FIRST_NOTE], (ref - mod)[:FIRST_NOTE]
-    m["first_note_residual_rel_db"] = float(10 * np.log10((e ** 2).mean() / (a ** 2).mean()))
+    m["first_note_residual_rel_db"] = residual_rel_db(d[:FIRST_NOTE], ref[:FIRST_NOTE])
     b = car.PROPOSED
     m["within_budget"] = {"max_abs_diff_lsb": m["max_abs_diff_lsb"] <= b["max_abs_diff_lsb"],
                           "rms_diff_dbfs": m["rms_diff_dbfs"] <= b["rms_diff_dbfs"],
@@ -243,42 +271,89 @@ def engine():
     return oc, rf, rfx, sp
 
 
+def preset_path(oc):
+    """The external preset, checked against the blob the reference used."""
+    with open(os.path.join(REPO, SIDECAR), encoding="utf-8") as f:
+        want = json.load(f)["preset"]
+    path = os.path.join(oc.engine_dir(), PRESET)
+    if want["path"] != PRESET or oc.git_blob_sha1(path) != want["census_blob_sha1"]:
+        raise SystemExit("REFUSING: preset blob differs from the SXT-025 record")
+    return path
+
+
 def engine_control():
     oc, rf, rfx, sp = engine()
     seq = rf.load_sequence(os.path.join(REPO, SEQ))[0]
-    buf, _h, _i = rfx.render_bus_stereo(sp, os.path.join(oc.engine_dir(), PRESET), seq, True,
-                                        repeats=1)
+    buf, _h, _i = rfx.render_bus_stereo(sp, preset_path(oc), seq, True, repeats=1)
     m, _ = score(buf[0].astype(float))
     return {"candidate": "external engine build", "build_dir": os.path.basename(oc.build_dir()),
             "surgepy_module_sha256": oc.binding_provenance(sp)["module_sha256"], **m}
 
 
+def fixture_control():
+    """Score the committed SXT-025 engine dry bus. It is the same render as the
+    reference, so anything but exact agreement is an error of this harness."""
+    import numpy as np
+    with open(os.path.join(REPO, DRY_F32), "rb") as f:
+        raw = f.read()
+    left = np.frombuffer(raw[raw.index(b"data") + 8:], dtype="<f4").reshape(-1, 2)[:, 0]
+    m, _ = score(left.astype(float))
+    return {"candidate": "committed SXT-025 engine dry bus, left", "source": DRY_F32, **m}
+
+
 def probe_cuts():
+    """Is each cut parameter inert in the engine? Each answer is given only
+    after the patch load, the FX bypass and the write itself were read back."""
     import numpy as np
     oc, _rf, _rfx, sp = engine()
+    preset = preset_path(oc)
 
     def run(change=None):
         s = sp.createSurge(48000.0)
-        s.loadPatch(os.path.join(oc.engine_dir(), PRESET))
+        if not s.loadPatch(preset):
+            raise SystemExit("REFUSING: loadPatch failed")
         s.allNotesOff()
         p = s.getPatch()
         for i in range(16):
             s.setParamVal(p["fx"][i]["type"], 0)
+        seen = None
         if change:
-            s.setParamVal(change[0](p["scene"][0]), change[1])
+            param = change[0](p["scene"][0])
+            seen = {"before": float(s.getParamVal(param)), "set": change[1]}
+            s.setParamVal(param, change[1])
         s.processMultiBlock(s.createMultiBlock(375))
+        if any(int(s.getParamVal(s.getPatch()["fx"][i]["type"])) for i in range(16)):
+            raise SystemExit("REFUSING: the FX slots did not read back Off")
+        if change:
+            seen["after"] = float(s.getParamVal(param))
+            if (abs(seen["after"] - change[1]) > READBACK_TOL
+                    or abs(seen["after"] - seen["before"]) <= READBACK_TOL):
+                raise SystemExit(f"REFUSING: the parameter write did not land: {seen}")
         b = s.createMultiBlock(60)
         s.playNote(0, 36, 30, 0)
         s.processMultiBlock(b)
-        return np.asarray(b).copy()
+        return np.asarray(b).copy(), seen
 
-    base, out = run(), {}
+    base = run()[0]
+    if not base.any():
+        raise SystemExit("REFUSING: the unmodified render is silent")
+    if not np.array_equal(base, run()[0]):
+        raise SystemExit("REFUSING: the unmodified render does not repeat")
+    changes = {}
     for o in range(3):
-        out[f"osc{o + 1}_lowcut_to_20"] = (lambda sc, o=o: sc["osc"][o]["p"][3], 20.0)
-        out[f"osc{o + 1}_highcut_to_0"] = (lambda sc, o=o: sc["osc"][o]["p"][4], 0.0)
-    out["scene_lowcut_to_0 (control: must change the render)"] = (lambda sc: sc["lowcut"], 0.0)
-    return {k: "INERT" if np.array_equal(base, run(v)) else "CHANGES_RENDER"
-            for k, v in out.items()}
+        changes[f"osc{o + 1}_lowcut_to_20"] = (lambda sc, o=o: sc["osc"][o]["p"][3], 20.0)
+        changes[f"osc{o + 1}_highcut_to_0"] = (lambda sc, o=o: sc["osc"][o]["p"][4], 0.0)
+    changes[PROBE_CONTROL] = (lambda sc: sc["lowcut"], 0.0)
+    out = {}
+    for k, v in changes.items():
+        buf, seen = run(v)
+        out[k] = {"effect": "INERT" if np.array_equal(base, buf) else "CHANGES_RENDER",
+                  "readback": seen}
+    if out[PROBE_CONTROL]["effect"] != "CHANGES_RENDER":
+        raise SystemExit("REFUSING: the control parameter did not change the render")
+    return {"preset_blob_sha1": oc.git_blob_sha1(preset), "fx_types_readback": "all 16 Off",
+            "surgepy_module_sha256": oc.binding_provenance(sp)["module_sha256"],
+            "engine_version_string": sp.getVersion(), "parameters": out}
 
 
 def main():
@@ -288,10 +363,13 @@ def main():
     ap.add_argument("--wav", help="with --candidate: int16 mono 48 kHz render")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--engine-control", action="store_true")
+    ap.add_argument("--fixture-control", action="store_true")
     ap.add_argument("--probe-cuts", action="store_true")
     a = ap.parse_args()
     if a.engine_control:
         rows = engine_control()
+    elif a.fixture_control:
+        rows = fixture_control()
     elif a.probe_cuts:
         rows = probe_cuts()
     elif a.candidate:
@@ -308,7 +386,7 @@ def main():
     rec = {"schema_version": 1, "kind": "Hell's Bells dry voice diagnosis (not a fidelity or "
            "support claim; no candidate here is the landed model except none@21)",
            "reference": REF, "sequence": SEQ, "result": rows}
-    text = json.dumps(rec, indent=2, sort_keys=True) + "\n"
+    text = json.dumps(rec, indent=2, sort_keys=True, allow_nan=False) + "\n"
     if a.out:
         with open(a.out, "w", encoding="utf-8") as f:
             f.write(text)

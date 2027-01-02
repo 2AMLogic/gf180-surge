@@ -7,8 +7,18 @@ committed renders of that case:
     the harness control compares with);
   * reports/sxt-014 sidecar: mono int16, rendered by the recorded arm64 macOS
     build.
-Also reads back the synthetic-carrier value that the extraction refuses.
+Also writes one synthetic-carrier value and reads it back at once.
 Diagnostic only: it changes no control, bound or verdict.
+
+Limits of what it can show:
+  * the SXT-014 comparison is of the MONO int16 projection. It is blind to a
+    channel swap, or to anything else that keeps 0.5*(L+R) within one LSB.
+    No stereo float render of this case by the recorded arm64 build is
+    committed, so stereo attribution is unresolved;
+  * the SXT-028c render came from a Linux build with the state tap, so that
+    difference mixes platform and build;
+  * the read-back skips the carrier load and the settle that
+    distortion_sse_synthetic.construct performs. It is not that construction.
 Usage: ORACLE_SURGE_DIR=... [ORACLE_BUILD_DIR_REL=...] python3.11 control-attribution.py OUT.json
 """
 import hashlib

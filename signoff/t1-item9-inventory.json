@@ -100,6 +100,7 @@
     "tests/test_oracle_binding_metadata.py",
     "tests/test_oracle_binding_origin.py",
     "tests/test_oracle_default_paths.py",
+    "tests/test_oracle_requalification.py",
     "tests/test_osc_fixture_core_equivalence.py",
     "tests/test_package_json_scripts.py",
     "tests/test_pilot_freeze_tail_shape_floor.py",

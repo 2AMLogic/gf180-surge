@@ -16,22 +16,37 @@ Case sources (all committed, all rendered by surgepy.cpython-311-darwin.so):
 Fixtures the record itself calls non-repeatable (koala2) cannot identify an
 engine and are listed as NOT_RUN.
 
+Hash agreement alone does not qualify a build. The identity items required by
+reports/sxt-023/reference-contract.md section 3 (engine commit, clean tree,
+submodule pins, module sha256, compiler, realised FP flags) and the complete
+case set are checked first.
+
 Verdicts:
-  PASS  every graded bus is bit-identical to the recorded one;
-  FAIL  at least one differs (each difference is quantified);
+  PASS  identity complete and pinned, every expected bus rendered, repeatable
+        and bit-identical to the recorded one;
+  FAIL  as above, but at least one repeatable bus differs (quantified);
+  BLOCKED  an identity item is missing or is not the pin;
+  NO_VERDICT  the case set is not the expected one, or a bus does not repeat;
   NOT_RUN  no graded bus was rendered.
 PASS qualifies this build for these cases only. It does not make the build
 the recorded binary, and it says nothing about model fidelity.
 
 Failure control: run the same tool on a build of the same pin configured with
 -ffp-contract=off (see --expect FAIL). If that build passes, this check
-cannot tell floating-point semantics apart and its PASS is worthless.
+cannot tell floating-point semantics apart and its PASS is worthless. The
+control holds only for a FAIL verdict on a build whose realised flags say
+"off" and whose Delay wet buses all differ; any other failure is not it.
+
+--regrade RECORD re-derives the verdict of a committed record with the
+current rules. It needs no engine and renders nothing.
 
 The engine (GPL-3.0-or-later) is imported from an external build only.
 
 Usage: ORACLE_SURGE_DIR=<checkout> [ORACLE_BUILD_DIR_REL=build-py311] \\
          <cpython 3.11> oracle/requalify_host.py --out OUT.json [--jobs 4]
-Exit 0 = verdict equals --expect (default PASS), 1 = it does not, 2 = refusal.
+       python oracle/requalify_host.py --regrade RECORD.json [--expect FAIL]
+Exit 0 = the run establishes --expect (default PASS), 1 = it does not,
+2 = refusal.
 """
 
 import argparse
@@ -63,6 +78,9 @@ from refusal import Refuse  # noqa: E402
 
 DARWIN_MODULE = "surgepy.cpython-311-darwin.so"
 REPEATS = 3
+# Graded buses per source. A missing sidecar must not shrink the check.
+EXPECTED_BY_SOURCE = {"sxt-012": 40, "sxt-023": 6, "sxt-025": 4}
+DELAY_PREFIXES = ("sxt-023/metallic__", "sxt-023/dexie__")
 
 
 def load_json(rel):
@@ -139,7 +157,7 @@ def run_case(case):
             hashes.append(h[0])
     out = {"id": case["id"], "recorded_sha256": case["recorded"], "rendered_sha256": hashes,
            "repeatable_here": len(set(hashes)) == 1,
-           "status": "PASS" if set(hashes) == {case["recorded"]} else "FAIL"}
+           "status": row_status(case["recorded"], hashes)}
     if out["status"] == "FAIL" and case["kind"] == "stereo":
         ref = read_f32_wav(case["wav"]).astype(np.float64)
         d = np.asarray(buf, dtype=np.float64) - ref
@@ -188,7 +206,8 @@ def build_identity():
     return {
         "engine_commit": _run(["git", "-C", oc.engine_dir(), "rev-parse", "HEAD"]),
         "engine_tree_clean": _run(["git", "-C", oc.engine_dir(), "status", "--porcelain",
-                                   "--untracked-files=no"]) == "",
+                                   "--untracked-files=no", "--ignore-submodules=none"]) == "",
+        "submodules": submodule_heads(),
         "engine_version_string": surgepy.getVersion(),
         "surgepy_module": os.path.basename(prov["module_path"]),
         "surgepy_module_sha256": prov["module_sha256"],
@@ -206,45 +225,153 @@ def build_identity():
     }
 
 
-def verdict_of(results):
+def submodule_heads():
+    """{path: checked-out commit} of the engine's top-level submodules."""
+    out = {}
+    for line in _run(["git", "-C", oc.engine_dir(), "submodule", "status"]).splitlines():
+        m = re.match(r"([-+U ]?)([0-9a-f]{40}) (\S+)", line)
+        if m:       # "-" = not initialised: git prints the pin, not a checkout
+            out[m.group(3)] = "UNKNOWN (not initialised)" if m.group(1) == "-" else m.group(2)
+    return out
+
+
+def identity_problems(identity, manifest):
+    """Required identity items that are missing or differ from the pins."""
+    def missing(v):
+        return not v or (isinstance(v, str) and v.startswith("UNKNOWN"))
+
+    bad = [f"{k}: missing" for k in ("engine_commit", "surgepy_module_sha256", "clang", "python",
+                                     "numpy", "os", "cmake", "delay_effect_tu_flags",
+                                     "fp_contract") if missing(identity.get(k))]
+    commit = identity.get("engine_commit")
+    if not missing(commit) and commit != manifest["engine"]["commit"]:
+        bad.append(f"engine_commit: {commit} is not the pin")
+    if identity.get("engine_tree_clean") is not True:
+        bad.append("engine_tree_clean: not established")
+    if identity.get("surgepy_module") != DARWIN_MODULE:
+        bad.append(f"surgepy_module: {identity.get('surgepy_module')} is not {DARWIN_MODULE}")
+    subs = identity.get("submodules")
+    if not subs:
+        bad.append("submodules: missing")
+    else:
+        bad += [f"submodules: {m['path']} is {subs.get(m['path'], 'missing')}, not the pin"
+                for m in manifest["submodules"] if subs.get(m["path"]) != m["commit"]]
+    return bad
+
+
+def case_problems(cases, results):
+    """Differences between the expected case set and what was rendered."""
+    count = dict.fromkeys(EXPECTED_BY_SOURCE, 0)
+    for c in cases:
+        k = c["id"].split("/")[0]
+        count[k] = count.get(k, 0) + 1
+    bad = [] if count == EXPECTED_BY_SOURCE else [
+        f"committed cases {count} are not the expected {EXPECTED_BY_SOURCE}"]
+    want = {c["id"]: c["recorded"] for c in cases}
+    got = {r["id"]: r["recorded_sha256"] for r in results}
+    if len(got) != len(results):
+        bad.append("duplicate result rows")
+    bad += [f"{i}: not rendered" for i in sorted(want.keys() - got.keys())]
+    bad += [f"{i}: not an expected case" for i in sorted(got.keys() - want.keys())]
+    bad += [f"{i}: recorded sha256 is not the committed one"
+            for i in sorted(want.keys() & got.keys()) if want[i] != got[i]]
+    return bad
+
+
+def row_status(recorded, hashes):
+    if len(hashes) < REPEATS or len(set(hashes)) != 1:
+        return "NO_VERDICT"
+    return "PASS" if hashes[0] == recorded else "FAIL"
+
+
+def grade(identity, cases, results, manifest):
+    """(verdict, reasons). Row statuses are re-derived from the hashes."""
+    bad = identity_problems(identity, manifest)
+    if bad:
+        return "BLOCKED", bad
     if not results:
-        return "NOT_RUN"
-    return "PASS" if all(r["status"] == "PASS" for r in results) else "FAIL"
+        return "NOT_RUN", ["no graded bus was rendered"]
+    bad = case_problems(cases, results)
+    rows = {r["id"]: row_status(r["recorded_sha256"], r["rendered_sha256"]) for r in results}
+    bad += [f"{i}: not repeatable here" for i, st in rows.items() if st == "NO_VERDICT"]
+    if bad:
+        return "NO_VERDICT", bad
+    differ = [f"{i}: differs from the record" for i, st in rows.items() if st == "FAIL"]
+    return ("FAIL" if differ else "PASS"), differ
+
+
+def expectation_problems(expect, verdict, identity, results):
+    """Why this run does not establish what --expect asks for."""
+    if verdict != expect:
+        return [f"verdict {verdict}, expected {expect}"]
+    if expect == "PASS":
+        return []
+    bad = []
+    if identity.get("fp_contract") != "off":
+        bad.append("the failure control needs a build with -ffp-contract=off")
+    delay = [r for r in results if r["id"].startswith(DELAY_PREFIXES) and r["id"].endswith("/wet")]
+    same = [r["id"] for r in delay
+            if row_status(r["recorded_sha256"], r["rendered_sha256"]) != "FAIL"]
+    if not delay or same:
+        bad.append(f"the control does not move every Delay wet bus: {same or 'none graded'}")
+    return bad
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out", help="required unless --regrade")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--expect", choices=("PASS", "FAIL"), default="PASS",
                     help="FAIL for the -ffp-contract=off failure control")
+    ap.add_argument("--regrade", metavar="RECORD",
+                    help="re-derive the verdict of a committed record; no engine, no renders")
     args = ap.parse_args()
+    if not args.out and not args.regrade:
+        ap.error("--out is required")
+    manifest = load_json("oracle/manifest.json")
     try:
         cases, skipped = collect_cases()
-        identity = build_identity()
-        with multiprocessing.get_context("spawn").Pool(args.jobs) as pool:
-            results = pool.map(run_case, cases, chunksize=1)
+        if args.regrade:
+            with open(args.regrade, encoding="utf-8") as f:
+                old = json.load(f)
+            identity, results = old["build"], old["results"]
+        else:
+            identity, results = build_identity(), []
+            # Nothing is rendered for a build that could not qualify anyway.
+            if not identity_problems(identity, manifest) and not [
+                    p for p in case_problems(cases, []) if p.startswith("committed cases")]:
+                with multiprocessing.get_context("spawn").Pool(args.jobs) as pool:
+                    results = pool.map(run_case, cases, chunksize=1)
     except Refuse as e:
         print(f"REFUSING: {e}", file=sys.stderr)
         return 2
-    verdict = verdict_of(results)
+    verdict, reasons = grade(identity, cases, results, manifest)
+    unmet = expectation_problems(args.expect, verdict, identity, results)
     by = {}
     for r in results:
         k = by.setdefault(r["id"].split("/")[0], {"graded": 0, "bit_identical": 0})
         k["graded"] += 1
-        k["bit_identical"] += r["status"] == "PASS"
-    rec = {"schema_version": 1, "kind": "oracle host requalification (reference-vs-reference)",
-           "claim_scope": "hash equality with the committed renders of the recorded arm64 macOS "
-                          "build, for the listed cases only; not the recorded binary, no "
-                          "model-fidelity, support or quality claim",
-           "verdict": verdict, "expected": args.expect, "repeats": REPEATS, "by_source": by,
-           "build": identity, "results": results, "not_graded": skipped}
-    with open(args.out, "w", encoding="utf-8") as f:
-        json.dump(rec, f, indent=2, sort_keys=True)
-        f.write("\n")
-    print(json.dumps({"verdict": verdict, "expected": args.expect, "by_source": by,
+        k["bit_identical"] += row_status(r["recorded_sha256"], r["rendered_sha256"]) == "PASS"
+    summary = {"verdict": verdict, "verdict_reasons": reasons, "expected": args.expect,
+               "expectation_unmet": unmet, "by_source": by}
+    if args.regrade:
+        summary["regraded_record"] = os.path.relpath(os.path.abspath(args.regrade), REPO)
+        rec = {"schema_version": 1, "kind": "regrade of a committed requalification record "
+               "(no engine was run)", **summary}
+    else:
+        rec = {"schema_version": 2, "kind": "oracle host requalification (reference-vs-reference)",
+               "claim_scope": "hash equality with the committed renders of the recorded arm64 macOS "
+                              "build, for the listed cases only; not the recorded binary, no "
+                              "model-fidelity, support or quality claim",
+               **summary, "repeats": REPEATS, "build": identity, "results": results,
+               "not_graded": skipped}
+    if args.out:
+        with open(args.out, "w", encoding="utf-8") as f:
+            json.dump(rec, f, indent=2, sort_keys=True)
+            f.write("\n")
+    print(json.dumps({**summary, "verdict_reasons": reasons[:5],
                       "not_graded": len(skipped)}, indent=2))
-    return 0 if verdict == args.expect else 1
+    return 1 if unmet else 0
 
 
 if __name__ == "__main__":

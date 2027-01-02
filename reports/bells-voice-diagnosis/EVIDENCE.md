@@ -1,9 +1,16 @@
 # Why the Hell's Bells voice fails its dry reference (2027-01-02)
 
 Part of #18 (finding F-48a, raised in #48). Hell's Bells is the one preset the
-SXT-025 gate found. Its effect path already matches the engine when fed the
-engine's dry bus. With our own voice the wet render fails, so the voice is what
-stands between us and one complete wet preset.
+SXT-025 gate found. Two things stand between it and a complete wet preset:
+
+- **The voice** (this record). With our own voice the wet render fails every
+  full-render budget.
+- **The effect path, separately.** Even when fed the *engine's* dry bus, the
+  SXT-025 integration check FAILS one proposed sub-budget: over the tail, the
+  16-22 kHz band deviates 25.67 dB from the reference
+  (`reports/sxt-025/artifacts/compare__sxt025-accept-v1.json`). That is a
+  Reverb 1 word-length and dither question for SXT-013. Fixing the voice does
+  not fix it.
 
 **Status: diagnosis only.** The landed voice model and RTL are unchanged and
 still **FAIL**. No preset is supported by this record.
@@ -19,39 +26,80 @@ relative to the reference.
 
 | candidate | max LSB | rms dBFS | spectral | waveform corr | first note, dB | |
 |---|---|---|---|---|---|---|
-| landed model | 16,741 | -27.85 | 0.785 | 0.006 | +2.0 | FAIL |
+| landed model | 16,740 | -27.85 | 0.785 | 0.006 | +2.0 | FAIL |
 | all four corrections, 21 fractional bits | 12,188 | -30.45 | 0.952 | 0.447 | -6.0 | FAIL |
-| all four, 24 bits | 3,818 | -39.05 | 0.996 | 0.924 | -37.6 | FAIL |
-| all four, 26 bits | 2,623 | -43.04 | 0.998 | 0.970 | -25.3 | FAIL (rms) |
-| all four, 28 bits | 2,033 | -44.68 | 0.998 | 0.979 | -23.1 | FAIL (rms) |
-| all four, double precision | 1,991 | -42.13 | 0.997 | 0.963 | -23.6 | FAIL (rms) |
-| **engine, rebuilt with `-ffp-contract=off`** | 1,555 | **-43.90** | 0.998 | 0.975 | -21.0 | **FAIL (rms)** |
-| engine, requalified build (check of this harness) | 1 | -97.5 | 1.000 | 1.000 | -67.1 | PASS |
+| all four, 24 bits | 3,817 | -39.05 | 0.996 | 0.924 | -37.6 | FAIL (max, rms) |
+| all four, 26 bits | 2,622 | -43.04 | 0.998 | 0.970 | -25.3 | FAIL (rms) |
+| all four, 28 bits | 2,032 | -44.68 | 0.998 | 0.979 | -23.1 | FAIL (rms) |
+| all four, double precision | 1,991 | -42.14 | 0.997 | 0.963 | -23.6 | FAIL (rms) |
+| **engine, rebuilt with `-ffp-contract=off`** (STALE conversion, see below) | 1,555 | **-43.90** | 0.998 | 0.975 | -21.0 | **FAIL (rms)** |
+| committed engine dry bus (check of this harness) | 0 | -300 (floor) | 1.000 | 1.000 | -300 (floor) | PASS |
 
-The landed row reproduces the recorded max and rms (16,740 / -27.851). Its
+Model samples become int16 the way every committed reference did: clip, scale
+by 32767, truncate (`oracle_common.write_wav_mono16`). The first version of
+this record rounded instead. That changed 160,003 samples of the landed render
+by 1 LSB and made the engine differ from itself. With truncation the landed
+render equals the committed model WAV byte for byte, and the engine's own dry
+bus agrees exactly (`engine-same-build.json`, now scored from the committed
+SXT-025 fixture, which needs no engine).
+
+The `-ffp-contract=off` row could not be re-run: it needs that macOS build, and
+its audio was not kept. Its file still holds the rounded numbers. The two
+conversions differ by at most 1 LSB per sample, so the corrected rms lies
+between -43.94 and -43.86 dBFS and the FAIL stands.
+
+To save time, every row except the landed one was rendered under PyPy 3.11 and
+scored under CPython 3.12. The 28-bit row was rendered under both: the WAV
+files are byte-identical.
+
+The landed row reproduces the recorded max and rms (16,740 / -27.851) exactly. Its
 spectral value differs from the recorded 0.9212; the metric was redefined in
 #110.
 
-Wet bus through the existing Reverb 1 path (mono, full 17.5 s):
+Wet bus through the existing Reverb 1 path, graded two ways. Both fail.
+
+`tools/compare_fx_reference.py`, the comparator shared by the effect slices
+(mono, full 17.5 s; tail budget -20 dB):
 
 | voice feeding the reverb | rms dBFS | spectral | tail residual | |
 |---|---|---|---|---|
-| landed | -16.29 (as recorded) | 0.913 | +2.1 dB | FAIL |
+| landed | -16.29 | 0.9133 | +2.1 dB | FAIL (max, rms, spectral, tail) |
 | all four corrections, 28 bits | -33.75 | 0.9987 | -15.5 dB | FAIL (max, rms, tail) |
+
+`model/integration/compare_integration.py`, the SXT-025 gate (tail budget
+-50 dB, band budget 1 dB):
+
+| dry bus feeding the reverb | tail residual | worst tail band | overall |
+|---|---|---|---|
+| engine (SXT-025 record) | -52.82 dB | 25.67 dB in 16000-22000 Hz | FAIL on the band-energy sub-budget |
+| landed voice | +1.07 dB | 27.75 dB in 16000-22000 Hz | FAIL against proposed budgets |
+| all four corrections, 28 bits | -7.73 dB | 27.66 dB in 16000-22000 Hz | FAIL against proposed budgets |
+
+The shared comparator has no band-energy check, so its table alone would hide
+the effect-path failure. The dB columns follow each tool's own definition and
+are not comparable across the two tables.
 
 ## 2. Causes
 
 Each was found by reading the pinned engine and comparing behaviour; no engine
 code is copied. The last column is double precision with that one correction
-removed (all four present: -42.13 dBFS, first note -23.6 dB).
+removed (all four present: -42.14 dBFS, -23.6 dB on the first note).
 
 | # | defect in the landed model | evidence | without this correction |
 |---|---|---|---|
 | 1 | Per-oscillator low/high cut filters run. The engine has them off for this old patch | `engine-cut-probe.json`: all six parameters are **inert** in the engine; the control parameter changes the render | -27.88, +2.7 dB: **decisive** |
 | 2 | The character filter restarts from zero every block. The engine keeps its state | `SineCore.block` sets `o1 = o2 = 0` per call | -27.50, +2.8 dB: **decisive** |
-| 3 | The scene low cut (-72, 6.9 Hz) is not applied | same probe: the engine reacts to it | -41.05, -16.4 dB: visible on the first note |
-| 4 | FM oscillators output the sine after the phase step; the engine outputs before it | source reading only | -41.81, -22.6 dB: **not discriminated** on this carrier |
+| 3 | The scene low cut (-72, 6.9 Hz) is not applied | same probe: the engine reacts to it | -41.06, -16.4 dB: visible on the first note |
+| 4 | FM oscillators output the sine after the phase step; the engine outputs before it | source reading only | -41.82, -22.6 dB: **not discriminated** on this carrier |
 | 5 | 21 fractional bits are too few for the FM source | the bits rows above | see section 1 |
+
+`engine-cut-probe.json` is a new run, on the pinned Linux x86_64 oracle
+(`oracle/fetch-and-build.sh --prebuilt`). The first probe ignored a failed
+patch load and never checked that its writes landed, so it could not tell an
+inert parameter from an experiment that did not happen. The probe now refuses
+unless the preset blob matches, the load succeeds, all 16 effect slots read
+back Off, every parameter reads back at its new value, and the control changes
+the render. The answer is the same: all six are inert.
 
 On cause 5: FM depth is 0 dB through two FM stages, so a small error in the
 modulator integrates into a large phase error.
@@ -77,7 +125,9 @@ changed here**, and the corrected chain is reported as FAIL.
    model.
 3. Operator, through #12: how to grade a carrier whose reference is this
    sensitive to rounding, or choose another carrier.
-4. Run the integrated wet gate, including the wrong-order control.
+4. Resolve the Reverb 1 tail-band failure (SXT-013). It is independent of the
+   voice.
+5. Run the integrated wet gate, including the wrong-order control.
 
 Limits: phase is double precision in every candidate, so the bits rows are not
 an RTL word-length proof. One preset and one sequence. No listening test.
@@ -89,6 +139,10 @@ python model/voice/diagnose_bells_voice.py --out ablation.json      # about 2 mi
 python model/voice/diagnose_bells_voice.py --candidate cuts+order+char+hp@28 --wav dry.wav
 python model/integration/run_model.py --sequence sxt025-accept-v1 \
   --voice-dry-wav dry.wav --out-dir OUT
+python tools/compare_fx_reference.py --model OUT/model__sxt025-accept-v1-wet.f32.wav \
+  --ref reports/sxt-025/fixtures/hells_bells__sxt025-accept-v1-wet.f32.wav --json wet.json
+python model/integration/compare_integration.py --sequence sxt025-accept-v1 --artifacts OUT
+python model/voice/diagnose_bells_voice.py --fixture-control
 # external engine, cpython 3.11:
 python model/voice/diagnose_bells_voice.py --probe-cuts
 ORACLE_BUILD_DIR_REL=build-py311-fpcontract-off \
