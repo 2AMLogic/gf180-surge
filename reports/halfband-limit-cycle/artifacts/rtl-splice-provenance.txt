@@ -4,16 +4,16 @@ GENERATED, DO NOT EDIT BY HAND:
   python3 tools/measure_halfband_limit_cycle.py --provenance \
       reports/halfband-limit-cycle/artifacts/rtl-splice-provenance.txt
 
-generated: 2026-10-20T17:32:26Z (UTC)
-base commit: aaebc095d2a5f40e2c76e62b0b8bcda3807a5587
+generated: 2027-01-02T08:04:49Z (UTC)
+base commit: 7734d24ea02a565c16e472e473ece8939707a3bb
 spliced .sv files vs that commit at generation time: clean (none of the 4 files is modified)
 iverilog on the generating host: Icarus Verilog version 13.0 (stable) (v13_0)
 
 === BEGIN DERIVED BODY -- re-derived byte-for-byte by tests/test_halfband_limit_cycle.py ===
 RTL COPIES COVERED: 4
-  rtl/voice/tb_voice.sv                      dialect cfg32   sha256 4895bb87e294d1c3aeaef62b21104b1ebfa2fb20e2ae6c6c2f95f37a24b9d6d6
+  rtl/voice/tb_voice.sv                      dialect cfg32   sha256 e69b61e44146f87d2f74fb8dd80c8df9d5da243401c5a540e4cf4d1c0bb73400
   rtl/oscillators/classic/tb_classic.sv      dialect cfg32   sha256 554d55b23045974fa5fa78e8e48d75d661fe88ef3e9833f56661a17f73e1fd6c
-  rtl/oscillators/sine/tb_sine.sv            dialect cfg32   sha256 6f917d536e8443689bcb7fca74be80ef14d9bc08db5accca7e33c74be912b985
+  rtl/oscillators/sine/tb_sine.sv            dialect cfg32   sha256 adb723865b9c06b920ce6b8fad446de858664229fe4be00457ff3864138b910b
   rtl/oscillators/wavetable/tb_wavetable.sv  dialect iw64    sha256 f920ab335791673f89a1fb8d732e71909b2fa812b2f7bf91d506b80ea9706bcf
 
   This list is RTL_COPIES in tools/measure_halfband_limit_cycle.py.
@@ -37,7 +37,7 @@ WHY A SPLICE AND NOT A HAND-WRITTEN PROBE
 ==========================================================================
 SOURCE            rtl/voice/tb_voice.sv
   dialect         cfg32
-  source sha256   4895bb87e294d1c3aeaef62b21104b1ebfa2fb20e2ae6c6c2f95f37a24b9d6d6
+  source sha256   e69b61e44146f87d2f74fb8dd80c8df9d5da243401c5a540e4cf4d1c0bb73400
   coeff window    B = 32'(cfg[28+i]), A = 32'(cfg[34+i])
   probe sha256    4d19547f1e4583c926a7802da9dc741271d90616b5524998e60b3d344756e37f
   functions spliced: qmul, clamp8, qround1
@@ -91,7 +91,7 @@ SOURCE            rtl/oscillators/classic/tb_classic.sv
 ==========================================================================
 SOURCE            rtl/oscillators/sine/tb_sine.sv
   dialect         cfg32
-  source sha256   6f917d536e8443689bcb7fca74be80ef14d9bc08db5accca7e33c74be912b985
+  source sha256   adb723865b9c06b920ce6b8fad446de858664229fe4be00457ff3864138b910b
   coeff window    B = 32'(cfg[57+i]), A = 32'(cfg[63+i])
   probe sha256    77583bd00e49649797bcd631514065fe0f15873a55a14a01fa487ebbc495ed8e
   functions spliced: qmul, clamp8
