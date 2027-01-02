@@ -138,8 +138,11 @@ missing and short inputs, stale output, load warnings and incomplete traces.
   −43.9 dBFS when built without fused multiply-add, which is already outside the
   −46 dBFS budget. This record did not repeat that measurement. Whether the
   budget suits this preset is for #12.
-* **The wet tail.** Reverb 1's high-frequency decay floor (+27.7 dB in the
-  16–22 kHz band) is a separate recorded finding and did not move.
+* **The wet tail.** The voice-fed run fails relative RMS (−6.07 dB),
+  decay curve (1.68 dB maximum deviation) and band energy (27.68 dB
+  deviation at 16–22 kHz). The [engine-fed run](../sxt-025/artifacts/compare__sxt025-accept-v1.json)
+  isolates a 25.67 dB deviation in that band. The voice-fed run alone
+  cannot attribute the difference to Reverb 1.
 * **Classic and SXT-043 carriers still lack the scene low cut.** The
   filter-only comparison on the SXT-022 Attacky fixture uses two explicit
   branches and the same pinned reference

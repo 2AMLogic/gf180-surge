@@ -367,7 +367,7 @@ refusal artifacts are unaffected.
 | dry max / rms / spectral | 16,740 / −27.85 / 0.785 | 1,791 / −41.48 / 0.9972 | FAIL → FAIL (rms only) |
 | wet mono max / rms / spectral | 1,748,980 / −16.29 / 0.913 | 255,129 / −30.62 / 0.9982 | FAIL → FAIL (max, rms) |
 | wet tail relative rms | +1.07 dB | −6.07 dB | FAIL → FAIL |
-| wet decay-curve max deviation | 5.69 dB | 1.68 dB | |
+| wet decay-curve max deviation | 5.69 dB | 1.68 dB | FAIL → FAIL |
 | wet stereo-correlation delta | 0.055 (FAIL) | 0.0067 (PASS) | |
 | wet 16–22 kHz tail band deviation | 27.75 dB | 27.68 dB | FAIL → FAIL |
 
@@ -379,6 +379,7 @@ refusal artifacts are unaffected.
   the cut active. Hell's Bells has all six deactivated. "lowcut off" for the
   scene meant "parameter at −72"; the engine runs that filter and the Sine class
   now models it.
-* **F-48a** is narrowed: cause found and corrected, rms budget still missed by
-  4.5 dB. **F-48b** stands on that residual plus the Reverb 1 high-frequency
-  decay floor, which did not move.
+* **F-48a** remains open on the dry rms error, 4.5 dB over budget.
+  **F-48b** remains open on the wet render and tail. The voice also affects
+  the tail. The [separate SXT-025 comparison](../sxt-025/artifacts/compare__sxt025-accept-v1.json)
+  uses the engine dry bus and fails only the band-energy budget.

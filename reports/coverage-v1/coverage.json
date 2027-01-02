@@ -305,11 +305,11 @@
   },
   "reports/coverage-v1/integration-ledger.json": {
    "role": "preset-scoped complete-wet integration ledger (#384)",
-   "sha256": "f545106983e0e71f037d6641d7b854e4e317f95cfaf9aead44cfea1c18780ee6"
+   "sha256": "a5e29e948cb25e4f30c2093db43d2d97a4ad3a2b042d7dc85096326e269bd986"
   },
   "reports/coverage-v1/leaf-verification.json": {
    "role": "leaf/gate verification table",
-   "sha256": "5b6adfbe2717e25f92fe1a490233dc2f7d09d97e39e679dc88169333bad20dfa"
+   "sha256": "169ee13ed645579318850c0bd4050d49eb15d819db007664fb0df36817b54897"
   },
   "reports/sxt-013/candidates/slate-256-balanced.json": {
    "role": "structural input (pinned)",
@@ -369,11 +369,11 @@
   },
   "reports/sxt-026a/EVIDENCE.md": {
    "role": "evidence record for leaf voice:sine-fm-lp24-v2",
-   "sha256": "585a703cf6e77bf1b8eea43e5e361241f585a50b5f0a6be55f2fe0b82d826aee"
+   "sha256": "68de8b8bf72b5352f9180d2285ab7dd253b08b06c655863cdd1efc7661848839"
   },
   "reports/sxt-026a/artifacts/compare__sxt025-accept-v1.json": {
    "role": "pinned by integration record sxt-026a-hells-bells-original-voice",
-   "sha256": "7fc38ca43836c0d1a5d8a89269643d07a08ed25ac5f045cf9ff8dc7cdcb6857b"
+   "sha256": "ba7c5802a33fd3d9009e3883bc64796e04b552d24fb65c799c9a1c9254f611e0"
   },
   "reports/sxt-026a/artifacts/trace__sxt025-accept-v1.json": {
    "role": "pinned by integration record sxt-026a-hells-bells-original-voice",

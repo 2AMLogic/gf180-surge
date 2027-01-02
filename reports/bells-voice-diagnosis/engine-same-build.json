@@ -1,0 +1,21 @@
+{
+  "kind": "Hell's Bells dry voice diagnosis (not a fidelity or support claim; none@21 is the pre-#946 baseline)",
+  "reference": "reports/SXT-042/artifacts/reference-sxt025-accept-v1-bells-dry.wav",
+  "result": {
+    "candidate": "committed SXT-025 engine dry bus, left",
+    "first_note_residual_rel_db": -300.0,
+    "max_abs_diff_lsb": 0.0,
+    "rms_diff_dbfs": -300.0,
+    "source": "reports/sxt-025/fixtures/hells_bells__sxt025-accept-v1-dry.f32.wav",
+    "spectral_corr": 1.0,
+    "verdict": "PASS",
+    "waveform_corr": 1.0,
+    "within_budget": {
+      "max_abs_diff_lsb": true,
+      "rms_diff_dbfs": true,
+      "spectral_corr": true
+    }
+  },
+  "schema_version": 1,
+  "sequence": "model/integration/sequences/sxt025-accept-v1.json"
+}

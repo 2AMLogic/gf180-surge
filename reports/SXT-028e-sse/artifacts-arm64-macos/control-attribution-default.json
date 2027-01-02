@@ -1,0 +1,24 @@
+{
+  "build_dir": "build-py311",
+  "darwin_reference": {
+    "bit_identical": true,
+    "rendered": "0fe6c07818f4ad30228fbccde3931796e4eb873a8f1ffbb666381c3cd3b779b2",
+    "wav_sha256": "0fe6c07818f4ad30228fbccde3931796e4eb873a8f1ffbb666381c3cd3b779b2"
+  },
+  "linux_reference": {
+    "bit_identical": false,
+    "max_abs_diff": 0.08546439185738564,
+    "rendered": "701aa3308bbbd62142c3914b8d6b90aee0a54a0b96acf391e0c8a5ec7fc61b85",
+    "rms_rel_db": -23.8046751239856,
+    "wav_sha256": "89d42e518eab60e28cac3e308dda7e3cce09e53d074264abb88f75fffbafe333"
+  },
+  "repeatable_3x": true,
+  "surgepy_module_sha256": "ead256dc277c78ab3c88824f91b2f46ae972806c7ab3efe4168c80b15e69adf8",
+  "synthetic_readback": {
+    "bound": 4,
+    "param": "FX A1 Param 2",
+    "read": 3.817861318588257,
+    "set": 3.81785988807678,
+    "ulps": 6
+  }
+}

@@ -124,7 +124,7 @@
     "tail": "FAIL"
   },
   "tail": {
-    "band_energy_finding": "tail band 16000-22000Hz deviates 27.68 dB (band level -68.1 dBFS, model -40.4 dBFS). Characterization: in the final 3 s of the tail the reference's 16000-22000Hz band decays to -99.6 dBFS while the model floors at -45.6 dBFS -- the frozen Q4.28 round-half-up recirculation accumulates HF quantization noise the float32 reference does not have (the SXT-016 probe's predicted dither/decay-floor class; the frozen leaf has no decay-floor dither). Broadband tail and decay-curve budgets PASS; this sub-budget FAILS and is recorded for the SXT-013 word-length/dither decision, not tuned away.",
+    "band_energy_finding": "tail band 16000-22000Hz deviates 27.68 dB (band level -68.1 dBFS, model -40.4 dBFS). This exceeds the proposed 1.0 dB band-energy budget. Over the final 3 s of the tail the reference measures -99.6 dBFS and the model -45.6 dBFS in this band.",
     "band_energy_floor_model_dbfs": -45.602095360967276,
     "band_energy_floor_ref_dbfs": -99.58766005327624,
     "band_energy_max_dev_db": 27.682198307202725,
