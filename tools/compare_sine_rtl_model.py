@@ -36,8 +36,10 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _voice_checkpoints import check_controls, validate_checkpoints  # noqa: E402
 from _rtl_compile_common import (CheckpointKeys,  # noqa: E402
-                                 LeafInputError, _publish_refusal,
+                                 LeafInputError, _load_model_trace,
+                                 _parse_rtl_trace, _publish_refusal,
                                  compile_and_run)
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -114,7 +116,10 @@ def parse_tb(path):
     return t, o, m
 
 
-def compare(model_trace, tb_trace):
+def compare(model_trace, tb_trace, *, ctrl=None):
+    if ctrl is not None:
+        check_controls(ctrl, "sine", model_trace["blocks"])
+    validate_checkpoints(model_trace, tb_trace, sine=True)
     fails = []
     checked = {"checkpoints": 0, "fields": 0, "voices": 0, "oscout": 0,
                "mono": 0}
@@ -137,10 +142,7 @@ def compare(model_trace, tb_trace):
             if "after" not in rec:
                 continue
             key = (b, rec["slot"])
-            d = mt.get(key)
-            if d is None:
-                fails.append(f"block {b} slot {rec['slot']}: missing T line")
-                continue
+            d = mt[key]
             a = rec["after"]
             n = model_trace["n_unison"]
             legacy = model_trace["legacy"]
@@ -173,10 +175,7 @@ def compare(model_trace, tb_trace):
                     fails.append(f"block {b} slot {rec['slot']} {fld}: "
                                  f"model={want} rtl={got}")
             omodel = rec["oscout_block"]
-            ortl = mo.get(key)
-            if ortl is None or len(ortl) != len(omodel):
-                fails.append(f"block {b} slot {rec['slot']}: missing O line")
-                continue
+            ortl = mo[key]
             for k, (av, bv) in enumerate(zip(omodel, ortl)):
                 checked["oscout"] += 1
                 if av != bv:
@@ -197,49 +196,32 @@ def main():
                     help="reuse an existing tb_trace.txt (skip iverilog/vvp)")
     args = ap.parse_args()
 
-    with open(os.path.join(args.run_dir, "model_trace.json")) as f:
-        model_trace = json.load(f)
-
     checked = {"checkpoints": 0, "fields": 0, "voices": 0, "oscout": 0,
-              "mono": 0}
-    sim_fails = []
-    sim_stdout_tail = ""
+               "mono": 0}
+    model_path = os.path.join(args.run_dir, "model_trace.json")
+    ctrl = os.path.join(args.run_dir, "rtl", "ctrl.hex")
+    sim = None
     comparison = "NOT_RUN"
-    fails = []
-
-    if args.trace:
-        # Reusing an existing trace never invokes the simulator, so there is
-        # nothing for `report_sim_fails` to observe -- comparison proceeds
-        # directly (issue #208).
-        try:
-            rtl_trace = parse_tb(args.trace)
-        except LeafInputError as exc:
-            # Refuse before grading: ambiguous records are not evidence
-            # (issues #455/#639), and the refusal replaces any prior verdict
-            # at --out instead of leaving a stale PASS standing (issue
-            # #647).  No simulator object exists on this path.
-            return _publish_refusal(exc, os.path.relpath(args.tb, REPO),
-                                    checked, args.out, None, None)
-        checked, fails = compare(model_trace, rtl_trace)
-        comparison = "FAIL" if fails else "PASS"
-    else:
-        sim = compile_and_run(args.tb, args.run_dir, out_name="tb.vvp",
-                              direct_exec=True, suppress_stdout=False,
-                              stimulus_files=STIMULUS_RELPATHS,
-                              report_sim_fails=True)
-        sim_fails = sim.sim_fails
-        sim_stdout_tail = sim.stdout_tail
-        fails = list(sim_fails)
-        if not sim_fails:
+    try:
+        model_trace = _load_model_trace(model_path)
+        # Offline trace reuse skips simulation, but still needs the original
+        # controls to establish which checkpoints were requested.
+        if not args.trace:
+            sim = compile_and_run(args.tb, args.run_dir, out_name="tb.vvp",
+                                  direct_exec=True, suppress_stdout=False,
+                                  stimulus_files=STIMULUS_RELPATHS,
+                                  report_sim_fails=True)
+        fails = list(sim.sim_fails) if sim else []
+        if not fails:
+            trace = _parse_rtl_trace(parse_tb, args.trace or sim.trace)
             try:
-                rtl_trace = parse_tb(sim.trace)
-            except LeafInputError as exc:
-                return _publish_refusal(exc, os.path.relpath(args.tb, REPO),
-                                        checked, args.out, None, None,
-                                        sim=sim)
-            checked, cmp_fails = compare(model_trace, rtl_trace)
-            fails += cmp_fails
-            comparison = "FAIL" if cmp_fails else "PASS"
+                checked, fails = compare(model_trace, trace, ctrl=ctrl)
+            except (KeyError, IndexError, TypeError) as exc:
+                raise LeafInputError("model", model_path, f"malformed checkpoint: {exc}") from exc
+            comparison = "FAIL" if fails else "PASS"
+    except LeafInputError as exc:
+        return _publish_refusal(exc, os.path.relpath(args.tb, REPO),
+                                checked, args.out, None, None, sim=sim)
 
     summary = {
         "tb": os.path.relpath(args.tb, REPO),
@@ -248,8 +230,8 @@ def main():
         "checked": checked,
         "mismatches": len(fails),
         "first_failures": fails[:10],
-        "sim_fails": sim_fails,
-        "sim_stdout_tail": sim_stdout_tail,
+        "sim_fails": sim.sim_fails if sim else [],
+        "sim_stdout_tail": sim.stdout_tail if sim else "",
     }
     print(json.dumps(summary, indent=2))
     if args.out:

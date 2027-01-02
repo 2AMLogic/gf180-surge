@@ -148,7 +148,8 @@ def main():
             osout, keep = v.process_block(b, scene)
             full = (b % CHECKPOINT_EVERY == 0) or (not v.gate) or b < 2
             rec = {"slot": v.slot, "key": v.key, "gate": v.gate}
-            if full and keep:
+            # The RTL processes this block even if the voice retires after it.
+            if full:
                 o = v.osc
                 after = {
                     "aeg": {"state": v.aeg.state, "phase": v.aeg.phase,

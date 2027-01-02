@@ -37,11 +37,13 @@ Budgets: max ≤ 3500 LSB (wet: 8192 at 24 bits), rms ≤ −46 dBFS, spectral �
 | popcorn2k | coverage | 1,789 / −47.2 / 0.9908 | 694 / −53.1 / 0.9990 | PASS → PASS |
 | popcorn2k | repeated | 906 / −49.1 / 0.9836 | 730 / −50.1 / 0.9876 | PASS → PASS |
 
-| RTL vs model, integer equality | blocks | fields | mono samples | mismatches |
-|---|---|---|---|---|
-| Bells smoke (`leaf48-smoke-bells-v1`) | 122 | 6,755 | 3,904 | 0 |
-| Bells canonical (`sxt025-accept-v1`) | 26,250 | 813,925 | 840,000 | 0 |
-| SXT-040, three carriers (`seq-notes-repeated-v1`) | 6,150 each | `exact-*.json` | 196,800 each | 0 |
+| RTL vs model, integer equality | blocks | checkpoints | fields | mono samples | mismatches |
+|---|---|---|---|---|---|
+| Bells smoke (`leaf48-smoke-bells-v1`) | 122 | 193 | 6,755 | 3,904 | 0 |
+| Bells canonical (`sxt025-accept-v1`) | 26,250 | 23,255 | 813,925 | 840,000 | 0 |
+| Bad News (`seq-notes-repeated-v1`) | 6,150 | 411 | 39,045 | 196,800 | 0 |
+| Tentacles (`seq-notes-repeated-v1`) | 6,150 | 411 | 32,880 | 196,800 | 0 |
+| Popcorn 2K (`seq-notes-repeated-v1`) | 6,150 | 6,507 | 618,165 | 196,800 | 0 |
 
 The canonical run used Verilator 5.050 (`tools/compare_rtl_model_verilator.py`);
 iverilog would have needed several hours. The smoke run used both, and the two
@@ -50,8 +52,11 @@ stream length guard, with its own count, and starts uninitialised state at
 random values because Verilator is 2-state.
 
 The comparator now checks the declared stimulus files, control length,
-consecutive block numbers and 32 samples per block on both sides. An input
-or simulator refusal replaces the previous result with `comparison: NOT_RUN`
+consecutive block numbers and 32 samples per block on both sides. It also
+checks both traces against the checkpoint requests in the control stream.
+Each requested block and slot needs one state and 64 oscillator samples.
+This includes eight retiring voices per SXT-040 run that the old model
+omitted from grading. An input or simulator refusal replaces the previous result with `comparison: NOT_RUN`
 and zero coverage. The rerun reproduced the canonical and three SXT-040
 trace hashes. The full counts above refer to comparisons that ran.
 
@@ -120,7 +125,12 @@ Cause 4 is a correctness fix with almost no measurable effect on this render.
 
 * Undoing cause 1, and separately cause 2, leaves a first-note residual above
   0 dB against the engine; the limit is −20 dB and the model gives −29.8 dB.
-* The same two, and cause 3, undone in `tb_voice.sv` fail RTL exactness.
+* On the 25-block control the clean RTL matches all 800 mono samples. The
+  bench receives the stored low and high cut coefficients for all three
+  oscillators with their activation flags off. Running both cuts anyway,
+  resetting character state and bypassing the scene filter separately
+  produce 96, 100 and 41 mismatches respectively before early termination.
+  Only a completed comparison with nonzero coverage counts as a control.
 * A patch with active cuts still runs them.
 
 In `tests/test_sxt040_sine.py`, Popcorn 2K notes 84–89 start together at
@@ -130,7 +140,10 @@ and passing the full halfband output to the filter restores agreement on
 all 128 samples. Adding note 90 also exercises clipping before decimation.
 The sidecar checks reject non-boolean cut flags and reserve the oscillator
 probe for the SXT-043 schema. `tests/test_verilator_comparison.py` exercises
-missing and short inputs, stale output, load warnings and incomplete traces.
+missing and short inputs, stale output, load warnings, duplicate slots,
+missing state and incomplete oscillator blocks. The Bad News terminal-block
+control in `tests/test_sxt040_sine.py` detects a one-word error after release
+even though the rendered audio agrees (SXT-040 §2).
 
 ## What is not fixed
 
@@ -161,6 +174,10 @@ missing and short inputs, stale output, load warnings and incomplete traces.
   with 3,013 LSB maximum error, −33.90 dBFS rms and 0.998225 spectral
   correlation. This comparison uses the reference with peak 14,437 LSB.
   #948 requires new trials against revision 2 for all three carriers.
+
+  The Attacky trial grades the full-precision metrics before rounding for
+  display. A −45.99859587 dBFS residual still fails when shown as −46.00.
+  All three trials reproduced with unchanged results.
 
   The committed SXT-022 and SXT-043 renders and verdicts are unchanged.
   Several Classic leaves require byte equality to SXT-022, so the corrected

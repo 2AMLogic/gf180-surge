@@ -3,10 +3,10 @@
   "verdict": "PASS",
   "comparison": "PASS",
   "checked": {
-    "checkpoints": 6499,
-    "fields": 617405,
-    "voices": 6499,
-    "oscout": 415936,
+    "checkpoints": 6507,
+    "fields": 618165,
+    "voices": 6507,
+    "oscout": 416448,
     "mono": 196800
   },
   "mismatches": 0,

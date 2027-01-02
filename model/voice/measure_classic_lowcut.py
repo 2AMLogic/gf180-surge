@@ -64,15 +64,17 @@ def render(seq, blocks):
 
 
 def score(ref, samples):
-    d, b = ref - np.asarray(samples, dtype=float), car.PROPOSED
+    samples = np.asarray(samples, dtype=float)
+    d, b = ref - samples, car.PROPOSED
     m = {"max_abs_diff_lsb": float(np.abs(d).max()),
-         "rms_diff_dbfs": round(car.rms_dbfs(float(np.sqrt((d * d).mean())),
-                                             32767.0), 2),
-         "spectral_corr": round(car.spectral_corr(
-             ref, ref - d, full_scale=car.FULL_SCALE_INT16), 6)}
+         "rms_diff_dbfs": car.rms_dbfs(float(np.sqrt((d * d).mean())), 32767.0),
+         "spectral_corr": car.spectral_corr(ref, samples, full_scale=car.FULL_SCALE_INT16)}
     ok = (m["max_abs_diff_lsb"] <= b["max_abs_diff_lsb"]
           and m["rms_diff_dbfs"] <= b["rms_diff_dbfs"]
           and m["spectral_corr"] >= b["spectral_corr_min"])
+    # Only the displayed metrics are rounded. Grade at the comparator's precision.
+    m["rms_diff_dbfs"] = round(m["rms_diff_dbfs"], 2)
+    m["spectral_corr"] = round(m["spectral_corr"], 6)
     return {**m, "proposed_budgets": "PASS" if ok else "FAIL"}
 
 

@@ -176,7 +176,7 @@ SINE_MODEL_TRACE = {
         "b": 0,
         "mono_block": [100, -200, 300],
         "voices": [{
-            "slot": 0, "oscout_block": [1, 2, 3],
+            "slot": 0, "oscout_block": list(range(64)),
             "after": {
                 "aeg": {"state": 1, "phase": 4, "output": 5},
                 "fb_v": 6, "fm_v": 7, "firstblock": 1,
@@ -219,7 +219,7 @@ def _sine_matching(mod):
                      prior_valid=1) + "\n"
         + _sine_s_line(0, 0, 6, 7, 1, 8, 9, 10, 11, 12, 13) + "\n"
         + _sine_g_line(0, 0, 14) + "\n"
-        "O 0 0 1 2 3\n"
+        "O 0 0 " + " ".join(map(str, range(64))) + "\n"
         "M 0 100\nM 0 -200\nM 0 300\n")
 
 
@@ -540,6 +540,8 @@ def _write_run_dir(leaf, mod, tmp_path):
     os.makedirs(os.path.join(run_dir, "rtl"), exist_ok=True)
     for rel in mod.STIMULUS_RELPATHS:
         open(os.path.join(run_dir, rel), "w").close()
+    if leaf.name == "sine":
+        (tmp_path / "rtl/ctrl.hex").write_text("0 1 " + "0 " * 9 + "3 " + "0 " * 5)
     return run_dir
 
 

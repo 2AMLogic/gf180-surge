@@ -33,7 +33,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _rtl_compile_common import (CheckpointKeys,  # noqa: E402
+from _voice_checkpoints import check_controls, validate_checkpoints  # noqa: E402
+from _rtl_compile_common import (CheckpointKeys, LeafInputError,  # noqa: E402
                                  run_leaf_comparison)
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -97,7 +98,10 @@ def parse_tb(path):
     return t, o, m
 
 
-def compare(model_trace, tb_trace):
+def compare(model_trace, tb_trace, *, ctrl=None):
+    if ctrl is not None:
+        check_controls(ctrl, "voice", model_trace["blocks"])
+    validate_checkpoints(model_trace, tb_trace)
     fails = []
     checked = {"checkpoints": 0, "fields": 0, "oscout": 0, "mono": 0}
     mt, mo, mm = tb_trace
@@ -119,10 +123,7 @@ def compare(model_trace, tb_trace):
             if "after" not in rec:
                 continue
             key = (b, rec["slot"])
-            d = mt.get(key)
-            if d is None:
-                fails.append(f"block {b} slot {rec['slot']}: missing T line")
-                continue
+            d = mt[key]
             a = rec["after"]
             mapping = {
                 "aeg_state": a["aeg"]["state"], "aeg_phase": a["aeg"]["phase"],
@@ -153,11 +154,7 @@ def compare(model_trace, tb_trace):
             if uni_model is not None:
                 uni_rtl = d.get("uni", {})
                 for uv_idx, want_u in enumerate(uni_model):
-                    got_u = uni_rtl.get(uv_idx)
-                    if got_u is None:
-                        fails.append(f"block {b} slot {rec['slot']} uni{uv_idx}: "
-                                     "missing U line")
-                        continue
+                    got_u = uni_rtl[uv_idx]
                     for fld, want in want_u.items():
                         checked["fields"] += 1
                         got = got_u.get("u_" + fld)
@@ -168,10 +165,7 @@ def compare(model_trace, tb_trace):
                                 f"block {b} slot {rec['slot']} uni{uv_idx} "
                                 f"{fld}: model={want} rtl={got}")
             omodel = rec["oscout_block"]
-            ortl = mo.get(key)
-            if ortl is None or len(ortl) != len(omodel):
-                fails.append(f"block {b} slot {rec['slot']}: missing O line")
-                continue
+            ortl = mo[key]
             for k, (av, bv) in enumerate(zip(omodel, ortl)):
                 checked["oscout"] += 1
                 if av != bv:
@@ -190,12 +184,19 @@ def main():
     ap.add_argument("--out", help="write summary JSON here")
     args = ap.parse_args()
 
+    def grade(model, trace):
+        try:
+            return compare(model, trace, ctrl=os.path.join(args.run_dir, "rtl", "ctrl.hex"))
+        except (KeyError, IndexError, TypeError) as exc:
+            raise LeafInputError("model", os.path.join(args.run_dir, "model_trace.json"),
+                                 f"malformed checkpoint: {exc}") from exc
+
     return run_leaf_comparison(
         tb=args.tb,
         # this leaf reports the bare basename, not a repo-relative path
         tb_label=os.path.basename(args.tb),
         run_dir=args.run_dir, out=args.out,
-        parse_tb=parse_tb, compare=compare,
+        parse_tb=parse_tb, compare=grade,
         compile_kwargs=dict(
             absolute=True,
             out_name="tb_mut.vvp" if args.tb == MUTANT else "tb.vvp",

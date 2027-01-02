@@ -155,7 +155,7 @@ SINE_MODEL = {
         "b": 0,
         "mono_block": [100, -200, 300],
         "voices": [{
-            "slot": 0, "oscout_block": [1, 2, 3],
+            "slot": 0, "oscout_block": list(range(64)),
             "after": {
                 "aeg": {"state": 1, "phase": 4, "output": 5},
                 "fb_v": 6, "fm_v": 7, "firstblock": 1,
@@ -181,7 +181,7 @@ def _sine_t_line(b, s, key, aeg_out):
 
 SINE_REST = ("S 0 0 6 7 1 8 9 10 11 12 13\n"
              "G 0 0 14\n"
-             "O 0 0 1 2 3\n"
+             "O 0 0 " + " ".join(map(str, range(64))) + "\n"
              "M 0 100\nM 0 -200\nM 0 300\n")
 SINE_MATCHING = _sine_t_line(0, 0, 60, 5) + "\n" + SINE_REST
 SINE_DUP = SINE_MATCHING + _sine_t_line(0, 0, 60, 99) + "\n"
@@ -190,8 +190,15 @@ SINE_KEYS = ["tb", "verdict", "comparison", "checked", "mismatches",
              "first_failures", "sim_fails", "sim_stdout_tail"]
 
 
-def _run_sine_sim(monkeypatch, tmp_path, trace_text):
+def _sine_run_dir(tmp_path):
     run_dir = _write_run_dir(tmp_path, SINE_MODEL)
+    (tmp_path / "rtl").mkdir()
+    (tmp_path / "rtl/ctrl.hex").write_text("0 1 " + "0 " * 9 + "3 " + "0 " * 5)
+    return run_dir
+
+
+def _run_sine_sim(monkeypatch, tmp_path, trace_text):
+    run_dir = _sine_run_dir(tmp_path)
     trace = _write_trace(run_dir, "tb_trace.txt", trace_text)
     _stub_sim(monkeypatch, sine, trace)
     out = os.path.join(run_dir, "verdict.json")
@@ -204,7 +211,7 @@ def _run_sine_sim(monkeypatch, tmp_path, trace_text):
 
 
 def _run_sine_trace(tmp_path, trace_text):
-    run_dir = _write_run_dir(tmp_path, SINE_MODEL)
+    run_dir = _sine_run_dir(tmp_path)
     trace = _write_trace(run_dir, "reuse.txt", trace_text)
     out = os.path.join(run_dir, "verdict.json")
     _seed_pass(out)

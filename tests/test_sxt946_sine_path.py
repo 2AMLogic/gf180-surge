@@ -6,6 +6,7 @@ Nothing here is a fidelity, preset-support or hardware claim.
 import json
 import math
 import os
+from pathlib import Path
 import shutil
 import subprocess
 import sys
@@ -19,6 +20,7 @@ for p in ("model/oscillators/sine", "model/voice", "oracle", ""):
 import patch_deactivation as pd  # noqa: E402
 import voice_model as vm  # noqa: E402
 import sine_model as sm  # noqa: E402
+from tools._stimulus_io import write_hex  # noqa: E402
 
 BELLS = os.path.join(REPO, "model", "voice", "bells_inputs.json")
 SWEEP = os.path.join(REPO, "model", "voice", "sweep_sine_word_length.py")
@@ -151,6 +153,27 @@ def test_attacky_scene_lowcut_ablation():
     assert d["with_lowcut"]["rms_diff_dbfs"] < d["without_lowcut"]["rms_diff_dbfs"] - 20
 
 
+def test_attacky_grades_before_rounding(monkeypatch):
+    pytest.importorskip("numpy")
+    import measure_classic_lowcut as trial
+
+    path = os.path.join(REPO, trial.REF.format("seq-notes-repeated-v1"))
+    ref, _ = trial.car.read_wav(path)
+    samples = ref - 164
+    samples[:len(ref) // 4] -= 1
+    # -45.99859587 dBFS misses the -46 dBFS budget despite the displayed value.
+    row = trial.score(ref, samples)
+    assert row["rms_diff_dbfs"] == -46.0
+    assert row["spectral_corr"] > trial.car.PROPOSED["spectral_corr_min"]
+    assert row["proposed_budgets"] == "FAIL"
+
+    limit = trial.car.PROPOSED["spectral_corr_min"]
+    monkeypatch.setattr(trial.car, "spectral_corr", lambda *a, **kw: limit - 1e-7)
+    row = trial.score(ref, ref)
+    assert row["spectral_corr"] == limit
+    assert row["proposed_budgets"] == "FAIL"
+
+
 # ------------------------- undoing one cause fails against the engine's render
 def test_undoing_cause_1_or_cause_2_fails_against_the_reference():
     """First 250 blocks (one note) against the committed engine render."""
@@ -188,8 +211,10 @@ def test_committed_sweep_and_verdicts():
 
 # ------------------------------------------------------- RTL: causes 1, 2 and 3
 RTL_UNDO = {
-    "cuts": ("      if (cfg[SAPP][2*o])   biquad_process(o, 1'b1);\n",
-             "      biquad_process(o, 1'b1);\n"),
+    "cuts": ("      if (cfg[SAPP][2*o])   biquad_process(o, 1'b1);\n"
+             "      if (cfg[SAPP][2*o+1]) biquad_process(o, 1'b0);\n",
+             "      biquad_process(o, 1'b1);\n"
+             "      biquad_process(o, 1'b0);\n"),
     "char": ("        char_y[s][o] = sat32(64'(qmul28(char_y[s][o], ",
              "        char_y[s][o] = sat32(64'(qmul28(k == 0 ? 0 : char_y[s][o], "),
     "lowcut": ("      if (lc_on) bl = clamp8(scene_lowcut(bl));\n", ""),
@@ -215,6 +240,20 @@ def short_run(tmp_path_factory):
          "--sequence", str(d / "seq.json"), "--inputs", BELLS,
          "--out-dir", str(d)], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
+    # Give both the clean RTL and the unconditional-cut mutant the actual
+    # dormant coefficients. The normal runner zeros these six unused banks.
+    # Keep the mask off and the model trace unchanged.
+    init = d / "rtl" / "init.hex"
+    words = [int(w, 16) for w in init.read_text().split()]
+    graph = json.loads(Path(BELLS).read_text())["graph_echo"]
+    coeffs = []
+    for i in (1, 2, 3):
+        low, high = graph[f"osc{i}"]["p"][3:5]
+        coeffs.extend(vm.biquad_hp_coeffs(low / 12, fq=vm.SINE_FQ))
+        coeffs.extend(vm.biquad_lp2b_coeffs(high / 12, fq=vm.SINE_FQ))
+    assert words[1153] == 0 and all(coeffs[::5])
+    words[48:78] = coeffs
+    write_hex(init, words)
     return str(d)
 
 
@@ -234,4 +273,11 @@ def test_rtl_is_exact_and_fails_with_a_cause_undone(short_run, tmp_path, undo):
          "--run-dir", short_run, "--tb", str(tb), "--out", str(out)],
         capture_output=True, text=True, cwd=REPO)
     d = json.loads(out.read_text()) if out.exists() else {}
-    assert d.get("verdict") == ("FAIL" if undo else "PASS"), r.stdout + r.stderr
+    assert r.returncode == (1 if undo else 0), r.stdout + r.stderr
+    assert d["verdict"] == d["comparison"] == ("FAIL" if undo else "PASS"), d
+    assert not d["sim_fails"]
+    assert all(d["checked"][k] > 0 for k in ("mono", "checkpoints", "fields", "oscout"))
+    if undo:
+        assert d["mismatches"] > 0 and "model=" in d["first_failures"][0]
+    else:
+        assert d["mismatches"] == 0 and d["checked"]["mono"] == 25 * 32

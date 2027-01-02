@@ -8489,10 +8489,10 @@
     "verdict": "PASS",
     "comparison": "PASS",
     "checked": {
-     "checkpoints": 403,
-     "fields": 32240,
-     "voices": 1612,
-     "oscout": 25792,
+     "checkpoints": 411,
+     "fields": 32880,
+     "voices": 1644,
+     "oscout": 26304,
      "mono": 196800
     },
     "mismatches": 0,

@@ -626,7 +626,7 @@
         "role": "testbench",
         "path": "tests/test_leaf_refusal_publication.py",
         "passed": true,
-        "content_hash": "sha256:4a32102abe13fcc002815fb6913d5bfcc65c33577d5abb72e88b521cbbc00aea"
+        "content_hash": "sha256:a75faa2a6184b708dcea384b4b5a6259e191dff0a98bad5376981c4c52aa5ee0"
       },
       {
         "check": "present",
@@ -955,14 +955,14 @@
         "role": "testbench",
         "path": "tests/test_sxt022_rtl_harness_reporting.py",
         "passed": true,
-        "content_hash": "sha256:368b4344f3518877df01f9fa43612f0a19ce195ad83b4664ec96f99688854334"
+        "content_hash": "sha256:51653e383da069555a97aab33c07fe4d54650fc17bd3693fe90d2eb2e30a349e"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "tests/test_sxt022_voice.py",
         "passed": true,
-        "content_hash": "sha256:67b4a71380b7d7ba0254ba6dc81b788add7789e58a850269e40747a6b80e9eeb"
+        "content_hash": "sha256:eb3d0ab0b41e9397c39eb2d7ab5d6193c8883ebaa7406453231ed974c0834477"
       },
       {
         "check": "present",
@@ -1249,7 +1249,7 @@
         "role": "testbench",
         "path": "tests/test_sxt040_sine.py",
         "passed": true,
-        "content_hash": "sha256:9cdece1c65d49ae2cf4aabf6f3f9ce1a48324bb79d308c6bb5470e9a4f6c3996"
+        "content_hash": "sha256:a308475984635e71e1cd68ce5507f5e60effb9c8c5c35f63ce38573050343c07"
       },
       {
         "check": "present",
@@ -1305,14 +1305,14 @@
         "role": "testbench",
         "path": "tests/test_sxt946_sine_path.py",
         "passed": true,
-        "content_hash": "sha256:19e7ef4adbf002a7deb63f31f702ca3cfd8e212daa4e4de2f85081caa5d6db08"
+        "content_hash": "sha256:4bb50b8be5415e89f28d60d3113ab67be2bb5ac63d93f14b7ecad0cdd1fbc933"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "tests/test_sxt_voice_osc_rtl_harness_reporting.py",
         "passed": true,
-        "content_hash": "sha256:51e91f07ad4643386df4126eb542aa7b9b20ab3cd1af3451a3247b565e3683b0"
+        "content_hash": "sha256:ff1dec93df1f35c62575e5f5d317bf9880bc5b46804fdb4d5749ff32a637ae13"
       },
       {
         "check": "present",
@@ -1361,7 +1361,7 @@
         "role": "testbench",
         "path": "tests/test_verilator_comparison.py",
         "passed": true,
-        "content_hash": "sha256:82d35bf885de400f4cb54e5e8e31da635b627c3212d1b8b7bf56b5e2da24cf1d"
+        "content_hash": "sha256:9a9f709735c17c5cf0b2ea81609a9e117e1fa7ce758931a1134c0eb575506040"
       },
       {
         "check": "present",
@@ -1529,7 +1529,7 @@
         "role": "testbench",
         "path": "tools/compare_rtl_model_verilator.py",
         "passed": true,
-        "content_hash": "sha256:a570a778929e37de160463e8cee86f0f44b499544b492a7637d06f4d0b005fc1"
+        "content_hash": "sha256:db9562286a441ab6e76e791d24608ef32a4553fee70e1fd2cebb0fbc54968987"
       },
       {
         "check": "present",

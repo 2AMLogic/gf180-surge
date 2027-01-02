@@ -19,14 +19,14 @@ authority: pinned `src/common/dsp/oscillators/SineOscillator.cpp/.h`,
 osclevels/pfg staging, routefilter) — read and cited, never copied.
 
 **Claim discipline.** This record advances exactly two of the three claims:
-(1) *RTL matches the frozen fixed-point model exactly* (iverilog-simulated;
-integer equality, demonstrated over three canonical runs + two smoke
-configurations), and (2) *the model reproduces the pinned reference within
+(1) *RTL matches the frozen fixed-point model exactly* (integer equality in
+three Verilator canonical runs and two Icarus smoke configurations), and
+(2) *the model reproduces the pinned reference within
 [PROPOSED] budgets* — measured per carrier, PENDING-FREEZE, with bounded
 findings recorded (§4). It establishes **no** preset-support claim (§6),
 **no** musical-quality claim (no human listening has occurred), and **no**
 FPGA/gf180mcu synthesis, timing, area, or hardware-playback claim. The RTL
-is an iverilog-simulated behavioral schedule, not synthesis-closed.
+is a simulated behavioral schedule. Synthesis closure remains unproved.
 
 ## 0. Scope and carriers
 
@@ -50,7 +50,7 @@ shapes 0..31 (except 3/5/7/22), behaviors 0 (590) / 1 (1,633), unison
 
 Every reference render runs the DECLARED fixture configuration
 (`model/oscillators/sine/fixture_config.py`, readback-verified): other
-mixer paths muted, both filter units + FX + waveshaper + scene lowcut off,
+mixer paths muted, both filter units + FX + waveshaper off, scene low cut at −72 (§11),
 fbc pinned to fc_serial1 (mono voice path) **and the modeled slot's output
 route pinned to 1** (presets storing route 2 enter the bus via the F2-mix
 B path with gain min(1, 1+filter_balance) — Bad News stores route_o3 = 2
@@ -79,14 +79,15 @@ are evidence.
 |---|---|---|---|
 | 1 | Frozen fixed-point model with word lengths + op order documented | **PASS** | `model/oscillators/sine/README.md` (freeze doc: classes, Q formats, per-block op order for both behaviors, 11 declared deviations, migration finding); model `sine_model.py` shares the frozen SXT-022 Q discipline and imports the frozen SXT-033 AEG |
 | 2 | Model-vs-pinned-engine dry-render budgets on the carrier fixtures | **PASS/PENDING-FREEZE (achieved numbers recorded, not tuned)** | §3 matrix: 6 budget JSONs (3 carriers × coverage/repeated). No bound is frozen; misses are recorded as findings (§4), not widened |
-| 3 | RTL-vs-model exact at declared checkpoints | **PASS** | §2: three canonical integer-equality runs + two smoke configurations (incl. legacy-unison-9), 689,505 state fields, 468,672 osc samples, 596,544 mono samples, zero mismatches; `exact-*.json` |
+| 3 | RTL-vs-model exact at declared checkpoints | **PASS** | §2: three canonical integer-equality runs + two smoke configurations (incl. legacy-unison-9), 691,665 state fields, 470,208 osc samples, 596,544 mono samples, zero mismatches; `exact-*.json` |
 | 4 | Cycle/state costs recorded vs SXT-016 probes / SXT-015 accounting | **PASS (recorded; divergence note)** | §5: measured model-side qmul (MAC) counts per canonical render; probe rows are per-kernel planning numbers at declared assumptions (same recorded-divergence treatment as SXT-022/SXT-033) |
-| 5 | Negative controls must demonstrably fail | **PASS (all fail as designed)** | `negative-control.txt` + NC jsons: (a) single-constant RTL mutant FAILS exactness (98 mismatches from block 0 at the #145 HEAD; 97 before the #123 decimator fix); (b) wrong-family substitution (Classic arithmetic) FAILS the budget check on badnews; (c) shape-migration confusion (raw pre-migration shape) FAILS the budget check on tentacles; (d) four out-of-class presets REFUSED exit 2 (playmode × 2, live voice routes × 2) |
+| 5 | Negative controls must demonstrably fail | **PASS (all fail as designed)** | `negative-control.txt` + NC jsons: (a) single-constant RTL mutant FAILS exactness (95 mismatches from block 0, previously 98 at #145); (b) wrong-family substitution (Classic arithmetic) FAILS the budget check on badnews; (c) shape-migration confusion (raw pre-migration shape) FAILS the budget check on tentacles; (d) four out-of-class presets REFUSED exit 2 (playmode × 2, live voice routes × 2) |
 
 ## 2. RTL-vs-frozen-model exactness (integer equality)
 
-`tools/compare_sine_rtl_model.py` compiles `rtl/oscillators/sine/
-tb_sine.sv` with iverilog and requires INTEGER EQUALITY of: the envelope
+`tools/compare_sine_rtl_model.py` grades `rtl/oscillators/sine/tb_sine.sv`
+under Icarus and via `tools/compare_rtl_model_verilator.py --leaf sine`
+under Verilator. It requires integer equality for the envelope
 state machine, the per-unison-voice state (legacy: quadrature r/i/dr/di +
 playingramp; modern: Q3.28 phase, lastvalue[2], omegaPrior), the shared
 lags (FB/FM), the applyFilter TDF2 registers, the character-filter state,
@@ -96,17 +97,24 @@ output sample.
 
 | Canonical run (full `seq-notes-repeated-v1`) | checkpoints | state fields | voice-checks | osc samples | mono samples | verdict |
 |---|---|---|---|---|---|---|
-| badnews (legacy, shape 0, uni 1) | 403 | 38,285 | 403 | 25,792 | 196,800 | **PASS** |
-| tentacles (modern, shape 8, uni 4) | 403 | 32,240 | 1,612 | 25,792 | 196,800 | **PASS** |
-| popcorn2k (legacy, uni 1, poly overlap) | 6,499 | 617,405 | 6,499 | 415,936 | 196,800 | **PASS** |
+| badnews (legacy, shape 0, uni 1) | 411 | 39,045 | 411 | 26,304 | 196,800 | **PASS** |
+| tentacles (modern, shape 8, uni 4) | 411 | 32,880 | 1,644 | 26,304 | 196,800 | **PASS** |
+| popcorn2k (legacy, uni 1, poly overlap) | 6,507 | 618,165 | 6,507 | 416,448 | 196,800 | **PASS** |
 | smoke config (modern, shape 8, uni 4; 96 blocks) | 9 | 720 | 36 | 576 | 3,072 | **PASS** |
 | smoke config (legacy, shape 0, uni 9; 96 blocks) | 9 | 855 | 81 | 576 | 3,072 | **PASS** |
-| **total** | **7,323** | **689,505** | **8,631** | **468,672** | **596,544** | zero mismatches |
+| **total** | **7,347** | **691,665** | **8,679** | **470,208** | **596,544** | zero mismatches |
+
+PR #949 restored eight previously ungraded release checkpoints per canonical
+run. The model now saves the final block before retiring each slot. Both
+harnesses match the block and slot keys against `ctrl.hex` and require all
+64 oscillator samples. The RTL trace hashes and model WAVs are unchanged.
+Adding one to `char_py` only at Bad News block 137, slot 0, produces one
+mismatch (835896 vs 835897) even with all 4,448 mono samples equal in the
+139-block regression.
 
 The committed mutant (`sine_broken_mutant.sv`, qmul bias `<<20`→`<<19`)
-FAILS the same comparison on the badnews canonical run (98 mismatches at
-the #145 HEAD, 97 before the #123 decimator fix; mismatches from
-block 0, `exact-mutant-badnews.json`) while the clean RTL passes.
+produced 95 mismatches from block 0 on the badnews canonical run
+(`exact-mutant-badnews.json`). The clean RTL passed.
 
 ## 3. Model-vs-reference budgets (PENDING-FREEZE, measured)
 

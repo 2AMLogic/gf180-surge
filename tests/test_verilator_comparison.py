@@ -125,3 +125,91 @@ def test_complete_trace_is_graded_and_disagreement_is_a_failure(bench, tmp_path)
     result = json.loads(out.read_text())
     assert result["comparison"] == "FAIL" and result["mismatches"] == 1
     assert "block 1 sample 31" in result["first_failures"][0]
+
+
+@pytest.fixture
+def checkpoint(bench, tmp_path):
+    """A single zero-valued checkpoint on a nonzero slot, requested by ctrl.hex."""
+    ctrl = tmp_path / "rtl/ctrl.hex"
+    words = ctrl.read_text().split()
+    path = tmp_path / "model_trace.json"
+    model = json.loads(path.read_text())
+    after = {"aeg": dict(state=0, phase=0, output=0)}
+    if (tmp_path / "rtl/sinc_main.hex").exists():
+        words[324 + 4 + 3 * 40] = "3"  # active and checkpoint
+        model["unison"] = {"voices": 1}
+        uni = dict.fromkeys((f[2:] for f in vt.compare_rtl_model.U_FIELDS), 0)
+        after.update(feg=after["aeg"], C_end=[0] * 8, uni=[uni])
+        after.update(dict.fromkeys(vt.compare_rtl_model.T_FIELDS[10:23], 0))
+        state = "T 1 3" + " 0" * 31 + "\nU 1 3 0" + " 0" * 6 + "\n"
+    else:
+        words[11] = "8"  # occupied mask
+        words.extend("0 2 0 0 0 0 0".split())
+        model.update(legacy=False, n_unison=1)
+        after.update(dict.fromkeys(("fb_v", "fm_v", "firstblock", "hp_r0", "hp_r1",
+                                    "lp_r0", "lp_r1", "char_py", "char_px",
+                                    "gain_end", "prior_valid"), 0))
+        after.update(phase=[0], lv0=[0], lv1=[0], om_prior=[0])
+        state = ("T 1 3 0 0 1" + " 0" * 68 + "\n"
+                 "S 1 3" + " 0" * 9 + "\nG 1 3 0\n")
+    ctrl.write_text("\n".join(words) + "\n")
+    model["blocks"][1]["voices"] = [{"slot": 3, "after": after, "oscout_block": [0] * 64}]
+    path.write_text(json.dumps(model))
+    bench["trace"] += state + "O 1 3" + " 0" * 64 + "\n"
+    return model
+
+
+def test_requested_checkpoint_is_graded(bench, checkpoint, tmp_path):
+    assert vt.main() == 0
+    checked = json.loads((tmp_path / "result.json").read_text())["checked"]
+    assert checked["checkpoints"] == 1 and checked["oscout"] == 64
+
+
+@pytest.mark.parametrize("fault", ["missing", "duplicate", "wrong-slot", "after", "oscout_block",
+                                   "both-traces", "short", "long", "non-integer", "state"])
+def test_model_checkpoint_must_match_control(bench, checkpoint, tmp_path, fault):
+    voices = checkpoint["blocks"][1]["voices"]
+    rec = voices[0]
+    if fault == "missing":
+        voices.clear()
+    elif fault == "duplicate":
+        voices.append(rec)
+    elif fault == "wrong-slot":
+        rec["slot"] = 2
+    elif fault == "state":
+        del rec["after"]["uni" if "unison" in checkpoint else "char_py"]
+    elif fault == "both-traces":
+        # A key-set check between the traces alone cannot catch this loss.
+        del rec["after"], rec["oscout_block"]
+        bench["trace"] = bench["trace"].split("T ", 1)[0]
+    elif fault == "short":
+        rec["oscout_block"].pop()
+    elif fault == "long":
+        rec["oscout_block"].append(0)
+    elif fault == "non-integer":
+        rec["oscout_block"][0] = False
+    else:
+        del rec[fault]
+    (tmp_path / "model_trace.json").write_text(json.dumps(checkpoint))
+    refused(tmp_path, "model_trace.json")
+
+
+@pytest.mark.parametrize("fault", ["missing-T", "missing-O", "aux", "extra", "wrong-slot",
+                                   "short", "long"])
+def test_rtl_checkpoint_must_match_control(bench, checkpoint, tmp_path, fault):
+    trace = bench["trace"]
+    if fault == "aux":
+        fault = "missing-U" if "unison" in checkpoint else "missing-S"
+    if fault.startswith("missing"):
+        trace = "".join(line for line in trace.splitlines(keepends=True)
+                        if not line.startswith(fault[-1]))
+    elif fault == "extra":
+        trace += trace[trace.index("T "):].replace(" 1 3 ", " 1 4 ")
+    elif fault == "wrong-slot":
+        trace = trace.replace(" 1 3 ", " 1 4 ")
+    elif fault == "short":
+        trace = trace[:-2] + "\n"
+    else:
+        trace = trace.rstrip() + " 0\n"
+    bench["trace"] = trace
+    refused(tmp_path, "tb_trace.txt")

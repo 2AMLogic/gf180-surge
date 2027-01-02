@@ -136,7 +136,7 @@ def test_comparator_detects_mismatch(tmp_path):
             "mono_block": [100, -200, 300],
             "voices": [{
                 "slot": 0, "key": 60, "gate": True,
-                "oscout_block": [1, 2, 3],
+                "oscout_block": list(range(64)),
                 "after": {"aeg": {"state": 1, "phase": 4, "output": 5},
                           "feg": {"state": 1, "phase": 4, "output": 5},
                           "oscstate": 6, "osc_state": 1, "last_level": 7,
@@ -149,7 +149,7 @@ def test_comparator_detects_mismatch(tmp_path):
     }
     lines = [
         "T 0 0 60 1 1 4 5 1 4 5 6 1 7 8 9 10 11 12 13 0 14 15 16 17 17 17 17 17 17 17 17 0 0",
-        "O 0 0 1 2 3",
+        "O 0 0 " + " ".join(map(str, range(64))),
         "M 0 100", "M 0 -200", "M 0 300",
     ]
     trace = tmp_path / "tb_trace.txt"

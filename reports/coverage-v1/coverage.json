@@ -297,7 +297,7 @@
   },
   "reports/SXT-040/EVIDENCE.md": {
    "role": "evidence record for leaf osc:Sine",
-   "sha256": "25f6ceedf2530ed9a6f8af1639ad0de9f944634d35158c46aa445c69d19c70c6"
+   "sha256": "8c3d200c5a182c4424b70a2a0b049e02af03427d03b9da5ab9706f15fa19fc85"
   },
   "reports/SXT-042/EVIDENCE.md": {
    "role": "evidence record for leaf mod:keytrack",
@@ -309,7 +309,7 @@
   },
   "reports/coverage-v1/leaf-verification.json": {
    "role": "leaf/gate verification table",
-   "sha256": "169ee13ed645579318850c0bd4050d49eb15d819db007664fb0df36817b54897"
+   "sha256": "01eddff8f5fbff20f3ac05fd58ba99d32edc01ad1fb622d0bab2f4773a46e5a0"
   },
   "reports/sxt-013/candidates/slate-256-balanced.json": {
    "role": "structural input (pinned)",

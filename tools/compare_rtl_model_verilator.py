@@ -18,7 +18,9 @@ Verilator is 2-state, which changes two things:
 
 The shared leaf harness replaces any old verdict on input or simulator
 failure. PASS requires consecutive 32-sample blocks in both traces, from
-block zero through the final block declared by init.hex.
+block zero through the final block declared by init.hex. Both sides must
+cover every checkpoint requested in ctrl.hex, including the last block
+of a released Sine voice and all 64 oscillator samples at each checkpoint.
 
 Exit 0 = exact, 1 = mismatch or publication failure, 2 = comparison NOT_RUN.
 """
@@ -35,6 +37,7 @@ import tempfile
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "tools"))
 
+from _voice_checkpoints import check_controls, hex_words  # noqa: E402
 import compare_rtl_model  # noqa: E402
 import compare_sine_rtl_model  # noqa: E402
 from _rtl_compile_common import (LeafInputError, SimResult, run_compiled,  # noqa: E402
@@ -44,50 +47,8 @@ from _rtl_compile_common import (LeafInputError, SimResult, run_compiled,  # noq
 LEAVES = {"voice": (compare_rtl_model, "tb_voice", 22),
           "sine": (compare_sine_rtl_model, "tb_sine", 69)}
 GUARD = "if (tail_x != (MAX_CTRL_WORDS - expect_words + 7) / 8)"
-VOICE_STRIDE = 4 + 8 * 40  # block header and eight fixed-size slot records
 BLOCK = 32
 SEED = 946
-HEX_WORD = re.compile(rb"[0-9a-fA-F]{1,8}")
-
-
-def hex_words(path):
-    """Read the runner's 32-bit words without materialising millions of controls."""
-    try:
-        with path.open("rb") as f:
-            for line in f:
-                for word in line.split():
-                    if not HEX_WORD.fullmatch(word):
-                        raise LeafInputError("stimulus", str(path), "invalid hex word")
-                    yield int(word, 16)
-    except OSError as exc:
-        raise LeafInputError("stimulus", str(path), str(exc)) from exc
-
-
-def check_controls(path, leaf, count):
-    words = hex_words(path)
-    if leaf == "voice":
-        size = sum(1 for _ in words)
-        if size != count * VOICE_STRIDE:
-            raise LeafInputError("stimulus", str(path),
-                                 f"{size} words for {count} blocks, expected {count * VOICE_STRIDE}")
-        return
-
-    # SXT-040 streams only occupied slots. A new slot adds 16 omega words.
-    try:
-        for b in range(count):
-            header = [next(words) for _ in range(10)]
-            mask = header[1]
-            if header[0] != b or mask >= 1 << 16:
-                raise LeafInputError("stimulus", str(path), f"invalid block {b} header")
-            for _ in range(mask.bit_count()):
-                record = [next(words) for _ in range(7)]
-                if record[1] & 4:
-                    for _ in range(16):
-                        next(words)
-    except StopIteration:
-        raise LeafInputError("stimulus", str(path), f"short stream at block {b}")
-    if next(words, None) is not None:
-        raise LeafInputError("stimulus", str(path), f"extra words after {count} blocks")
 
 
 def check_inputs(run, leaf, model):
@@ -115,8 +76,6 @@ def check_inputs(run, leaf, model):
     if len(blocks) != count:
         raise LeafInputError("model", path, f"{len(blocks)} blocks, init.hex declares {count}")
     for b, block in enumerate(blocks):
-        if block["b"] != b:
-            raise LeafInputError("model", path, f"expected block {b}, got {block['b']}")
         mono = block.get("mono_block")
         if not isinstance(mono, list) or len(mono) != BLOCK or not all(
                 type(x) is int for x in mono):
@@ -126,7 +85,7 @@ def check_inputs(run, leaf, model):
             rom = run / "rtl" / name
             if sum(1 for _ in hex_words(rom)) != length:
                 raise LeafInputError("stimulus", str(rom), f"expected {length} words")
-    check_controls(run / "rtl/ctrl.hex", leaf, count)
+    check_controls(run / "rtl/ctrl.hex", leaf, blocks)
 
 
 def simulate(tb, run, *, leaf, metadata):
