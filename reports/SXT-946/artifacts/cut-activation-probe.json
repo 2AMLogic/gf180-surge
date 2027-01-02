@@ -1,10 +1,12 @@
 {
   "engine": "1.4.HEAD.58914e59c",
   "frames": 18000,
+  "fx_types_readback": "all 16 Off",
   "issue": 946,
   "kind": "Sine cut activation: engine vs model, one note, dry (cuts_active is a test configuration, not a preset)",
   "model_follows_flags": true,
   "preset": "resources/data/patches_3rdparty/Rozzer/Bells/Hell's Bells.fxp",
+  "preset_blob_sha1": "e499f78df5664012717dd2961944502846e28cf7",
   "residual": "model minus engine, dB relative to the engine render",
   "result": {
     "cuts_active": {
@@ -62,5 +64,6 @@
       "model_with_flags_inverted_rel_db": 2.63
     }
   },
-  "schema_version": 1
+  "schema_version": 1,
+  "surgepy_module_sha256": "55c216e6411dbf152443718ef3cbd1a8304a890a97fb81f5448b7e636ccdf0b9"
 }

@@ -37,60 +37,22 @@ import tempfile
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "tools"))
 
-from _voice_checkpoints import check_controls, hex_words  # noqa: E402
+from _voice_checkpoints import check_inputs, grade  # noqa: E402
 import compare_rtl_model  # noqa: E402
 import compare_sine_rtl_model  # noqa: E402
 from _rtl_compile_common import (LeafInputError, SimResult, run_compiled,  # noqa: E402
                                  run_leaf_comparison)
 
-# leaf: (comparator, top module, init.hex word holding the block count)
-LEAVES = {"voice": (compare_rtl_model, "tb_voice", 22),
-          "sine": (compare_sine_rtl_model, "tb_sine", 69)}
+# leaf: (comparator, top module)
+LEAVES = {"voice": (compare_rtl_model, "tb_voice"),
+          "sine": (compare_sine_rtl_model, "tb_sine")}
 GUARD = "if (tail_x != (MAX_CTRL_WORDS - expect_words + 7) / 8)"
-BLOCK = 32
 SEED = 946
-
-
-def check_inputs(run, leaf, model):
-    crm, _, index = LEAVES[leaf]
-    for rel in crm.STIMULUS_RELPATHS:
-        if not (run / rel).is_file():
-            raise LeafInputError("stimulus", str(run / rel), "missing declared input")
-    init = run / "rtl/init.hex"
-    cfg = list(hex_words(init))
-    if len(cfg) <= index or not cfg[index]:
-        raise LeafInputError("stimulus", str(init), "missing or zero block count")
-    # tb_voice's Classic appendix ends after the last 16-word draw set.
-    # Its Sine appendix and the SXT-040 layout have fixed sizes.
-    if leaf == "voice":
-        if len(cfg) < 129 or cfg[128] > 64:
-            raise LeafInputError("stimulus", str(init), "invalid draw table")
-        expected = 1161 if cfg[40] else 129 + 16 * cfg[128]
-    else:
-        expected = 76
-    if len(cfg) != expected:
-        raise LeafInputError("stimulus", str(init), f"expected {expected} words")
-    count = cfg[index]
-    path = str(run / "model_trace.json")
-    blocks = model["blocks"]
-    if len(blocks) != count:
-        raise LeafInputError("model", path, f"{len(blocks)} blocks, init.hex declares {count}")
-    for b, block in enumerate(blocks):
-        mono = block.get("mono_block")
-        if not isinstance(mono, list) or len(mono) != BLOCK or not all(
-                type(x) is int for x in mono):
-            raise LeafInputError("model", path, f"block {b} needs {BLOCK} integer samples")
-    if leaf == "voice":
-        for name, length in (("sinc_main.hex", 257 * 12), ("sinc_deriv.hex", 256 * 12)):
-            rom = run / "rtl" / name
-            if sum(1 for _ in hex_words(rom)) != length:
-                raise LeafInputError("stimulus", str(rom), f"expected {length} words")
-    check_controls(run / "rtl/ctrl.hex", leaf, blocks)
 
 
 def simulate(tb, run, *, leaf, metadata):
     """Return the same SimResult as the Icarus backend, including load failures."""
-    _, top, _ = LEAVES[leaf]
+    _, top = LEAVES[leaf]
     try:
         text = Path(tb).read_text(encoding="utf-8")
         if leaf == "voice":
@@ -129,7 +91,7 @@ def main():
     ap.add_argument("--tb", help="default: the leaf's testbench")
     ap.add_argument("--out", help="write summary JSON here")
     a = ap.parse_args()
-    crm, _, _ = LEAVES[a.leaf]
+    crm, _ = LEAVES[a.leaf]
     tb = a.tb or crm.TB
     run = Path(a.run_dir).resolve()
     metadata = {}
@@ -147,17 +109,8 @@ def main():
         return trace
 
     def compare(model, trace):
-        count = len(model["blocks"])
-        mono = trace[2]
-        if list(mono) != list(range(count)) or any(len(v) != BLOCK for v in mono.values()):
-            raise LeafInputError("rtl_trace", str(run / "tb_trace.txt"),
-                                 f"expected {count} consecutive blocks of {BLOCK} samples")
-        try:
-            result = crm.compare(model, trace)
-        except (KeyError, IndexError, TypeError) as exc:
-            raise LeafInputError("model", str(run / "model_trace.json"),
-                                 f"malformed checkpoint: {exc}") from exc
-        metadata["blocks"] = count
+        result = grade(crm.compare, run, model, trace)
+        metadata["blocks"] = len(model["blocks"])
         return result
 
     return run_leaf_comparison(

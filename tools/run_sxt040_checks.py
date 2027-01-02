@@ -111,10 +111,12 @@ def main():
                 "--run-dir", out, "--tb", MUTANT,
                 "--out", os.path.join(ART, "exact-mutant-badnews.json")],
                stdout=subprocess.PIPE, text=True)
-        # Icarus also returns 1 for NOT_RUN. Only a real mismatch counts.
+        # Icarus also returns 1 for NOT_RUN. Only a completed comparison with
+        # a numeric disagreement counts.
         result = json.loads(r.stdout)
         ok &= (r.returncode == 1 and result["comparison"] == "FAIL"
-               and result["mismatches"] > 0)
+               and result["mismatches"] > 0 and all(result["checked"].values())
+               and "model=" in result["first_failures"][0])
         print("    mutant: %s (FAIL required)" % result["comparison"])
 
     if 2 in steps:

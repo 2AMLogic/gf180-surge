@@ -340,6 +340,12 @@ def fixture_control():
     return {"candidate": "committed SXT-025 engine dry bus, left", "source": DRY_F32, **m}
 
 
+def require_fx_off(s):
+    """Refuse unless the settled engine really has every FX slot Off."""
+    if any(int(s.getParamVal(s.getPatch()["fx"][i]["type"])) for i in range(16)):
+        raise SystemExit("REFUSING: the FX slots did not read back Off")
+
+
 def probe_cuts():
     """Is each cut parameter inert in the engine? Each answer is given only
     after the patch load, the FX bypass and the write itself were read back."""
@@ -361,8 +367,7 @@ def probe_cuts():
             seen = {"before": float(s.getParamVal(param)), "set": change[1]}
             s.setParamVal(param, change[1])
         s.processMultiBlock(s.createMultiBlock(375))
-        if any(int(s.getParamVal(s.getPatch()["fx"][i]["type"])) for i in range(16)):
-            raise SystemExit("REFUSING: the FX slots did not read back Off")
+        require_fx_off(s)
         if change:
             seen["after"] = float(s.getParamVal(param))
             if (abs(seen["after"] - change[1]) > READBACK_TOL

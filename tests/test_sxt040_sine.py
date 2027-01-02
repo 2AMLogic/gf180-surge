@@ -199,11 +199,11 @@ def _run_model(inputs, out, seq="seq-notes-repeated-v1", blocks=96,
         capture_output=True, text=True, env=e, cwd=REPO)
 
 
-def _compare(run_dir, tb=TB):
+def _compare(run_dir, tb=TB, extra=()):
     return subprocess.run(
         [sys.executable, os.path.join(REPO, "tools",
                                       "compare_sine_rtl_model.py"),
-         "--run-dir", run_dir, "--tb", tb],
+         "--run-dir", run_dir, "--tb", tb, *extra],
         capture_output=True, text=True, cwd=REPO)
 
 
@@ -439,8 +439,54 @@ def test_negative_control_mutant_fails_exactness(tmp_path):
     out = str(tmp_path / "run")
     assert _run_model(inputs, out).returncode == 0
     c = _compare(out, tb=MUTANT)
-    assert c.returncode == 1, "mutant must FAIL the exactness check"
-    assert json.loads(c.stdout)["comparison"] == "FAIL", c.stdout + c.stderr
+    _assert_numeric_failure(c)
+
+
+def _assert_numeric_failure(c):
+    """A mutant counts only if the comparison ran and a value disagreed."""
+    result = json.loads(c.stdout)
+    assert c.returncode == 1 and result["comparison"] == "FAIL", c.stdout + c.stderr
+    assert all(result["checked"].values()) and result["mismatches"] > 0, result
+    assert "model=" in result["first_failures"][0], result
+
+
+@pytest.mark.skipif(not HAS_IVERILOG, reason="iverilog/vvp not present")
+def test_rtl_incomplete_mono_is_not_run(tmp_path):
+    """Neither a silent bench nor a shortened model may be graded."""
+    inputs = _synth_inputs(tmp_path)
+    run = tmp_path / "run"
+    assert _run_model(inputs, str(run), blocks=6).returncode == 0
+    assert _compare(str(run)).returncode == 0
+    trace = run / "tb_trace.txt"
+    good = trace.read_text()
+
+    source = Path(TB).read_text()
+    write = [line for line in source.splitlines() if '"M %0d %0d' in line]
+    assert len(write) == 1
+    silent = tmp_path / "silent.sv"
+    silent.write_text(source.replace(write[0], ";"))
+    c = _compare(str(run), tb=str(silent))
+    result = json.loads(c.stdout)
+    assert result["comparison"] == "NOT_RUN", c.stdout + c.stderr
+    with pytest.raises(AssertionError):
+        _assert_numeric_failure(c)
+
+    # Trace reuse: the model and its controls end early, init.hex does not.
+    reuse = run / "reuse.txt"
+    reuse.write_text(good)
+    path = run / "model_trace.json"
+    model = json.loads(path.read_text())
+    assert all(v["slot"] == 0 for v in model["blocks"][5]["voices"])
+    model["blocks"].pop()
+    path.write_text(json.dumps(model))
+    ctrl = run / "rtl" / "ctrl.hex"
+    words = ctrl.read_text().split()
+    ctrl.write_text("\n".join(words[:-(10 + 7 * len(model["blocks"][4]["voices"]))]) + "\n")
+    c = _compare(str(run), extra=("--trace", str(reuse)))
+    result = json.loads(c.stdout)
+    assert c.returncode == 1 and result["comparison"] == "NOT_RUN", c.stdout + c.stderr
+    assert "init.hex declares 6" in result["first_failures"][0]
+    assert not any(result["checked"].values())
 
 
 def test_negative_control_shape_migration_confusion_fails_budget(tmp_path):

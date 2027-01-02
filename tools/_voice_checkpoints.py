@@ -6,6 +6,9 @@ from pathlib import Path
 from _rtl_compile_common import LeafInputError
 
 UNISON_FIELDS = {"oscstate", "state", "last_level", "pwidth", "pwidth2", "dc_uni"}
+BLOCK = 32                 # 48 kHz samples per block
+CHECKPOINT_EVERY = 64      # blocks
+COUNT_WORD = {"voice": 22, "sine": 69}   # init.hex word holding the block count
 HEX_WORD = re.compile(rb"[0-9a-fA-F]{1,8}")
 
 
@@ -23,19 +26,20 @@ def hex_words(path):
 
 
 def _slot_flags(words, leaf, b, path):
-    """Decode one block exactly as tb_voice or tb_sine reads it."""
+    """{slot: (flags, gate)} of one block, decoded as tb_voice or tb_sine reads it."""
     if leaf == "voice":
         # Four header words and eight fixed-size records. Bit 0 means active.
         data = [next(words) for _ in range(4 + 8 * 40)]
         flags = {}
-        for slot, bits in enumerate(data[4::40]):
+        for slot in range(8):
+            bits, _key, gate = data[4 + 40 * slot:7 + 40 * slot]
             if bits & 1:
-                flags[slot] = bits
+                flags[slot] = bits, gate
             elif bits & 2:
                 raise LeafInputError("stimulus", str(path),
                                      f"checkpoint on inactive slot {(b, slot)}")
     else:
-        # Sine streams only occupied slots in ascending order.
+        # Sine streams only occupied slots in ascending order. Bit 0 is the gate.
         data = [next(words) for _ in range(10)]
         mask = data[1]
         if mask >= 1 << 16:
@@ -44,7 +48,7 @@ def _slot_flags(words, leaf, b, path):
         for slot in range(16):
             if mask & (1 << slot):
                 record = [next(words) for _ in range(7)]
-                flags[slot] = record[1]
+                flags[slot] = record[1], record[1] & 1
                 if record[1] & 4:  # new voice: 16 extra omega words
                     for _ in range(16):
                         next(words)
@@ -54,15 +58,31 @@ def _slot_flags(words, leaf, b, path):
 
 
 def check_controls(path, leaf, blocks):
-    """Match the model's active slots and checkpoints to ctrl.hex independently of RTL."""
+    """Match the model's active slots and checkpoints to ctrl.hex independently of RTL.
+
+    The runner derives the request bit and the model record from one
+    predicate, so the two can go missing together. The cadence is therefore
+    restated here: blocks 0 and 1, every 64th block, and every block of a
+    released voice. A voice's gate is followed from its create and release
+    events, not taken from the stream's own gate word.
+    """
     path = Path(path)
     words = hex_words(path)
     model = str(path.parent.parent / "model_trace.json")
+    held = {}
     for b, block in enumerate(blocks):
         try:
             flags = _slot_flags(words, leaf, b, path)
         except StopIteration:
             raise LeafInputError("stimulus", str(path), f"short stream at block {b}") from None
+        for slot, (bits, gate) in flags.items():
+            held[slot] = bool(bits & 4 or held.get(slot)) and not bits & 8
+            if bool(gate) != held[slot]:
+                raise LeafInputError("stimulus", str(path),
+                                     f"gate {(b, slot)} disagrees with its note events")
+            if bool(bits & 2) != (b < 2 or b % CHECKPOINT_EVERY == 0 or not held[slot]):
+                raise LeafInputError("stimulus", str(path),
+                                     f"checkpoint {(b, slot)} is off the declared cadence")
         if block["b"] != b:
             raise LeafInputError("model", model, f"expected block {b}, got {block['b']}")
         for rec in block["voices"]:
@@ -72,7 +92,7 @@ def check_controls(path, leaf, blocks):
             # SXT-036 records velocity-only data even after a voice retires.
             if slot not in flags and not (leaf == "voice" and "vel_words" in rec):
                 raise LeafInputError("model", model, f"unexpected or duplicate slot {(b, slot)}")
-            requested = bool(flags.pop(slot, 0) & 2)
+            requested = bool(flags.pop(slot, (0, 0))[0] & 2)
             if requested != ("after" in rec) or requested != ("oscout_block" in rec):
                 raise LeafInputError("model", model,
                                      f"checkpoint {(b, slot)} disagrees with ctrl.hex")
@@ -82,9 +102,60 @@ def check_controls(path, leaf, blocks):
         raise LeafInputError("stimulus", str(path), f"extra words after {len(blocks)} blocks")
 
 
-def validate_checkpoints(model, trace, *, sine=False):
-    """Require a one-to-one mapping before grading even the first sample."""
-    states, osc, _ = trace
+def check_inputs(run, leaf, model):
+    """Require the whole declared run: init.hex's block count, 32 model
+    samples per block, complete tables and a consistent control stream."""
+    run = Path(run)
+    init = run / "rtl/init.hex"
+    cfg = list(hex_words(init))
+    index = COUNT_WORD[leaf]
+    if len(cfg) <= index or not cfg[index]:
+        raise LeafInputError("stimulus", str(init), "missing or zero block count")
+    # tb_voice's Classic appendix ends after the last 16-word draw set.
+    # Its Sine appendix and the SXT-040 layout have fixed sizes.
+    if leaf == "voice":
+        if len(cfg) < 129 or cfg[128] > 64:
+            raise LeafInputError("stimulus", str(init), "invalid draw table")
+        expected = 1161 if cfg[40] else 129 + 16 * cfg[128]
+    else:
+        expected = 76
+    if len(cfg) != expected:
+        raise LeafInputError("stimulus", str(init), f"expected {expected} words")
+    count = cfg[index]
+    path = str(run / "model_trace.json")
+    blocks = model["blocks"]
+    if len(blocks) != count:
+        raise LeafInputError("model", path, f"{len(blocks)} blocks, init.hex declares {count}")
+    for b, block in enumerate(blocks):
+        mono = block.get("mono_block")
+        if not isinstance(mono, list) or len(mono) != BLOCK or not all(
+                type(x) is int for x in mono):
+            raise LeafInputError("model", path, f"block {b} needs {BLOCK} integer samples")
+    if leaf == "voice":
+        for name, length in (("sinc_main.hex", 257 * 12), ("sinc_deriv.hex", 256 * 12)):
+            rom = run / "rtl" / name
+            if sum(1 for _ in hex_words(rom)) != length:
+                raise LeafInputError("stimulus", str(rom), f"expected {length} words")
+    check_controls(run / "rtl/ctrl.hex", leaf, blocks)
+
+
+def grade(compare, run, model, trace):
+    """Run a leaf's `compare`; a malformed model record is a refusal."""
+    try:
+        return compare(model, trace)
+    except (KeyError, IndexError, TypeError) as exc:
+        raise LeafInputError("model", str(Path(run) / "model_trace.json"),
+                             f"malformed checkpoint: {exc}") from exc
+
+
+def validate_traces(model, trace, *, sine=False):
+    """Require every mono sample and a one-to-one checkpoint mapping before
+    grading even the first sample."""
+    states, osc, mono = trace
+    count = len(model["blocks"])
+    if list(mono) != list(range(count)) or any(len(v) != BLOCK for v in mono.values()):
+        raise LeafInputError("rtl_trace", "tb_trace.txt",
+                             f"expected {count} consecutive blocks of {BLOCK} samples")
     expected = set()
     required = ("b", "fb_v", "gain_end") if sine else ("b",)
     for block in model["blocks"]:

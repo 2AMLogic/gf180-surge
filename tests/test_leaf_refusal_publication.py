@@ -9,8 +9,8 @@ under test here the refusal used to escape `main()` as an uncaught
 traceback: fail-closed (non-zero exit, nothing reports PASS) but silent --
 no summary was written, so a verdict from an EARLIER run stayed on disk
 byte-identical and still read PASS.  Velocity (#631/PR #652) and play mode
-(#645/PR #789) route the refusal through `run_leaf_comparison`; sine and
-control publish their own existing report shapes (#647).  This module pins
+(#645/PR #789) route the refusal through `run_leaf_comparison`, as does sine
+since PR #949; control publishes its own existing report shape (#647).  This module pins
 all four -- both sine entry points included -- at the CLI/report boundary,
 and per harness seeds the report path with a PASS summary first: the
 stale-PASS survival is the defect this issue exists to close, so a control
@@ -153,7 +153,7 @@ SINE_MODEL = {
     "legacy": False,
     "blocks": [{
         "b": 0,
-        "mono_block": [100, -200, 300],
+        "mono_block": [100, -200, 300] + [0] * 29,
         "voices": [{
             "slot": 0, "oscout_block": list(range(64)),
             "after": {
@@ -182,7 +182,7 @@ def _sine_t_line(b, s, key, aeg_out):
 SINE_REST = ("S 0 0 6 7 1 8 9 10 11 12 13\n"
              "G 0 0 14\n"
              "O 0 0 " + " ".join(map(str, range(64))) + "\n"
-             "M 0 100\nM 0 -200\nM 0 300\n")
+             "M 0 100\nM 0 -200\nM 0 300\n" + "M 0 0\n" * 29)
 SINE_MATCHING = _sine_t_line(0, 0, 60, 5) + "\n" + SINE_REST
 SINE_DUP = SINE_MATCHING + _sine_t_line(0, 0, 60, 99) + "\n"
 
@@ -193,14 +193,15 @@ SINE_KEYS = ["tb", "verdict", "comparison", "checked", "mismatches",
 def _sine_run_dir(tmp_path):
     run_dir = _write_run_dir(tmp_path, SINE_MODEL)
     (tmp_path / "rtl").mkdir()
-    (tmp_path / "rtl/ctrl.hex").write_text("0 1 " + "0 " * 9 + "3 " + "0 " * 5)
+    (tmp_path / "rtl/ctrl.hex").write_text("0 1 " + "0 " * 9 + "7 " + "0 " * 21)
+    (tmp_path / "rtl/init.hex").write_text("0 " * 69 + "1 " + "0 " * 6)
     return run_dir
 
 
 def _run_sine_sim(monkeypatch, tmp_path, trace_text):
     run_dir = _sine_run_dir(tmp_path)
     trace = _write_trace(run_dir, "tb_trace.txt", trace_text)
-    _stub_sim(monkeypatch, sine, trace)
+    _stub_sim(monkeypatch, rcc, trace)
     out = os.path.join(run_dir, "verdict.json")
     _seed_pass(out)
     monkeypatch.setattr(sys, "argv",

@@ -65,7 +65,7 @@ HEALTHY_STDOUT = (
 MODEL_TRACE = {
     "blocks": [{
         "b": 0,
-        "mono_block": [100, -200, 300],
+        "mono_block": [100, -200, 300] + [0] * 29,
         "voices": [{
             "slot": 0, "key": 60, "gate": True,
             "oscout_block": list(range(64)),
@@ -84,7 +84,7 @@ MATCHING_TRACE = (
     "T 0 0 60 1 1 4 5 1 4 5 6 1 7 8 9 10 11 12 13 0 14 15 16 17 17 17 17 17 "
     "17 17 17 0 0\n"
     "O 0 0 " + " ".join(map(str, range(64))) + "\n"
-    "M 0 100\nM 0 -200\nM 0 300\n")
+    "M 0 100\nM 0 -200\nM 0 300\n" + "M 0 0\n" * 29)
 
 MISMATCHING_TRACE = MATCHING_TRACE.replace("M 0 100", "M 0 101", 1)
 
@@ -98,7 +98,12 @@ def _write_run_dir(tmp_path):
     for rel in mod.STIMULUS_RELPATHS:
         open(os.path.join(run_dir, rel), "w").close()
     # One active checkpoint at block 0, slot 0.
-    (tmp_path / "rtl/ctrl.hex").write_text("0 " * 4 + "3 " + "0 " * 319)
+    (tmp_path / "rtl/ctrl.hex").write_text(
+        "0 " * 4 + "7 3c 1 " + "0 " * 317)
+    # init.hex: one block (word 22), no draw sets, and the full sinc tables.
+    (tmp_path / "rtl/init.hex").write_text("0 " * 22 + "1 " + "0 " * 106)
+    (tmp_path / "rtl/sinc_main.hex").write_text("0 " * 257 * 12)
+    (tmp_path / "rtl/sinc_deriv.hex").write_text("0 " * 256 * 12)
     return run_dir
 
 
@@ -146,7 +151,7 @@ def test_agreeing_trace_still_passes(tmp_path, monkeypatch):
     assert d["comparison"] == "PASS"
     assert d["sim_fails"] == []
     assert d["mismatches"] == 0
-    assert d["checked"]["mono"] == 3 and d["checked"]["fields"] > 0
+    assert d["checked"]["mono"] == 32 and d["checked"]["fields"] > 0
 
 
 def test_comparison_mismatch_still_reported(tmp_path, monkeypatch):

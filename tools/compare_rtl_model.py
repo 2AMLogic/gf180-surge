@@ -33,9 +33,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _voice_checkpoints import check_controls, validate_checkpoints  # noqa: E402
-from _rtl_compile_common import (CheckpointKeys, LeafInputError,  # noqa: E402
-                                 run_leaf_comparison)
+from _voice_checkpoints import check_inputs, grade, validate_traces  # noqa: E402
+from _rtl_compile_common import CheckpointKeys, run_leaf_comparison  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TB = os.path.join(REPO, "rtl", "voice", "tb_voice.sv")
@@ -98,10 +97,8 @@ def parse_tb(path):
     return t, o, m
 
 
-def compare(model_trace, tb_trace, *, ctrl=None):
-    if ctrl is not None:
-        check_controls(ctrl, "voice", model_trace["blocks"])
-    validate_checkpoints(model_trace, tb_trace)
+def compare(model_trace, tb_trace):
+    validate_traces(model_trace, tb_trace)
     fails = []
     checked = {"checkpoints": 0, "fields": 0, "oscout": 0, "mono": 0}
     mt, mo, mm = tb_trace
@@ -109,10 +106,7 @@ def compare(model_trace, tb_trace, *, ctrl=None):
     for blk in model_trace["blocks"]:
         b = blk["b"]
         mono_model = blk["mono_block"]
-        mono_rtl = mm.get(b)
-        if mono_rtl is None or len(mono_rtl) != len(mono_model):
-            fails.append(f"block {b}: missing/short M line")
-            continue
+        mono_rtl = mm[b]
         for k, (a, bv) in enumerate(zip(mono_model, mono_rtl)):
             checked["mono"] += 1
             if a != bv:
@@ -184,19 +178,16 @@ def main():
     ap.add_argument("--out", help="write summary JSON here")
     args = ap.parse_args()
 
-    def grade(model, trace):
-        try:
-            return compare(model, trace, ctrl=os.path.join(args.run_dir, "rtl", "ctrl.hex"))
-        except (KeyError, IndexError, TypeError) as exc:
-            raise LeafInputError("model", os.path.join(args.run_dir, "model_trace.json"),
-                                 f"malformed checkpoint: {exc}") from exc
+    def checked_compare(model, trace):
+        check_inputs(args.run_dir, "voice", model)
+        return grade(compare, args.run_dir, model, trace)
 
     return run_leaf_comparison(
         tb=args.tb,
         # this leaf reports the bare basename, not a repo-relative path
         tb_label=os.path.basename(args.tb),
         run_dir=args.run_dir, out=args.out,
-        parse_tb=parse_tb, compare=grade,
+        parse_tb=parse_tb, compare=checked_compare,
         compile_kwargs=dict(
             absolute=True,
             out_name="tb_mut.vvp" if args.tb == MUTANT else "tb.vvp",

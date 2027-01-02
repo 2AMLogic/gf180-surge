@@ -5,10 +5,13 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import threading
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import _rtl_compile_common as rcc  # noqa: E402
+import _voice_checkpoints as vc  # noqa: E402
 import compare_rtl_model_verilator as vt  # noqa: E402
 
 
@@ -213,3 +216,109 @@ def test_rtl_checkpoint_must_match_control(bench, checkpoint, tmp_path, fault):
         trace = trace.rstrip() + " 0\n"
     bench["trace"] = trace
     refused(tmp_path, "tb_trace.txt")
+
+
+# ---- the request bit and the model record can be lost together -------------
+
+def _cadence_run(tmp_path, leaf, edit=None):
+    """67 blocks, one voice on slot 3: created at block 0, released at 66."""
+    words, blocks = [], []
+    for b in range(67):
+        gate = b < 66
+        full = b in (0, 1, 64, 66)
+        bits = {"gate": gate, "full": full, "create": b == 0, "release": b == 66}
+        if edit:
+            edit(b, bits)
+        flags = 2 * bits["full"] | 4 * bits["create"] | 8 * bits["release"]
+        if leaf == "voice":
+            record = [flags | 1, 60, int(bits["gate"])] + [0] * 37
+            words += [b, 0, 0, 0] + [0] * 120 + record + [0] * 160
+        else:
+            words += [b, 8] + [0] * 8 + [60, flags | bits["gate"]] + [0] * 5
+            words += [0] * 16 * bits["create"]
+        rec = {"slot": 3}
+        if bits["full"]:
+            rec.update(after={}, oscout_block=[])
+        blocks.append({"b": b, "voices": [rec]})
+    path = tmp_path / "ctrl.hex"
+    path.write_text("".join(f"{w:x}\n" for w in words))
+    vc.check_controls(path, leaf, blocks)
+
+
+@pytest.mark.parametrize("leaf", ["voice", "sine"])
+def test_declared_cadence_is_accepted(tmp_path, leaf):
+    _cadence_run(tmp_path, leaf)
+
+
+@pytest.mark.parametrize("leaf", ["voice", "sine"])
+@pytest.mark.parametrize("block", [0, 1, 64, 66])
+def test_losing_request_and_record_together_is_refused(tmp_path, leaf, block):
+    def drop(b, bits):
+        if b == block:
+            bits["full"] = False
+    with pytest.raises(rcc.LeafInputError, match=rf"\({block}, 3\) is off the declared cadence"):
+        _cadence_run(tmp_path, leaf, drop)
+
+
+@pytest.mark.parametrize("leaf", ["voice", "sine"])
+def test_a_released_voice_cannot_claim_to_be_held(tmp_path, leaf):
+    def hide(b, bits):
+        if b == 66:
+            bits.update(gate=True, full=False)
+    with pytest.raises(rcc.LeafInputError, match="disagrees with its note events"):
+        _cadence_run(tmp_path, leaf, hide)
+
+
+def test_no_checkpoint_anywhere_is_refused(bench, checkpoint, tmp_path):
+    """Everything agrees on zero checkpoints, and the audio still matches."""
+    ctrl = tmp_path / "rtl/ctrl.hex"
+    words = ctrl.read_text().split()
+    words[324 + 4 + 3 * 40 if "unison" in checkpoint else 21] = (
+        "1" if "unison" in checkpoint else "0")
+    ctrl.write_text("\n".join(words) + "\n")
+    rec = checkpoint["blocks"][1]["voices"][0]
+    del rec["after"], rec["oscout_block"]
+    (tmp_path / "model_trace.json").write_text(json.dumps(checkpoint))
+    bench["trace"] = bench["trace"].split("T ", 1)[0]
+    refused(tmp_path, "off the declared cadence")
+
+
+# ---- two comparisons in one run directory -----------------------------------
+
+def test_overlapping_runs_cannot_grade_each_others_trace(tmp_path):
+    """A mutant run is in flight when a clean run starts in the same directory.
+    Without the lock the clean trace replaces the mutant's before its parse."""
+    (tmp_path / "model_trace.json").write_text(
+        json.dumps({"blocks": [{"b": 0, "voices": []}]}))
+    trace = tmp_path / "tb_trace.txt"
+    mutant_wrote, clean_wrote = threading.Event(), threading.Event()
+    codes = {}
+
+    def mutant(*_a, **_k):
+        trace.write_text("wrong")
+        mutant_wrote.set()
+        clean_wrote.wait(1)          # the overlap window
+        return rcc.SimResult(str(trace), None, "", [], "")
+
+    def clean(*_a, **_k):
+        trace.write_text("right")
+        clean_wrote.set()
+        return rcc.SimResult(str(trace), None, "", [], "")
+
+    def launch(name, simulate):
+        codes[name] = rcc.run_leaf_comparison(
+            tb=name, tb_label=name, run_dir=str(tmp_path),
+            out=str(tmp_path / f"{name}.json"), simulate=simulate,
+            parse_tb=lambda p: Path(p).read_text(),
+            compare=lambda _m, t: ({"mono": 1}, [] if t == "right" else ["model=right"]),
+            compile_kwargs={}, default_checked={"mono": 0})
+
+    first = threading.Thread(target=launch, args=("mutant", mutant))
+    first.start()
+    assert mutant_wrote.wait(10)
+    second = threading.Thread(target=launch, args=("clean", clean))
+    second.start()
+    first.join(10)
+    second.join(10)
+    assert codes == {"mutant": 1, "clean": 0}
+    assert json.loads((tmp_path / "mutant.json").read_text())["comparison"] == "FAIL"

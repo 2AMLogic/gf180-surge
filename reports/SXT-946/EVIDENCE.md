@@ -52,11 +52,18 @@ stream length guard, with its own count, and starts uninitialised state at
 random values because Verilator is 2-state.
 
 The comparator now checks the declared stimulus files, control length,
-consecutive block numbers and 32 samples per block on both sides. It also
+consecutive block numbers and 32 samples per block on both sides, up to the
+block count in `init.hex`. These checks are shared by both simulators and by
+the Sine `--trace` reuse path. It also
 checks both traces against the checkpoint requests in the control stream.
 Each requested block and slot needs one state and 64 oscillator samples.
 This includes eight retiring voices per SXT-040 run that the old model
-omitted from grading. An input or simulator refusal replaces the previous result with `comparison: NOT_RUN`
+omitted from grading. The requests themselves are checked against the declared
+cadence (blocks 0 and 1, every 64th block, every block of a released voice),
+because the runner derives a request and its model record from one predicate
+and could lose both. A comparison holds a lock on its run directory from
+reading the model to writing the report. Before that, a mutant run overlapped
+by a clean run in the same directory could be graded on the clean trace. An input or simulator refusal replaces the previous result with `comparison: NOT_RUN`
 and zero coverage. The rerun reproduced the canonical and three SXT-040
 trace hashes. The full counts above refer to comparisons that ran.
 
@@ -84,7 +91,11 @@ the baseline before; both now degrade every metric (`reports/SXT-042/EVIDENCE.md
 
 With cuts switched on in a test configuration, the model follows the engine as
 well: residual −26.5 dB, against +17.2 dB with the flags inverted
-(`artifacts/cut-activation-probe.json`).
+(`artifacts/cut-activation-probe.json`). The probe refuses unless the preset
+blob matches the SXT-025 record, both loads succeed, all 16 FX slots read back
+Off and the cut flags and values are the intended ones. It was re-run with
+those checks on the pinned prebuilt engine: every residual is unchanged, and
+the record now names the preset blob and the loaded engine module.
 
 Causes 1 and 3 have to be corrected together. On badnews and tentacles,
 removing the cuts alone makes the render worse, because the wrongly run low
@@ -141,7 +152,11 @@ all 128 samples. Adding note 90 also exercises clipping before decimation.
 The sidecar checks reject non-boolean cut flags and reserve the oscillator
 probe for the SXT-043 schema. `tests/test_verilator_comparison.py` exercises
 missing and short inputs, stale output, load warnings, duplicate slots,
-missing state and incomplete oscillator blocks. The Bad News terminal-block
+missing state, incomplete oscillator blocks, a checkpoint lost from the request
+and the record together, and a mutant run overlapped by a clean one. A bench
+that writes no mono samples, and a model shortened against its `init.hex`,
+both read `NOT_RUN` (`tests/test_sxt040_sine.py`). The cut probe's refusals are
+in `tests/test_oracle_requalification.py`. The Bad News terminal-block
 control in `tests/test_sxt040_sine.py` detects a one-word error after release
 even though the rendered audio agrees (SXT-040 §2).
 

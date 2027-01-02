@@ -31,16 +31,13 @@ Usage:
 """
 
 import argparse
-import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _voice_checkpoints import check_controls, validate_checkpoints  # noqa: E402
-from _rtl_compile_common import (CheckpointKeys,  # noqa: E402
-                                 LeafInputError, _load_model_trace,
-                                 _parse_rtl_trace, _publish_refusal,
-                                 compile_and_run)
+from _voice_checkpoints import check_inputs, grade, validate_traces  # noqa: E402
+from _rtl_compile_common import (CheckpointKeys, SimResult,  # noqa: E402
+                                 run_leaf_comparison)
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TB = os.path.join(REPO, "rtl", "oscillators", "sine", "tb_sine.sv")
@@ -116,10 +113,8 @@ def parse_tb(path):
     return t, o, m
 
 
-def compare(model_trace, tb_trace, *, ctrl=None):
-    if ctrl is not None:
-        check_controls(ctrl, "sine", model_trace["blocks"])
-    validate_checkpoints(model_trace, tb_trace, sine=True)
+def compare(model_trace, tb_trace):
+    validate_traces(model_trace, tb_trace, sine=True)
     fails = []
     checked = {"checkpoints": 0, "fields": 0, "voices": 0, "oscout": 0,
                "mono": 0}
@@ -128,10 +123,7 @@ def compare(model_trace, tb_trace, *, ctrl=None):
     for blk in model_trace["blocks"]:
         b = blk["b"]
         mono_model = blk["mono_block"]
-        mono_rtl = mm.get(b)
-        if mono_rtl is None or len(mono_rtl) != len(mono_model):
-            fails.append(f"block {b}: missing/short M line")
-            continue
+        mono_rtl = mm[b]
         for k, (a, bv) in enumerate(zip(mono_model, mono_rtl)):
             checked["mono"] += 1
             if a != bv:
@@ -196,49 +188,24 @@ def main():
                     help="reuse an existing tb_trace.txt (skip iverilog/vvp)")
     args = ap.parse_args()
 
-    checked = {"checkpoints": 0, "fields": 0, "voices": 0, "oscout": 0,
-               "mono": 0}
-    model_path = os.path.join(args.run_dir, "model_trace.json")
-    ctrl = os.path.join(args.run_dir, "rtl", "ctrl.hex")
-    sim = None
-    comparison = "NOT_RUN"
-    try:
-        model_trace = _load_model_trace(model_path)
-        # Offline trace reuse skips simulation, but still needs the original
-        # controls to establish which checkpoints were requested.
-        if not args.trace:
-            sim = compile_and_run(args.tb, args.run_dir, out_name="tb.vvp",
-                                  direct_exec=True, suppress_stdout=False,
-                                  stimulus_files=STIMULUS_RELPATHS,
-                                  report_sim_fails=True)
-        fails = list(sim.sim_fails) if sim else []
-        if not fails:
-            trace = _parse_rtl_trace(parse_tb, args.trace or sim.trace)
-            try:
-                checked, fails = compare(model_trace, trace, ctrl=ctrl)
-            except (KeyError, IndexError, TypeError) as exc:
-                raise LeafInputError("model", model_path, f"malformed checkpoint: {exc}") from exc
-            comparison = "FAIL" if fails else "PASS"
-    except LeafInputError as exc:
-        return _publish_refusal(exc, os.path.relpath(args.tb, REPO),
-                                checked, args.out, None, None, sim=sim)
+    def checked_compare(model, trace):
+        check_inputs(args.run_dir, "sine", model)
+        return grade(compare, args.run_dir, model, trace)
 
-    summary = {
-        "tb": os.path.relpath(args.tb, REPO),
-        "verdict": "PASS" if not fails else "FAIL",
-        "comparison": comparison,
-        "checked": checked,
-        "mismatches": len(fails),
-        "first_failures": fails[:10],
-        "sim_fails": sim.sim_fails if sim else [],
-        "sim_stdout_tail": sim.stdout_tail if sim else "",
-    }
-    print(json.dumps(summary, indent=2))
-    if args.out:
-        with open(args.out, "w") as f:
-            json.dump(summary, f, indent=2)
-            f.write("\n")
-    return 0 if not fails else 1
+    def reuse(_tb, _run_dir, **_kwargs):
+        return SimResult(args.trace, None, "", [], "")
+
+    return run_leaf_comparison(
+        tb=args.tb, tb_label=os.path.relpath(args.tb, REPO),
+        run_dir=args.run_dir, out=args.out,
+        parse_tb=parse_tb, compare=checked_compare,
+        # Offline trace reuse skips only the simulator, never a coverage check.
+        simulate=reuse if args.trace else None,
+        compile_kwargs=dict(out_name="tb.vvp", direct_exec=True,
+                            suppress_stdout=False,
+                            stimulus_files=STIMULUS_RELPATHS),
+        default_checked={"checkpoints": 0, "fields": 0, "voices": 0,
+                         "oscout": 0, "mono": 0})
 
 
 if __name__ == "__main__":

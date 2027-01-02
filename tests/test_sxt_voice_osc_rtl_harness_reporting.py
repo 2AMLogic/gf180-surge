@@ -174,7 +174,7 @@ SINE_MODEL_TRACE = {
     "legacy": False,
     "blocks": [{
         "b": 0,
-        "mono_block": [100, -200, 300],
+        "mono_block": [100, -200, 300] + [0] * 29,
         "voices": [{
             "slot": 0, "oscout_block": list(range(64)),
             "after": {
@@ -220,7 +220,7 @@ def _sine_matching(mod):
         + _sine_s_line(0, 0, 6, 7, 1, 8, 9, 10, 11, 12, 13) + "\n"
         + _sine_g_line(0, 0, 14) + "\n"
         "O 0 0 " + " ".join(map(str, range(64))) + "\n"
-        "M 0 100\nM 0 -200\nM 0 300\n")
+        "M 0 100\nM 0 -200\nM 0 300\n" + "M 0 0\n" * 29)
 
 
 def _sine_mismatching(mod):
@@ -467,7 +467,7 @@ LEAVES = [
          SINE_SIM_STDERR, SINE_READMEMH_STDOUT, SINE_HEALTHY_STDOUT,
          SINE_MODEL_TRACE, _sine_matching, _sine_mismatching,
          "rtl/ctrl.hex", "missing T line", "sample",
-         pass_checked={"mono": 3}, zero_checked={"fields": 0},
+         pass_checked={"mono": 32}, zero_checked={"fields": 0},
          readmemh_rc=0, readmemh_fail_count=1,
          readmemh_fail_substrings=("rtl/ctrl.hex", "rc=0"),
          pass_checked_positive=("fields",)),
@@ -541,7 +541,8 @@ def _write_run_dir(leaf, mod, tmp_path):
     for rel in mod.STIMULUS_RELPATHS:
         open(os.path.join(run_dir, rel), "w").close()
     if leaf.name == "sine":
-        (tmp_path / "rtl/ctrl.hex").write_text("0 1 " + "0 " * 9 + "3 " + "0 " * 5)
+        (tmp_path / "rtl/ctrl.hex").write_text("0 1 " + "0 " * 9 + "7 " + "0 " * 21)
+        (tmp_path / "rtl/init.hex").write_text("0 " * 69 + "1 " + "0 " * 6)
     return run_dir
 
 
