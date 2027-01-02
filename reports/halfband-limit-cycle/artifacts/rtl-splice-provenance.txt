@@ -4,9 +4,9 @@ GENERATED, DO NOT EDIT BY HAND:
   python3 tools/measure_halfband_limit_cycle.py --provenance \
       reports/halfband-limit-cycle/artifacts/rtl-splice-provenance.txt
 
-generated: 2027-01-02T09:08:23Z (UTC)
-base commit: fa4245ff8ec8734103bb118703c3f0d83d58b2ec
-spliced .sv files vs that commit at generation time: MODIFIED -- rtl/oscillators/sine/tb_sine.sv
+generated: 2027-01-02T09:21:08Z (UTC)
+base commit: 87ea27875ddd4e895d2f6c4ac7e7aed8498027f4
+spliced .sv files vs that commit at generation time: clean (none of the 4 files is modified)
 iverilog on the generating host: Icarus Verilog version 12.0 (stable) ()
 
 === BEGIN DERIVED BODY -- re-derived byte-for-byte by tests/test_halfband_limit_cycle.py ===
