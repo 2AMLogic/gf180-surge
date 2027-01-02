@@ -416,7 +416,7 @@ def main():
         vel_routes_words.extend([SRC_CODE[src], DEST_CODE[dst], vm.qint(depth)])
 
     voices = []
-    draw_sets = []
+    draw_sets = {}          # init oscstate tuple -> row index in first-seen order
     events = list(seq["events"])
     ei = 0
     bs = BLOCK_SIZE
@@ -425,15 +425,6 @@ def main():
     blocks_json = []
     ctrl = []
     vel_ctrl = []
-
-    def draw_set_index_of(v):
-        key = tuple(v.init_oscstate_set)
-        if key not in draw_set_index_of.table:
-            draw_set_index_of.table[key] = len(draw_sets)
-            draw_sets.append(list(v.init_oscstate_set))
-        return draw_set_index_of.table[key]
-
-    draw_set_index_of.table = {}
 
     for b in range(total_blocks):
         blk = {"b": b, "create": [], "release": [], "voices": []}
@@ -446,7 +437,8 @@ def main():
                             if all(v.slot != i for v in voices))
                 v = VelVoice(inp, e["note"], e.get("velocity", 0), slot=slot)
                 v.slot = slot
-                v.draw_set_index = draw_set_index_of(v)
+                draw_set = tuple(v.init_oscstate_set)
+                v.draw_set_index = draw_sets.setdefault(draw_set, len(draw_sets))
                 voices.append(v)
                 blk["create"].append(slot)
                 created[slot] = int(e.get("velocity", 0))
@@ -556,7 +548,7 @@ def main():
     rtl_dir = os.path.join(args.out_dir, "rtl")
     os.makedirs(rtl_dir, exist_ok=True)
 
-    padded_sets = [s + [0] * (16 - len(s)) for s in draw_sets]
+    padded_sets = [s + (0,) * (16 - len(s)) for s in draw_sets]
     init_words += [len(padded_sets)] + [w for s in padded_sets for w in s]
 
     vm.write_wav16(os.path.join(args.out_dir, "model.wav"), out_mono, vm.SR)
