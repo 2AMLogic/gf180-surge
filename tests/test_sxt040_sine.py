@@ -27,6 +27,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
 
 from model.voice import voice_model as vm  # noqa: E402
+from tools._rtl_compile_common import has_integer_mismatch  # noqa: E402
 
 SINE = os.path.join(REPO, "model", "oscillators", "sine")
 TB = os.path.join(REPO, "rtl", "oscillators", "sine", "tb_sine.sv")
@@ -390,6 +391,19 @@ def test_rtl_final_released_block_is_compared(tmp_path):
     assert result["mismatches"] == 1
     assert result["first_failures"] == ["block 137 slot 0 char_py: model=835896 rtl=835897"]
 
+    # The same terminal row with one surplus integer cannot count as a
+    # successful mutant control, even through offline trace reuse.
+    trace = tmp_path / "tb_trace.txt"
+    rows = trace.read_text().splitlines()
+    i = next(i for i, row in enumerate(rows) if row.startswith("S 137 0 "))
+    rows[i] += " 0"
+    trace.write_text("\n".join(rows) + "\n")
+    c = _compare(tmp_path, extra=("--trace", str(trace)))
+    result = json.loads(c.stdout)
+    assert c.returncode == 1 and result["comparison"] == "NOT_RUN"
+    assert "S width" in result["input_error"]["reason"]
+    assert not any(result["checked"].values())
+
 
 @pytest.mark.skipif(not HAS_IVERILOG, reason="iverilog/vvp not present")
 @pytest.mark.parametrize("voices", [6, 7])
@@ -445,9 +459,7 @@ def test_negative_control_mutant_fails_exactness(tmp_path):
 def _assert_numeric_failure(c):
     """A mutant counts only if the comparison ran and a value disagreed."""
     result = json.loads(c.stdout)
-    assert c.returncode == 1 and result["comparison"] == "FAIL", c.stdout + c.stderr
-    assert all(result["checked"].values()) and result["mismatches"] > 0, result
-    assert "model=" in result["first_failures"][0], result
+    assert c.returncode == 1 and has_integer_mismatch(result), c.stdout + c.stderr
 
 
 @pytest.mark.skipif(not HAS_IVERILOG, reason="iverilog/vvp not present")

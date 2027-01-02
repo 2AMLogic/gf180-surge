@@ -8,8 +8,31 @@ from _rtl_compile_common import LeafInputError
 UNISON_FIELDS = {"oscstate", "state", "last_level", "pwidth", "pwidth2", "dc_uni"}
 BLOCK = 32                 # 48 kHz samples per block
 CHECKPOINT_EVERY = 64      # blocks
+MW_FORMAT = "sxt-035-mw-voice-trace/1"
+SCALAR_FORMATS = ("sxt-032-lfo-voice-trace/1", MW_FORMAT, "sxt-041-slfo-voice-trace/1")
 COUNT_WORD = {"voice": 22, "sine": 69}   # init.hex word holding the block count
 HEX_WORD = re.compile(rb"[0-9a-fA-F]{1,8}")
+
+
+def trace_rows(path, widths):
+    """Check the complete wire row before a parser can zip or merge it."""
+    with open(path) as trace:
+        for line_no, line in enumerate(trace, 1):
+            parts = line.split()
+            if not parts:
+                continue
+            tag = parts[0]
+            if tag not in widths:
+                raise LeafInputError("rtl_trace", str(path),
+                                     f"line {line_no}: unknown row {tag!r}")
+            values = list(map(int, parts[1:]))
+            width = widths[tag]
+            if callable(width):  # Sine T has legacy and modern layouts.
+                width = width(values)
+            if len(values) != width:
+                raise LeafInputError("rtl_trace", str(path),
+                                     f"line {line_no}: {tag} width {len(values)}, expected {width}")
+            yield tag, values
 
 
 def hex_words(path):
@@ -57,13 +80,14 @@ def _slot_flags(words, leaf, b, path):
     return flags
 
 
-def check_controls(path, leaf, blocks):
+def check_controls(path, leaf, blocks, *, interval=CHECKPOINT_EVERY):
     """Match the model's active slots and checkpoints to ctrl.hex independently of RTL.
 
     The runner derives the request bit and the model record from one
     predicate, so the two can go missing together. The cadence is therefore
-    restated here: blocks 0 and 1, every 64th block, and every block of a
-    released voice. A voice's gate is followed from its create and release
+    restated here: blocks 0 and 1, every 64th block (or the SXT-035
+    diagnostic interval), and every block of a released voice.
+    A voice's gate is followed from its create and release
     events, not taken from the stream's own gate word.
     """
     path = Path(path)
@@ -80,7 +104,7 @@ def check_controls(path, leaf, blocks):
             if bool(gate) != held[slot]:
                 raise LeafInputError("stimulus", str(path),
                                      f"gate {(b, slot)} disagrees with its note events")
-            if bool(bits & 2) != (b < 2 or b % CHECKPOINT_EVERY == 0 or not held[slot]):
+            if bool(bits & 2) != (b < 2 or b % interval == 0 or not held[slot]):
                 raise LeafInputError("stimulus", str(path),
                                      f"checkpoint {(b, slot)} is off the declared cadence")
         if block["b"] != b:
@@ -136,7 +160,14 @@ def check_inputs(run, leaf, model):
             rom = run / "rtl" / name
             if sum(1 for _ in hex_words(rom)) != length:
                 raise LeafInputError("stimulus", str(rom), f"expected {length} words")
-    check_controls(run / "rtl/ctrl.hex", leaf, blocks)
+    # Only the modwheel runner has a configurable diagnostic cadence. A
+    # changed declaration must never relax the canonical voice or Sine check.
+    diagnostic = leaf == "voice" and model.get("format") == MW_FORMAT
+    interval = model.get("checkpoint_every", None if diagnostic else CHECKPOINT_EVERY)
+    if (type(interval) is not int or interval < 1
+            or (not diagnostic and interval != CHECKPOINT_EVERY)):
+        raise LeafInputError("model", path, f"invalid checkpoint_every: {interval!r}")
+    check_controls(run / "rtl/ctrl.hex", leaf, blocks, interval=interval)
 
 
 def grade(compare, run, model, trace):
@@ -174,7 +205,11 @@ def validate_traces(model, trace, *, sine=False):
                     or not all(type(x) is int for x in samples)):
                 raise LeafInputError("model", "model_trace.json",
                                      f"checkpoint {key} needs state and 64 integer samples")
-            if not sine:
+            if sine:
+                if key in states and states[key].get("legacy") != model["legacy"]:
+                    raise LeafInputError("rtl_trace", "tb_trace.txt",
+                                         f"Sine T layout differs at {key}")
+            else:
                 # Older SXT-022 checkpoints have no unison appendix.
                 uni = rec["after"].get("uni", [])
                 meta = model.get("unison", {})
@@ -185,7 +220,19 @@ def validate_traces(model, trace, *, sine=False):
                         not isinstance(u, dict) or u.keys() != UNISON_FIELDS for u in uni):
                     raise LeafInputError("model", "model_trace.json",
                                          f"incomplete unison state at {key}")
-                if states.get(key, {}).get("uni", {}).keys() != set(range(n)):
+                state = states.get(key, {})
+                rows = state.get("uni", {})
+                # These single-oscillator runners declare only scalar state.
+                # The current bench also prints it as U 0. Require the echo
+                # to agree, without counting those same six fields twice.
+                if model.get("format") in SCALAR_FORMATS and "uni" not in rec["after"]:
+                    n = 1
+                    if 0 in rows and any(
+                            rows[0]["u_" + fld] != state.get("osc_state" if fld == "state" else fld)
+                            for fld in UNISON_FIELDS):
+                        raise LeafInputError("rtl_trace", "tb_trace.txt",
+                                             f"unison echo differs at {key}")
+                if rows.keys() != set(range(n)):
                     raise LeafInputError("rtl_trace", "tb_trace.txt",
                                          f"unison keys differ at {key}")
             expected.add(key)

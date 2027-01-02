@@ -21,6 +21,8 @@ import sys
 
 import pytest
 
+from tools._rtl_compile_common import has_integer_mismatch
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TB = os.path.join(REPO, "rtl", "voice", "tb_voice.sv")
 MUTANT = os.path.join(REPO, "rtl", "voice", "voice_wrongparam_mutant.sv")
@@ -77,5 +79,4 @@ def test_wrongparam_mutant_fails_exactness_on_the_lp24_smoke(tmp_path):
     with open(out, encoding="utf-8") as f:
         summary = json.load(f)
     assert summary["verdict"] == "FAIL"
-    assert summary["mismatches"] > 0
-    assert r.returncode != 0
+    assert r.returncode == 1 and has_integer_mismatch(summary), summary

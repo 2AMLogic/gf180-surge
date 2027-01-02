@@ -20,6 +20,7 @@ for p in ("model/oscillators/sine", "model/voice", "oracle", ""):
 import patch_deactivation as pd  # noqa: E402
 import voice_model as vm  # noqa: E402
 import sine_model as sm  # noqa: E402
+from tools._rtl_compile_common import has_integer_mismatch  # noqa: E402
 from tools._stimulus_io import write_hex  # noqa: E402
 
 BELLS = os.path.join(REPO, "model", "voice", "bells_inputs.json")
@@ -278,6 +279,6 @@ def test_rtl_is_exact_and_fails_with_a_cause_undone(short_run, tmp_path, undo):
     assert not d["sim_fails"]
     assert all(d["checked"][k] > 0 for k in ("mono", "checkpoints", "fields", "oscout"))
     if undo:
-        assert d["mismatches"] > 0 and "model=" in d["first_failures"][0]
+        assert has_integer_mismatch(d), d
     else:
         assert d["mismatches"] == 0 and d["checked"]["mono"] == 25 * 32

@@ -33,7 +33,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _voice_checkpoints import check_inputs, grade, validate_traces  # noqa: E402
+from _voice_checkpoints import check_inputs, grade, trace_rows, validate_traces  # noqa: E402
 from _rtl_compile_common import CheckpointKeys, run_leaf_comparison  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -71,28 +71,22 @@ def parse_tb(path):
     o = {}      # (block, slot) -> [64]
     m = {}      # block -> [32]
     keys = CheckpointKeys()
-    with open(path) as f:
-        for line in f:
-            parts = line.split()
-            if not parts:
-                continue
-            if parts[0] == "T":
-                vals = [int(x) for x in parts[1:]]
-                d = dict(zip(T_FIELDS, vals))
-                keys.put(t, "T", (d["b"], d["slot"]), d)
-            elif parts[0] == "U":
-                key = (int(parts[1]), int(parts[2]))
-                uni = int(parts[3])
-                uv = dict(zip(U_FIELDS, [int(x) for x in parts[4:]]))
-                keys.claim("U", key + (uni,))
-                rec = t.setdefault(key, {})
-                rec.setdefault("uni", {})[uni] = uv
-            elif parts[0] == "O":
-                keys.put(o, "O", (int(parts[1]), int(parts[2])),
-                         [int(x) for x in parts[3:]])
-            elif parts[0] == "M":
-                b = int(parts[1])
-                m.setdefault(b, []).append(int(parts[2]))
+    widths = {"T": len(T_FIELDS), "U": 3 + len(U_FIELDS), "O": 2 + 64, "M": 2}
+    for tag, vals in trace_rows(path, widths):
+        if tag == "M":
+            m.setdefault(vals[0], []).append(vals[1])
+            continue
+        key = (vals[0], vals[1])
+        if tag == "T":
+            keys.claim(tag, key)
+            t.setdefault(key, {}).update(zip(T_FIELDS, vals))
+        elif tag == "U":
+            uni = vals[2]
+            keys.claim(tag, key + (uni,))
+            rec = t.setdefault(key, {})
+            rec.setdefault("uni", {})[uni] = dict(zip(U_FIELDS, vals[3:]))
+        elif tag == "O":
+            keys.put(o, tag, key, vals[2:])
     keys.raise_if_duplicates(path)
     return t, o, m
 
@@ -138,7 +132,7 @@ def compare(model_trace, tb_trace):
             checked["checkpoints"] += 1
             for fld, want in mapping.items():
                 checked["fields"] += 1
-                got = d.get(fld)
+                got = d[fld]
                 if got != want:
                     fails.append(f"block {b} slot {rec['slot']} {fld}: "
                                  f"model={want} rtl={got}")
@@ -151,9 +145,7 @@ def compare(model_trace, tb_trace):
                     got_u = uni_rtl[uv_idx]
                     for fld, want in want_u.items():
                         checked["fields"] += 1
-                        got = got_u.get("u_" + fld)
-                        if got is None:
-                            got = got_u.get(fld)
+                        got = got_u["u_" + fld]
                         if got != want:
                             fails.append(
                                 f"block {b} slot {rec['slot']} uni{uv_idx} "

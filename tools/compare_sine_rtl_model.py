@@ -35,7 +35,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _voice_checkpoints import check_inputs, grade, validate_traces  # noqa: E402
+from _voice_checkpoints import check_inputs, grade, trace_rows, validate_traces  # noqa: E402
 from _rtl_compile_common import (CheckpointKeys, SimResult,  # noqa: E402
                                  run_leaf_comparison)
 
@@ -52,6 +52,19 @@ STIMULUS_RELPATHS = ("rtl/init.hex", "rtl/ctrl.hex")
 MAXUNI = 16
 LEGACY_U_FIELDS = ["quad_r", "quad_i", "quad_dr", "quad_di", "pramp"]
 MODERN_U_FIELDS = ["phase", "lv0", "lv1", "om_prior"]
+T_HEADER = ["b", "slot", "key", "legacy", "n_unison", "aeg_state", "aeg_phase", "aeg_out"]
+T_FIELDS = {
+    0: T_HEADER + [f"u{u}_{f}" for u in range(MAXUNI) for f in MODERN_U_FIELDS] + ["prior_valid"],
+    1: T_HEADER + [f"u{u}_{f}" for u in range(MAXUNI) for f in LEGACY_U_FIELDS],
+}
+S_FIELDS = ["fb_v", "fm_v", "firstblock", "hp_r0", "hp_r1", "lp_r0", "lp_r1",
+            "char_py", "char_px"]
+
+
+def _t_width(values):
+    if len(values) < 4 or values[3] not in T_FIELDS:
+        raise ValueError("missing or invalid Sine T layout flag")
+    return len(T_FIELDS[values[3]])
 
 
 def parse_tb(path):
@@ -65,50 +78,23 @@ def parse_tb(path):
     o = {}      # (block, slot) -> [64]
     m = {}      # block -> [32]
     keys = CheckpointKeys()
-    with open(path) as f:
-        for line in f:
-            parts = line.split()
-            if not parts:
-                continue
-            tag = parts[0]
+    widths = {"T": _t_width, "S": 2 + len(S_FIELDS), "G": 3, "O": 2 + 64, "M": 2}
+    for tag, vals in trace_rows(path, widths):
+        if tag == "M":
+            m.setdefault(vals[0], []).append(vals[1])
+            continue
+        key = (vals[0], vals[1])
+        if tag == "O":
+            keys.put(o, tag, key, vals[2:])
+        else:
+            keys.claim(tag, key)
+            d = t.setdefault(key, {})
             if tag == "T":
-                vals = [int(x) for x in parts[1:]]
-                b, s, key, legacy, nuni, aeg_state, aeg_phase, aeg_out = vals[:8]
-                rest = vals[8:]
-                d = {"b": b, "slot": s, "key": key, "legacy": legacy,
-                     "n_unison": nuni, "aeg_state": aeg_state,
-                     "aeg_phase": aeg_phase, "aeg_out": aeg_out}
-                nf = 5 if legacy else 4
-                fields = LEGACY_U_FIELDS if legacy else MODERN_U_FIELDS
-                for u in range(MAXUNI):
-                    for fi, fld in enumerate(fields):
-                        d[f"u{u}_{fld}"] = rest[u * nf + fi]
-                if not legacy:
-                    d["prior_valid"] = rest[MAXUNI * 4]
-                keys.put(t, "T", (b, s), d)
+                d.update(zip(T_FIELDS[vals[3]], vals))
             elif tag == "S":
-                vals = [int(x) for x in parts[1:]]
-                b, s = vals[0], vals[1]
-                keys.claim("S", (b, s))
-                d = t.get((b, s))
-                if d is None:
-                    d = t.setdefault((b, s), {})
-                d.update({"fb_v": vals[2], "fm_v": vals[3],
-                          "firstblock": vals[4], "hp_r0": vals[5],
-                          "hp_r1": vals[6], "lp_r0": vals[7],
-                          "lp_r1": vals[8], "char_py": vals[9],
-                          "char_px": vals[10]})
+                d.update(zip(S_FIELDS, vals[2:]))
             elif tag == "G":
-                b, s, gain = int(parts[1]), int(parts[2]), int(parts[3])
-                keys.claim("G", (b, s))
-                d = t.setdefault((b, s), {})
-                d["gain_end"] = gain
-            elif tag == "O":
-                keys.put(o, "O", (int(parts[1]), int(parts[2])),
-                         [int(x) for x in parts[3:]])
-            elif tag == "M":
-                b = int(parts[1])
-                m.setdefault(b, []).append(int(parts[2]))
+                d["gain_end"] = vals[2]
     keys.raise_if_duplicates(path)
     return t, o, m
 
@@ -162,7 +148,7 @@ def compare(model_trace, tb_trace):
             checked["voices"] += n
             for fld, want in mapping.items():
                 checked["fields"] += 1
-                got = d.get(fld)
+                got = d[fld]
                 if got != want:
                     fails.append(f"block {b} slot {rec['slot']} {fld}: "
                                  f"model={want} rtl={got}")

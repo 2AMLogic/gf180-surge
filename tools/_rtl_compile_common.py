@@ -98,6 +98,7 @@ import contextlib
 import fcntl
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -113,19 +114,19 @@ def lock_run_dir(run_dir):
     overlapping run could replace either one between another run's simulation
     and its parse. That graded a mutant on the clean bench's trace (#949).
     The lock is on the directory itself: nothing is written, and the kernel
-    drops it if the process dies. A missing directory is left for the model
-    loader to refuse.
+    drops it if the process dies. Yield an input error on acquisition failure
+    so the caller can still invalidate the previous verdict and publish NOT_RUN.
     """
-    try:
-        fd = os.open(run_dir, os.O_RDONLY | os.O_DIRECTORY)
-    except (FileNotFoundError, NotADirectoryError):
-        yield
-        return
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX)
-        yield
-    finally:
-        os.close(fd)
+    with contextlib.ExitStack() as cleanup:
+        try:
+            fd = os.open(run_dir, os.O_RDONLY | os.O_DIRECTORY)
+            cleanup.callback(os.close, fd)
+            fcntl.flock(fd, fcntl.LOCK_EX)
+        except OSError as exc:
+            yield LeafInputError("run_dir", os.fspath(run_dir),
+                                 f"could not lock run directory: {exc}")
+            return
+        yield None
 
 
 # The result shape returned ONLY when `report_sim_fails=True`. Deliberately a
@@ -537,7 +538,7 @@ def run_leaf_comparison(*, tb, tb_label, run_dir, out, parse_tb, compare,
         raise ValueError("run_leaf_comparison supplies report_sim_fails=True "
                          "itself; the NOT_RUN branch requires a SimResult")
 
-    with lock_run_dir(run_dir):
+    with lock_run_dir(run_dir) as lock_error:
         # ---- issue #361: input-refusal reporting boundary ----
         # A previously published verdict at the requested path must never survive
         # this invocation, so it is invalidated BEFORE any input is touched.
@@ -553,6 +554,8 @@ def run_leaf_comparison(*, tb, tb_label, run_dir, out, parse_tb, compare,
 
         model_path = os.path.join(run_dir, "model_trace.json")
         try:
+            if lock_error is not None:
+                raise lock_error
             model_trace = _load_model_trace(model_path,
                                             block_shape=model_block_shape)
             if validate_model is not None:
@@ -603,6 +606,18 @@ def run_leaf_comparison(*, tb, tb_label, run_dir, out, parse_tb, compare,
 
         status = _emit_summary(summary, out, publish_error, fails)
         return refusal_exit if comparison == "NOT_RUN" else status
+
+
+def has_integer_mismatch(summary):
+    """A voice or Sine mutant must disagree on two measured integer values."""
+    if (summary["comparison"] != "FAIL" or summary["mismatches"] < 1
+            or not summary["checked"] or min(summary["checked"].values()) < 1):
+        return False
+    for failure in summary["first_failures"]:
+        match = re.search(r"\bmodel=(-?\d+) rtl=(-?\d+)$", failure)
+        if match and int(match[1]) != int(match[2]):
+            return True
+    return False
 
 
 def record_width_error(kind, key, side, got, expected):

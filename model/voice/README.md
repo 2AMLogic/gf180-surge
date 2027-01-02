@@ -535,6 +535,11 @@ not fork it. Landed fixtures (SXT-022 v1, SXT-026a bells, SXT-032 LFO)
 render **bit-identically** after this extension (verified against the
 committed artifact hashes).
 
+For SXT-035 diagnostics, `run_mw_model.py --ckpt-every N` records the
+positive block interval in `checkpoint_every`. Both voice comparators check
+blocks 0 and 1, every multiple of N, and every released block. N defaults
+to 64. Other voice and Sine formats keep the fixed interval of 64.
+
 ## Pinned-source citations (read, not copied)
 
 * `src/common/ModulationSource.h` `ControllerModulationSourceVector`

@@ -30,6 +30,8 @@ import os
 import subprocess
 import sys
 
+from _rtl_compile_common import has_integer_mismatch
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(REPO, "reports", "SXT-040", "artifacts")
 SINE = os.path.join(REPO, "model", "oscillators", "sine")
@@ -114,9 +116,7 @@ def main():
         # Icarus also returns 1 for NOT_RUN. Only a completed comparison with
         # a numeric disagreement counts.
         result = json.loads(r.stdout)
-        ok &= (r.returncode == 1 and result["comparison"] == "FAIL"
-               and result["mismatches"] > 0 and all(result["checked"].values())
-               and "model=" in result["first_failures"][0])
+        ok &= r.returncode == 1 and has_integer_mismatch(result)
         print("    mutant: %s (FAIL required)" % result["comparison"])
 
     if 2 in steps:

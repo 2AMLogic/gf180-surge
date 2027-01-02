@@ -54,8 +54,9 @@ random values because Verilator is 2-state.
 The comparator now checks the declared stimulus files, control length,
 consecutive block numbers and 32 samples per block on both sides, up to the
 block count in `init.hex`. These checks are shared by both simulators and by
-the Sine `--trace` reuse path. It also
-checks both traces against the checkpoint requests in the control stream.
+the Sine `--trace` reuse path. The parser checks each row's exact width
+before combining fields. The comparator checks both traces against the
+checkpoint requests in the control stream.
 Each requested block and slot needs one state and 64 oscillator samples.
 This includes eight retiring voices per SXT-040 run that the old model
 omitted from grading. The requests themselves are checked against the declared
@@ -63,8 +64,11 @@ cadence (blocks 0 and 1, every 64th block, every block of a released voice),
 because the runner derives a request and its model record from one predicate
 and could lose both. A comparison holds a lock on its run directory from
 reading the model to writing the report. Before that, a mutant run overlapped
-by a clean run in the same directory could be graded on the clean trace. An input or simulator refusal replaces the previous result with `comparison: NOT_RUN`
-and zero coverage. The rerun reproduced the canonical and three SXT-040
+by a clean run in the same directory could be graded on the clean trace.
+If the directory cannot be opened or locked, the comparator replaces the
+previous verdict at a writable output path with `comparison: NOT_RUN` and
+zero coverage, as it does for input and simulator failures. The rerun
+reproduced the canonical and three SXT-040
 trace hashes. The full counts above refer to comparisons that ran.
 
 SXT-042's keytrack controls were re-run on the corrected voice. Zeroing the
@@ -141,7 +145,7 @@ Cause 4 is a correctness fix with almost no measurable effect on this render.
   oscillators with their activation flags off. Running both cuts anyway,
   resetting character state and bypassing the scene filter separately
   produce 96, 100 and 41 mismatches respectively before early termination.
-  Only a completed comparison with nonzero coverage counts as a control.
+  A control requires nonzero coverage and two unequal integer values.
 * A patch with active cuts still runs them.
 
 In `tests/test_sxt040_sine.py`, Popcorn 2K notes 84–89 start together at
@@ -159,6 +163,24 @@ both read `NOT_RUN` (`tests/test_sxt040_sine.py`). The cut probe's refusals are
 in `tests/test_oracle_requalification.py`. The Bad News terminal-block
 control in `tests/test_sxt040_sine.py` detects a one-word error after release
 even though the rendered audio agrees (SXT-040 §2).
+
+### Comparator regression checks (PR #949)
+
+* Removing the last field from the Bells T row previously counted 17
+  missing values as mismatches. Icarus 12 and Verilator 5.050 now report
+  NOT_RUN with zero coverage. An extra integer on the Bad News S row at
+  block 137, slot 0 gives the same refusal through `--trace`.
+* With an unreadable run directory and a writable report outside it,
+  both backends replaced a prior PASS with NOT_RUN. Icarus exited 1 and
+  Verilator exited 2. The tests also inject a lock failure after open.
+* SXT-035 alone allows a diagnostic interval. With `--ckpt-every 1`,
+  note 60 at velocity 30 from sample 0 to 320 and a 0.01 s tail, Icarus
+  and Verilator produced identical traces and PASS on 25 checkpoints,
+  725 fields and 800 mono samples. Dropping the request and model record
+  together at block 2 gives NOT_RUN in
+  `tests/test_sxt022_rtl_harness_reporting.py::test_modwheel_diagnostic_cadence`.
+  The three default SXT-035 runs reproduced the voice checkpoint counts in
+  [the SXT-035 record](../sxt-035/EVIDENCE.md) and the committed model WAVs.
 
 ## What is not fixed
 

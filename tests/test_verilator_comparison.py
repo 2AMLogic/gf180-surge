@@ -89,6 +89,28 @@ def test_missing_declared_input_invalidates_pass(bench, tmp_path):
     refused(tmp_path, name)
 
 
+@pytest.mark.parametrize("backend,code", [(vt.compare_rtl_model, 1), (vt, 2)])
+@pytest.mark.parametrize("failure", ["open", "flock"])
+def test_lock_failure_replaces_pass_before_simulation(tmp_path, monkeypatch, backend, code, failure):
+    run = tmp_path / "run"
+    run.mkdir()
+    out = tmp_path / "report.json"
+    out.write_text('{"verdict":"PASS","comparison":"PASS"}')
+    monkeypatch.setattr(sys, "argv", ["compare", "--run-dir", str(run), "--out", str(out)])
+
+    def deny(*args):
+        raise PermissionError(f"{failure} denied")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(rcc.os if failure == "open" else rcc.fcntl, failure, deny)
+        assert backend.main() == code
+    report = json.loads(out.read_text())
+    assert report["verdict"] == "FAIL" and report["comparison"] == "NOT_RUN"
+    assert report["input_error"]["input"] == "run_dir"
+    assert f"{failure} denied" in report["input_error"]["reason"]
+    assert not any(report["checked"].values()) and not report["sim_fails"]
+
+
 @pytest.mark.parametrize("name", ["ctrl.hex", "init.hex"])
 def test_short_stimulus_invalidates_pass(bench, tmp_path, name):
     path = tmp_path / "rtl" / name
@@ -168,6 +190,44 @@ def test_requested_checkpoint_is_graded(bench, checkpoint, tmp_path):
     assert checked["checkpoints"] == 1 and checked["oscout"] == 64
 
 
+@pytest.mark.parametrize("change", ["short", "long"])
+def test_every_rtl_row_has_exact_width(bench, checkpoint, tmp_path, change):
+    lines = bench["trace"].splitlines()
+    for tag in ("TUOM" if "unison" in checkpoint else "TSGOM"):
+        i = next(i for i, row in enumerate(lines) if row.startswith(tag + " "))
+        bad = lines.copy()
+        bad[i] = bad[i].rsplit(" ", 1)[0] if change == "short" else bad[i] + " 0"
+        bench["trace"] = "\n".join(bad) + "\n"
+        refused(tmp_path, f"{tag} width")
+        report = json.loads((tmp_path / "result.json").read_text())
+        assert report["input_error"]["input"] == "rtl_trace"
+
+
+@pytest.mark.parametrize("fault", ["none", "missing", "contradictory"])
+def test_scalar_voice_requires_unison_echo(tmp_path, fault):
+    model = {"format": vc.MW_FORMAT, "blocks": [{"b": 0, "voices": [
+        {"slot": 0, "after": {"oscstate": 0}, "oscout_block": [0] * 64}]}]}
+    trace = tmp_path / "trace.txt"
+    echo = "" if fault == "missing" else "U 0 0 0 0 0 0 0 0 %d\n" % (fault == "contradictory")
+    trace.write_text(echo + "T" + " 0" * 33 + "\nO 0 0" + " 0" * 64 + "\n" + "M 0 0\n" * 32)
+    parsed = vt.compare_rtl_model.parse_tb(trace)
+    if fault == "none":
+        vc.validate_traces(model, parsed)
+    else:
+        with pytest.raises(rcc.LeafInputError, match="unison"):
+            vc.validate_traces(model, parsed)
+
+
+@pytest.mark.parametrize("values,counts", [
+    ("model=82063 rtl=None", False), ("model=None rtl=1", False),
+    ("model=1 rtl=1", False), ("model=-1 rtl=0", True),
+])
+def test_mutant_requires_two_unequal_integers(values, counts):
+    result = {"comparison": "FAIL", "mismatches": 1, "checked": {"fields": 1},
+              "first_failures": [f"block 0 slot 0 f4_r1: {values}"]}
+    assert rcc.has_integer_mismatch(result) is counts
+
+
 @pytest.mark.parametrize("fault", ["missing", "duplicate", "wrong-slot", "after", "oscout_block",
                                    "both-traces", "short", "long", "non-integer", "state"])
 def test_model_checkpoint_must_match_control(bench, checkpoint, tmp_path, fault):
@@ -219,6 +279,15 @@ def test_rtl_checkpoint_must_match_control(bench, checkpoint, tmp_path, fault):
 
 
 # ---- the request bit and the model record can be lost together -------------
+
+@pytest.mark.parametrize("interval", [True, 0, -1, "1", None, 1, 128])
+def test_canonical_cadence_cannot_be_redefined(bench, tmp_path, interval):
+    path = tmp_path / "model_trace.json"
+    model = json.loads(path.read_text())
+    model["checkpoint_every"] = interval
+    path.write_text(json.dumps(model))
+    refused(tmp_path, "invalid checkpoint_every")
+
 
 def _cadence_run(tmp_path, leaf, edit=None):
     """67 blocks, one voice on slot 3: created at block 0, released at 66."""

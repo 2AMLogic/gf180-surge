@@ -332,6 +332,8 @@ STALE_PASS = {"tb": "tb_voice.sv", "verdict": "PASS", "comparison": "PASS"}
 
 BAD_TRACES = {
     "malformed-numeric-token": MATCHING_TRACE.replace("M 0 100", "M 0 1x0", 1),
+    "missing-f4-r1": MATCHING_TRACE.replace(" 0 0\nO ", " 0\nO ", 1),
+    "surplus-T-field": MATCHING_TRACE.replace("\nO ", " 7\nO ", 1),
     "truncated-O-row": "O 0\n" + MATCHING_TRACE,
     "truncated-M-row": MATCHING_TRACE + "M\n",
 }
@@ -427,6 +429,43 @@ def _copy_run(real_run_dir, tmp_path):
     dst = str(tmp_path / "run")
     shutil.copytree(real_run_dir, dst)
     return dst
+
+
+@pytest.mark.skipif(not _real_toolchain(), reason="iverilog/vvp not present")
+def test_modwheel_diagnostic_cadence(tmp_path):
+    seq = tmp_path / "short.json"
+    seq.write_text(json.dumps({
+        "schema_version": 1, "id": "short", "tail_s": 0.01,
+        "events": [{"type": "note_on", "t": 0, "note": 60, "velocity": 30, "channel": 0},
+                   {"type": "note_off", "t": 320, "note": 60, "channel": 0}]}))
+    subprocess.run([sys.executable, os.path.join(REPO, "model/voice/run_mw_model.py"),
+                    "--sequence", str(seq), "--out-dir", str(tmp_path), "--ckpt-every", "1"],
+                   check=True)
+    path = tmp_path / "model_trace.json"
+    model = json.loads(path.read_text())
+    assert model["checkpoint_every"] == 1
+    out = tmp_path / "report.json"
+    rc, run = _public(str(tmp_path), str(out))
+    assert rc == 0, run.stdout + run.stderr
+    result = json.loads(out.read_text())
+    assert result["comparison"] == "PASS"
+    assert result["checked"] == {"checkpoints": 25, "fields": 725, "oscout": 1600, "mono": 800}
+
+    # Remove the additional checkpoint from both sources. All samples still agree.
+    rec = model["blocks"][2]["voices"][0]
+    del rec["after"], rec["oscout_block"]
+    path.write_text(json.dumps(model))
+    ctrl = tmp_path / "rtl/ctrl.hex"
+    words = ctrl.read_text().split()
+    index = 2 * 324 + 4
+    assert int(words[index], 16) == 3
+    words[index] = "00000001"
+    ctrl.write_text("\n".join(words) + "\n")
+    rc, run = _public(str(tmp_path), str(out))
+    result = json.loads(out.read_text())
+    assert rc == 1 and result["comparison"] == "NOT_RUN", run.stdout + run.stderr
+    assert "checkpoint (2, 0) is off" in result["input_error"]["reason"]
+    assert not any(result["checked"].values())
 
 
 def test_real_sim_healthy_run_passes_and_replaces_stale_pass(
