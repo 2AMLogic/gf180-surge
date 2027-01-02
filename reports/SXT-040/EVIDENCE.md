@@ -1,5 +1,9 @@
 # SXT-040 evidence record — voice leaf, oscillator family: Sine
 
+> **#946 (2027-01-02) corrected this leaf's model and RTL and re-issued its
+> renders.** §3's numbers, §5's counts, and findings F-040-2, F-040-3 and
+> F-040-4 are superseded by §11.
+
 Branch: `loom/leaf-74-sine` · Issue: #74 (SXT-040) · Date: 2026-09-23
 
 Engine (external, GPL-3.0-or-later):
@@ -414,3 +418,46 @@ sensitivity note in `reports/spectral-corr-fs-floor/EVIDENCE.md`).
 `reports/coverage-v1/leaf-verification.json`'s `osc:Sine` note is updated in
 the same commit to the #110 values; no `verification` status moves — the
 leaf stays `model_vs_reference: PARTIAL` / `rtl_vs_model: PASS`.
+
+## 11. Superseded by #946 (2027-01-02)
+
+Three corrections, in `sine_model.py` and `tb_sine.sv` together
+(`reports/SXT-946/EVIDENCE.md`):
+
+1. The low and high cuts run only if the patch has them active. All three
+   carriers have both deactivated.
+2. The character filter starts at zero instead of at the first sample.
+3. The scene low cut runs. The fixture override sets it to −72, which is a
+   6.875 Hz high-pass; the engine does not treat it as off.
+
+| row | before (max / rms / spectral) | now | verdict |
+|---|---|---|---|
+| badnews / coverage | 210 / −61.7 / 0.9700 | 18 / −76.5 / 0.9998 | FAIL → **PASS** |
+| badnews / repeated | 62 / −71.1 / 0.9752 | 18 / −77.1 / 0.9997 | FAIL → **PASS** |
+| tentacles / coverage | 3,458 / −26.4 / 0.9867 | 10 / −91.2 / 1.0000 | FAIL → **PASS** |
+| tentacles / repeated | 3,165 / −27.9 / 0.9892 | 2 / −101.9 / 1.0000 | FAIL → **PASS** |
+| popcorn2k / coverage | 1,789 / −47.2 / 0.9908 | 694 / −53.1 / 0.9990 | PASS |
+| popcorn2k / repeated | 906 / −49.1 / 0.9836 | 730 / −50.1 / 0.9876 | PASS |
+
+PASS means within the unchanged `[PROPOSED]` budgets (PENDING-FREEZE, #12). It
+is not a fidelity verdict, and the preset-support count stays at zero.
+
+* **F-040-4 was wrong** about the cut flags: −60 is a 13.75 Hz high-pass and 70
+  a 25 kHz low-pass, not identities. The flags are readable from the patch the
+  engine saves, and the sidecars now carry them. Its `deform_type` part stands.
+* **F-040-3 is withdrawn.** tentacles' residual was not detuned-unison
+  decorrelation; with the corrections it is 2 to 10 LSB. Legacy unison above 1
+  still has no reference fixture.
+* **F-040-2 is withdrawn for badnews.** Its spectral miss was the missing low
+  cut, not int16 quantization. popcorn2k's clipped reference still applies.
+* No carrier exercises an active cut. The synthetic configurations in
+  `tests/test_sxt040_sine.py` run both cuts, for RTL exactness only.
+
+RTL vs model stays exact on all three canonical runs and both smoke
+configurations; the mutant and both wrong-arithmetic controls still FAIL, and
+the four out-of-class presets are still REFUSED (`tools/run_sxt040_checks.py`).
+
+§5's model multiply counts for `seq-notes-repeated-v1` are now badnews
+6,540,534 (33.2 per mono sample), tentacles 7,787,814 (39.6) and popcorn2k
+10,104,030 (51.3). The scene low cut adds three wide products per sample per
+scene, which that counter does not see.

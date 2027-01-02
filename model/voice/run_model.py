@@ -34,6 +34,8 @@ FQ = vm.FQ
 BLOCK_SIZE = vm.BLOCK_SIZE
 N_SLOTS = 8
 CHECKPOINT_EVERY = 64
+SINE_APPENDIX = 129 + 16 * 64  # tb_voice.sv DRAWS_BASE + 16*MAX_DRAWS_SETS
+SINE_APPENDIX_MARK = 0x946     # last appendix word; the RTL refuses without it
 CTRL_WORDS_PER_SLOT = 40     # v2 stimulus: 32 x v1 + fvel/kt/omega1..3
 
 
@@ -56,7 +58,7 @@ def load_inputs(path):
     inp.voice_routes = []
     inp.scene_routes_fm = False
     inp.fm_depth = 0
-    inp.sine_lowcut = inp.sine_highcut = 0.0
+    inp.scene_lowcut = None      # not modelled for classic carriers (#946)
     inp.osc_pitch_offsets = [12 * inp.octave, 0, 0]
     return inp, PRESET_REL, False
 
@@ -139,11 +141,11 @@ def main():
         inp.osc_pitch_offsets[2],                                # 47 pitch_off3
     ]
     if sine:
-        for core in probe.sine:               # 48..77 hp, lp coeffs (x3 oscs)
-            init_words += [core.hp.b0, core.hp.b1, core.hp.b2,
-                           core.hp.a1, core.hp.a2]
-            init_words += [core.lp.b0, core.lp.b1, core.lp.b2,
-                           core.lp.a1, core.lp.a2]
+        # 48..77 hp, lp coeffs Q3.28 (x3 oscs); zeros when the cut is off
+        for core in probe.sine:
+            for f in (core.hp, core.lp):
+                init_words += [0] * 5 if f is None else [f.b0, f.b1, f.b2,
+                                                         f.a1, f.a2]
     else:
         init_words += [0] * 30
     # ---- SXT-034 unison appendix (words 78..127) --------------------------
@@ -155,6 +157,7 @@ def main():
     ei = 0
     bs = BLOCK_SIZE
     halfband = vm.HalfbandD2()
+    lowcut = None if inp.scene_lowcut is None else vm.SceneLowCut(inp.scene_lowcut)
     out_mono = []
     blocks_json = []
     ctrl = []
@@ -249,9 +252,7 @@ def main():
                 }
             blk["voices"].append(rec)
 
-        scene_l = [vm.limit_i(x, vm.qint(-8.0), vm.qint(8.0)) for x in scene_l]
-        scene_r = [vm.limit_i(x, vm.qint(-8.0), vm.qint(8.0)) for x in scene_r]
-        bl = halfband.process(scene_l)
+        bl = vm.scene_post(halfband, lowcut, scene_l)
         br = bl   # mono bus: the R lane is identical (scene_r == scene_l)
         mono = []
         for k in range(bs):
@@ -276,6 +277,17 @@ def main():
     # stored; ctrl word 31 indexes them at creation.
     padded_sets = [s + (0,) * (16 - len(s)) for s in draw_sets]
     init_words += [len(padded_sets)] + [w for s in padded_sets for w in s]
+    if sine:
+        # #946 appendix, sine kind only, at a fixed index past the largest
+        # draw table: words 1153..1160 (see tb_voice.sv cfg map)
+        init_words += [0] * (SINE_APPENDIX - len(init_words))
+        init_words += [
+            sum((c.hp is not None) << (2 * i) | (c.lp is not None) << (2 * i + 1)
+                for i, c in enumerate(probe.sine)),
+            probe.sine[0].char_a1, probe.sine[0].char_b0,
+            1 if lowcut else 0,
+            *((lowcut.b0, lowcut.a1, lowcut.a2) if lowcut else (0, 0, 0)),
+            SINE_APPENDIX_MARK]
 
     vm.write_wav16(os.path.join(args.out_dir, "model.wav"), out_mono, vm.SR)
 
@@ -289,7 +301,8 @@ def main():
             "engine_pin": "surge-synthesizer/surge@58914e59c608ed4384ba6002e44c3465c58b2e71",
             "checkpoint_every": CHECKPOINT_EVERY,
             "q_formats": {"samples": "Q10.21", "env_phase": "Q2.29",
-                          "pitchmult_inv": "Q13.18", "sine_phase": "Q3.28"},
+                          "pitchmult_inv": "Q13.18", "sine_phase": "Q3.28",
+                          "sine_signal": "Q3.28"},
             "slots": N_SLOTS,
             "unison": {"voices": uni_n,
                        "out_attenuation": probe.out_attenuation,
@@ -313,6 +326,9 @@ def main():
                 "uni_voices", "uni_out_attenuation",
                 "uni_t[0..15]", "uni_t_inv[0..16)", "uni_init_oscstate[0..16)",
                 "draw_set_count", "draw_table[set][0..15] (word 128+)",
+                "#946 sine kind only, word 1153+: cut_active mask (osc i: bit 2i "
+                "low, 2i+1 high)", "char_a1 Q3.28", "char_b0 Q3.28",
+                "scene_lowcut_active", "scene_lowcut b0,a1,a2 Q1.30", "mark",
             ],
             "init": init_words,
             "ctrl_words_per_slot": CTRL_WORDS_PER_SLOT,

@@ -47,13 +47,17 @@ def sh(cmd, cwd=REPO, **kw):
     return subprocess.run(cmd, cwd=cwd, **kw)
 
 
-def run_rtl(carrier, root):
+def run_rtl(carrier, root, simulator):
     out = os.path.join(root, "rtl-" + carrier)
     os.makedirs(out, exist_ok=True)
     r = sh([sys.executable, os.path.join(SINE, "run_model.py"),
             "--inputs", os.path.join(SINE, "inputs", carrier + ".json"),
             "--sequence", SEQ, "--out-dir", out, "--rtl"])
     assert r.returncode == 0, r.stderr
+    if simulator == "verilator":
+        return sh([sys.executable, "tools/compare_rtl_model_verilator.py",
+                   "--leaf", "sine", "--run-dir", out,
+                   "--out", os.path.join(ART, "exact-%s.json" % carrier)])
     assert sh(["iverilog", "-g2012", "-o", os.path.join(out, "tb.vvp"),
                TB]).returncode == 0
     assert sh([os.path.join(out, "tb.vvp")], cwd=out).returncode == 0, "vvp failed"
@@ -88,6 +92,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--scratch-root", default="/tmp/sxt040-checks")
     ap.add_argument("--steps", default="1,2,3")
+    ap.add_argument("--simulator", choices=("iverilog", "verilator"),
+                    default="iverilog",
+                    help="for step 1's exactness runs; the modern-path "
+                         "carrier takes hours under iverilog (#946)")
     args = ap.parse_args()
     root = args.scratch_root
     os.makedirs(root, exist_ok=True)
@@ -97,7 +105,7 @@ def main():
     if 1 in steps:
         print("[1] RTL-vs-model exactness per carrier + mutant control")
         for carrier in CARRIERS:
-            r = run_rtl(carrier, root)
+            r = run_rtl(carrier, root, args.simulator)
             ok &= r.returncode == 0
             print("    %s: %s" % (carrier, "PASS" if r.returncode == 0
                                   else "FAIL"))

@@ -52,7 +52,7 @@ compares the SXT-028a records against the live `frozen_revision()`, and
 
 ## Live pins
 
-66 pin sites covering 69 files. Digests, the full `recorded_in` record lists,
+67 pin sites covering 70 files. Digests, the full `recorded_in` record lists,
 and the per-leaf freshness test are in the JSON registry; this table is the
 human-readable index.
 
@@ -100,6 +100,7 @@ human-readable index.
 | `signoff/t1-item9-attestation.json` check for `tools/compare_rtl_model_rf_global2.py` | `tools/compare_rtl_model_rf_global2.py` (plain sha256 of its bytes; no self-hash function) | T1 item 9 (#538) | `tests/test_byte_frozen_sources.py` |
 | `signoff/t1-item9-attestation.json` check for `tools/compare_rtl_model_rf_global34.py` | `tools/compare_rtl_model_rf_global34.py` (plain sha256 of its bytes; no self-hash function) | T1 item 9 (#538) | `tests/test_byte_frozen_sources.py` |
 | `signoff/t1-item9-attestation.json` check for `tools/compare_rtl_model_rf_send34.py` | `tools/compare_rtl_model_rf_send34.py` (plain sha256 of its bytes; no self-hash function) | T1 item 9 (#538) | `tests/test_byte_frozen_sources.py` |
+| `signoff/t1-item9-attestation.json` check for `tools/compare_rtl_model_verilator.py` | `tools/compare_rtl_model_verilator.py` (plain sha256 of its bytes; no self-hash function) | T1 item 9 (#946) | `tests/test_byte_frozen_sources.py` |
 | `signoff/t1-item9-attestation.json` check for `tools/conditioner_negative_controls.py` | `tools/conditioner_negative_controls.py` (plain sha256 of its bytes; no self-hash function) | T1 item 9 (#538) | `tests/test_byte_frozen_sources.py` |
 | `signoff/t1-item9-attestation.json` check for `tools/control_negative_controls.py` | `tools/control_negative_controls.py` (plain sha256 of its bytes; no self-hash function) | T1 item 9 (#538) | `tests/test_byte_frozen_sources.py` |
 | `signoff/t1-item9-attestation.json` check for `tools/coverage_negative_controls.py` | `tools/coverage_negative_controls.py` (plain sha256 of its bytes; no self-hash function) | T1 item 9 (#538) | `tests/test_byte_frozen_sources.py` |
@@ -158,7 +159,7 @@ file in an inventory, and `.github/workflows/signoff.yml` re-checks both on ever
 
 | Envelope | Inventory — the authoritative list | Content-hashed files | Rest of the envelope |
 |---|---|---|---|
-| `signoff/t1-item9-attestation.json` | `signoff/t1-item9-inventory.json`, key `testbenches` | 237 of 477 checks: 131 under `tests/`, 59 `rtl/*.sv` benches and mutant controls, 46 `tools/*.py`, and `model/integration/negative_controls.py` | 237 `dependency_binding` checks (one per bench), one `cold_start` command check, two `pin` checks |
+| `signoff/t1-item9-attestation.json` | `signoff/t1-item9-inventory.json`, key `testbenches` | 239 of 481 checks: 132 under `tests/`, 59 `rtl/*.sv` benches and mutant controls, 47 `tools/*.py`, and `model/integration/negative_controls.py` | 239 `dependency_binding` checks (one per bench), one `cold_start` command check, two `pin` checks |
 | `signoff/item-10.attestation.json` | `signoff/hygiene-inventory.json`, key `hygiene` | 5 of 9 checks: `README.md`, `LICENSE`, `.github/workflows/ci.yml`, `.github/workflows/signoff.yml`, `.github/workflows/slow-controls.yml` | four `command` audit checks |
 
 **Read the inventories; this registry does not transcribe them.** The

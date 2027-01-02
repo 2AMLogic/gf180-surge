@@ -1,8 +1,8 @@
 {
-  "best_shift": 26,
+  "best_shift": -5,
   "frames": 840000,
-  "max_abs_diff_lsb": 16336.0,
-  "model_peak_lsb": 8936.0,
+  "max_abs_diff_lsb": 8831.0,
+  "model_peak_lsb": 8359.0,
   "proposed_budget_results": {
     "max_abs_diff_lsb": false,
     "rms_diff_dbfs": false,
@@ -14,15 +14,15 @@
     "spectral_corr_min": 0.98
   },
   "ref_peak_lsb": 12582.0,
-  "rms_diff_at_best_shift_lsb": 1214.3493892681693,
-  "rms_diff_at_shift0_lsb": 1233.751391989855,
-  "rms_diff_dbfs": -28.484180509350278,
-  "rms_diff_lsb": 1233.751391989855,
-  "spectral_corr": 0.7962955197788826,
+  "rms_diff_at_best_shift_lsb": 399.16992533635533,
+  "rms_diff_at_shift0_lsb": 532.0264309302061,
+  "rms_diff_dbfs": -35.790069453549435,
+  "rms_diff_lsb": 532.0264309302061,
+  "spectral_corr": 0.9502974821604774,
   "spectral_corr_definition": "fs-log-floor-v2 (Hann 4096, |X|/(FS*sum(w)/2), floor -100 dBFS/bin, no gating; issue #110)",
   "verdict": "FAIL against proposed budgets",
   "windowed_rms_lsb": {
-    "kt_nonzero": 1729.2114269738304,
-    "kt_zero": 2719.916539027949
+    "kt_nonzero": 894.6272547712773,
+    "kt_zero": 213.37471608173954
   }
 }

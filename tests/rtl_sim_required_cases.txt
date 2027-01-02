@@ -92,3 +92,7 @@ tests/test_sxt039_lpmoog.py::test_rtl_matches_the_frozen_model_exactly
 tests/test_sxt040_sine.py::test_negative_control_mutant_fails_exactness
 tests/test_sxt040_sine.py::test_rtl_vs_model_exact_smoke_legacy_unison9
 tests/test_sxt040_sine.py::test_rtl_vs_model_exact_smoke_modern
+tests/test_sxt946_sine_path.py::test_rtl_is_exact_and_fails_with_a_cause_undone[None]
+tests/test_sxt946_sine_path.py::test_rtl_is_exact_and_fails_with_a_cause_undone[char]
+tests/test_sxt946_sine_path.py::test_rtl_is_exact_and_fails_with_a_cause_undone[cuts]
+tests/test_sxt946_sine_path.py::test_rtl_is_exact_and_fails_with_a_cause_undone[lowcut]

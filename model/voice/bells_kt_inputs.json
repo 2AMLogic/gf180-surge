@@ -20,7 +20,7 @@
     "reference_manifest": "reports/sxt-025/fixtures/hells_bells__sxt025-accept-v1.json",
     "reference_manifest_sha256": "c1f7bf3d747e3be9c09bcd167da718d5c5a71d64e27e45172009f120e9dd5304",
     "v2_sidecar": "model/voice/bells_inputs.json",
-    "v2_sidecar_sha256": "80d6183b75cf92b0f732ab7ce0d78bfda5125668c4a35e272d9e23a78d94fcad"
+    "v2_sidecar_sha256": "b172f6b024586bae1bef2b5155050a2f1c44f28df92c6853aea18f9c0f0722e1"
   },
   "provenance_mode": "offline-committed-state",
   "scene_octave": 2,

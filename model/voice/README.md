@@ -25,7 +25,8 @@ sidecars (`*_inputs.json`, `extract_inputs_v2.py`) carry the parameterization;
 
 ### Declared class bounds (fail-closed)
 
-* As v1: single scene A, poly playmode, serial-1, waveshaper/lowcut off,
+* As v1: single scene A, poly playmode, serial-1, waveshaper off, scene low
+  cut parameter at its −72 minimum (modelled for Sine, see "#946" below),
   o1-only mixer path, filter unit 2 Off, drift 0, portamento off, pan 0,
   pfg 0, vca_velsense 0, character Warm/Neutral, digital envelopes
   (`mode 0`, `d_s 0`; attack shape `a_s 1` or instant), osc1 keytrack on /
@@ -33,7 +34,8 @@ sidecars (`*_inputs.json`, `extract_inputs_v2.py`) carry the parameterization;
 * Filter unit 1: LP 12 dB **or LP 24 dB**, subtype Driven; `fu.keytrack` 0.
 * Osc 1 Classic (v1 paths; sync 0, scene octave 0) **or Sine** with
   `sine_shape(mode) == 0`, `sine_FMmode == 0` (legacy path only), unison 1,
-  retrigger on; lowcut/highcut in [−60, 70] (modeled biquads); the legacy
+  retrigger on; lowcut/highcut in [−60, 70], each run only if the patch has
+  it active (#946); the legacy
   path makes `sine_feedback` inert (never read) — any value accepted.
 * Sine + `fm_switch == 2` (`fm_3to2to1`): muted Sine oscs 2/3 run as the FM
   source chain (osc2 FM'd by osc3, osc1 by osc2; `db_to_linear(fm_depth)`
@@ -59,19 +61,24 @@ sidecars (`*_inputs.json`, `extract_inputs_v2.py`) carry the parameterization;
 
 ### Frozen Sine arithmetic (pinned: SineOscillator.cpp legacy path, FMmode 0)
 
+Signal words and coefficients in this section are **Q3.28** (#946; Q10.21
+before). The voice's oscillator output is rounded once to Q10.21.
+
 1. Non-FM block (quadrature): `set_rate(omega)` — `dr = cos w`, `di = sin w`
-   (double math, quantized once to Q10.21), then normalize `(r, i)`:
+   (double math, quantized once to Q3.28), then normalize `(r, i)`:
    `n = 1/sqrt(r² + i²)` (double on the Q words), re-quantize; init state
    `r = 0, i = −1` (retrigger). Per OS sample: `r' = dr·r − di·i`,
-   `i' = dr·i + di·r` (Q10.21 qmul round-half-up per product).
+   `i' = dr·i + di·r` (Q3.28 round-half-up per product).
    Value (mode 0) = `r`.
 2. FM block: phase accumulator **Q3.28 radians**, init 0 (retrigger); per OS
-   sample `phase += omega + qmul(fm_depth, master[k]) << (28−21)`, wrapped by
+   sample the value is taken first, then
+   `phase += omega + qmul(fm_depth, master[k])` (`fm_depth` Q10.21, `master`
+   Q3.28), wrapped by
    the pinned `clampToPiRange` (integer-exact: `y = phase + π_q28`,
    `k = floor(y / 2π_q28)`, `phase = y − 2π_q28·k − π_q28`); value =
    `fastsin(phase)` (mode 0). `fastsin/fastcos` are the pinned JUCE Pade
    rationals evaluated in **exact integer arithmetic** (engine: float32 per
-   op) with ONE final round-half-up to Q10.21 — this introduces a
+   op) with ONE final round-half-up to Q3.28 — this introduces a
    **declared audio-rate division**, diverging from cost assumption A-ALU-2
    (recorded for SXT-016; the RTL implements it as a wide behavioral
    divider).
@@ -79,11 +86,34 @@ sidecars (`*_inputs.json`, `extract_inputs_v2.py`) carry the parameterization;
    the declared deviation) quantized to Q3.28.
 4. `applyFilter` (per block, in place): lowcut `coeff_HP(ω/2, 0.707)` TDF2
    biquad, then highcut `coeff_LP2B(ω/2, 0.707)` TDF2 biquad (coefficients
-   constant per preset, `calc_omega` table formula), then the shared
-   CharacterFilter (v1 component, per-osc state). FM sources are the
+   constant per preset, `calc_omega` table formula), **each only if the patch
+   has that cut active**, then the CharacterFilter. Its state belongs to one
+   oscillator of one voice, starts at zero and carries across blocks. FM
+   sources are the
    fully processed (post-filter, post-character) blocks.
 5. Output staging: pan 1/attenuation 1/playing-ramp 1 reduce to the identity;
    mixer level lag is level 1.0 (first-run snap).
+6. Scene low cut (one per scene, 48 kHz, after the halfband, before the ±8
+   scene clip): `coeff_HP(ω, 0.4)` TDF2 biquad, run whenever the parameter is
+   not deactivated. Coefficients Q1.30, state Q7.40 (48 bits), input and output
+   Q10.21, one rounding per accumulation.
+
+### #946 corrections, and what they do not cover
+
+Evidence: `reports/SXT-946/EVIDENCE.md`.
+
+* **Whether a cut runs is a flag, not a value.** A cut at the end of its range
+  is a real filter. `extract_inputs_v2.py` reads the engine's post-load
+  `deactivated` flags (`oracle/patch_deactivation.py`) into
+  `not_in_graphs.deactivated`; a Sine sidecar without them is refused.
+* **Scene low cut at −72 is a 6.875 Hz high-pass**, and the engine runs it.
+* **Classic-kind carriers do not model it.** The engine runs it there too, and
+  it is most of the SXT-022 fixture's residual
+  (`model/voice/measure_classic_lowcut.py`). Adding it moves every leaf that
+  shares the SXT-022 scene bus, so it is tracked separately (#948) and the
+  landed renders are unchanged. Until then no Classic render may be described as
+  including the scene low cut, and "scene lowcut off" in older records means
+  "parameter at −72", not "filter not running".
 
 ### Frozen LP 24 dB/Driven arithmetic (pinned: Coeff_LP24, IIR24CFCquad)
 
@@ -103,7 +133,10 @@ sidecars (`*_inputs.json`, `extract_inputs_v2.py`) carry the parameterization;
 
 * `init.hex` words 0–39: unchanged v1 layout. Appendix 40+: `osc_kind`,
   `fu_poles`, `fm_depth`, `fm_mode`, `mix1`, `pitch_off1..3`, and per-osc
-  lowcut/highcut biquad coefficients (hp/lp × 3, b0 b1 b2 a1 a2).
+  lowcut/highcut biquad coefficients (hp/lp × 3, b0 b1 b2 a1 a2; Q3.28, zeros
+  when the cut is off). Sine kind only, words 1153–1160 (#946): cut-active
+  mask, character a1/b0 (Q3.28), scene-low-cut active flag and b0/a1/a2
+  (Q1.30), mark `0x946`; `tb_voice.sv` stops if the mark is missing.
 * `ctrl.hex` slot records grow 32 → 40 words: append `fvel`, `kt_word`,
   `sine_omega1..3` (Q3.28). Classic voices stream zeros there.
 * Checkpoints: unchanged list + `f4_r0`, `f4_r1` (trace format 2).
@@ -125,6 +158,8 @@ exactness on LP24 fixtures; the v1 qmul-bias mutant must still FAIL.
 | envelope phase / sustain / rates | **Q2.29** (signed 32-bit) | rates are control-plane words computed from the pinned rate table |
 | `pitchmult_inv` | **Q13.18** | declared pitch range [24, 148] (asserted) |
 | sinc sub-sample fraction (`lipol`) | 16-bit integer | derivative table pre-scaled by 1/65536 |
+| Sine signal, cut and character coefficients (#946) | **Q3.28** (signed 32-bit) | range ±8 |
+| scene low cut (#946) | coefficients **Q1.30**, state **Q7.40** | 32 and 48 bits |
 | Sine phase / omega (SXT-026a) | **Q3.28** (signed 32-bit, radians) | 2^-28 rad; drift ≤ 3e-3 rad over the longest fixture |
 
 Arithmetic rules (FROZEN):

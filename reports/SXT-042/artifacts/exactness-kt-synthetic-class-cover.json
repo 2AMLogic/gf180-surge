@@ -3,6 +3,7 @@
   "sequence": "sxt025-accept-v1",
   "control_mode": "normal",
   "verdict": "PASS",
+  "comparison": "PASS",
   "checked": {
     "voice_checkpoints": 30021,
     "fields": 240168
@@ -10,5 +11,7 @@
   "rtl_qmuls": 240168,
   "blocks": 26250,
   "mismatches": 0,
-  "first_failures": []
+  "first_failures": [],
+  "sim_fails": [],
+  "sim_stdout_tail": ""
 }

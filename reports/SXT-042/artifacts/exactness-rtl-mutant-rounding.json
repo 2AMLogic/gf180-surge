@@ -3,6 +3,7 @@
   "sequence": "sxt025-accept-v1",
   "control_mode": "normal",
   "verdict": "FAIL",
+  "comparison": "FAIL",
   "checked": {
     "voice_checkpoints": 15028,
     "fields": 120224
@@ -21,5 +22,7 @@
     "block 6750 slot 5 kt_fegmod_sum: model=39146840 rtl=39146832",
     "block 6750 slot 5 mod_cutoff: model=2520277 rtl=2520272",
     "block 6750 slot 5 mod_envmod: model=92377251 rtl=92377243"
-  ]
+  ],
+  "sim_fails": [],
+  "sim_stdout_tail": ""
 }

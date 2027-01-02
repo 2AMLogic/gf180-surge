@@ -244,6 +244,7 @@ def main():
     ei = 0
     bs = BLOCK_SIZE
     halfband = vm.HalfbandD2()
+    lowcut = None if inp.scene_lowcut is None else vm.SceneLowCut(inp.scene_lowcut)
     out_mono = []
     blocks_json = []
     kt_ctrl = []
@@ -304,8 +305,7 @@ def main():
                             "voices": recs})
 
         # output stage: identical to run_model.py (mono bus, R lane == L lane)
-        scene_l = [vm.limit_i(x, vm.qint(-8.0), vm.qint(8.0)) for x in scene_l]
-        bl = halfband.process(scene_l)
+        bl = vm.scene_post(halfband, lowcut, scene_l)
         br = bl
         for k in range(bs):
             lw = vm.limit_i(vm.qmul(bl[k], master_amp),

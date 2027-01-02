@@ -226,6 +226,15 @@
       "s": 1.0
     },
     "character": 0.0,
+    "deactivated": {
+      "osc1_highcut": true,
+      "osc1_lowcut": true,
+      "osc2_highcut": true,
+      "osc2_lowcut": true,
+      "osc3_highcut": true,
+      "osc3_lowcut": true,
+      "scene_lowcut": false
+    },
     "fadsr": {
       "a": -8.0,
       "a_s": 0.0,
@@ -268,6 +277,7 @@
     "polylimit": 16.0,
     "portamento": -8.0,
     "scene_drift": 0.0,
+    "scene_lowcut_slope": 0,
     "scene_octave": 2.0,
     "scene_volume": 0.6919639706611633,
     "send_levels": [

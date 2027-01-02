@@ -46,13 +46,15 @@ Arithmetic discipline (FROZEN, enforced throughout):
   * Q10.21 universal sample/coef word; Q2.29 envelope phase;
     Q13.18 pitchmult_inv; 16-bit sinc lipol fraction;
     Q3.28 radian phase/omega words (SXT-026a Sine path);
+    Q3.28 Sine signal/coefficient words; scene low cut Q1.30 coefficients
+    and Q7.40 state (#946);
   * products are exact then rounded back round-half-up:
         r = (a*b + (1 << (s-1))) >> s,  s = fa+fb-fq
     and saturated to the signed 32-bit range;
   * divisions at coefficient (block) rate via qdiv (round-half-up);
     DECLARED EXCEPTION (SXT-026a): the Sine FM path evaluates the pinned
     fastsin/fastcos rational (an audio-rate division) with exact integer
-    arithmetic and ONE final round-half-up to Q10.21 -- diverges from cost
+    arithmetic and ONE final round-half-up to Q3.28 -- diverges from cost
     assumption A-ALU-2 and is recorded for SXT-016;
   * sinc sub-sample position truncates toward zero like the engine's
     (unsigned int) cast;
@@ -962,6 +964,10 @@ FQ28 = 28                                   # Sine phase/omega: Q3.28 radians
 PI_Q28 = 843314856                          # round(pi * 2^28)
 TWO_PI_Q28 = 1686629713                     # round(2*pi * 2^28)
 OSC_OVERSAMPLING = 2                        # globals.h OSC_OVERSAMPLING
+SINE_FQ = 28                                # #946: Sine osc signal/coef Q3.28
+SCENE_LC_COEF_FQ = 30                       # #946: scene low cut coef Q1.30
+SCENE_LC_STATE_FQ = 40                      # #946: scene low cut state Q7.40
+SCENE_LC_Q = 0.4                            # SurgeSynthesizer.cpp scene lowcut
 
 SINE_SHAPE_MAX = 0                          # frozen class: shape mode 0 only
 VELOCITY_SRC = 1                            # ms_velocity
@@ -1038,6 +1044,22 @@ def clamp_to_pi(p):
     return y - TWO_PI_Q28 * k - PI_Q28
 
 
+def qround_half_up(v, s):
+    """Exact integer v / 2^s, round-half-up (no saturation)."""
+    return (v + (1 << (s - 1))) >> s if s > 0 else v << (-s)
+
+
+def sat_bits(v, bits):
+    """Saturate to a signed two's-complement word of `bits` bits."""
+    hi = (1 << (bits - 1)) - 1
+    return hi if v > hi else (-hi - 1 if v < -hi - 1 else v)
+
+
+def qint_f(x, fq):
+    """Quantize a double to a 32-bit word with fq fractional bits."""
+    return sat(int(math.floor(x * (1 << fq) + 0.5)))
+
+
 def _ratio_q_scaled(num, den, fnum, fden, fq=FQ):
     """Round-half-up (num/2^fnum)/(den/2^fden) into Qfq (den > 0), saturated."""
     assert den > 0
@@ -1094,6 +1116,16 @@ def fastsin_ratio(x_q28):
     return _ratio_q_scaled(num, den, 196, 168)
 
 
+def fastsin_q28(x_q28):
+    """fastsin(x) -> Q3.28 (#946): floor((num + den/2) / den), one rounding.
+
+    num carries 196 fractional bits and den 168, so num/den is already on the
+    Q3.28 grid and no pre-shift is needed.
+    """
+    num, den = _pade_sin_parts(x_q28)
+    return sat((num + (den >> 1)) // den)
+
+
 def fastcos_ratio(x_q28):
     """fastcos(x) -> Q10.21 (exact rational, ONE final round-half-up)."""
     num, den = _pade_cos_parts(x_q28)
@@ -1117,8 +1149,10 @@ def _calc_omega_q(scfreq, Q=0.707):
     return omega / OSC_OVERSAMPLING
 
 
-def biquad_hp_coeffs(scfreq, Q=0.707):
-    """coeff_HP(calc_omega(scfreq)/OSC_OVERSAMPLING, Q) -> Q10.21 words."""
+def biquad_hp_coeffs(scfreq, Q=0.707, fq=FQ):
+    """coeff_HP(calc_omega(scfreq)/OSC_OVERSAMPLING, Q) -> fq-bit words."""
+    def qint(x):
+        return qint_f(x, fq)
     omega = _calc_omega_q(scfreq)
     if omega > math.pi:
         return (qint(1.0), 0, 0, 0, 0)
@@ -1131,8 +1165,10 @@ def biquad_hp_coeffs(scfreq, Q=0.707):
             qint((1.0 - alpha) / a0))
 
 
-def biquad_lp2b_coeffs(scfreq, Q=0.707):
-    """coeff_LP2B(calc_omega(scfreq)/OSC_OVERSAMPLING, Q) -> Q10.21 words."""
+def biquad_lp2b_coeffs(scfreq, Q=0.707, fq=FQ):
+    """coeff_LP2B(calc_omega(scfreq)/OSC_OVERSAMPLING, Q) -> fq-bit words."""
+    def qint(x):
+        return qint_f(x, fq)
     omega = _calc_omega_q(scfreq)
     if omega > math.pi:
         return (qint(1.0), 0, 0, 0, 0)
@@ -1152,9 +1188,14 @@ def biquad_lp2b_coeffs(scfreq, Q=0.707):
 
 
 class TDFBiquad:
-    """sst-filters BiquadFilter TDF2 (engine: double eval; model: Q10.21/qmul)."""
+    """sst-filters BiquadFilter TDF2 (engine: double eval; model: qmul words).
 
-    def __init__(self, coeffs):
+    Signal, state and coefficients share `fq` fractional bits (Q10.21 by
+    default; the #946 Sine path runs it at SINE_FQ).
+    """
+
+    def __init__(self, coeffs, fq=FQ):
+        self.fq = fq
         self.b0, self.b1, self.b2, self.a1, self.a2 = coeffs
         self.reg0 = 0
         self.reg1 = 0
@@ -1162,28 +1203,94 @@ class TDFBiquad:
     def process_block(self, data):
         for k in range(len(data)):
             x = data[k]
-            op = sat(qmul(self.b0, x) + self.reg0)
-            self.reg0 = sat(qmul(self.b1, x) - qmul(self.a1, op) + self.reg1)
-            self.reg1 = sat(qmul(self.b2, x) - qmul(self.a2, op))
+            f = self.fq
+            op = sat(qmul(self.b0, x, f, f, f) + self.reg0)
+            self.reg0 = sat(qmul(self.b1, x, f, f, f) - qmul(self.a1, op, f, f, f)
+                            + self.reg1)
+            self.reg1 = sat(qmul(self.b2, x, f, f, f) - qmul(self.a2, op, f, f, f))
             data[k] = op
+
+
+class SceneLowCut:
+    """Scene low cut (#946): SurgeSynthesizer.cpp runs one coeff_HP biquad
+    (Q = 0.4) per scene at 48 kHz, after the halfband and before the scene
+    hard clip, whenever the parameter is not deactivated -- including at its
+    minimum, -72 (6.875 Hz), which is a real filter and not an off value.
+
+    TDF2 with b1 = -2*b0 and b2 = b0 exactly, so the DC gain is exactly 0.
+    Coefficients Q1.30 (32 bits), state Q7.40 (48 bits), input and output
+    Q10.21. Each of the three accumulations is exact, then rounded half-up
+    once. The pole pair sits about 1e-3 from z = 1; Q10.21 coefficients
+    could not represent it.
+    """
+
+    def __init__(self, note):
+        w = 2.0 * math.pi * 440.0 * 2.0 ** (note / 12.0) / SR
+        cosi, alpha = math.cos(w), math.sin(w) / (2.0 * SCENE_LC_Q)
+        a0 = 1.0 + alpha
+        self.b0 = qint_f((1.0 + cosi) * 0.5 / a0, SCENE_LC_COEF_FQ)
+        self.a1 = qint_f(-2.0 * cosi / a0, SCENE_LC_COEF_FQ)
+        self.a2 = qint_f((1.0 - alpha) / a0, SCENE_LC_COEF_FQ)
+        self.s0 = 0
+        self.s1 = 0
+
+    def process(self, block):
+        cf, up = SCENE_LC_COEF_FQ, SCENE_LC_STATE_FQ - FQ
+        out = []
+        for x in block:
+            bx = (self.b0 * x) << up
+            op = sat_bits(qround_half_up(bx + (self.s0 << cf), cf), 48)
+            self.s0 = sat_bits(qround_half_up(
+                -2 * bx - self.a1 * op + (self.s1 << cf), cf), 48)
+            self.s1 = sat_bits(qround_half_up(bx - self.a2 * op, cf), 48)
+            out.append(sat(qround_half_up(op, up)))
+        return out
+
+
+def scene_post(halfband, lowcut, scene):
+    """Scene bus after the voice loop: clip, decimate, low cut, clip.
+
+    `lowcut` is None when the engine's scene low cut is deactivated, or for a
+    classic-kind carrier, where it is not modelled (README "#946").
+    """
+    lo, hi = qint(-8.0), qint(8.0)
+    bl = halfband.process([limit_i(x, lo, hi) for x in scene])
+    if lowcut is None:
+        return bl
+    return [limit_i(x, lo, hi) for x in lowcut.process(bl)]
 
 
 class SineCore:
     """SineOscillator (legacy path, FMmode 0), unison 1, retrigger, mono.
 
-    Non-FM blocks: SurgeQuadrOsc recurrence (set_rate per block: dr=cos, di=sin,
-    normalize (r,i); 4 products per sample).  FM blocks: Q3.28 phase
-    accumulator with the pinned clampToPiRange wrap and fastsin/fastcos
-    (mode 0 value = the sin component).  applyFilter = lowcut TDF biquad,
-    then highcut TDF biquad, then the shared CharacterFilter.
+    One instance per voice AND per oscillator: phase, quadrature state, cut
+    biquads and character filter are never shared (#946).
+
+    Non-FM blocks: SurgeQuadrOsc recurrence (set_rate per block: dr=cos,
+    di=sin, normalize (r,i); 4 products per sample). FM blocks: Q3.28 phase
+    accumulator with the pinned clampToPiRange wrap and fastsin; the sample is
+    taken BEFORE the phase advances (#946 cause 4). Then the low cut and high
+    cut biquads, each only if the patch has it active (#946 cause 1), then the
+    character filter, whose state persists across blocks (#946 cause 2) and
+    starts at zero: the pinned CharacterFilter has a branch that would seed it
+    from the first sample, but its `starting` flag is initialised false.
+
+    Signal words and coefficients are Q3.28 (SINE_FQ, #946 cause 5; sweep in
+    reports/SXT-946/). Input and output of block() are Q3.28.
     """
 
-    def __init__(self, char_coeffs, lowcut, highcut, character):
-        self.hp = TDFBiquad(biquad_hp_coeffs(lowcut / 12.0))
-        self.lp = TDFBiquad(biquad_lp2b_coeffs(highcut / 12.0))
-        self.char_a1, self.char_b0, self.char_b1 = char_coeffs
+    def __init__(self, character, lowcut, highcut):
+        """lowcut/highcut: semitone value, or None when deactivated."""
+        f = SINE_FQ
+        self.fq = f
+        self.hp = None if lowcut is None else TDFBiquad(
+            biquad_hp_coeffs(lowcut / 12.0, fq=f), f)
+        self.lp = None if highcut is None else TDFBiquad(
+            biquad_lp2b_coeffs(highcut / 12.0, fq=f), f)
+        self.char_a1, self.char_b0 = sine_char_coeffs(character, f)
+        self.char_y = 0
         self.r = 0                                  # SurgeQuadrOsc ctor state
-        self.i = -ONE
+        self.i = -(1 << f)
         self.dr = 0
         self.di = 0
         self.phase = 0                              # Q3.28 (retrigger: 0)
@@ -1192,47 +1299,71 @@ class SineCore:
         """set_rate(w): dr=cos w, di=sin w; normalize (r,i).
 
         Engine computes cos/sin in double, narrows to float32; the model
-        quantizes to Q10.21 once (declared deviation, same error class).
+        quantizes to Q3.28 once (declared deviation, same error class).
         """
+        f = self.fq
+        one = float(1 << f)
         w = omega_q28 / float(1 << FQ28)
-        self.dr = qint(math.cos(w))
-        self.di = qint(math.sin(w))
-        rd = self.r / float(ONE)
-        idd = self.i / float(ONE)
+        self.dr = qint_f(math.cos(w), f)
+        self.di = qint_f(math.sin(w), f)
+        rd = self.r / one
+        idd = self.i / one
         n = 1.0 / math.sqrt(rd * rd + idd * idd)
-        self.r = qint(rd * n)
-        self.i = qint(idd * n)
+        self.r = qint_f(rd * n, f)
+        self.i = qint_f(idd * n, f)
 
     def quad_step(self):
+        f = self.fq
         lr, li = self.r, self.i
-        self.r = sat(qmul(self.dr, lr) - qmul(self.di, li))
-        self.i = sat(qmul(self.dr, li) + qmul(self.di, lr))
+        self.r = sat(qmul(self.dr, lr, f, f, f) - qmul(self.di, li, f, f, f))
+        self.i = sat(qmul(self.dr, li, f, f, f) + qmul(self.di, lr, f, f, f))
 
-    def block(self, omega_q28, fm_depth, master):
-        """One 64-OS-sample block; master = FM source block (None: no FM)."""
+    def generate(self, omega_q28, fm_depth, master):
+        """Raw sine samples; master = FM source block (None: no FM)."""
         out = []
         if master is None:
             self.set_rate(omega_q28)
             for _ in range(BLOCK_SIZE_OS):
                 self.quad_step()
                 out.append(self.r)
-        else:
-            for _ in range(BLOCK_SIZE_OS):
-                fm = qmul(fm_depth, master[_])
-                self.phase = clamp_to_pi(self.phase + omega_q28
-                                         + (fm << (FQ28 - FQ)))
-                out.append(fastsin_ratio(self.phase))
-        self.hp.process_block(out)                  # applyFilter: lowcut,
-        self.lp.process_block(out)                  # then highcut
-        o1 = 0                                      # CharacterFilter (shared)
-        o2 = 0
-        for k in range(BLOCK_SIZE_OS):
-            last = o1
-            o1 = sat(qmul(o2, self.char_a1) + qmul(out[k], self.char_b0)
-                     + qmul(last, self.char_b1))
-            o2 = o1
-            out[k] = o1
+            return out
+        for m in master:
+            out.append(self.sine(self.phase))
+            # depth Q10.21 x source Q.fq -> Q3.28 phase increment
+            self.phase = clamp_to_pi(self.phase + omega_q28
+                                     + qmul(fm_depth, m, FQ, self.fq, FQ28))
         return out
+
+    def sine(self, phase):
+        return fastsin_q28(phase)
+
+    def char_filter(self, out):
+        f = self.fq
+        y = self.char_y
+        for k in range(len(out)):
+            y = sat(qmul(y, self.char_a1, f, f, f) + qmul(out[k], self.char_b0, f, f, f))
+            out[k] = y
+        self.char_y = y
+
+    def block(self, omega_q28, fm_depth, master):
+        """One 64-OS-sample block, Q3.28 in and out."""
+        out = self.generate(omega_q28, fm_depth, master)
+        if self.hp is not None:
+            self.hp.process_block(out)
+        if self.lp is not None:
+            self.lp.process_block(out)
+        self.char_filter(out)
+        return out
+
+
+def sine_char_coeffs(character, fq):
+    """CharacterFilter (a1, b0) for Warm (0) / Neutral (1); b1 is 0 in both."""
+    if character == 1:
+        return 0, 1 << fq
+    if character != 0:
+        raise Refuse("character Bright not in class")
+    filt = (1.0 - 2.0 * 5000.0 / 48000.0) ** 2
+    return qint_f(filt, fq), qint_f(1.0 - filt, fq)
 
 
 class CoefMakerLP24(CoefMaker):
@@ -1314,9 +1445,7 @@ class VoiceV2(Voice):
             if not (24 <= p <= 148):
                 raise Refuse(f"osc{i + 1} pitch {p} outside declared [24,148]")
             self.sine_omega.append(pitch_to_omega_q(p))
-            self.sine.append(SineCore(
-                (self.char_a1, self.char_b0, self.char_b1),
-                inp.sine_lowcut, inp.sine_highcut, inp.character))
+            self.sine.append(SineCore(inp.character, *inp.sine_cuts[i]))
         self.osc_state = 0
         self.oscstate = 0
 
@@ -1467,6 +1596,8 @@ class VoiceV2(Voice):
             # fm_switch 0: muted oscs 2/3 are not processed at all (engine
             # process_block conditions); osc1 runs the quad recurrence
             blk1 = self.sine[0].block(self.sine_omega[0], 0, None)
+        # Q3.28 -> Q10.21 at the oscillator output, one round-half-up
+        blk1 = [qround(x, SINE_FQ - FQ) for x in blk1]
         # osclevels[le_osc1] lag: level 1.0 constant (first-run snap) -> x1
         self.last_oscout = list(blk1)
         return blk1
@@ -1578,8 +1709,14 @@ class InputsV2:
         o1 = g["osc1"]
         self.osc_kind = "classic" if o1["t"] == 0 else "sine"
         if self.osc_kind == "sine":
-            self.sine_lowcut = o1["p"][3]
-            self.sine_highcut = o1["p"][4]
+            flags = self._deactivated_flags(n)
+            # (lowcut, highcut) per oscillator; None = deactivated in the
+            # engine's post-load state, i.e. the biquad does not run
+            self.sine_cuts = [
+                tuple(None if flags[f"osc{i}_{cut}"] else g[f"osc{i}"]["p"][j]
+                      for cut, j in (("lowcut", 3), ("highcut", 4)))
+                for i in (1, 2, 3)]
+            self.scene_lowcut = None if flags["scene_lowcut"] else g["lc"]
             fm = g["fm"]
             self.fm_mode = int(fm["sw"])         # 0: quad-only; 2: 3>2>1 chain
             if fm["sw"] == 2:
@@ -1603,7 +1740,9 @@ class InputsV2:
             p = o1["p"]
             self.shape, self.pw1, self.pw2 = p[0], p[1], p[2]
             self.submix, self.sync = p[3], p[4]
-            self.sine_lowcut = self.sine_highcut = 0.0
+            # #946: the engine runs the scene low cut on classic carriers too;
+            # this class does not model it yet (README "#946", bounded gap)
+            self.scene_lowcut = None
             self.fm_depth = 0
             self.osc_pitch_offsets = [12 * int(o1["oct"]), 0, 0]
 
@@ -1655,6 +1794,22 @@ class InputsV2:
         self._draw_i = 0
 
     # ------------------------------------------------------------- gates
+    @staticmethod
+    def _deactivated_flags(n):
+        """Post-load `deactivated` flags, read from the engine by
+        extract_inputs_v2.py. Absent or partial flags are refused: the values
+        alone do not say whether a cut runs."""
+        flags = n.get("deactivated")
+        want = {"scene_lowcut"} | {f"osc{i}_{c}" for i in (1, 2, 3)
+                                   for c in ("lowcut", "highcut")}
+        if not isinstance(flags, dict) or set(flags) != want \
+                or not all(isinstance(v, bool) for v in flags.values()):
+            raise Refuse("sidecar lacks the engine's deactivated flags for "
+                         "the Sine cuts and scene low cut (re-extract)")
+        if n.get("scene_lowcut_slope") != 0:
+            raise Refuse("scene low cut slope != 0 (one biquad modelled)")
+        return flags
+
     def _gate(self, n, g):
         if abs(n["scene_drift"]) > 0:
             raise Refuse(f"scene drift {n['scene_drift']} != 0 (determinism gate)")
@@ -1673,7 +1828,7 @@ class InputsV2:
         if g.get("fbc") != 0:
             raise Refuse("filter config not serial1")
         if g.get("lc") != -72.0:
-            raise Refuse("lowcut not at off value")
+            raise Refuse("scene lowcut not at its minimum (-72)")
         if g.get("ws", {}).get("t", 0) != 0:
             raise Refuse("waveshaper not off")
         mix = g["mix"]

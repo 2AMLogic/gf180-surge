@@ -41,7 +41,7 @@ surge-synthesizer/surge@58914e59c608ed4384ba6002e44c3465c58b2e71
                              setTarget with first-run snap; process per sample)
   sst-basic-blocks OscillatorDriftUnisonCharacter.h  UnisonSetup (attenuation,
                              detune bias/offset, LINEAR pan law), CharacterFilter
-                             (Warm/Neutral/Bright; `starting` warm start)
+                             (Warm/Neutral/Bright; starts at zero)
   sst-filters BiquadFilter   coeff_HP / coeff_LP2B, TDF2 process (per-block
                              recompute from constant params == constant)
   SurgeVoice.cpp             mono voice path (stereo = (fbc == fc_wide));
@@ -367,8 +367,9 @@ class CharFilter:
     """Surge::Oscillator::CharacterFilter<float> (Warm/Neutral declared).
 
     Warm (character 0): one-pole (1-2*5000/sr)^2 with B0 = 1-filt, B1 = 0;
-    Neutral (1): identity, doFilter false; Bright (2) refuses. The `starting`
-    warm start (first block initializes priors from output[0]) is modeled.
+    Neutral (1): identity, doFilter false; Bright (2) refuses. The priors start
+    at zero: the pinned class can seed them from the first sample, but its
+    `starting` flag is initialised false (#946).
     """
 
     def __init__(self, character):
@@ -386,7 +387,7 @@ class CharFilter:
             raise RuntimeError("character Bright not in SXT-040 slice")
         self.py = 0
         self.px = 0
-        self.starting = True
+        self.starting = False
 
     def process_block(self, out):
         if not self.do_filter:
@@ -556,9 +557,13 @@ class SineOsc:
         self.fb.new_value(self.fb_t)
 
         # applyFilter biquads (coeff_HP / coeff_LP2B from the constant param
-        # values; per-block recompute of constant coefficients == constant)
-        self.hp = vm.TDFBiquad(vm.biquad_hp_coeffs(inp.lowcut / 12.0))
-        self.lp = vm.TDFBiquad(vm.biquad_lp2b_coeffs(inp.highcut / 12.0))
+        # values; per-block recompute of constant coefficients == constant).
+        # None when the patch has that cut deactivated: the engine then skips
+        # it, and a value at the end of its range is not an identity (#946).
+        self.hp = vm.TDFBiquad(vm.biquad_hp_coeffs(inp.lowcut / 12.0)) \
+            if inp.lowcut_active else None
+        self.lp = vm.TDFBiquad(vm.biquad_lp2b_coeffs(inp.highcut / 12.0)) \
+            if inp.highcut_active else None
 
         # character filter (patch character; inside the osc instance)
         self.charfilt = CharFilter(inp.character)
@@ -626,8 +631,9 @@ class SineOsc:
                 out.append(_sat(acc))
             self.firstblock = False
         # applyFilter (lowcut then highcut), then the character filter
-        self.hp.process_block(out)
-        self.lp.process_block(out)
+        for f in (self.hp, self.lp):
+            if f is not None:
+                f.process_block(out)
         self.charfilt.process_block(out)
         return out
 
@@ -710,6 +716,7 @@ class Inputs:
         self.fmmode = int(d["fmmode"])
         self.lowcut = d["lowcut"]
         self.highcut = d["highcut"]
+        self._read_flags(d)
         self.udet = d["unison_detune"]
         self.extend_detune = bool(d.get("extend_detune", False))
         self.absolute_detune = bool(d.get("absolute_detune", False))
@@ -726,3 +733,28 @@ class Inputs:
         self.master_db = d["master_db"]
         self.adsr = d["adsr"]
         self.declared_overrides = d.get("declared_overrides", [])
+
+    def _read_flags(self, d):
+        """Which cuts the engine runs (#946): patch flags, never inferred from
+        the cut values.
+
+        SXT-040 sidecars carry `deactivated`. SXT-043 sidecars carry the
+        measured `osc_cut_activation_probe` instead and say nothing about the
+        scene low cut, which that leaf does not model.
+        """
+        flags = d.get("deactivated")
+        self.scene_lowcut = None
+        if flags is not None:
+            self.lowcut_active = not flags["osc_lowcut"]
+            self.highcut_active = not flags["osc_highcut"]
+            if not flags["scene_lowcut"]:
+                if d["scene_lowcut_slope"] != 0:
+                    raise RuntimeError("scene low cut slope outside the slice")
+                self.scene_lowcut = d["scene_lowcut_note"]
+            return
+        probe = d.get("osc_cut_activation_probe")
+        if probe is None:
+            raise RuntimeError("inputs sidecar does not say which cuts the "
+                               "patch has deactivated; re-run the extractor")
+        self.lowcut_active = not probe["lowcut_deactivated"]
+        self.highcut_active = not probe["highcut_deactivated"]

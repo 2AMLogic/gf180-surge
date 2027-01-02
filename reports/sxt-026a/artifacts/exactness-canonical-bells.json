@@ -1,12 +1,15 @@
 {
-  "tb": "tb_voice.sv",
+  "tb": "rtl/voice/tb_voice.sv",
+  "simulator": "verilator 5.050",
   "verdict": "PASS",
   "checked": {
     "checkpoints": 23255,
-    "fields": 674395,
+    "fields": 813925,
     "oscout": 1488320,
     "mono": 840000
   },
   "mismatches": 0,
-  "first_failures": []
+  "first_failures": [],
+  "blocks": 26250,
+  "tb_trace_sha256": "f049f278c31fd6c8c5e1c8f618c7474ebf307b66df86bce9a1ef29cf148abf08"
 }

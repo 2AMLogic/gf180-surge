@@ -1,5 +1,10 @@
 # Republication after the #123 halfband branch-order fix (issue #145)
 
+> **Superseded in part by #946 (2027-01-02).** The Hell's Bells (SXT-026a,
+> SXT-042) and SXT-040 rows below were re-issued after the Sine path was
+> corrected; see `reports/SXT-946/EVIDENCE.md`. They stand here as the record of
+> what the branch-order fix changed.
+
 Issue: [#145](https://github.com/2AMLogic/gf180-surge/issues/145), the
 follow-up that [#123](https://github.com/2AMLogic/gf180-surge/issues/123)
 (`reports/halfband-branch-order/`) deliberately left open. Date: 2026-09-27.

@@ -1,0 +1,66 @@
+{
+  "engine": "1.4.HEAD.58914e59c",
+  "frames": 18000,
+  "issue": 946,
+  "kind": "Sine cut activation: engine vs model, one note, dry (cuts_active is a test configuration, not a preset)",
+  "model_follows_flags": true,
+  "preset": "resources/data/patches_3rdparty/Rozzer/Bells/Hell's Bells.fxp",
+  "residual": "model minus engine, dB relative to the engine render",
+  "result": {
+    "cuts_active": {
+      "cut_values": [
+        [
+          -12.0,
+          24.0
+        ],
+        [
+          -12.0,
+          24.0
+        ],
+        [
+          -12.0,
+          24.0
+        ]
+      ],
+      "engine_flags": {
+        "osc1_highcut": false,
+        "osc1_lowcut": false,
+        "osc2_highcut": false,
+        "osc2_lowcut": false,
+        "osc3_highcut": false,
+        "osc3_lowcut": false,
+        "scene_lowcut": false
+      },
+      "model_residual_rel_db": -26.5,
+      "model_with_flags_inverted_rel_db": 17.19
+    },
+    "stored": {
+      "cut_values": [
+        [
+          -60.0,
+          70.0
+        ],
+        [
+          -60.0,
+          70.0
+        ],
+        [
+          -60.0,
+          70.0
+        ]
+      ],
+      "engine_flags": {
+        "osc1_highcut": true,
+        "osc1_lowcut": true,
+        "osc2_highcut": true,
+        "osc2_lowcut": true,
+        "osc3_highcut": true,
+        "osc3_lowcut": true,
+        "scene_lowcut": false
+      },
+      "model_residual_rel_db": -33.29,
+      "model_with_flags_inverted_rel_db": 2.63
+    }
+  },
+  "schema_version": 1
+}

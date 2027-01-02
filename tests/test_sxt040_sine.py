@@ -168,6 +168,10 @@ def _synth_inputs(tmp, **over):
         "pitch_param": 0.0, "pitch_extend": False, "retrigger": True,
         "shape": 8, "fb": 0.0, "fb_extend": False, "fmmode": 1,
         "lowcut": -60.0, "highcut": 70.0, "unison_detune": 0.033928,
+        # both cuts on: no committed carrier exercises them (#946)
+        "deactivated": {"osc_lowcut": False, "osc_highcut": False,
+                        "scene_lowcut": False},
+        "scene_lowcut_note": -72.0, "scene_lowcut_slope": 0,
         "extend_detune": False, "absolute_detune": False, "unison": 4,
         "character": 0, "drift": 0.0, "o_level": 0.8, "level_pfg": 0.0,
         "pan": 0.0, "scene_volume": 0.9, "vca_db": 3.0,

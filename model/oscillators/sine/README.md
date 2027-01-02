@@ -25,8 +25,8 @@ in the committed normalized graphs
 | shape ("Mode") | p[0] | `ct_sineoscmode`, int [0, 31] | 0..31 except 3/5/7/22 (+ INT_MIN garbage in 15 slots — engine clamps/refuses per gate) |
 | feedback | p[1] | `ct_osc_feedback_negative` [-1, 1], `get_extended` = 4·f (extend flag engine-read) | −1 .. 1 |
 | behavior | p[2] | `ct_sinefmlegacy`, int {0 legacy, 1 modern} | 0: 590, 1: 1,633 |
-| low cut | p[3] | `ct_freq_audible_deactivatable_hp` [-60, 70] | −60 (defaults) .. mid values |
-| high cut | p[4] | `ct_freq_audible_deactivatable_lp` [-60, 70] | .. 70 (defaults) |
+| low cut | p[3] | `ct_freq_audible_deactivatable_hp` [-60, 70] | −60 (defaults) .. mid values; runs only if not `deactivated` |
+| high cut | p[4] | `ct_freq_audible_deactivatable_lp` [-60, 70] | .. 70 (defaults); runs only if not `deactivated` |
 | unison detune | p[5] | `ct_oscspread` [0, 1], `get_extended` = 12·f | 0 .. 0.77 |
 | unison voices | p[6] | `ct_osccount` [1, 16] | 1 .. 16 (+ garbage: engine clamps at osc init, gate refuses) |
 
@@ -49,7 +49,7 @@ surge-synthesizer/surge@58914e59c608ed4384ba6002e44c3465c58b2e71 —
 * sst-basic-blocks `OscillatorDriftUnisonCharacter.h` — UnisonSetup
   (attenuation 1/√n, detune bias 2/(n−1) offset −1, **linear** pan law
   panL=1−d / panR=1+d — mono-inert: (panL+panR)/2 = 1), CharacterFilter
-  (Warm/Neutral/Bright, `starting` warm start)
+  (Warm/Neutral/Bright; its `starting` flag is initialised false)
 * sst-filters `BiquadFilter.h` — coeff_HP / coeff_LP2B (both with the
   ω>π identity guard), TDF2 process
 * `SurgeVoice.cpp` — mono voice path (stereo = (fbc == fc_wide)); the
@@ -155,11 +155,17 @@ MODERN (fmlegacy 1):
 BOTH, after the sample loop:
 5. applyFilter: lowcut `coeff_HP(ω/2, 0.707)` TDF2 biquad, then highcut
    `coeff_LP2B(ω/2, 0.707)` (coefficients constant per fixture — the
-   per-block recompute of constant coefficients is constant; the engine's
-   ω>π identity guards fire at the default −60/70 in every carrier).
+   per-block recompute of constant coefficients is constant), each only if
+   the patch has that cut active. All three carriers have both deactivated.
+   An earlier version ran them, on the belief that −60/70 makes them
+   identities; −60 is a 13.75 Hz high-pass (#946).
 6. CharacterFilter (Warm one-pole b0 = 1−(1−2·5000/48000)², a1 = filt;
-   Neutral bypass via doFilter=false; `starting` warm start
-   priors ← output[0]).
+   Neutral bypass via doFilter=false; priors start at zero, #946).
+
+SCENE, after the halfband and before the ±8 clip:
+7. Scene low cut (`voice_model.SceneLowCut`, #946): `coeff_HP(ω, 0.4)` at
+   48 kHz. The −72 fixture override sets it to 6.875 Hz, it does not turn it
+   off, and the engine runs it.
 
 `shape<mode>(s, c)`: all 32 modes in the pinned SSE op order on Q10.21
 words — sign compares exact, qmul for products of two non-trivial words,
