@@ -1,0 +1,22 @@
+{
+  "kind": "Hell's Bells dry voice diagnosis (not a fidelity or support claim; no candidate here is the landed model except none@21)",
+  "reference": "reports/SXT-042/artifacts/reference-sxt025-accept-v1-bells-dry.wav",
+  "result": {
+    "build_dir": "build-py311-fpcontract-off",
+    "candidate": "external engine build",
+    "first_note_residual_rel_db": -20.991822508363196,
+    "max_abs_diff_lsb": 1555.0,
+    "rms_diff_dbfs": -43.89861886157374,
+    "spectral_corr": 0.9981735154075282,
+    "surgepy_module_sha256": "a4bce6137074b2db948b4e3bcfd1248badbae1f74b3200bf0a4da3b031721bd0",
+    "verdict": "FAIL",
+    "waveform_corr": 0.9749955404228351,
+    "within_budget": {
+      "max_abs_diff_lsb": true,
+      "rms_diff_dbfs": false,
+      "spectral_corr": true
+    }
+  },
+  "schema_version": 1,
+  "sequence": "model/integration/sequences/sxt025-accept-v1.json"
+}

@@ -1,0 +1,727 @@
+{
+  "build": {
+    "clang": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+    "cmake": "cmake version 4.5.2",
+    "cmake_cache": {
+      "CMAKE_BUILD_TYPE": "Release",
+      "CMAKE_CXX_COMPILER": "/usr/bin/c++",
+      "CMAKE_CXX_FLAGS": "",
+      "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+      "CMAKE_C_FLAGS": "",
+      "CMAKE_C_FLAGS_RELEASE": "-O3 -DNDEBUG",
+      "CMAKE_OSX_ARCHITECTURES": "",
+      "CMAKE_OSX_DEPLOYMENT_TARGET": "10.15",
+      "CMAKE_OSX_SYSROOT": "/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk"
+    },
+    "delay_effect_tu_flags": [
+      "-O3",
+      "-std=c++20",
+      "-flto=thin",
+      "-arch",
+      "arm64",
+      "-mmacosx-version-min=10.15",
+      "-fPIC",
+      "-fvisibility=hidden",
+      "-fvisibility-inlines-hidden",
+      "-fno-math-errno",
+      "-fno-trapping-math",
+      "-fno-char8_t",
+      "-faligned-allocation",
+      "-fasm-blocks"
+    ],
+    "engine_commit": "58914e59c608ed4384ba6002e44c3465c58b2e71",
+    "engine_tree_clean": true,
+    "engine_version_string": "1.4.HEAD.58914e59c",
+    "fp_contract": "not given on the command line (clang default)",
+    "numpy": "1.26.4",
+    "os": "Darwin 27.3.0 arm64 macOS 27.3",
+    "python": "3.11.16",
+    "recorded_environment": {
+      "clang": "Apple clang 21.0.0 (clang-2100.1.1.101), target arm64-apple-darwin25.5.0",
+      "cmake": "4.4.3",
+      "git": "2.55.0",
+      "ninja": "1.11.1.git.kitware.jobserver-1",
+      "os": "macOS 26.5.1 (Build 25F80), arm64",
+      "python_alternatives_verified": "3.14.7: full surgepy build + import verified (build-py314), not used for evidence; 3.12/3.13: no numpy runtime installed",
+      "python_runtime": "3.11.16 (numpy 1.26.4)",
+      "xcode": "26.6 (Build 17F113)"
+    },
+    "surgepy_module": "surgepy.cpython-311-darwin.so",
+    "surgepy_module_sha256": "ead256dc277c78ab3c88824f91b2f46ae972806c7ab3efe4168c80b15e69adf8",
+    "xcode": "Xcode 27.3 Build version 27C47"
+  },
+  "by_source": {
+    "sxt-012": {
+      "bit_identical": 40,
+      "graded": 40
+    },
+    "sxt-023": {
+      "bit_identical": 6,
+      "graded": 6
+    },
+    "sxt-025": {
+      "bit_identical": 4,
+      "graded": 4
+    }
+  },
+  "claim_scope": "hash equality with the committed renders of the recorded arm64 macOS build, for the listed cases only; not the recorded binary, no model-fidelity, support or quality claim",
+  "expected": "PASS",
+  "kind": "oracle host requalification (reference-vs-reference)",
+  "not_graded": [
+    {
+      "id": "sxt-012/koala2__seq-macro-sweep-v1/wet",
+      "reason": "the recorded build did not repeat this render",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "sxt-012/koala2__seq-macro-sweep-v1/dry",
+      "reason": "the recorded build did not repeat this render",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "sxt-012/koala2__seq-modwheel-v1/wet",
+      "reason": "the recorded build did not repeat this render",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "sxt-012/koala2__seq-modwheel-v1/dry",
+      "reason": "the recorded build did not repeat this render",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "sxt-012/koala2__seq-notes-coverage-v1/wet",
+      "reason": "the recorded build did not repeat this render",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "sxt-012/koala2__seq-notes-coverage-v1/dry",
+      "reason": "the recorded build did not repeat this render",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "sxt-012/koala2__seq-notes-holds-v1/wet",
+      "reason": "the recorded build did not repeat this render",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "sxt-012/koala2__seq-notes-holds-v1/dry",
+      "reason": "the recorded build did not repeat this render",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "sxt-012/koala2__seq-notes-repeated-v1/wet",
+      "reason": "the recorded build did not repeat this render",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "sxt-012/koala2__seq-notes-repeated-v1/dry",
+      "reason": "the recorded build did not repeat this render",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "sxt-012/koala2__seq-pitchbend-v1/wet",
+      "reason": "the recorded build did not repeat this render",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "sxt-012/koala2__seq-pitchbend-v1/dry",
+      "reason": "the recorded build did not repeat this render",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "sxt-012/koala2__seq-poly-8-v1/wet",
+      "reason": "the recorded build did not repeat this render",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "sxt-012/koala2__seq-poly-8-v1/dry",
+      "reason": "the recorded build did not repeat this render",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "sxt-012/koala2__seq-pressure-v1/wet",
+      "reason": "the recorded build did not repeat this render",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "sxt-012/koala2__seq-pressure-v1/dry",
+      "reason": "the recorded build did not repeat this render",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "sxt-012/koala2__seq-sustain-pedal-v1/wet",
+      "reason": "the recorded build did not repeat this render",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "sxt-012/koala2__seq-sustain-pedal-v1/dry",
+      "reason": "the recorded build did not repeat this render",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "sxt-012/koala2__seq-tempo-change-v1/wet",
+      "reason": "the recorded build did not repeat this render",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "sxt-012/koala2__seq-tempo-change-v1/dry",
+      "reason": "the recorded build did not repeat this render",
+      "status": "NOT_RUN"
+    }
+  ],
+  "repeats": 3,
+  "results": [
+    {
+      "id": "sxt-012/behemoth__seq-macro-sweep-v1/wet",
+      "recorded_sha256": "919011f7fabb542f96be542a810d4692a476cdc3ae2d2ea7447ed9a3d8981912",
+      "rendered_sha256": [
+        "919011f7fabb542f96be542a810d4692a476cdc3ae2d2ea7447ed9a3d8981912",
+        "919011f7fabb542f96be542a810d4692a476cdc3ae2d2ea7447ed9a3d8981912",
+        "919011f7fabb542f96be542a810d4692a476cdc3ae2d2ea7447ed9a3d8981912"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/behemoth__seq-macro-sweep-v1/dry",
+      "recorded_sha256": "db76d85cdd167329bebdf2eba02026331c76a3f4dea010f8687f76fb10d9ae12",
+      "rendered_sha256": [
+        "db76d85cdd167329bebdf2eba02026331c76a3f4dea010f8687f76fb10d9ae12",
+        "db76d85cdd167329bebdf2eba02026331c76a3f4dea010f8687f76fb10d9ae12",
+        "db76d85cdd167329bebdf2eba02026331c76a3f4dea010f8687f76fb10d9ae12"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/behemoth__seq-modwheel-v1/wet",
+      "recorded_sha256": "3c239ec5252b6aa46242f387b3da93d802895514c0bdc380951e89cf7a9d4588",
+      "rendered_sha256": [
+        "3c239ec5252b6aa46242f387b3da93d802895514c0bdc380951e89cf7a9d4588",
+        "3c239ec5252b6aa46242f387b3da93d802895514c0bdc380951e89cf7a9d4588",
+        "3c239ec5252b6aa46242f387b3da93d802895514c0bdc380951e89cf7a9d4588"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/behemoth__seq-modwheel-v1/dry",
+      "recorded_sha256": "bb6969dfd4fd3a52428724e338f4c183c26560915f27d57fb329bb59616ec42a",
+      "rendered_sha256": [
+        "bb6969dfd4fd3a52428724e338f4c183c26560915f27d57fb329bb59616ec42a",
+        "bb6969dfd4fd3a52428724e338f4c183c26560915f27d57fb329bb59616ec42a",
+        "bb6969dfd4fd3a52428724e338f4c183c26560915f27d57fb329bb59616ec42a"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/behemoth__seq-notes-coverage-v1/wet",
+      "recorded_sha256": "445e20b307d9d161357714383a73dca905103de76e1f5a0103cca5d5d0bea500",
+      "rendered_sha256": [
+        "445e20b307d9d161357714383a73dca905103de76e1f5a0103cca5d5d0bea500",
+        "445e20b307d9d161357714383a73dca905103de76e1f5a0103cca5d5d0bea500",
+        "445e20b307d9d161357714383a73dca905103de76e1f5a0103cca5d5d0bea500"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/behemoth__seq-notes-coverage-v1/dry",
+      "recorded_sha256": "50e21fb5e94d4da3826bb415655488d375918d74f669131716a403f10f35c21e",
+      "rendered_sha256": [
+        "50e21fb5e94d4da3826bb415655488d375918d74f669131716a403f10f35c21e",
+        "50e21fb5e94d4da3826bb415655488d375918d74f669131716a403f10f35c21e",
+        "50e21fb5e94d4da3826bb415655488d375918d74f669131716a403f10f35c21e"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/behemoth__seq-notes-holds-v1/wet",
+      "recorded_sha256": "70f2c307cf8317d88904341b44362392f129d654c008abc70bc42e875ca2310c",
+      "rendered_sha256": [
+        "70f2c307cf8317d88904341b44362392f129d654c008abc70bc42e875ca2310c",
+        "70f2c307cf8317d88904341b44362392f129d654c008abc70bc42e875ca2310c",
+        "70f2c307cf8317d88904341b44362392f129d654c008abc70bc42e875ca2310c"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/behemoth__seq-notes-holds-v1/dry",
+      "recorded_sha256": "bab37d4431bcdfbc788f8140975b789c64386e9649595db3d5c5eb784a425bac",
+      "rendered_sha256": [
+        "bab37d4431bcdfbc788f8140975b789c64386e9649595db3d5c5eb784a425bac",
+        "bab37d4431bcdfbc788f8140975b789c64386e9649595db3d5c5eb784a425bac",
+        "bab37d4431bcdfbc788f8140975b789c64386e9649595db3d5c5eb784a425bac"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/behemoth__seq-notes-repeated-v1/wet",
+      "recorded_sha256": "8ef30831f4dfaa90c5ff5d2d64506d627bd074b2defee3bf441017efd2ab41c1",
+      "rendered_sha256": [
+        "8ef30831f4dfaa90c5ff5d2d64506d627bd074b2defee3bf441017efd2ab41c1",
+        "8ef30831f4dfaa90c5ff5d2d64506d627bd074b2defee3bf441017efd2ab41c1",
+        "8ef30831f4dfaa90c5ff5d2d64506d627bd074b2defee3bf441017efd2ab41c1"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/behemoth__seq-notes-repeated-v1/dry",
+      "recorded_sha256": "8723f0c8e9f1254242d11736d988ae3371fea57cd6d625a948d704b283ac70cd",
+      "rendered_sha256": [
+        "8723f0c8e9f1254242d11736d988ae3371fea57cd6d625a948d704b283ac70cd",
+        "8723f0c8e9f1254242d11736d988ae3371fea57cd6d625a948d704b283ac70cd",
+        "8723f0c8e9f1254242d11736d988ae3371fea57cd6d625a948d704b283ac70cd"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/behemoth__seq-pitchbend-v1/wet",
+      "recorded_sha256": "fe0f1515a602ae65e82b6b941477a60b04899ea5a6eb6626504fb588c4b1a4e0",
+      "rendered_sha256": [
+        "fe0f1515a602ae65e82b6b941477a60b04899ea5a6eb6626504fb588c4b1a4e0",
+        "fe0f1515a602ae65e82b6b941477a60b04899ea5a6eb6626504fb588c4b1a4e0",
+        "fe0f1515a602ae65e82b6b941477a60b04899ea5a6eb6626504fb588c4b1a4e0"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/behemoth__seq-pitchbend-v1/dry",
+      "recorded_sha256": "4dcdcca88df738879ac68eaea22c2c425b6203595b2fef0af9e01418502da03a",
+      "rendered_sha256": [
+        "4dcdcca88df738879ac68eaea22c2c425b6203595b2fef0af9e01418502da03a",
+        "4dcdcca88df738879ac68eaea22c2c425b6203595b2fef0af9e01418502da03a",
+        "4dcdcca88df738879ac68eaea22c2c425b6203595b2fef0af9e01418502da03a"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/behemoth__seq-poly-8-v1/wet",
+      "recorded_sha256": "38982562e18c5aed5742b841ce18b373d09e392034756bf8b333db047adda511",
+      "rendered_sha256": [
+        "38982562e18c5aed5742b841ce18b373d09e392034756bf8b333db047adda511",
+        "38982562e18c5aed5742b841ce18b373d09e392034756bf8b333db047adda511",
+        "38982562e18c5aed5742b841ce18b373d09e392034756bf8b333db047adda511"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/behemoth__seq-poly-8-v1/dry",
+      "recorded_sha256": "dbc5da5527cf8125c296de645c5a423efe0aace6ae681a82600ea305e3076601",
+      "rendered_sha256": [
+        "dbc5da5527cf8125c296de645c5a423efe0aace6ae681a82600ea305e3076601",
+        "dbc5da5527cf8125c296de645c5a423efe0aace6ae681a82600ea305e3076601",
+        "dbc5da5527cf8125c296de645c5a423efe0aace6ae681a82600ea305e3076601"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/behemoth__seq-pressure-v1/wet",
+      "recorded_sha256": "301a6e314195e5f423b8d6c0005333b26199a447ecc02e0f02ba34144a306524",
+      "rendered_sha256": [
+        "301a6e314195e5f423b8d6c0005333b26199a447ecc02e0f02ba34144a306524",
+        "301a6e314195e5f423b8d6c0005333b26199a447ecc02e0f02ba34144a306524",
+        "301a6e314195e5f423b8d6c0005333b26199a447ecc02e0f02ba34144a306524"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/behemoth__seq-pressure-v1/dry",
+      "recorded_sha256": "e2cbec46708f1f6e9eed912b67fa217860f70c80fb051fe930e7fa51111bb5d9",
+      "rendered_sha256": [
+        "e2cbec46708f1f6e9eed912b67fa217860f70c80fb051fe930e7fa51111bb5d9",
+        "e2cbec46708f1f6e9eed912b67fa217860f70c80fb051fe930e7fa51111bb5d9",
+        "e2cbec46708f1f6e9eed912b67fa217860f70c80fb051fe930e7fa51111bb5d9"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/behemoth__seq-sustain-pedal-v1/wet",
+      "recorded_sha256": "77a5392466a6c09d573279282eb017cadbbf2c700dce90449c2000cb1bc7740f",
+      "rendered_sha256": [
+        "77a5392466a6c09d573279282eb017cadbbf2c700dce90449c2000cb1bc7740f",
+        "77a5392466a6c09d573279282eb017cadbbf2c700dce90449c2000cb1bc7740f",
+        "77a5392466a6c09d573279282eb017cadbbf2c700dce90449c2000cb1bc7740f"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/behemoth__seq-sustain-pedal-v1/dry",
+      "recorded_sha256": "df4f790ea19ca417bcc123a2b4da7b4269b9bf04403721a8d70f91293079c337",
+      "rendered_sha256": [
+        "df4f790ea19ca417bcc123a2b4da7b4269b9bf04403721a8d70f91293079c337",
+        "df4f790ea19ca417bcc123a2b4da7b4269b9bf04403721a8d70f91293079c337",
+        "df4f790ea19ca417bcc123a2b4da7b4269b9bf04403721a8d70f91293079c337"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/behemoth__seq-tempo-change-v1/wet",
+      "recorded_sha256": "bf854544f837805d4de0d8931bf7420a8e7c94c9bc32d700d88ab5f3190e1279",
+      "rendered_sha256": [
+        "bf854544f837805d4de0d8931bf7420a8e7c94c9bc32d700d88ab5f3190e1279",
+        "bf854544f837805d4de0d8931bf7420a8e7c94c9bc32d700d88ab5f3190e1279",
+        "bf854544f837805d4de0d8931bf7420a8e7c94c9bc32d700d88ab5f3190e1279"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/behemoth__seq-tempo-change-v1/dry",
+      "recorded_sha256": "a13ff54891ca959e52240cde4991381a5c766486623f67004870286a8f3f7f00",
+      "rendered_sha256": [
+        "a13ff54891ca959e52240cde4991381a5c766486623f67004870286a8f3f7f00",
+        "a13ff54891ca959e52240cde4991381a5c766486623f67004870286a8f3f7f00",
+        "a13ff54891ca959e52240cde4991381a5c766486623f67004870286a8f3f7f00"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/sub4__seq-macro-sweep-v1/wet",
+      "recorded_sha256": "28d43676c500cb03699c5a5ecf073c0d9d8ab314131d14a0c0cef12afa4e13b5",
+      "rendered_sha256": [
+        "28d43676c500cb03699c5a5ecf073c0d9d8ab314131d14a0c0cef12afa4e13b5",
+        "28d43676c500cb03699c5a5ecf073c0d9d8ab314131d14a0c0cef12afa4e13b5",
+        "28d43676c500cb03699c5a5ecf073c0d9d8ab314131d14a0c0cef12afa4e13b5"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/sub4__seq-macro-sweep-v1/dry",
+      "recorded_sha256": "28d43676c500cb03699c5a5ecf073c0d9d8ab314131d14a0c0cef12afa4e13b5",
+      "rendered_sha256": [
+        "28d43676c500cb03699c5a5ecf073c0d9d8ab314131d14a0c0cef12afa4e13b5",
+        "28d43676c500cb03699c5a5ecf073c0d9d8ab314131d14a0c0cef12afa4e13b5",
+        "28d43676c500cb03699c5a5ecf073c0d9d8ab314131d14a0c0cef12afa4e13b5"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/sub4__seq-modwheel-v1/wet",
+      "recorded_sha256": "e5445a69af7811325105f0a250a994e113ac15648e29cf276a9e6a86dc5aeb7f",
+      "rendered_sha256": [
+        "e5445a69af7811325105f0a250a994e113ac15648e29cf276a9e6a86dc5aeb7f",
+        "e5445a69af7811325105f0a250a994e113ac15648e29cf276a9e6a86dc5aeb7f",
+        "e5445a69af7811325105f0a250a994e113ac15648e29cf276a9e6a86dc5aeb7f"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/sub4__seq-modwheel-v1/dry",
+      "recorded_sha256": "e5445a69af7811325105f0a250a994e113ac15648e29cf276a9e6a86dc5aeb7f",
+      "rendered_sha256": [
+        "e5445a69af7811325105f0a250a994e113ac15648e29cf276a9e6a86dc5aeb7f",
+        "e5445a69af7811325105f0a250a994e113ac15648e29cf276a9e6a86dc5aeb7f",
+        "e5445a69af7811325105f0a250a994e113ac15648e29cf276a9e6a86dc5aeb7f"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/sub4__seq-notes-coverage-v1/wet",
+      "recorded_sha256": "018b4c043eb187deeb49d6161432e39f5b7763d419b46b42112227d6df8bf2e8",
+      "rendered_sha256": [
+        "018b4c043eb187deeb49d6161432e39f5b7763d419b46b42112227d6df8bf2e8",
+        "018b4c043eb187deeb49d6161432e39f5b7763d419b46b42112227d6df8bf2e8",
+        "018b4c043eb187deeb49d6161432e39f5b7763d419b46b42112227d6df8bf2e8"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/sub4__seq-notes-coverage-v1/dry",
+      "recorded_sha256": "018b4c043eb187deeb49d6161432e39f5b7763d419b46b42112227d6df8bf2e8",
+      "rendered_sha256": [
+        "018b4c043eb187deeb49d6161432e39f5b7763d419b46b42112227d6df8bf2e8",
+        "018b4c043eb187deeb49d6161432e39f5b7763d419b46b42112227d6df8bf2e8",
+        "018b4c043eb187deeb49d6161432e39f5b7763d419b46b42112227d6df8bf2e8"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/sub4__seq-notes-holds-v1/wet",
+      "recorded_sha256": "5ebea6c6cbcec2f3f0979452277d112ea6eed8a06a5b51c45f629e81952ac852",
+      "rendered_sha256": [
+        "5ebea6c6cbcec2f3f0979452277d112ea6eed8a06a5b51c45f629e81952ac852",
+        "5ebea6c6cbcec2f3f0979452277d112ea6eed8a06a5b51c45f629e81952ac852",
+        "5ebea6c6cbcec2f3f0979452277d112ea6eed8a06a5b51c45f629e81952ac852"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/sub4__seq-notes-holds-v1/dry",
+      "recorded_sha256": "5ebea6c6cbcec2f3f0979452277d112ea6eed8a06a5b51c45f629e81952ac852",
+      "rendered_sha256": [
+        "5ebea6c6cbcec2f3f0979452277d112ea6eed8a06a5b51c45f629e81952ac852",
+        "5ebea6c6cbcec2f3f0979452277d112ea6eed8a06a5b51c45f629e81952ac852",
+        "5ebea6c6cbcec2f3f0979452277d112ea6eed8a06a5b51c45f629e81952ac852"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/sub4__seq-notes-repeated-v1/wet",
+      "recorded_sha256": "c2be566025a997abdc92e6fcf7880fd0127a862b2998294b83d4208f133a2760",
+      "rendered_sha256": [
+        "c2be566025a997abdc92e6fcf7880fd0127a862b2998294b83d4208f133a2760",
+        "c2be566025a997abdc92e6fcf7880fd0127a862b2998294b83d4208f133a2760",
+        "c2be566025a997abdc92e6fcf7880fd0127a862b2998294b83d4208f133a2760"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/sub4__seq-notes-repeated-v1/dry",
+      "recorded_sha256": "c2be566025a997abdc92e6fcf7880fd0127a862b2998294b83d4208f133a2760",
+      "rendered_sha256": [
+        "c2be566025a997abdc92e6fcf7880fd0127a862b2998294b83d4208f133a2760",
+        "c2be566025a997abdc92e6fcf7880fd0127a862b2998294b83d4208f133a2760",
+        "c2be566025a997abdc92e6fcf7880fd0127a862b2998294b83d4208f133a2760"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/sub4__seq-pitchbend-v1/wet",
+      "recorded_sha256": "472dea2a453e2a154b7219d481e8c733d948a6771b48f9cfe7e40df7b0e57b0d",
+      "rendered_sha256": [
+        "472dea2a453e2a154b7219d481e8c733d948a6771b48f9cfe7e40df7b0e57b0d",
+        "472dea2a453e2a154b7219d481e8c733d948a6771b48f9cfe7e40df7b0e57b0d",
+        "472dea2a453e2a154b7219d481e8c733d948a6771b48f9cfe7e40df7b0e57b0d"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/sub4__seq-pitchbend-v1/dry",
+      "recorded_sha256": "472dea2a453e2a154b7219d481e8c733d948a6771b48f9cfe7e40df7b0e57b0d",
+      "rendered_sha256": [
+        "472dea2a453e2a154b7219d481e8c733d948a6771b48f9cfe7e40df7b0e57b0d",
+        "472dea2a453e2a154b7219d481e8c733d948a6771b48f9cfe7e40df7b0e57b0d",
+        "472dea2a453e2a154b7219d481e8c733d948a6771b48f9cfe7e40df7b0e57b0d"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/sub4__seq-poly-8-v1/wet",
+      "recorded_sha256": "d88d36dcae7eede01eec0d0b01cb5e173df45bebd30628d8cad77d3218e0bb1b",
+      "rendered_sha256": [
+        "d88d36dcae7eede01eec0d0b01cb5e173df45bebd30628d8cad77d3218e0bb1b",
+        "d88d36dcae7eede01eec0d0b01cb5e173df45bebd30628d8cad77d3218e0bb1b",
+        "d88d36dcae7eede01eec0d0b01cb5e173df45bebd30628d8cad77d3218e0bb1b"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/sub4__seq-poly-8-v1/dry",
+      "recorded_sha256": "d88d36dcae7eede01eec0d0b01cb5e173df45bebd30628d8cad77d3218e0bb1b",
+      "rendered_sha256": [
+        "d88d36dcae7eede01eec0d0b01cb5e173df45bebd30628d8cad77d3218e0bb1b",
+        "d88d36dcae7eede01eec0d0b01cb5e173df45bebd30628d8cad77d3218e0bb1b",
+        "d88d36dcae7eede01eec0d0b01cb5e173df45bebd30628d8cad77d3218e0bb1b"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/sub4__seq-pressure-v1/wet",
+      "recorded_sha256": "9178effef7c8e1f85a482740fafe7a644e6f221d9633df73d203c3d0cdefeeac",
+      "rendered_sha256": [
+        "9178effef7c8e1f85a482740fafe7a644e6f221d9633df73d203c3d0cdefeeac",
+        "9178effef7c8e1f85a482740fafe7a644e6f221d9633df73d203c3d0cdefeeac",
+        "9178effef7c8e1f85a482740fafe7a644e6f221d9633df73d203c3d0cdefeeac"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/sub4__seq-pressure-v1/dry",
+      "recorded_sha256": "9178effef7c8e1f85a482740fafe7a644e6f221d9633df73d203c3d0cdefeeac",
+      "rendered_sha256": [
+        "9178effef7c8e1f85a482740fafe7a644e6f221d9633df73d203c3d0cdefeeac",
+        "9178effef7c8e1f85a482740fafe7a644e6f221d9633df73d203c3d0cdefeeac",
+        "9178effef7c8e1f85a482740fafe7a644e6f221d9633df73d203c3d0cdefeeac"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/sub4__seq-sustain-pedal-v1/wet",
+      "recorded_sha256": "9a9c8f6698f35e3b2a2e232967f253041a8993cc1f99022a120e1241d5d01473",
+      "rendered_sha256": [
+        "9a9c8f6698f35e3b2a2e232967f253041a8993cc1f99022a120e1241d5d01473",
+        "9a9c8f6698f35e3b2a2e232967f253041a8993cc1f99022a120e1241d5d01473",
+        "9a9c8f6698f35e3b2a2e232967f253041a8993cc1f99022a120e1241d5d01473"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/sub4__seq-sustain-pedal-v1/dry",
+      "recorded_sha256": "9a9c8f6698f35e3b2a2e232967f253041a8993cc1f99022a120e1241d5d01473",
+      "rendered_sha256": [
+        "9a9c8f6698f35e3b2a2e232967f253041a8993cc1f99022a120e1241d5d01473",
+        "9a9c8f6698f35e3b2a2e232967f253041a8993cc1f99022a120e1241d5d01473",
+        "9a9c8f6698f35e3b2a2e232967f253041a8993cc1f99022a120e1241d5d01473"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/sub4__seq-tempo-change-v1/wet",
+      "recorded_sha256": "e5e6fc38403796e385be3e0e54d630a924f447f19baf3464ee5081b64115f471",
+      "rendered_sha256": [
+        "e5e6fc38403796e385be3e0e54d630a924f447f19baf3464ee5081b64115f471",
+        "e5e6fc38403796e385be3e0e54d630a924f447f19baf3464ee5081b64115f471",
+        "e5e6fc38403796e385be3e0e54d630a924f447f19baf3464ee5081b64115f471"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-012/sub4__seq-tempo-change-v1/dry",
+      "recorded_sha256": "e5e6fc38403796e385be3e0e54d630a924f447f19baf3464ee5081b64115f471",
+      "rendered_sha256": [
+        "e5e6fc38403796e385be3e0e54d630a924f447f19baf3464ee5081b64115f471",
+        "e5e6fc38403796e385be3e0e54d630a924f447f19baf3464ee5081b64115f471",
+        "e5e6fc38403796e385be3e0e54d630a924f447f19baf3464ee5081b64115f471"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-023/dexie__seq-notes-coverage-v1/wet",
+      "recorded_sha256": "948025c23e4b114798f46d53a041f2697b7d13f032eca192df423452971d4a61",
+      "rendered_sha256": [
+        "948025c23e4b114798f46d53a041f2697b7d13f032eca192df423452971d4a61",
+        "948025c23e4b114798f46d53a041f2697b7d13f032eca192df423452971d4a61",
+        "948025c23e4b114798f46d53a041f2697b7d13f032eca192df423452971d4a61"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-023/dexie__seq-notes-coverage-v1/dry",
+      "recorded_sha256": "8a3bf8a475945b49e870f7a55406ec52409b612515c1222c230829370d6a578a",
+      "rendered_sha256": [
+        "8a3bf8a475945b49e870f7a55406ec52409b612515c1222c230829370d6a578a",
+        "8a3bf8a475945b49e870f7a55406ec52409b612515c1222c230829370d6a578a",
+        "8a3bf8a475945b49e870f7a55406ec52409b612515c1222c230829370d6a578a"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-023/fm_bass_1__seq-notes-coverage-v1/wet",
+      "recorded_sha256": "05ef64aff22f1798224f77d423deba157d1c54aa21bca5dac7515195fdfb5ca2",
+      "rendered_sha256": [
+        "05ef64aff22f1798224f77d423deba157d1c54aa21bca5dac7515195fdfb5ca2",
+        "05ef64aff22f1798224f77d423deba157d1c54aa21bca5dac7515195fdfb5ca2",
+        "05ef64aff22f1798224f77d423deba157d1c54aa21bca5dac7515195fdfb5ca2"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-023/fm_bass_1__seq-notes-coverage-v1/dry",
+      "recorded_sha256": "b9715f2b38a63f166e2e852fe5607197b7029553909ca3d04d03e30188695602",
+      "rendered_sha256": [
+        "b9715f2b38a63f166e2e852fe5607197b7029553909ca3d04d03e30188695602",
+        "b9715f2b38a63f166e2e852fe5607197b7029553909ca3d04d03e30188695602",
+        "b9715f2b38a63f166e2e852fe5607197b7029553909ca3d04d03e30188695602"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-023/metallic__seq-notes-coverage-v1/wet",
+      "recorded_sha256": "dcd2f21e7f4f3a8ef9447f31a9dd4597f1f1555da2f56930657063e9d25def2b",
+      "rendered_sha256": [
+        "dcd2f21e7f4f3a8ef9447f31a9dd4597f1f1555da2f56930657063e9d25def2b",
+        "dcd2f21e7f4f3a8ef9447f31a9dd4597f1f1555da2f56930657063e9d25def2b",
+        "dcd2f21e7f4f3a8ef9447f31a9dd4597f1f1555da2f56930657063e9d25def2b"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-023/metallic__seq-notes-coverage-v1/dry",
+      "recorded_sha256": "091193a6fce76f2b38ff86f7216a6170bc6e5a7fa5e953c569c2f1642fabd664",
+      "rendered_sha256": [
+        "091193a6fce76f2b38ff86f7216a6170bc6e5a7fa5e953c569c2f1642fabd664",
+        "091193a6fce76f2b38ff86f7216a6170bc6e5a7fa5e953c569c2f1642fabd664",
+        "091193a6fce76f2b38ff86f7216a6170bc6e5a7fa5e953c569c2f1642fabd664"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-025/hells_bells__sxt025-accept-v1/wet",
+      "recorded_sha256": "4c63722328a9591a48b99869688a4882205874d74a43ccde80295ea37e7468cd",
+      "rendered_sha256": [
+        "4c63722328a9591a48b99869688a4882205874d74a43ccde80295ea37e7468cd",
+        "4c63722328a9591a48b99869688a4882205874d74a43ccde80295ea37e7468cd",
+        "4c63722328a9591a48b99869688a4882205874d74a43ccde80295ea37e7468cd"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-025/hells_bells__sxt025-accept-v1/dry",
+      "recorded_sha256": "4441e1cac945bfd2db12f59ad43802c13c37e47886da9cf6830e4c11db32da99",
+      "rendered_sha256": [
+        "4441e1cac945bfd2db12f59ad43802c13c37e47886da9cf6830e4c11db32da99",
+        "4441e1cac945bfd2db12f59ad43802c13c37e47886da9cf6830e4c11db32da99",
+        "4441e1cac945bfd2db12f59ad43802c13c37e47886da9cf6830e4c11db32da99"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-025/hells_bells__sxt025-smoke-v1/wet",
+      "recorded_sha256": "dba8c271023d421b7c776c5049849ebd76563c55c2c043e38e351d515c7896b8",
+      "rendered_sha256": [
+        "dba8c271023d421b7c776c5049849ebd76563c55c2c043e38e351d515c7896b8",
+        "dba8c271023d421b7c776c5049849ebd76563c55c2c043e38e351d515c7896b8",
+        "dba8c271023d421b7c776c5049849ebd76563c55c2c043e38e351d515c7896b8"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    },
+    {
+      "id": "sxt-025/hells_bells__sxt025-smoke-v1/dry",
+      "recorded_sha256": "bca3425a17ac615017a4f8aeac22164da293220f618722667fed7edc51b229bf",
+      "rendered_sha256": [
+        "bca3425a17ac615017a4f8aeac22164da293220f618722667fed7edc51b229bf",
+        "bca3425a17ac615017a4f8aeac22164da293220f618722667fed7edc51b229bf",
+        "bca3425a17ac615017a4f8aeac22164da293220f618722667fed7edc51b229bf"
+      ],
+      "repeatable_here": true,
+      "status": "PASS"
+    }
+  ],
+  "schema_version": 1,
+  "verdict": "PASS"
+}

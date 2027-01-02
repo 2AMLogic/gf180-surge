@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 477/477 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 479/479 attestation checks passed (klt signoff --attest)",
   "source": "signoff/t1-item9-inventory.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 477,
-    "passed_count": 477,
+    "check_count": 479,
+    "passed_count": 479,
     "checks": [
       {
         "check": "present",
@@ -683,6 +683,13 @@
         "path": "tests/test_oracle_default_paths.py",
         "passed": true,
         "content_hash": "sha256:363b8971da671aa082654781ac6d8260ee998ae0632d77bfd1b984af9e3af6f3"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "tests/test_oracle_requalification.py",
+        "passed": true,
+        "content_hash": "sha256:c5155ac61846e7969dda2e621cd914ed712dbf2d1b2a10e8a7249de637c64b6d"
       },
       {
         "check": "present",
@@ -2363,6 +2370,13 @@
       {
         "check": "dependency_binding",
         "role": "testbench",
+        "testbench": "tests/test_oracle_requalification.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
         "testbench": "tests/test_osc_fixture_core_equivalence.py",
         "declared": 0,
         "passed": true
@@ -3382,7 +3396,7 @@
         "path": "signoff/t1-item9-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:f9448e0624800ebdd4a2d23c37a42d2b58952be30272f5009011071b46459d9c"
+      "content_hash": "sha256:10e588bf1feb0786b5f05d29bdd8026552a11e9768befa4f8f6a485db3022d18"
     }
   }
 }
