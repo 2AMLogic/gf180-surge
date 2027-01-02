@@ -4,16 +4,16 @@ GENERATED, DO NOT EDIT BY HAND:
   python3 tools/measure_halfband_limit_cycle.py --failure-control \
       reports/halfband-limit-cycle/artifacts/failure-control.txt
 
-generated: 2026-09-28T10:08:50Z (UTC)
-base commit: ae8ef1e83e01782088e18cf9932fffe5045df101
-sweep artifact vs that commit at generation time: clean
+generated: 2027-01-02T09:16:30Z (UTC)
+base commit: fa4245ff8ec8734103bb118703c3f0d83d58b2ec
+sweep artifact vs that commit at generation time: MODIFIED
 python: 3.12.3
 
 === BEGIN DERIVED BODY -- re-derived byte-for-byte by tests/test_halfband_limit_cycle.py ===
 DERIVED FROM
   tools/measure_halfband_limit_cycle.py :: ZeroedAtBlockBoundary
   reports/halfband-limit-cycle/artifacts/zero-input-limit-cycle-sweep.json
-    sha256 c7593ae4b189601931d350364441eb122edc29d17f77b322eafd3c7fd08558ea
+    sha256 c5b514ac92d49aba222113302765246e1ab143d0a2a9c82ae5546a52a4c7c7f3
 
   Every line below is a pure function of those two inputs -- the
   control class's own source text and the committed sweep

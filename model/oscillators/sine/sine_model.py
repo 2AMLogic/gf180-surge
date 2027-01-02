@@ -742,19 +742,28 @@ class Inputs:
         measured `osc_cut_activation_probe` instead and say nothing about the
         scene low cut, which that leaf does not model.
         """
-        flags = d.get("deactivated")
         self.scene_lowcut = None
-        if flags is not None:
-            self.lowcut_active = not flags["osc_lowcut"]
-            self.highcut_active = not flags["osc_highcut"]
-            if not flags["scene_lowcut"]:
-                if d["scene_lowcut_slope"] != 0:
-                    raise RuntimeError("scene low cut slope outside the slice")
-                self.scene_lowcut = d["scene_lowcut_note"]
+        if d.get("schema") == "sxt-043-playmode-inputs/1":
+            probe = d.get("osc_cut_activation_probe")
+            if "deactivated" in d or not isinstance(probe, dict) or not all(
+                    isinstance(probe.get(k), bool)
+                    for k in ("lowcut_deactivated", "highcut_deactivated")):
+                raise RuntimeError("expected SXT-043 oscillator probe with boolean cut flags")
+            self.lowcut_active = not probe["lowcut_deactivated"]
+            self.highcut_active = not probe["highcut_deactivated"]
             return
-        probe = d.get("osc_cut_activation_probe")
-        if probe is None:
-            raise RuntimeError("inputs sidecar does not say which cuts the "
-                               "patch has deactivated; re-run the extractor")
-        self.lowcut_active = not probe["lowcut_deactivated"]
-        self.highcut_active = not probe["highcut_deactivated"]
+
+        flags = d.get("deactivated")
+        if not isinstance(flags, dict) or set(flags) != {
+                "osc_lowcut", "osc_highcut", "scene_lowcut"} or not all(
+                    isinstance(v, bool) for v in flags.values()):
+            raise RuntimeError("expected SXT-040 deactivated boolean cut flags")
+        self.lowcut_active = not flags["osc_lowcut"]
+        self.highcut_active = not flags["osc_highcut"]
+        if not flags["scene_lowcut"]:
+            if d.get("scene_lowcut_slope") != 0:
+                raise RuntimeError("scene low cut slope outside the slice")
+            note = d.get("scene_lowcut_note")
+            if type(note) not in (int, float) or not math.isfinite(note):
+                raise RuntimeError("active scene low cut needs a finite note")
+            self.scene_lowcut = note

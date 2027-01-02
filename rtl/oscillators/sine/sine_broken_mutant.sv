@@ -126,7 +126,8 @@ module tb_sine;
   //   25 char_a1  26 char_b0  27 char_b1
   //   28..37 hp b0 b1 b2 a1 a2   38..47 lp b0 b1 b2 a1 a2
   //   48..55 aeg a/d/r rate words, sustain(Q2.29), r_s, inst_att, d_s, d
-  //   56..61 halfband B0..B5  62..67 halfband A0..A5  68 total_blocks
+  //   56 aeg attack shape  57..62 halfband B0..B5  63..68 halfband A0..A5
+  //   69 total_blocks
   //   70 cut mask (bit 0 low cut, bit 1 high cut)  71 scene low cut active
   //   72..74 scene low cut b0 a1 a2 (Q1.30)  75 mark 0x946 (#946)
   logic [31:0] cfg [0:75];
@@ -188,7 +189,7 @@ module tb_sine;
     end
     run();
     $fclose(fd);
-    $display("DONE qmuls=%0d blocks=%0d", qmul_count, int'(cfg[68]));
+    $display("DONE qmuls=%0d blocks=%0d", qmul_count, int'(cfg[69]));
     $finish;
   end
 
@@ -739,6 +740,9 @@ module tb_sine;
     logic signed [31:0] chainb [BLOCK_OS];
     logic signed [31:0] chaina [BLOCK_OS];
     logic signed [31:0] bl, mm;
+    // Match scene_post: clip the sum before decimation. Halfband overshoot
+    // must reach the stateful low cut before the next clip.
+    for (k = 0; k < BLOCK_OS; k++) scene_l[k] = clamp8(scene_l[k]);
     for (k = 0; k < BLOCK_OS; k++) begin
       xb = scene_l[k]; xa = scene_l[k];   // mono bus: the R lane is identical
       for (i = 0; i < 6; i++) begin
@@ -760,7 +764,7 @@ module tb_sine;
       // broadcasts lane 1 = B at sample 2k and adds lane 0 = A at 2k+1).
       // Must stay in lockstep with model/voice/voice_model.py::HalfbandD2,
       // which this testbench's model runner imports directly.
-      bl = clamp8((chainb[2*k] + chaina[2*k+1] + 32'sd1) >>> 1);
+      bl = (chainb[2*k] + chaina[2*k+1] + 32'sd1) >>> 1;
       if (cfg[71] != 0) bl = clamp8(scene_lowcut(bl));
       mm = clamp8(qmul(bl, 32'(master_amp)));   // L == R on the mono bus
       mm = clamp1(mm);

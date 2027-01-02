@@ -135,9 +135,9 @@ def test_scene_low_cut_is_a_6_875_hz_high_pass_with_no_dc():
     assert gain(1000) == pytest.approx(1.0, abs=1e-3)
 
 
-def test_classic_carriers_do_not_model_the_scene_low_cut_yet():
-    """Known gap, kept visible: the engine runs it on the SXT-022 fixture, the
-    classic kind does not, and that is most of the fixture's residual."""
+def test_attacky_scene_lowcut_ablation():
+    """Detect removal of the scene filter independently of the Classic
+    runner's current default. #948 owns the shared runner and RTL changes."""
     pytest.importorskip("numpy")
     r = subprocess.run(
         [sys.executable, os.path.join(REPO, "model", "voice",
@@ -146,8 +146,9 @@ def test_classic_carriers_do_not_model_the_scene_low_cut_yet():
         capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     d = json.loads(r.stdout)["result"]["seq-notes-repeated-v1"]
-    assert d["with_lowcut"]["rms_diff_dbfs"] \
-        < d["landed_without_lowcut"]["rms_diff_dbfs"] - 20
+    assert d["without_lowcut"]["proposed_budgets"] == "FAIL"
+    assert d["with_lowcut"]["proposed_budgets"] == "PASS"
+    assert d["with_lowcut"]["rms_diff_dbfs"] < d["without_lowcut"]["rms_diff_dbfs"] - 20
 
 
 # ------------------------- undoing one cause fails against the engine's render

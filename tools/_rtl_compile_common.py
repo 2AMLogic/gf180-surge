@@ -99,7 +99,7 @@ import os
 import subprocess
 import sys
 
-__all__ = ["compile_and_run", "run_leaf_comparison",
+__all__ = ["compile_and_run", "run_leaf_comparison", "run_compiled",
            "scan_stdout_for_load_failures", "SimResult"]
 
 
@@ -328,7 +328,15 @@ def _compile_and_run_reporting(sv_file, workdir, vvp, *, extra_sources,
 
     image = out_name if run_by_name else vvp
     cmd = [image] if direct_exec else ["vvp", image]
+    return run_compiled(cmd, workdir, trace_name=trace_name,
+                        stdout_path=stdout_path, done_prefix=done_prefix,
+                        timeout=timeout)
 
+
+def run_compiled(cmd, workdir, *, trace_name="tb_trace.txt", stdout_path=None,
+                 done_prefix=None, timeout=None, simulator="vvp"):
+    """Run a compiled bench with shared trace ownership and failure reporting."""
+    sim_fails = []
     # ---- mechanism 5 (issue #360), part 1: invocation-owned trace. The
     # helper-owned expected trace under the run dir is invalidated BEFORE
     # the simulator launches, so the only file that can exist at that path
@@ -370,12 +378,12 @@ def _compile_and_run_reporting(sv_file, workdir, vvp, *, extra_sources,
     except subprocess.TimeoutExpired as exc:
         stdout_tail = _as_text(exc.stdout)[-2000:]
         sim_fails.append(
-            "vvp exceeded the %gs timeout and was killed (the simulation "
+            "%s exceeded the %gs timeout and was killed (the simulation "
             "never completed, so no trace it left can be trusted) stdout=%s"
-            % (timeout, stdout_tail[-500:]))
+            % (simulator, timeout, stdout_tail[-500:]))
         return SimResult(None, None, stdout_tail, sim_fails, stdout_tail)
     except OSError as exc:
-        sim_fails.append("vvp could not be executed: %s" % exc)
+        sim_fails.append("%s could not be executed: %s" % (simulator, exc))
         return SimResult(None, None, "", sim_fails, "")
 
     if stdout_path is not None:
@@ -384,21 +392,27 @@ def _compile_and_run_reporting(sv_file, workdir, vvp, *, extra_sources,
 
     # ---- mechanism 3: non-zero exit ----
     if result.returncode != 0:
-        sim_fails.append("vvp exited rc=%d stderr=%s"
-                         % (result.returncode, _as_text(result.stderr)[-500:]))
+        sim_fails.append("%s exited rc=%d stderr=%s"
+                         % (simulator, result.returncode, _as_text(result.stderr)[-500:]))
     # ---- mechanism 2: $readmemh open failure on STDOUT, with rc=0 ----
     for line in scan_stdout_for_load_failures(result.stdout):
-        sim_fails.append("vvp rc=%d but a stimulus file never loaded: %s"
-                         % (result.returncode, line))
+        sim_fails.append("%s rc=%d but a stimulus file never loaded: %s"
+                         % (simulator, result.returncode, line))
+    if simulator == "verilator":
+        # Verilator can report a missing $readmemh input as a warning on
+        # either stream, even with a successful process exit.
+        for line in (result.stdout + "\n" + _as_text(result.stderr)).splitlines():
+            if "$readmem" in line and ("not found" in line or "Unable to open" in line):
+                sim_fails.append("verilator stimulus load failed: " + line)
     # ---- mechanism 5 (issue #360), part 2: a clean run must have produced
     # the declared trace. Only checked when nothing above already failed, so
     # an earlier, more specific reason is not buried under this one.
     if not sim_fails and trace is not None and not os.path.isfile(trace):
         sim_fails.append(
-            "missing current-run output: %s (vvp rc=%d but this invocation "
+            "missing current-run output: %s (%s rc=%d but this invocation "
             "wrote no trace at the expected path; any prior trace there was "
             "invalidated before the simulator ran, so nothing is compared)"
-            % (trace_name, result.returncode))
+            % (trace_name, simulator, result.returncode))
         trace = None
 
     stdout_tail = _as_text(result.stdout)[-2000:] if sim_fails else ""
@@ -415,7 +429,8 @@ def _compile_and_run_reporting(sv_file, workdir, vvp, *, extra_sources,
 def run_leaf_comparison(*, tb, tb_label, run_dir, out, parse_tb, compare,
                         compile_kwargs, default_checked,
                         extra_summary_fields=None, summary_key_order=None,
-                        validate_model=None, model_block_shape="voices"):
+                        validate_model=None, model_block_shape="voices",
+                        simulate=None, refusal_exit=1):
     """The report-assembly skeleton shared by seven RTL-vs-model leaves.
 
     Extracted by issue #303 from the byte-identical halves of
@@ -466,6 +481,9 @@ def run_leaf_comparison(*, tb, tb_label, run_dir, out, parse_tb, compare,
 
       validate_model  optional callable(model_trace) raising `LeafInputError`
                     for leaf-specific structure beyond the shared minimum.
+      simulate      optional simulator backend (tb, run_dir, **compile_kwargs)
+                    returning a SimResult. Defaults to iverilog reporting mode.
+      refusal_exit  exit status for NOT_RUN (Verilator uses 2).
       model_block_shape  which per-block model-trace shape this leaf's
                     `compare` walks: "voices" (the default, the check every
                     leaf adopted before issue #645 carried) or "slots" (the
@@ -484,7 +502,7 @@ def run_leaf_comparison(*, tb, tb_label, run_dir, out, parse_tb, compare,
     is removed first, so it cannot outlive a failing invocation; if `out`
     cannot be invalidated/written the exit is 1 with an stderr message.
 
-    Returns the process exit code: 0 when nothing failed, else 1.
+    Returns 0 on agreement, 1 on disagreement, refusal_exit on NOT_RUN.
     """
     if "report_sim_fails" in compile_kwargs:
         raise ValueError("run_leaf_comparison supplies report_sim_fails=True "
@@ -510,10 +528,14 @@ def run_leaf_comparison(*, tb, tb_label, run_dir, out, parse_tb, compare,
         if validate_model is not None:
             validate_model(model_trace)
     except LeafInputError as exc:
-        return _publish_refusal(exc, tb_label, default_checked, out,
-                                publish_error, summary_key_order)
+        _publish_refusal(exc, tb_label, default_checked, out,
+                         publish_error, summary_key_order)
+        return refusal_exit
 
-    sim = compile_and_run(tb, run_dir, report_sim_fails=True, **compile_kwargs)
+    if simulate is None:
+        sim = compile_and_run(tb, run_dir, report_sim_fails=True, **compile_kwargs)
+    else:
+        sim = simulate(tb, run_dir, **compile_kwargs)
 
     checked = dict(default_checked)
     fails = list(sim.sim_fails)
@@ -521,10 +543,11 @@ def run_leaf_comparison(*, tb, tb_label, run_dir, out, parse_tb, compare,
     if not sim.sim_fails:
         try:
             rtl_trace = _parse_rtl_trace(parse_tb, sim.trace)
+            checked, cmp_fails = compare(model_trace, rtl_trace)
         except LeafInputError as exc:
-            return _publish_refusal(exc, tb_label, default_checked, out,
-                                    publish_error, summary_key_order, sim=sim)
-        checked, cmp_fails = compare(model_trace, rtl_trace)
+            _publish_refusal(exc, tb_label, default_checked, out,
+                             publish_error, summary_key_order, sim=sim)
+            return refusal_exit
         fails += cmp_fails
         comparison = "FAIL" if cmp_fails else "PASS"
 
@@ -548,7 +571,8 @@ def run_leaf_comparison(*, tb, tb_label, run_dir, out, parse_tb, compare,
                 "%r" % (order, sorted(summary)))
         summary = {k: summary[k] for k in order}
 
-    return _emit_summary(summary, out, publish_error, fails)
+    status = _emit_summary(summary, out, publish_error, fails)
+    return refusal_exit if comparison == "NOT_RUN" else status
 
 
 def record_width_error(kind, key, side, got, expected):

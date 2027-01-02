@@ -315,6 +315,36 @@ def test_refusals_are_fail_closed(tmp_path):
                 sm.SineOsc(i, 60)
 
 
+@pytest.mark.parametrize("flag", ["osc_lowcut", "osc_highcut", "scene_lowcut"])
+@pytest.mark.parametrize("value", ["0", None, 0, 1])
+def test_cut_flags_require_booleans(tmp_path, flag, value):
+    flags = dict(osc_lowcut=True, osc_highcut=True, scene_lowcut=False)
+    flags[flag] = value
+    with pytest.raises(RuntimeError, match="boolean cut flags"):
+        sm.Inputs(_synth_inputs(tmp_path, deactivated=flags))
+
+
+def test_only_playmode_can_supply_the_oscillator_probe(tmp_path):
+    path = tmp_path / "input.json"
+    with open(os.path.join(REPO, "model/voice/playmode/inputs/digibass.json")) as f:
+        playmode = json.load(f)
+    probe = playmode["osc_cut_activation_probe"]
+    with open(_synth_inputs(tmp_path, osc_cut_activation_probe=probe)) as f:
+        sine = json.load(f)
+    del sine["deactivated"]
+    path.write_text(json.dumps(sine))
+    with pytest.raises(RuntimeError, match="SXT-040"):
+        sm.Inputs(path)
+    path.write_text(json.dumps(playmode))
+    inp = sm.Inputs(path)
+    assert not inp.lowcut_active and not inp.highcut_active
+    for field in ("lowcut_deactivated", "highcut_deactivated"):
+        playmode["osc_cut_activation_probe"] = {**probe, field: "0"}
+        path.write_text(json.dumps(playmode))
+        with pytest.raises(RuntimeError, match="SXT-043"):
+            sm.Inputs(path)
+
+
 def test_inputs_are_census_pinned_and_retriggered():
     for name in INPUTS:
         d = json.loads(open(os.path.join(SINE, "inputs", name)).read())
@@ -332,6 +362,25 @@ def test_inputs_are_census_pinned_and_retriggered():
 
 
 # ----------------------------------------------------------------- RTL ---
+
+@pytest.mark.skipif(not HAS_IVERILOG, reason="iverilog/vvp not present")
+@pytest.mark.parametrize("voices", [6, 7])
+def test_rtl_popcorn_scene_clip_order(tmp_path, voices):
+    # Six notes overshoot +/-8 only after decimation, seven also before it.
+    # Prematurely clipping the halfband output changes the low cut's history.
+    events = [{"type": kind, "t": t, "note": note, "velocity": 103, "channel": 0}
+              for kind, t in (("note_on", 0), ("note_off", 640))
+              for note in range(84, 84 + voices)]
+    seq = tmp_path / "chord.json"
+    seq.write_text(json.dumps({"schema_version": 1, "id": "chord", "events": events}))
+    inputs = os.path.join(SINE, "inputs", "popcorn2k.json")
+    assert sm.Inputs(inputs).scene_lowcut == -72
+    r = _run_model(inputs, tmp_path, seq=seq, blocks=4)
+    assert r.returncode == 0, r.stderr
+    c = _compare(tmp_path)
+    assert c.returncode == 0, c.stdout + c.stderr
+    assert json.loads(c.stdout)["checked"]["mono"] == 128
+
 
 @pytest.mark.skipif(not HAS_IVERILOG, reason="iverilog/vvp not present")
 def test_rtl_vs_model_exact_smoke_modern(tmp_path):
@@ -363,6 +412,7 @@ def test_negative_control_mutant_fails_exactness(tmp_path):
     assert _run_model(inputs, out).returncode == 0
     c = _compare(out, tb=MUTANT)
     assert c.returncode == 1, "mutant must FAIL the exactness check"
+    assert json.loads(c.stdout)["comparison"] == "FAIL", c.stdout + c.stderr
 
 
 def test_negative_control_shape_migration_confusion_fails_budget(tmp_path):

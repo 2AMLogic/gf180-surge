@@ -8340,13 +8340,13 @@
      57,
      63
     ],
-    "reconstruction_verbatim": "bl = clamp8((chainb[2*k] + chaina[2*k+1] + 32'sd1) >>> 1);",
+    "reconstruction_verbatim": "bl = (chainb[2*k] + chaina[2*k+1] + 32'sd1) >>> 1;",
     "verdict": "PASS",
     "out_samples_compared": 577760,
     "settled_region_samples_compared": 90720,
     "settled_region_mismatching_samples": 0,
-    "mismatching_samples": 3675,
-    "mismatches_explained_by_leaf_pm8_clip": 3675,
+    "mismatching_samples": 0,
+    "mismatches_explained_by_leaf_pm8_clip": 0,
     "unexplained_mismatching_samples": 0,
     "first_unexplained_mismatch_index": null,
     "settled_peak_disagreements": []
@@ -8443,6 +8443,7 @@
    "committed_comparator_summary": {
     "tb": "rtl/oscillators/classic/tb_classic.sv",
     "verdict": "PASS",
+    "comparison": "PASS",
     "checked": {
      "checkpoints": 1867,
      "fields": 237109,
@@ -8451,7 +8452,9 @@
      "mono": 196800
     },
     "mismatches": 0,
-    "first_failures": []
+    "first_failures": [],
+    "sim_fails": [],
+    "sim_stdout_tail": ""
    },
    "committed_comparator_mono_samples_compared": 196800,
    "render_mono_samples": 196800
@@ -8465,8 +8468,8 @@
    "last_block_with_a_live_voice": 2447,
    "blocks_after_last_voice_death": 3702,
    "output_samples_after_last_voice_death": 118464,
-   "post_death_blocks_with_nonzero_output": 0,
-   "post_death_mono_peak_q21": 0,
+   "post_death_blocks_with_nonzero_output": 853,
+   "post_death_mono_peak_q21": 17961,
    "post_death_final_block_head": [
     0,
     0,
@@ -8480,10 +8483,11 @@
    "ring_out_region_exists_in_this_render": true,
    "live_limit_cycle_at_this_leafs_output": false,
    "ring_out_inside_committed_comparator_window": true,
-   "committed_comparator": "tools/compare_sine_rtl_model.py",
+   "committed_comparator": "tools/compare_rtl_model_verilator.py --leaf sine",
    "committed_comparator_summary": {
     "tb": "rtl/oscillators/sine/tb_sine.sv",
     "verdict": "PASS",
+    "comparison": "PASS",
     "checked": {
      "checkpoints": 403,
      "fields": 32240,
@@ -8492,7 +8496,12 @@
      "mono": 196800
     },
     "mismatches": 0,
-    "first_failures": []
+    "first_failures": [],
+    "sim_fails": [],
+    "sim_stdout_tail": "",
+    "simulator": "verilator 5.050",
+    "tb_trace_sha256": "75379cc0215c5ceb1bff02483d953fdc677d2293e313a2e5523eefe630a9c760",
+    "blocks": 6150
    },
    "committed_comparator_mono_samples_compared": 196800,
    "render_mono_samples": 196800
@@ -8504,7 +8513,7 @@
    "rtl": "rtl/oscillators/wavetable/tb_wavetable.sv",
    "needs": "the external pinned wavetable asset root (resources/data/wavetables/...); see decision-records/0004",
    "returncode": 1,
-   "stderr": "(wt_path)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/GitHub/gf180-surge/.loom/worktrees/issue-181/model/oscillators/wavetable/wt_model.py\", line 166, in wavetable_from_file\n    data = open(path, \"rb\").read()\n           ^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/Users/joseph/dev/surge-xt-oracle/surge/resources/data/wavetables/Sampled/Banjo 1.wt'\n",
+   "stderr": "odel.py\", line 646, in __init__\n    self.wt = wavetable_from_file(wt_path)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/model/oscillators/wavetable/wt_model.py\", line 166, in wavetable_from_file\n    data = open(path, \"rb\").read()\n           ^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '<repo>/oracle/build/surge/resources/data/wavetables/Sampled/Banjo 1.wt'\n",
    "ring_out_inside_committed_comparator_window": null
   }
  ]

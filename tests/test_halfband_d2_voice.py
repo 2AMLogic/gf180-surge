@@ -173,9 +173,9 @@ RTL_SITES = [
     ("rtl/oscillators/classic/classic_broken_mutant.sv",
      "clamp8(qround1(chainb[2*k] + chaina[2*k+1]))"),
     ("rtl/oscillators/sine/tb_sine.sv",
-     "clamp8((chainb[2*k] + chaina[2*k+1] + 32'sd1) >>> 1)"),
+     "bl = (chainb[2*k] + chaina[2*k+1] + 32'sd1) >>> 1;"),
     ("rtl/oscillators/sine/sine_broken_mutant.sv",
-     "clamp8((chainb[2*k] + chaina[2*k+1] + 32'sd1) >>> 1)"),
+     "bl = (chainb[2*k] + chaina[2*k+1] + 32'sd1) >>> 1;"),
 ]
 
 

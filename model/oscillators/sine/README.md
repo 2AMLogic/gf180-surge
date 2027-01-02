@@ -108,10 +108,11 @@ verbatim copy of it. That decimator has a round-half-up dead band and therefore
 output-Nyquist (period-2) cycle bounded by **36 Q10.21 LSB = 0.5625 int16 LSB
 ≈ −95.3 dBFS** over the declared input sweep. Declared, not fixed (SXT-017
 option (a)); changing the arithmetic is a contract revision owned by #12. This
-leaf's own `tentacles / seq-notes-repeated-v1` fixture is the one measured case
-whose post-death mono output is exactly **0** — the cycle is present in the
-decimator's state but this fixture's master gain quantizes it away, so absence
-here is a fixture property, not an exemption. `tb_sine.sv` reproduces the
+leaf's `tentacles / seq-notes-repeated-v1` fixture now has a scene-filter
+tail (#946). Its mono output peaks at 17,961 Q10.21 LSB after the last voice
+dies, with 853 of 3,702 blocks containing a nonzero sample and a silent
+final block. The 36-LSB bound applies at the decimator output, upstream
+of that filter. `tb_sine.sv` reproduces the
 settled region exactly on the declared sweep. Full declaration:
 `model/voice/README.md` §"DECLARED word-length consequence"; evidence:
 `reports/halfband-limit-cycle/EVIDENCE.md`.
@@ -162,10 +163,11 @@ BOTH, after the sample loop:
 6. CharacterFilter (Warm one-pole b0 = 1−(1−2·5000/48000)², a1 = filt;
    Neutral bypass via doFilter=false; priors start at zero, #946).
 
-SCENE, after the halfband and before the ±8 clip:
+SCENE, after clipping the summed voices to ±8 and decimating:
 7. Scene low cut (`voice_model.SceneLowCut`, #946): `coeff_HP(ω, 0.4)` at
    48 kHz. The −72 fixture override sets it to 6.875 Hz, it does not turn it
-   off, and the engine runs it.
+   off, and the engine runs it. Pass the full halfband output through this
+   filter before clipping its output to ±8. Overshoot affects the filter state.
 
 `shape<mode>(s, c)`: all 32 modes in the pinned SSE op order on Q10.21
 words — sign compares exact, qmul for products of two non-trivial words,

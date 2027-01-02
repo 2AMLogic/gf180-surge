@@ -159,7 +159,7 @@ file in an inventory, and `.github/workflows/signoff.yml` re-checks both on ever
 
 | Envelope | Inventory — the authoritative list | Content-hashed files | Rest of the envelope |
 |---|---|---|---|
-| `signoff/t1-item9-attestation.json` | `signoff/t1-item9-inventory.json`, key `testbenches` | 239 of 481 checks: 132 under `tests/`, 59 `rtl/*.sv` benches and mutant controls, 47 `tools/*.py`, and `model/integration/negative_controls.py` | 239 `dependency_binding` checks (one per bench), one `cold_start` command check, two `pin` checks |
+| `signoff/t1-item9-attestation.json` | `signoff/t1-item9-inventory.json`, key `testbenches` | 240 of 483 checks: 133 under `tests/`, 59 `rtl/*.sv` benches and mutant controls, 47 `tools/*.py`, and `model/integration/negative_controls.py` | 240 `dependency_binding` checks (one per bench), one `cold_start` command check, two `pin` checks |
 | `signoff/item-10.attestation.json` | `signoff/hygiene-inventory.json`, key `hygiene` | 5 of 9 checks: `README.md`, `LICENSE`, `.github/workflows/ci.yml`, `.github/workflows/signoff.yml`, `.github/workflows/slow-controls.yml` | four `command` audit checks |
 
 **Read the inventories; this registry does not transcribe them.** The

@@ -34,7 +34,6 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(REPO, "reports", "SXT-040", "artifacts")
 SINE = os.path.join(REPO, "model", "oscillators", "sine")
 CLASSIC = os.path.join(REPO, "model", "oscillators", "classic")
-TB = os.path.join(REPO, "rtl", "oscillators", "sine", "tb_sine.sv")
 MUTANT = os.path.join(REPO, "rtl", "oscillators", "sine",
                       "sine_broken_mutant.sv")
 CARRIERS = ("badnews", "tentacles", "popcorn2k")
@@ -58,9 +57,7 @@ def run_rtl(carrier, root, simulator):
         return sh([sys.executable, "tools/compare_rtl_model_verilator.py",
                    "--leaf", "sine", "--run-dir", out,
                    "--out", os.path.join(ART, "exact-%s.json" % carrier)])
-    assert sh(["iverilog", "-g2012", "-o", os.path.join(out, "tb.vvp"),
-               TB]).returncode == 0
-    assert sh([os.path.join(out, "tb.vvp")], cwd=out).returncode == 0, "vvp failed"
+    # The comparator compiles and runs the bench and owns the current trace.
     return sh([sys.executable, "tools/compare_sine_rtl_model.py",
                "--run-dir", out,
                "--out", os.path.join(ART, "exact-%s.json" % carrier)])
@@ -112,11 +109,13 @@ def main():
         out = os.path.join(root, "rtl-badnews")
         r = sh([sys.executable, "tools/compare_sine_rtl_model.py",
                 "--run-dir", out, "--tb", MUTANT,
-                "--out", os.path.join(ART, "exact-mutant-badnews.json")])
-        ok &= r.returncode == 1  # the mutant MUST fail
-        print("    mutant: FAIL (required)")
-        if r.returncode == 0:
-            ok = False
+                "--out", os.path.join(ART, "exact-mutant-badnews.json")],
+               stdout=subprocess.PIPE, text=True)
+        # Icarus also returns 1 for NOT_RUN. Only a real mismatch counts.
+        result = json.loads(r.stdout)
+        ok &= (r.returncode == 1 and result["comparison"] == "FAIL"
+               and result["mismatches"] > 0)
+        print("    mutant: %s (FAIL required)" % result["comparison"])
 
     if 2 in steps:
         print("[2] model-vs-reference budget matrix (committed renders)")

@@ -251,12 +251,11 @@ recurrence, not from a finite tail): **36 Q10.21 LSB = 0.5625 int16 LSB ≈
 −95.3 dBFS**, below one int16 LSB, so it cannot reach an int16 render on its own
 and no §3 budget number here is affected. `tb_sine.sv` reproduces the settled
 region **exactly** on that sweep, so §2's exactness verdict is unaffected.
-**Read this leaf's in-situ result carefully:** on `tentacles /
-seq-notes-repeated-v1` the post-death mono output is exactly **0** for all
-3,702 blocks (118,464 samples) after the last voice death — the only one of the
-three measured leaves where it is. That is this fixture's master gain
-quantizing the cycle away, **not** an exemption for this leaf's decimator; the
-cycle is present in the decimator's own state either way. Disposition is
+**Updated for #946.** On `tentacles / seq-notes-repeated-v1` the scene low
+cut now contributes a tail. Of 3,702 blocks after the last voice dies,
+853 contain nonzero output. The peak is 17,961 Q10.21 LSB and the final
+block is silent. The limit-cycle bound above applies to the halfband
+output before the scene filter. Disposition is
 SXT-017 option (a) — declare — recorded in `model/voice/README.md` and
 `README.md` here; changing the arithmetic is a contract revision owned by
 [#12](https://github.com/2AMLogic/gf180-surge/issues/12). Evidence:
@@ -456,6 +455,12 @@ is not a fidelity verdict, and the preset-support count stays at zero.
 RTL vs model stays exact on all three canonical runs and both smoke
 configurations; the mutant and both wrong-arithmetic controls still FAIL, and
 the four out-of-class presets are still REFUSED (`tools/run_sxt040_checks.py`).
+
+PR #949 also checks polyphonic Popcorn 2K chords with six and seven notes
+in `test_rtl_popcorn_scene_clip_order`. The scene sum is clipped before
+decimation. The low cut receives the full decimated signal, including
+overshoot. Each chord matches for all 128 samples. The three canonical
+trace hashes are unchanged.
 
 §5's model multiply counts for `seq-notes-repeated-v1` are now badnews
 6,540,534 (33.2 per mono sample), tentacles 7,787,814 (39.6) and popcorn2k

@@ -10,6 +10,12 @@ The budgets are `[PROPOSED]` (#12) and were not changed. This record makes no
 preset-support, listening-quality, synthesis or hardware claim.
 Supported-preset delta: 0.
 
+**Scope of PR #949.** This is the Sine portion of #946. The Classic
+requirement in #946 remains open. #948 tracks the coordinated scene-bus
+change, native flag readback, RTL checks and evidence republication across
+Classic, wavetable and play-mode leaves. Its prerequisite is the Sine work
+here. The Attacky experiment below measures the outstanding gap.
+
 ## Results
 
 Reference: pinned engine `surge@58914e59`, 48 kHz, dry unless stated.
@@ -42,6 +48,12 @@ iverilog would have needed several hours. The smoke run used both, and the two
 traces are byte-identical. That tool replaces one testbench check, the X-based
 stream length guard, with its own count, and starts uninitialised state at
 random values because Verilator is 2-state.
+
+The comparator now checks the declared stimulus files, control length,
+consecutive block numbers and 32 samples per block on both sides. An input
+or simulator refusal replaces the previous result with `comparison: NOT_RUN`
+and zero coverage. The rerun reproduced the canonical and three SXT-040
+trace hashes. The full counts above refer to comparisons that ran.
 
 SXT-042's keytrack controls were re-run on the corrected voice. Zeroing the
 cutoff route, and swapping its source for velocity, could not be told apart from
@@ -111,6 +123,15 @@ Cause 4 is a correctness fix with almost no measurable effect on this render.
 * The same two, and cause 3, undone in `tb_voice.sv` fail RTL exactness.
 * A patch with active cuts still runs them.
 
+In `tests/test_sxt040_sine.py`, Popcorn 2K notes 84–89 start together at
+velocity 103. Clipping the halfband output before the low cut changed block
+0 sample 11 from −673478 to −673125. Clipping the sum before decimation
+and passing the full halfband output to the filter restores agreement on
+all 128 samples. Adding note 90 also exercises clipping before decimation.
+The sidecar checks reject non-boolean cut flags and reserve the oscillator
+probe for the SXT-043 schema. `tests/test_verilator_comparison.py` exercises
+missing and short inputs, stale output, load warnings and incomplete traces.
+
 ## What is not fixed
 
 * **The rms budget.** #946 reports that the engine differs from itself by
@@ -119,26 +140,29 @@ Cause 4 is a correctness fix with almost no measurable effect on this render.
   budget suits this preset is for #12.
 * **The wet tail.** Reverb 1's high-frequency decay floor (+27.7 dB in the
   16–22 kHz band) is a separate recorded finding and did not move.
-* **Classic and SXT-043 carriers still lack the scene low cut.** The engine runs
-  it there too. On the SXT-022 Attacky fixture it is most of the residual
+* **Classic and SXT-043 carriers still lack the scene low cut.** The
+  filter-only comparison on the SXT-022 Attacky fixture uses two explicit
+  branches and the same pinned reference
   (`artifacts/classic-scene-lowcut.json`, `model/voice/measure_classic_lowcut.py`):
 
-  | sequence | landed | with the low cut |
+  | sequence | bypassed | with the low cut |
   |---|---|---|
   | `seq-notes-repeated-v1` | 2,328 / −33.3, FAIL | 341 / −63.0, PASS |
   | `seq-notes-coverage-v1` | 4,760 / −30.1, FAIL | 757 / −59.1, PASS |
   | `seq-modwheel-v1` | 12,686 / −32.3, FAIL | 14,973 / −38.0, FAIL |
 
-  SXT-043, `seq-notes-repeated-v1`, measured once with an uncommitted patch:
-  bass2 −32.8 → −71.2 dBFS and bass5 −22.4 → −55.4 dBFS, both FAIL → PASS;
-  digibass stays FAIL at −16.6, for some other reason.
+  **The SXT-043 trial findings are withdrawn.** The Digibass trial used
+  the invalid revision-1 reference (peak 1 LSB). The unmodified Digibass
+  model on `seq-notes-repeated-v1` still scores **FAIL** against
+  [revision 2](../SXT-043/artifacts/rev2/budget-digibass-seq-notes-repeated-v1.json)
+  with 3,013 LSB maximum error, −33.90 dBFS rms and 0.998225 spectral
+  correlation. This comparison uses the reference with peak 14,437 LSB.
+  #948 requires new trials against revision 2 for all three carriers.
 
-  These renders were **not** moved here. About ten leaves share that scene bus,
-  several with their own testbench and with tests requiring byte-identity to
-  SXT-022, so they have to move together (#948). Their committed FAIL
-  verdicts stand. The landed renders were re-run and are byte-identical:
-  SXT-022 on all three sequences, SXT-043 on `seq-notes-repeated-v1` for all
-  three carriers.
+  The committed SXT-022 and SXT-043 renders and verdicts are unchanged.
+  Several Classic leaves require byte equality to SXT-022, so the corrected
+  renders must move together. The Attacky regression checks that removing
+  the filter fails the proposed budget regardless of the runner's default.
 
 ## Reproduce
 
@@ -152,6 +176,6 @@ python3 model/voice/measure_classic_lowcut.py --out reports/SXT-946/artifacts/cl
 python3 model/voice/run_model.py --inputs model/voice/bells_inputs.json \
   --sequence model/integration/sequences/sxt025-accept-v1.json --out-dir /tmp/bells
 python3 tools/compare_rtl_model_verilator.py --run-dir /tmp/bells
-python3 tools/run_sxt040_checks.py
-python3 -m pytest tests/test_sxt946_sine_path.py
+python3 tools/run_sxt040_checks.py --simulator verilator
+python3 -m pytest tests/test_sxt946_sine_path.py tests/test_sxt040_sine.py tests/test_verilator_comparison.py
 ```

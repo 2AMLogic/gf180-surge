@@ -213,8 +213,10 @@ Consequences that follow, and only these:
   truncates it to 0 unless the master amplitude reaches that crossing point
   (one int16 LSB is 64 Q10.21 LSB). Measured in situ after the last
   voice dies: **±1** Q10.21 LSB on `seq-notes-repeated-v1` (voice leaf), **±2**
-  on `horn / seq-notes-repeated-v1` (Classic), **0** on `tentacles /
-  seq-notes-repeated-v1` (Sine).
+  on `horn / seq-notes-repeated-v1` (Classic). On `tentacles /
+  seq-notes-repeated-v1` (Sine), the downstream scene low cut added in #946
+  has its own tail. The mono peak after the last voice dies is 17,961 Q10.21
+  LSB, and the final block is silent.
 * **It is not a defect of the recursion.** The same recursion with the same
   quoted coefficients in float64 decays to 1.8e-322 (float64 subnormals) over
   the same silence, so the dead band is the quantizer. Whether the *pinned*

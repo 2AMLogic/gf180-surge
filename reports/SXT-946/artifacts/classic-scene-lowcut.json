@@ -1,48 +1,48 @@
 {
   "inputs": "model/voice/attacky_inputs_v2.json",
   "issue": 946,
-  "kind": "effect of the unmodelled scene low cut on a Classic carrier (proposed budgets; not a fidelity verdict or support claim)",
+  "kind": "effect of the scene low cut on a Classic carrier (proposed budgets; not a fidelity verdict or support claim)",
   "result": {
     "seq-modwheel-v1": {
-      "landed_without_lowcut": {
-        "max_abs_diff_lsb": 12686.0,
-        "proposed_budgets": "FAIL",
-        "rms_diff_dbfs": -32.28,
-        "spectral_corr": 0.991351
-      },
       "with_lowcut": {
         "max_abs_diff_lsb": 14973.0,
         "proposed_budgets": "FAIL",
         "rms_diff_dbfs": -38.03,
         "spectral_corr": 0.993409
+      },
+      "without_lowcut": {
+        "max_abs_diff_lsb": 12686.0,
+        "proposed_budgets": "FAIL",
+        "rms_diff_dbfs": -32.28,
+        "spectral_corr": 0.991351
       }
     },
     "seq-notes-coverage-v1": {
-      "landed_without_lowcut": {
-        "max_abs_diff_lsb": 4760.0,
-        "proposed_budgets": "FAIL",
-        "rms_diff_dbfs": -30.14,
-        "spectral_corr": 0.998463
-      },
       "with_lowcut": {
         "max_abs_diff_lsb": 757.0,
         "proposed_budgets": "PASS",
         "rms_diff_dbfs": -59.06,
         "spectral_corr": 0.999811
+      },
+      "without_lowcut": {
+        "max_abs_diff_lsb": 4760.0,
+        "proposed_budgets": "FAIL",
+        "rms_diff_dbfs": -30.14,
+        "spectral_corr": 0.998463
       }
     },
     "seq-notes-repeated-v1": {
-      "landed_without_lowcut": {
-        "max_abs_diff_lsb": 2328.0,
-        "proposed_budgets": "FAIL",
-        "rms_diff_dbfs": -33.33,
-        "spectral_corr": 0.99884
-      },
       "with_lowcut": {
         "max_abs_diff_lsb": 341.0,
         "proposed_budgets": "PASS",
         "rms_diff_dbfs": -63.0,
         "spectral_corr": 0.999862
+      },
+      "without_lowcut": {
+        "max_abs_diff_lsb": 2328.0,
+        "proposed_budgets": "FAIL",
+        "rms_diff_dbfs": -33.33,
+        "spectral_corr": 0.99884
       }
     }
   },

@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""What the unmodelled scene low cut costs a Classic-oscillator carrier (#946).
+"""Isolate the scene low cut on a Classic-oscillator carrier (#946, #948).
 
 The engine runs the scene low cut on the SXT-022 Attacky fixture (its
-parameter is at the -72 minimum but is not deactivated). The classic-kind
-voice model does not. This renders the voice loop once and puts it through the
-scene stage twice, without the low cut (the landed model) and with it, and
-scores both against the committed engine dry renders. It changes no landed
-render. Exit 0 = completed.
+parameter is at the -72 minimum). Render the voice loop once and put it
+through the scene stage twice, explicitly bypassed and active, independent
+of the default in the Classic runner. Score both against the same committed
+engine dry renders. The trial changes no landed render. Exit 0 = completed.
 """
 
 import argparse
@@ -29,10 +28,8 @@ ENGINE_LOWCUT = -72.0
 
 
 def render(seq, blocks):
-    """(landed samples, samples with the low cut)"""
+    """(samples without the low cut, samples with the low cut)"""
     inp = vm.InputsV2(os.path.join(REPO, INPUTS))
-    if inp.scene_lowcut is not None:
-        raise SystemExit("REFUSING: the classic kind now models the low cut")
     with open(os.path.join(REPO, "fixtures", "sequences", seq + ".json"),
               encoding="utf-8") as f:
         events = json.load(f)["events"]
@@ -89,13 +86,13 @@ def main():
     for seq in a.sequence or SEQUENCES:
         ref = car.read_wav(os.path.join(REPO, REF.format(seq)))[0].astype(float)
         blocks = min(a.blocks or len(ref), len(ref) // vm.BLOCK_SIZE)
-        landed, fixed = render(seq, blocks)
-        ref = ref[:len(landed)]
-        rows[seq] = {"landed_without_lowcut": score(ref, landed),
-                     "with_lowcut": score(ref, fixed)}
+        bypassed, active = render(seq, blocks)
+        ref = ref[:len(bypassed)]
+        rows[seq] = {"without_lowcut": score(ref, bypassed),
+                     "with_lowcut": score(ref, active)}
     text = json.dumps({
         "schema_version": 1, "issue": 946, "inputs": INPUTS,
-        "kind": "effect of the unmodelled scene low cut on a Classic carrier "
+        "kind": "effect of the scene low cut on a Classic carrier "
                 "(proposed budgets; not a fidelity verdict or support claim)",
         "result": rows}, indent=2, sort_keys=True) + "\n"
     if a.out:
