@@ -13,7 +13,7 @@ metrics and our own tools are committed.
 | Xcode / Apple clang | 26.6 / clang-2100.1.1.101 | 27.3 / clang-2100.5.3.3 |
 | cmake | 4.4.3 | 4.5.2 |
 | CPython / numpy | 3.11.16 / 1.26.4 | 3.11.16 / 1.26.4 |
-| engine commit, 22 submodules | pinned | same (`oracle/fetch-and-build.sh --verify-only` PASS) |
+| engine commit, 22 submodules and 5 nested | pinned | `oracle/fetch-and-build.sh --verify-only` reported PASS, submodule commits missing from these records |
 
 `oracle/manifest.json` is **not** changed here. What follows measures whether
 the difference matters; adopting this build as an accepted equivalent is an
@@ -52,13 +52,19 @@ Hash agreement and qualification are separate results:
 
 **Why BLOCKED.** The contract (section 3, step 1) blocks a candidate whose
 identity record is incomplete. These records hold the engine commit, a clean
-tree, the module sha256, the compiler and the realised flags, but not the
-submodule commits. Section 1 reports `--verify-only` as PASS for them; no
-transcript was kept. The first version of the tool did not check any of this.
-It now checks identity, the 50 expected cases and repeatability before it
-gives a verdict, and it records the submodules. `--regrade` applies those rules
-to the three records: the missing submodules are the only reason in each.
-Running section 8 again on that Mac is what clears it.
+tree, the parent process's module sha256, the compiler and the realised flags.
+They lack both the recursive submodule commits and the digest of each
+worker's independent module import. No transcript of `--verify-only` was
+kept. All three runs need fresh evidence on that Mac (section 8).
+
+The tool now checks all 27 checkout pins and the loaded version string.
+Each worker verifies its module against the parent's digest before rendering
+and records it with the result. The expected cases come from the pilot
+manifest, fixture renderers, census and sequences independently of the
+sidecar listing. Each of the 50 bus IDs must have its expected preset and
+sequence. A control requires valid repeated hashes, both Metallic and Dexie
+wet buses differing, and `-ffp-contract=off` in the realised DelayEffect
+arguments. Non-finite renders are refused.
 
 The JSON files are the original runs, unedited. Their `verdict` field is the
 old hash-only verdict and is **STALE** as a qualification.
@@ -72,7 +78,7 @@ is BLOCKED.
 
 | step | result |
 |---|---|
-| 1 identity record | **BLOCKED**: submodule commits not recorded (section 3). Module sha256 and realised flags (section 1.2 items 1 and 2) are recorded **for build A**, still missing for the original binary |
+| 1 identity record | **BLOCKED** by missing submodule commits and worker digests (section 3). The parent module sha256 and realised flags are recorded for build A and remain unknown for the original binary |
 | 2 paired inputs, dry hash equal | PASS, all three fixtures |
 | 3 repeats, 3x bit-identical | PASS |
 | 4 d(t) trajectory, fused model, metallic `ains1` and `send1`, dexie `ains1`, L and R | PASS, table below |
@@ -117,6 +123,11 @@ were not re-run.
 
 - The harness control compares a macOS arm64 render with one from a Linux
   state-tap build.
+- The two historical runs above did not explicitly pin `SURGE_DATA_HOME`
+  or verify the local FM Combo blob and sequence against both sidecars.
+  The revised diagnostic sets the harness asset root and verifies those
+  inputs and both reference WAVs before rendering. A fresh run under these
+  checks is **NOT_RUN** on macOS.
 - Build A reproduces the recorded arm64 render **in mono int16 only**. That
   projection cannot see a channel swap or a small stereo difference, and no
   stereo float render of this case by the recorded build is committed. The
@@ -155,7 +166,7 @@ export ORACLE_SURGE_DIR=<external checkout>     # cpython 3.11, numpy 1.26.4
 python oracle/requalify_host.py --out A.json
 ORACLE_BUILD_DIR_REL=build-py311-fpcontract-off \
   python oracle/requalify_host.py --expect FAIL --out control.json
-# no engine needed; exits 1 on the committed records (BLOCKED, submodules):
+# No engine needed. The records lack submodule and worker identities (BLOCKED, exit 1).
 python oracle/requalify_host.py --regrade reports/oracle-requalification/arm64-macos27-sdk26.5.json
 python tools/probe_delay_dt_engine.py --slug metallic --depth0-control --out dt.json
 python reports/SXT-028e-sse/artifacts-arm64-macos/control-attribution.py out.json

@@ -26,7 +26,7 @@ Verdicts:
         and bit-identical to the recorded one;
   FAIL  as above, but at least one repeatable bus differs (quantified);
   BLOCKED  an identity item is missing or is not the pin;
-  NO_VERDICT  the case set is not the expected one, or a bus does not repeat;
+  NO_VERDICT  wrong case set, invalid hashes, or a bus that does not repeat;
   NOT_RUN  no graded bus was rendered.
 PASS qualifies this build for these cases only. It does not make the build
 the recorded binary, and it says nothing about model fidelity.
@@ -50,8 +50,8 @@ Exit 0 = the run establishes --expect (default PASS), 1 = it does not,
 """
 
 import argparse
+from collections import Counter
 import glob
-import hashlib
 import json
 import multiprocessing
 import os
@@ -74,13 +74,17 @@ oc.reexec_under_pinned_python = lambda _root: None
 import numpy as np  # noqa: E402
 import render_fixture as rf  # noqa: E402
 import render_fx_fixtures as rfx  # noqa: E402
+from _census_blob_common import census_blob  # noqa: E402
+from compare_fx_reference import read_wav_stereo_f32  # noqa: E402
+from model.integration import render_fixtures as integration  # noqa: E402
 from refusal import Refuse  # noqa: E402
 
 DARWIN_MODULE = "surgepy.cpython-311-darwin.so"
 REPEATS = 3
-# Graded buses per source. A missing sidecar must not shrink the check.
 EXPECTED_BY_SOURCE = {"sxt-012": 40, "sxt-023": 6, "sxt-025": 4}
-DELAY_PREFIXES = ("sxt-023/metallic__", "sxt-023/dexie__")
+DELAY_WET = {"sxt-023/metallic__seq-notes-coverage-v1/wet",
+             "sxt-023/dexie__seq-notes-coverage-v1/wet"}
+DEFAULT_CONTRACT = "not given on the command line (clang default)"
 
 
 def load_json(rel):
@@ -88,15 +92,54 @@ def load_json(rel):
         return json.load(f)
 
 
-def sha256_bytes(a):
-    return hashlib.sha256(np.ascontiguousarray(a).tobytes()).hexdigest()
+def valid_sha256(value):
+    return isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value) is not None
+
+
+def expected_cases():
+    """Define the graded inputs independently of the repeatability report and sidecars."""
+    pilot = load_json("fixtures/manifest.json")
+    expected = {}
+
+    def add(source, slug, preset, blob, seq, directory, digest):
+        for bus in ("wet", "dry"):
+            expected[f"{source}/{slug}__{seq}/{bus}"] = {
+                "bus": bus, "kind": "mono" if source == "sxt-012" else "stereo",
+                "preset": preset, "blob": blob, "sequence": f"{directory}/{seq}.json",
+                "sequence_sha256": digest}
+
+    for slug in ("behemoth", "sub4"):
+        preset = pilot["presets"][slug]
+        for seq, digest in pilot["sequence_library"].items():
+            add("sxt-012", slug, preset["path"], preset["census_blob_sha1"],
+                seq, "fixtures/sequences", digest)
+    for slug, preset in rfx.PRESETS.items():
+        for seq in rfx.SEQUENCES:
+            add("sxt-023", slug, preset, census_blob(preset), seq,
+                "fixtures/sequences", pilot["sequence_library"][seq])
+    blob = census_blob(integration.REL_PATH)
+    for seq in integration.SEQUENCES:
+        digest = oc.sha256_file(os.path.join(integration.SEQ_DIR, seq + ".json"))
+        add("sxt-025", integration.SLUG, integration.REL_PATH, blob, seq,
+            os.path.relpath(integration.SEQ_DIR, REPO), digest)
+    counts = Counter(i.split("/")[0] for i in expected)
+    if counts != EXPECTED_BY_SOURCE or not DELAY_WET <= expected.keys():
+        raise Refuse("fixture plans no longer describe the 50 buses of record")
+    return expected
+
+
+def recorded_hash(case_id, hashes):
+    if not isinstance(hashes, list) or not hashes or row_status(hashes[0], hashes) != "PASS":
+        raise Refuse(f"{case_id}: missing or invalid determinism hashes")
+    return hashes[0]
 
 
 def collect_cases():
     """(graded cases, not-graded list) from the committed records."""
     graded, skipped = [], []
+    engine = load_json("fixtures/manifest.json")["engine"]
     rep = load_json("reports/sxt-012/repeatability.json")
-    if rep["engine"]["surgepy_module"] != DARWIN_MODULE:
+    if rep["engine"] != engine:
         raise Refuse("sxt-012 repeatability record is not from the recorded darwin build")
     for fx in rep["fixtures"]:
         for bus in ("wet", "dry"):
@@ -104,9 +147,9 @@ def collect_cases():
                     "preset": "resources/data/patches_factory/" + rf.PILOT_PRESETS[fx["preset"]],
                     "blob": fx["preset_census_blob_sha1"],
                     "sequence": f"fixtures/sequences/{fx['sequence']}.json",
-                    "sequence_sha256": fx["sequence_sha256"],
-                    "recorded": fx[bus]["sha256"][0]}
-            if fx[bus]["bit_identical"]:
+                    "sequence_sha256": fx["sequence_sha256"]}
+            if fx[bus]["bit_identical"] is True:
+                case["recorded"] = recorded_hash(case["id"], fx[bus]["sha256"])
                 graded.append(case)
             else:
                 skipped.append({"id": case["id"], "status": "NOT_RUN",
@@ -114,32 +157,43 @@ def collect_cases():
     for pat in ("reports/sxt-023/fixtures/*.json", "reports/sxt-025/fixtures/*.json"):
         for path in sorted(glob.glob(os.path.join(REPO, pat))):
             sc = load_json(os.path.relpath(path, REPO))
-            if sc["engine"]["surgepy_module"] != DARWIN_MODULE:
+            if sc["engine"] != engine:
                 raise Refuse(f"{path}: not rendered by the recorded darwin build")
-            if not sc["determinism_gate"]["bit_identical"]:
+            if sc["determinism_gate"]["bit_identical"] is not True:
                 raise Refuse(f"{path}: no determinism record")
             seq = sc["sequence"]
+            if sc["fixture_id"] != f"{sc['preset']['slug']}__{seq['id']}":
+                raise Refuse(f"{path}: fixture ID disagrees with preset or sequence")
             for bus in ("wet", "dry"):
+                case_id = f"{sc['issue'].lower()}/{sc['fixture_id']}/{bus}"
+                hashes = sc["determinism_gate"][f"{bus}_sha256_all"]
+                recorded = recorded_hash(case_id, hashes)
+                wav = sc[bus]["wav"]
+                if (oc.sha256_file(os.path.join(REPO, wav)) != sc[bus]["sha256"]
+                        or rfx.sha256_buf(read_f32_wav(wav)) != recorded):
+                    raise Refuse(f"{case_id}: committed WAV disagrees with the sidecar")
                 graded.append({
-                    "id": f"{sc['issue'].lower()}/{sc['fixture_id']}/{bus}",
+                    "id": case_id,
                     "kind": "stereo", "bus": bus, "preset": sc["preset"]["path"],
                     "blob": sc["preset"]["census_blob_sha1"],
                     "sequence": seq.get("path", f"fixtures/sequences/{seq['id']}.json"),
                     "sequence_sha256": seq["sha256"],
-                    "recorded": sc["determinism_gate"][f"{bus}_sha256_all"][0],
-                    "wav": sc[bus]["wav"], "wav_sha256": sc[bus]["sha256"]})
+                    "recorded": recorded, "wav": wav})
     return graded, skipped
 
 
 def read_f32_wav(rel):
-    with open(os.path.join(REPO, rel), "rb") as f:
-        raw = f.read()
-    i = raw.index(b"data") + 8
-    return np.frombuffer(raw[i:], dtype="<f4").reshape(-1, 2).T
+    buf, sr = read_wav_stereo_f32(os.path.join(REPO, rel))
+    if sr != rf.SR or not buf.size or not np.isfinite(buf).all():
+        raise Refuse(f"{rel}: wrong rate, empty or non-finite reference audio")
+    return buf
 
 
-def run_case(case):
+def run_case(case, module_sha256):
     surgepy = rf.import_surgepy()
+    worker_sha256 = oc.binding_provenance(surgepy)["module_sha256"]
+    if not valid_sha256(worker_sha256) or worker_sha256 != module_sha256:
+        raise Refuse(f"{case['id']}: worker module sha256 differs from the parent")
     preset = os.path.join(oc.engine_dir(), case["preset"])
     if oc.git_blob_sha1(preset) != case["blob"]:
         raise Refuse(f"{case['id']}: preset blob differs from the record")
@@ -151,15 +205,21 @@ def run_case(case):
     for _ in range(REPEATS):
         if case["kind"] == "mono":
             buf, _info = rf.render_bus(surgepy, preset, seq, fx_off=fx_off)
-            hashes.append(sha256_bytes(buf))
         else:
-            buf, h, _info = rfx.render_bus_stereo(surgepy, preset, seq, fx_off, repeats=1)
-            hashes.append(h[0])
+            buf, _, _info = rfx.render_bus_stereo(surgepy, preset, seq, fx_off, repeats=1)
+        if not buf.size or not np.isfinite(buf).all():
+            raise Refuse(f"{case['id']}: empty or non-finite render")
+        if not buf.any():
+            raise Refuse(f"{case['id']}: silent render on a non-silent fixture")
+        hashes.append(rfx.sha256_buf(buf))
     out = {"id": case["id"], "recorded_sha256": case["recorded"], "rendered_sha256": hashes,
+           "surgepy_module_sha256": worker_sha256,
            "repeatable_here": len(set(hashes)) == 1,
            "status": row_status(case["recorded"], hashes)}
     if out["status"] == "FAIL" and case["kind"] == "stereo":
         ref = read_f32_wav(case["wav"]).astype(np.float64)
+        if buf.shape != ref.shape:
+            raise Refuse(f"{case['id']}: stereo render shape differs from the reference")
         d = np.asarray(buf, dtype=np.float64) - ref
         rms = float(np.sqrt(np.mean(d ** 2)))
         ref_rms = float(np.sqrt(np.mean(ref ** 2)))
@@ -176,6 +236,25 @@ def _run(argv):
         return r.stdout.strip()
     except (OSError, subprocess.CalledProcessError) as e:
         return f"UNKNOWN ({type(e).__name__})"
+
+
+def fp_contract(flags):
+    """Read the last explicit setting from the realised DelayEffect arguments."""
+    if not isinstance(flags, list) or not flags:
+        return None
+    mode = DEFAULT_CONTRACT
+    for arg in flags:
+        if not isinstance(arg, str) or arg.split() != [arg] or arg.startswith("UNKNOWN"):
+            return None
+        if arg.startswith("-ffp-contract="):
+            mode = arg.partition("=")[2]
+            if mode not in ("off", "on", "fast", "fast-honor-pragmas"):
+                return None
+        elif arg in ("-Ofast", "-ffast-math", "-fno-fast-math") or arg.startswith("-ffp-model="):
+            # These compound options also control contraction. Do not infer
+            # the compiler's effective setting from conflicting switches.
+            return None
+    return mode
 
 
 def build_identity():
@@ -213,8 +292,7 @@ def build_identity():
         "surgepy_module_sha256": prov["module_sha256"],
         "cmake_cache": cache,
         "delay_effect_tu_flags": fp or None,
-        "fp_contract": next((t.split("=")[1] for t in reversed(fp) if t.startswith("-ffp-contract=")),
-                            "not given on the command line (clang default)") if fp else "UNKNOWN",
+        "fp_contract": fp_contract(fp) or "UNKNOWN",
         "clang": _run([cxx, "--version"]).splitlines()[0],
         "xcode": " ".join(_run(["xcodebuild", "-version"]).split("\n")),
         "os": " ".join(x for x in (platform.system(), platform.release(), platform.machine(),
@@ -226,23 +304,25 @@ def build_identity():
 
 
 def submodule_heads():
-    """{path: checked-out commit} of the engine's top-level submodules."""
+    """Checked-out commits, including the five nested pins in the manifest."""
     out = {}
-    for line in _run(["git", "-C", oc.engine_dir(), "submodule", "status"]).splitlines():
+    status = _run(["git", "-C", oc.engine_dir(), "submodule", "status", "--recursive"])
+    for line in status.splitlines():
         m = re.match(r"([-+U ]?)([0-9a-f]{40}) (\S+)", line)
-        if m:       # "-" = not initialised: git prints the pin, not a checkout
-            out[m.group(3)] = "UNKNOWN (not initialised)" if m.group(1) == "-" else m.group(2)
+        if m:
+            # "-" prints the pin even when the checkout is absent.
+            out[m.group(3)] = ("UNKNOWN (not initialised or unmerged)"
+                               if m.group(1) in ("-", "U") else m.group(2))
     return out
 
 
 def identity_problems(identity, manifest):
     """Required identity items that are missing or differ from the pins."""
     def missing(v):
-        return not v or (isinstance(v, str) and v.startswith("UNKNOWN"))
+        return not isinstance(v, str) or not v.strip() or v.strip().startswith("UNKNOWN")
 
-    bad = [f"{k}: missing" for k in ("engine_commit", "surgepy_module_sha256", "clang", "python",
-                                     "numpy", "os", "cmake", "delay_effect_tu_flags",
-                                     "fp_contract") if missing(identity.get(k))]
+    bad = [f"{k}: missing" for k in ("engine_commit", "clang", "python", "numpy", "os", "cmake")
+           if missing(identity.get(k))]
     commit = identity.get("engine_commit")
     if not missing(commit) and commit != manifest["engine"]["commit"]:
         bad.append(f"engine_commit: {commit} is not the pin")
@@ -250,25 +330,46 @@ def identity_problems(identity, manifest):
         bad.append("engine_tree_clean: not established")
     if identity.get("surgepy_module") != DARWIN_MODULE:
         bad.append(f"surgepy_module: {identity.get('surgepy_module')} is not {DARWIN_MODULE}")
+    if not valid_sha256(identity.get("surgepy_module_sha256")):
+        bad.append("surgepy_module_sha256: missing or malformed")
+    engine = load_json("fixtures/manifest.json")["engine"]
+    if engine["engine_commit"] != manifest["engine"]["commit"]:
+        bad.append("fixtures/manifest.json: engine commit differs from oracle pin")
+    if identity.get("engine_version_string") != engine["engine_version_string"]:
+        bad.append(f"engine_version_string: expected {engine['engine_version_string']}")
+    mode = fp_contract(identity.get("delay_effect_tu_flags"))
+    if not mode or mode != identity.get("fp_contract"):
+        bad.append("fp_contract: missing, ambiguous or inconsistent with delay_effect_tu_flags")
     subs = identity.get("submodules")
-    if not subs:
+    if not isinstance(subs, dict) or not subs:
         bad.append("submodules: missing")
     else:
+        pins = manifest["submodules"] + manifest["nested_submodules_observed"]
         bad += [f"submodules: {m['path']} is {subs.get(m['path'], 'missing')}, not the pin"
-                for m in manifest["submodules"] if subs.get(m["path"]) != m["commit"]]
+                for m in pins if subs.get(m["path"]) != m["commit"]]
     return bad
 
 
-def case_problems(cases, results):
-    """Differences between the expected case set and what was rendered."""
-    count = dict.fromkeys(EXPECTED_BY_SOURCE, 0)
+def case_problems(cases):
+    """Check the committed cases against the fixture plans before rendering."""
+    expected = expected_cases()
+    bad = []
     for c in cases:
-        k = c["id"].split("/")[0]
-        count[k] = count.get(k, 0) + 1
-    bad = [] if count == EXPECTED_BY_SOURCE else [
-        f"committed cases {count} are not the expected {EXPECTED_BY_SOURCE}"]
+        binding = expected.pop(c["id"], None)
+        if binding is None:
+            bad.append(f"{c['id']}: unexpected or duplicate case")
+        else:
+            bad += [f"{c['id']}: wrong {key}" for key, value in binding.items()
+                    if c.get(key) != value]
+    bad += [f"{i}: missing committed case" for i in sorted(expected)]
+    return bad
+
+
+def result_problems(cases, results):
+    """Each committed case needs exactly one result against the same reference."""
     want = {c["id"]: c["recorded"] for c in cases}
-    got = {r["id"]: r["recorded_sha256"] for r in results}
+    got = {r["id"]: r.get("recorded_sha256") for r in results}
+    bad = []
     if len(got) != len(results):
         bad.append("duplicate result rows")
     bad += [f"{i}: not rendered" for i in sorted(want.keys() - got.keys())]
@@ -279,21 +380,33 @@ def case_problems(cases, results):
 
 
 def row_status(recorded, hashes):
-    if len(hashes) < REPEATS or len(set(hashes)) != 1:
+    if (not valid_sha256(recorded) or not isinstance(hashes, list) or len(hashes) < REPEATS
+            or not all(valid_sha256(h) for h in hashes) or len(set(hashes)) != 1):
         return "NO_VERDICT"
     return "PASS" if hashes[0] == recorded else "FAIL"
+
+
+def result_status(row):
+    return row_status(row.get("recorded_sha256"), row.get("rendered_sha256"))
 
 
 def grade(identity, cases, results, manifest):
     """(verdict, reasons). Row statuses are re-derived from the hashes."""
     bad = identity_problems(identity, manifest)
+    if any(r.get("surgepy_module_sha256") != identity.get("surgepy_module_sha256")
+           for r in results):
+        bad.append("worker module sha256 missing or different from the parent's")
     if bad:
         return "BLOCKED", bad
+    bad = case_problems(cases)
+    if bad:
+        return "NO_VERDICT", bad
     if not results:
         return "NOT_RUN", ["no graded bus was rendered"]
-    bad = case_problems(cases, results)
-    rows = {r["id"]: row_status(r["recorded_sha256"], r["rendered_sha256"]) for r in results}
-    bad += [f"{i}: not repeatable here" for i, st in rows.items() if st == "NO_VERDICT"]
+    bad = result_problems(cases, results)
+    rows = {r["id"]: result_status(r) for r in results}
+    bad += [f"{i}: invalid hashes or not repeatable here"
+            for i, st in rows.items() if st == "NO_VERDICT"]
     if bad:
         return "NO_VERDICT", bad
     differ = [f"{i}: differs from the record" for i, st in rows.items() if st == "FAIL"]
@@ -307,13 +420,12 @@ def expectation_problems(expect, verdict, identity, results):
     if expect == "PASS":
         return []
     bad = []
-    if identity.get("fp_contract") != "off":
+    if (fp_contract(identity.get("delay_effect_tu_flags")) != "off"
+            or identity.get("fp_contract") != "off"):
         bad.append("the failure control needs a build with -ffp-contract=off")
-    delay = [r for r in results if r["id"].startswith(DELAY_PREFIXES) and r["id"].endswith("/wet")]
-    same = [r["id"] for r in delay
-            if row_status(r["recorded_sha256"], r["rendered_sha256"]) != "FAIL"]
-    if not delay or same:
-        bad.append(f"the control does not move every Delay wet bus: {same or 'none graded'}")
+    moved = {r["id"] for r in results if result_status(r) == "FAIL"}
+    if DELAY_WET - moved:
+        bad.append(f"the control does not move every Delay wet bus: {sorted(DELAY_WET - moved)}")
     return bad
 
 
@@ -334,24 +446,32 @@ def main():
         if args.regrade:
             with open(args.regrade, encoding="utf-8") as f:
                 old = json.load(f)
+            # json.load accepts NaN and infinities, including overflowed exponents.
+            json.dumps(old, allow_nan=False)
+            if not isinstance(old, dict):
+                raise Refuse("expected a requalification record")
             identity, results = old["build"], old["results"]
+            if (not isinstance(identity, dict) or not isinstance(results, list)
+                    or any(not isinstance(r, dict) or not isinstance(r.get("id"), str)
+                           for r in results)):
+                raise Refuse("expected a build object and a list of identified result rows")
         else:
             identity, results = build_identity(), []
             # Nothing is rendered for a build that could not qualify anyway.
-            if not identity_problems(identity, manifest) and not [
-                    p for p in case_problems(cases, []) if p.startswith("committed cases")]:
+            if not identity_problems(identity, manifest) and not case_problems(cases):
                 with multiprocessing.get_context("spawn").Pool(args.jobs) as pool:
-                    results = pool.map(run_case, cases, chunksize=1)
-    except Refuse as e:
+                    jobs = [(case, identity["surgepy_module_sha256"]) for case in cases]
+                    results = pool.starmap(run_case, jobs, chunksize=1)
+        verdict, reasons = grade(identity, cases, results, manifest)
+    except (Refuse, ValueError, OSError, KeyError, oc.OracleBindingError) as e:
         print(f"REFUSING: {e}", file=sys.stderr)
         return 2
-    verdict, reasons = grade(identity, cases, results, manifest)
     unmet = expectation_problems(args.expect, verdict, identity, results)
     by = {}
     for r in results:
         k = by.setdefault(r["id"].split("/")[0], {"graded": 0, "bit_identical": 0})
         k["graded"] += 1
-        k["bit_identical"] += row_status(r["recorded_sha256"], r["rendered_sha256"]) == "PASS"
+        k["bit_identical"] += result_status(r) == "PASS"
     summary = {"verdict": verdict, "verdict_reasons": reasons, "expected": args.expect,
                "expectation_unmet": unmet, "by_source": by}
     if args.regrade:
@@ -359,7 +479,7 @@ def main():
         rec = {"schema_version": 1, "kind": "regrade of a committed requalification record "
                "(no engine was run)", **summary}
     else:
-        rec = {"schema_version": 2, "kind": "oracle host requalification (reference-vs-reference)",
+        rec = {"schema_version": 3, "kind": "oracle host requalification (reference-vs-reference)",
                "claim_scope": "hash equality with the committed renders of the recorded arm64 macOS "
                               "build, for the listed cases only; not the recorded binary, no "
                               "model-fidelity, support or quality claim",
@@ -367,10 +487,10 @@ def main():
                "not_graded": skipped}
     if args.out:
         with open(args.out, "w", encoding="utf-8") as f:
-            json.dump(rec, f, indent=2, sort_keys=True)
+            json.dump(rec, f, indent=2, sort_keys=True, allow_nan=False)
             f.write("\n")
     print(json.dumps({**summary, "verdict_reasons": reasons[:5],
-                      "not_graded": len(skipped)}, indent=2))
+                      "not_graded": len(skipped)}, indent=2, allow_nan=False))
     return 1 if unmet else 0
 
 

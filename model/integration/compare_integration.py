@@ -125,8 +125,9 @@ def tail_checks(ref_l, ref_r, mod_l, mod_r, tail_start):
         worst_key = max(dev, key=dev.get)
         out["band_energy_worst_band"] = worst_key
         if max(dev.values()) > BUDGETS["band_energy_db"]:
-            # quantify the model's decay floor: HF band level of the final 3 s
-            fl = 3 * 48000
+            # Report the measured levels. A different dry input can also
+            # change the tail, so the band check alone cannot assign a cause.
+            fl = min(3 * 48000, len(rtail))
             floor_ref = band_energies(rtail[-fl:]).get(worst_key)
             floor_mod = band_energies(mtail[-fl:]).get(worst_key)
             out["band_energy_floor_ref_dbfs"] = floor_ref
@@ -134,16 +135,11 @@ def tail_checks(ref_l, ref_r, mod_l, mod_r, tail_start):
             out["band_energy_finding"] = (
                 f"tail band {worst_key}Hz deviates {dev[worst_key]:.2f} dB "
                 f"(band level {rb[worst_key]:.1f} dBFS, model "
-                f"{mb[worst_key]:.1f} dBFS). Characterization: in the final "
-                f"3 s of the tail the reference's {worst_key}Hz band decays "
-                f"to {floor_ref:.1f} dBFS while the model floors at "
-                f"{floor_mod:.1f} dBFS -- the frozen Q4.28 round-half-up "
-                f"recirculation accumulates HF quantization noise the "
-                f"float32 reference does not have (the SXT-016 probe's "
-                f"predicted dither/decay-floor class; the frozen leaf has "
-                f"no decay-floor dither). Broadband tail and decay-curve "
-                f"budgets PASS; this sub-budget FAILS and is recorded for "
-                f"the SXT-013 word-length/dither decision, not tuned away.")
+                f"{mb[worst_key]:.1f} dBFS). This exceeds the proposed "
+                f"{BUDGETS['band_energy_db']} dB band-energy budget. "
+                f"Over the final {fl / 48000:g} s of the tail the reference measures "
+                f"{floor_ref:.1f} dBFS and the model {floor_mod:.1f} dBFS "
+                f"in this band.")
     out["stereo_corr_ref"] = stereo_corr(rtail, ref[tail_start:n]
                                          if False else ref_l[tail_start:n])
     cr = stereo_corr(ref_l[tail_start:n], ref_r[tail_start:n])
@@ -182,6 +178,18 @@ def tail_checks(ref_l, ref_r, mod_l, mod_r, tail_start):
     out["tail_continuity_windows_above_floor"] = int(
         good.sum()) if mfull > 8 else 0
     return out
+
+
+def tail_status(t):
+    """Separate a band-only failure from other failures or guarded checks."""
+    if not (t["tail_rms_ok"] and t["tail_continuity_ok"] and t["stereo_corr_ok"]
+            and t["decay_curve_ok"] is not False):
+        return "FAIL"
+    if not t["band_energy_finding"]:
+        return "PASS"
+    if t["decay_curve_ok"] is None:
+        return "FAIL"
+    return "FAIL_BAND_ENERGY_SUBBUDGET (finding recorded; all other tail budgets PASS)"
 
 
 def main():
@@ -285,24 +293,13 @@ def main():
                                  else ("FAIL" if e_ok else "NOT_RUN")}
 
     t = metrics["tail"]
-    t_clean = (t["tail_rms_ok"] and t["tail_continuity_ok"]
-               and (t["decay_curve_ok"] is not False)
-               and t["stereo_corr_ok"]
-               and t.get("band_energy_finding") is None)
-    # a recorded band-energy finding IS a failure of the [PROPOSED] sub-budget
-    # (honest vocabulary); all other tail budgets passing is reported alongside
     parts = {
         "full_render": metrics["full_render"]["status"],
-        "tail": "PASS" if t_clean else "FAIL",
+        "tail": tail_status(t),
         "event_timing": metrics["event_timing"]["status"],
         "placement_order_gain": metrics["placement_order_gain"]["status"],
         "memory_traffic": metrics["memory_traffic"]["status"],
     }
-    if parts["tail"] == "FAIL" and all(
-            v == "PASS" for k, v in parts.items() if k != "tail") and t.get(
-                "band_energy_finding"):
-        parts["tail"] = "FAIL_BAND_ENERGY_SUBBUDGET (finding recorded; all " \
-                        "other tail budgets PASS)"
     metrics["statuses"] = parts
     if all(v == "PASS" for v in parts.values()):
         metrics["overall"] = "PASS (PENDING-FREEZE)"

@@ -689,7 +689,7 @@
         "role": "testbench",
         "path": "tests/test_oracle_requalification.py",
         "passed": true,
-        "content_hash": "sha256:f8bea1fbe3a8a9282868a98b159f8148181e8d668f5ea430fd1f41c3d4205acb"
+        "content_hash": "sha256:c5155ac61846e7969dda2e621cd914ed712dbf2d1b2a10e8a7249de637c64b6d"
       },
       {
         "check": "present",

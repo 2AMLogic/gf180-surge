@@ -75,6 +75,10 @@ Wet bus through the existing Reverb 1 path, graded two ways. Both fail.
 | landed voice | +1.07 dB | 27.75 dB in 16000-22000 Hz | FAIL against proposed budgets |
 | all four corrections, 28 bits | -7.73 dB | 27.66 dB in 16000-22000 Hz | FAIL against proposed budgets |
 
+Both voice-fed renders also fail the decay-curve budget of 1 dB. The maximum
+deviations are 5.69 dB for the landed voice and 1.27 dB for the 28-bit
+candidate. Only the engine-fed row passes both broadband tail and decay.
+
 The shared comparator has no band-energy check, so its table alone would hide
 the effect-path failure. The dB columns follow each tool's own definition and
 are not comparable across the two tables.
@@ -134,14 +138,33 @@ an RTL word-length proof. One preset and one sequence. No listening test.
 
 ## 5. Reproduce
 
+Both wet inputs and outputs were regenerated on Linux x86_64 (Intel Xeon
+Platinum 8488C, glibc 2.39) with CPython 3.12.3, NumPy 2.4.2 and
+`OPENBLAS_NUM_THREADS=1`. The dry WAVs came directly from the two
+`--candidate` runs. Both wet WAV hashes matched the earlier records
+exactly. This identifies the rerun environment only. The original run's
+environment is unknown and cross-host byte equality remains unproved.
+
+| candidate | dry WAV SHA-256 | wet WAV SHA-256 |
+|---|---|---|
+| `none@21` | `e095d007ad0a070256d6b32c09bb43245ae8b058b564b0221e41be4d51570a04` | `beccc60d4b95b5880fcd7f30687d952dea936835a54b7e2299d934a7dfb411d9` |
+| `cuts+order+char+hp@28` | `6fe3f1d36da028e12aa713ab8e50a0e6bf92f0b4f601f1c070630fe6b9de2d6a` | `a424ec517b9b3ad56a126569ac367fcca62f7181e7ee2f3e6c357475e737a386` |
+
 ```bash
+export OPENBLAS_NUM_THREADS=1
 python model/voice/diagnose_bells_voice.py --out ablation.json      # about 2 min, 4 jobs
-python model/voice/diagnose_bells_voice.py --candidate cuts+order+char+hp@28 --wav dry.wav
-python model/integration/run_model.py --sequence sxt025-accept-v1 \
-  --voice-dry-wav dry.wav --out-dir OUT
-python tools/compare_fx_reference.py --model OUT/model__sxt025-accept-v1-wet.f32.wav \
-  --ref reports/sxt-025/fixtures/hells_bells__sxt025-accept-v1-wet.f32.wav --json wet.json
-python model/integration/compare_integration.py --sequence sxt025-accept-v1 --artifacts OUT
+for candidate in none@21 cuts+order+char+hp@28; do
+  mkdir -p "$candidate"
+  python model/voice/diagnose_bells_voice.py --candidate "$candidate" --wav "$candidate/dry.wav"
+  python model/integration/run_model.py --sequence sxt025-accept-v1 \
+    --voice-dry-wav "$candidate/dry.wav" --out-dir "$candidate"
+  sha256sum "$candidate"/*.wav
+  python tools/compare_fx_reference.py --model "$candidate/model__sxt025-accept-v1-wet.f32.wav" \
+    --ref reports/sxt-025/fixtures/hells_bells__sxt025-accept-v1-wet.f32.wav \
+    --preset bells --json "$candidate/wet.json"
+  # Expected exit 1 for the integration FAIL on each candidate.
+  python model/integration/compare_integration.py --sequence sxt025-accept-v1 --artifacts "$candidate"
+done
 python model/voice/diagnose_bells_voice.py --fixture-control
 # external engine, cpython 3.11:
 python model/voice/diagnose_bells_voice.py --probe-cuts
