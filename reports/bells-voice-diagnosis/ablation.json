@@ -1,0 +1,148 @@
+{
+  "kind": "Hell's Bells dry voice diagnosis (not a fidelity or support claim; no candidate here is the landed model except none@21)",
+  "reference": "reports/SXT-042/artifacts/reference-sxt025-accept-v1-bells-dry.wav",
+  "result": [
+    {
+      "candidate": "none@21",
+      "first_note_residual_rel_db": 2.024364385496927,
+      "max_abs_diff_lsb": 16741.0,
+      "rms_diff_dbfs": -27.849619948339765,
+      "spectral_corr": 0.7847265474054529,
+      "verdict": "FAIL",
+      "waveform_corr": 0.005683438510034194,
+      "within_budget": {
+        "max_abs_diff_lsb": false,
+        "rms_diff_dbfs": false,
+        "spectral_corr": false
+      }
+    },
+    {
+      "candidate": "cuts+order+char+hp@21",
+      "first_note_residual_rel_db": -6.03964454821618,
+      "max_abs_diff_lsb": 12188.0,
+      "rms_diff_dbfs": -30.445159135839397,
+      "spectral_corr": 0.9522745663952371,
+      "verdict": "FAIL",
+      "waveform_corr": 0.44702570412731124,
+      "within_budget": {
+        "max_abs_diff_lsb": false,
+        "rms_diff_dbfs": false,
+        "spectral_corr": false
+      }
+    },
+    {
+      "candidate": "order+char+hp@0",
+      "first_note_residual_rel_db": 2.7261984778337442,
+      "max_abs_diff_lsb": 22216.0,
+      "rms_diff_dbfs": -27.87846791603011,
+      "spectral_corr": 0.7378205972817393,
+      "verdict": "FAIL",
+      "waveform_corr": -0.005511876805751952,
+      "within_budget": {
+        "max_abs_diff_lsb": false,
+        "rms_diff_dbfs": false,
+        "spectral_corr": false
+      }
+    },
+    {
+      "candidate": "cuts+char+hp@0",
+      "first_note_residual_rel_db": -22.563521809080193,
+      "max_abs_diff_lsb": 2082.0,
+      "rms_diff_dbfs": -41.81307828077945,
+      "spectral_corr": 0.9973267514710199,
+      "verdict": "FAIL",
+      "waveform_corr": 0.959899025941766,
+      "within_budget": {
+        "max_abs_diff_lsb": true,
+        "rms_diff_dbfs": false,
+        "spectral_corr": true
+      }
+    },
+    {
+      "candidate": "cuts+order+hp@0",
+      "first_note_residual_rel_db": 2.780339415744775,
+      "max_abs_diff_lsb": 20019.0,
+      "rms_diff_dbfs": -27.497097645245205,
+      "spectral_corr": 0.791781918807277,
+      "verdict": "FAIL",
+      "waveform_corr": -0.041184967464384686,
+      "within_budget": {
+        "max_abs_diff_lsb": false,
+        "rms_diff_dbfs": false,
+        "spectral_corr": false
+      }
+    },
+    {
+      "candidate": "cuts+order+char@0",
+      "first_note_residual_rel_db": -16.40863584387693,
+      "max_abs_diff_lsb": 2716.0,
+      "rms_diff_dbfs": -41.05329508600853,
+      "spectral_corr": 0.9972080097285235,
+      "verdict": "FAIL",
+      "waveform_corr": 0.9526505522674172,
+      "within_budget": {
+        "max_abs_diff_lsb": true,
+        "rms_diff_dbfs": false,
+        "spectral_corr": true
+      }
+    },
+    {
+      "candidate": "cuts+order+char+hp@24",
+      "first_note_residual_rel_db": -37.59380155348976,
+      "max_abs_diff_lsb": 3818.0,
+      "rms_diff_dbfs": -39.04780946116798,
+      "spectral_corr": 0.995510515398395,
+      "verdict": "FAIL",
+      "waveform_corr": 0.9242597121098489,
+      "within_budget": {
+        "max_abs_diff_lsb": false,
+        "rms_diff_dbfs": false,
+        "spectral_corr": true
+      }
+    },
+    {
+      "candidate": "cuts+order+char+hp@26",
+      "first_note_residual_rel_db": -25.278994478412233,
+      "max_abs_diff_lsb": 2623.0,
+      "rms_diff_dbfs": -43.036966265655124,
+      "spectral_corr": 0.9976346092449984,
+      "verdict": "FAIL",
+      "waveform_corr": 0.9696300330325544,
+      "within_budget": {
+        "max_abs_diff_lsb": true,
+        "rms_diff_dbfs": false,
+        "spectral_corr": true
+      }
+    },
+    {
+      "candidate": "cuts+order+char+hp@28",
+      "first_note_residual_rel_db": -23.075289454101686,
+      "max_abs_diff_lsb": 2033.0,
+      "rms_diff_dbfs": -44.68229998279603,
+      "spectral_corr": 0.9976787373629881,
+      "verdict": "FAIL",
+      "waveform_corr": 0.9792561060717705,
+      "within_budget": {
+        "max_abs_diff_lsb": true,
+        "rms_diff_dbfs": false,
+        "spectral_corr": true
+      }
+    },
+    {
+      "candidate": "cuts+order+char+hp@0",
+      "first_note_residual_rel_db": -23.563423967749152,
+      "max_abs_diff_lsb": 1991.0,
+      "rms_diff_dbfs": -42.13179319845413,
+      "spectral_corr": 0.9973769926592558,
+      "verdict": "FAIL",
+      "waveform_corr": 0.9627231403985598,
+      "within_budget": {
+        "max_abs_diff_lsb": true,
+        "rms_diff_dbfs": false,
+        "spectral_corr": true
+      }
+    }
+  ],
+  "schema_version": 1,
+  "sequence": "model/integration/sequences/sxt025-accept-v1.json"
+}

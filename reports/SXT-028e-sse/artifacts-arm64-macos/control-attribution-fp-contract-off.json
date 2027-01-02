@@ -1,0 +1,24 @@
+{
+  "build_dir": "build-py311-fpcontract-off",
+  "darwin_reference": {
+    "bit_identical": false,
+    "rendered": "c7162334b0e175070afb0f7f2784ad2b542d7b0979e08bb2e34efba0bfff3f7f",
+    "wav_sha256": "0fe6c07818f4ad30228fbccde3931796e4eb873a8f1ffbb666381c3cd3b779b2"
+  },
+  "linux_reference": {
+    "bit_identical": false,
+    "max_abs_diff": 0.08546408638358116,
+    "rendered": "cc8e30c2ae8525abe7484bd3456dc1a2a9bc5226592e54f6c88536cb2f02b301",
+    "rms_rel_db": -23.8046615346811,
+    "wav_sha256": "89d42e518eab60e28cac3e308dda7e3cce09e53d074264abb88f75fffbafe333"
+  },
+  "repeatable_3x": true,
+  "surgepy_module_sha256": "a4bce6137074b2db948b4e3bcfd1248badbae1f74b3200bf0a4da3b031721bd0",
+  "synthetic_readback": {
+    "bound": 4,
+    "param": "FX A1 Param 2",
+    "read": 3.817859649658203,
+    "set": 3.81785988807678,
+    "ulps": 1
+  }
+}

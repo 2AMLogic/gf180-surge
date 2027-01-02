@@ -1,0 +1,15 @@
+{
+  "kind": "Hell's Bells dry voice diagnosis (not a fidelity or support claim; no candidate here is the landed model except none@21)",
+  "reference": "reports/SXT-042/artifacts/reference-sxt025-accept-v1-bells-dry.wav",
+  "result": {
+    "osc1_highcut_to_0": "INERT",
+    "osc1_lowcut_to_20": "INERT",
+    "osc2_highcut_to_0": "INERT",
+    "osc2_lowcut_to_20": "INERT",
+    "osc3_highcut_to_0": "INERT",
+    "osc3_lowcut_to_20": "INERT",
+    "scene_lowcut_to_0 (control: must change the render)": "CHANGES_RENDER"
+  },
+  "schema_version": 1,
+  "sequence": "model/integration/sequences/sxt025-accept-v1.json"
+}
